@@ -3,7 +3,21 @@ import unittest
 
 import numpy as np
 
-from validate_map import state_history_count, x_crossing_coordinates
+from validate_map import province_boxes, state_history_count, x_crossing_coordinates
+
+
+class ProvinceBoxTests(unittest.TestCase):
+    def test_run_endpoints_include_full_solid_rows(self):
+        pixels = np.array([[1, 1, 1, 2], [1, 1, 1, 2]], dtype=np.uint32)
+        self.assertEqual(province_boxes(pixels), {1: (0, 0, 3, 2), 2: (3, 0, 4, 2)})
+
+    def test_stray_pixel_at_opposite_world_edge_expands_box(self):
+        pixels = np.array([[1, 2, 2, 2], [2, 2, 2, 1]], dtype=np.uint32)
+        self.assertEqual(province_boxes(pixels)[1], (0, 0, 4, 2))
+
+    def test_vertical_extent_is_not_limited_to_first_run(self):
+        pixels = np.array([[1, 1, 2], [2, 1, 2], [2, 1, 1]], dtype=np.uint32)
+        self.assertEqual(province_boxes(pixels)[1], (0, 0, 3, 3))
 
 
 class ProvinceCrossingTests(unittest.TestCase):

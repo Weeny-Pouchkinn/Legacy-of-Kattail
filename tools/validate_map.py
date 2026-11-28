@@ -34,6 +34,27 @@ def x_crossing_coordinates(packed: np.ndarray) -> list[tuple[int, int]]:
     return [(int(x), int(y)) for x, y in zip(xs, ys)]
 
 
+def province_boxes(packed: np.ndarray) -> dict[int, tuple[int, int, int, int]]:
+    """Measure complete boxes from row-run endpoints, including stray pixels."""
+    height, width = packed.shape
+    starts = np.ones(packed.shape, dtype=bool)
+    starts[:, 1:] = packed[:, 1:] != packed[:, :-1]
+    ys, xs = np.nonzero(starts)
+    colors, groups = np.unique(packed[ys, xs], return_inverse=True)
+    left = np.full(len(colors), width, dtype=np.int32)
+    top = np.full(len(colors), height, dtype=np.int32)
+    bottom = np.zeros(len(colors), dtype=np.int32)
+    np.minimum.at(left, groups, xs)
+    np.minimum.at(top, groups, ys)
+    np.maximum.at(bottom, groups, ys + 1)
+    ends = np.ones(packed.shape, dtype=bool)
+    ends[:, :-1] = packed[:, :-1] != packed[:, 1:]
+    ey, ex = np.nonzero(ends)
+    right = np.zeros(len(colors), dtype=np.int32)
+    np.maximum.at(right, np.searchsorted(colors, packed[ey, ex]), ex + 1)
+    return {int(color): tuple(map(int, bounds)) for color, bounds in zip(colors, zip(left, top, right, bottom))}
+
+
 def state_history_count(text: str) -> int:
     """Count direct state histories, ignoring comments, strings and dated effects."""
     tokens = re.findall(r'#[^\r\n]*|"(?:\\.|[^"\\])*"|[{}=]|[^\s{}=#"]+', text)
@@ -114,6 +135,11 @@ def main() -> int:
     missing_pixels = defined_colors - bitmap_colors - {colors[0]}
     if missing_pixels:
         error(f"{len(missing_pixels)} province definitions have no bitmap pixels")
+
+    for color, (left, top, right, bottom) in province_boxes(packed).items():
+        if right - left >= width // 8 or bottom - top >= height // 8:
+            error(f"province {reverse_colors.get(color, color)} has TOO LARGE BOX "
+                  f"{right-left}x{bottom-top}; must be below {width//8}x{height//8}")
 
     crossings = x_crossing_coordinates(packed)
     if crossings:

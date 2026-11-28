@@ -1,5 +1,62 @@
 # Current status
 
+## OLC space logistics: plan proposed, not implemented (2026-11-28)
+
+Replacement for the rocket-based orbital logistics system: factory-funded OLC,
+priority allocation, five-level satellites, colony races and upgrades. Plan,
+values and eight open decisions (D1-D8): plans/olc-space-logistics.md. No script
+changed. Next action: user reviews D1-D8, then M0 engine spikes on a new branch.
+
+## Muno / Xenon applied; frame correction awaiting visual check (2026-11-28)
+
+Applied on `new-muno-xenon`: 210/209 reused land IDs, exact 1472 x 736 moon
+rectangles, native MON 707-710 circle/three-sector patch (6802 pixels, 708
+centre), retained colonial slivers/flags, 93 reused void-water IDs, supplied
+Muno/Xenon textures and native star/nebula background. 407 state groups reused;
+30 removed-world starts retired. Authored localisation and descriptor untouched.
+
+The first user launch crashed during naval-distance preparation. Concrete log
+errors were repaired (oversized cells, seam fragment, empty retired histories,
+building EOF); the exact crash cause was not isolated. The user confirmed the
+second build works without a crash. Fresh logs show a KTZ campaign loaded.
+Movement/combat across the 18 Muno / 20 Xenon local bypasses is still unverified.
+
+The user reported missing vertical metal dividers and requested a thicker blank
+horizontal separator with the HOI4 bar at the very top. Added real native blank
+bottom-frame mesh derivatives, preserving UVs/materials/textures: 128-pixel-wide
+vertical dividers (one split across the global seam), 288-pixel-thick horizontal
+band above Flusion. Moved the logo to the top frame and removed both old middle
+frame instances. New names: lok_moon_divider_horizontal/vertical_mesh/entity.
+No moon geometry or supplied texture pixels changed during this correction.
+
+Second-run logs still warned on eight metal boxes exactly 512 pixels wide.
+The validator's initial inclusive limit was insufficient; use strictly below
+map width/8 and height/8. Nine horizontal segments now reuse a third existing
+lower metal ID, 20971, alongside 20852/20865; no IDs added. Existing MON/colony
+geometry and all Flusion pixels remain intact. Unit stacks now use the nearest
+province pixel to its centroid to match engine-generated missing stack positions;
+previous maximum-clearance points could lie over 100 pixels from the centroid.
+These remaining warning fixes await a fresh engine log.
+
+Both map validators, ten map regression tests and Python compilation pass.
+New mesh bounds, normals/tangents, material references and all five ambient
+placements are validated. Generic startup validation still stops on pre-existing
+KRO nominal capital 1044 (KKN-owned); source files unchanged from HEAD. Preserve
+nominal capitals. Installed engine 1.20.1; declared 1.17.* / version 1.15.* unchanged.
+
+Next action: restart the game and inspect vertical/blank/top-logo frames; read
+fresh logs, then test bidirectional bypass movement/combat and relevant colony
+flows. Current mesh rendering is not yet engine-verified. Desktop UI automation
+unavailable: Managed execution requires a usable CODEX_CLI_PATH.
+
+Exact paths, hashes and backup chain: plans/muno-xenon-map/implementation.json,
+engine_repair.json and divider_graphics.json. Original backup moon_map_20261128_
+164834_224848; current geometry repair 172743_139337; frame repair 172814_303753
+(all under legacy_of_kattail_painter/backups). See the plan README for commands.
+One-use tools: apply_moon_map.py, repair_moon_engine.py, install_moon_dividers.py;
+read-only validate_moon_map.py. Do not regenerate proposal previews from migrated
+sources. No commit or private-mod access.
+
 ## Land OOB editor and placeholder retirement (2026-11-27)
 
 Added Land OOB view/brush with country/source/template palette, per-province
