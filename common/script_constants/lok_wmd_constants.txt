@@ -1,0 +1,72 @@
+# WMD salvo tuning. Read in script with set_temp_variable = { name = constant:lok_wmd.key }.
+# Keys must not contain digits.
+# Plan: modding_documentation/agent_memory/plans/mechanics-audit-radiation-wmd-casualties-food-wonders.md
+lok_wmd = {
+	schema = {
+		any_key = yes
+		data = fixed_point
+	}
+
+	# Superweapon Attack of one warhead. A salvo is walked in launch order with its
+	# cumulative attack A against the target state's Superweapon Defense D:
+	# A <= D intercepted, D < A <= 2D passes with chance (A - D) / D, A > 2D passes.
+	attack_fission = 3
+	attack_fusion = 5
+	attack_cobalt = 4
+	attack_mondkanone = 20
+	attack_sturmer = 10
+
+	# Superweapon Defense of a state per building level.
+	# AA counts only undamaged levels; the Anti-ICBM Network works even if damaged.
+	defense_per_aa_level = 2
+	defense_per_anti_wmd_level = 20
+
+	# Salvo size and capacity
+	max_salvo_size = 500
+	salvo_step_large = 10
+	salvo_step_huge = 100
+	salvo_capacity_per_silo = 10
+	salvo_capacity_per_ballistic_sub = 20
+	salvo_capacity_per_riesiger = 50
+	ai_salvo_capacity = 100
+	# Great Missile Array wonder (wonder 23 in state 275) bonus capacity
+	great_missile_array_capital = 100
+	great_missile_array_core = 50
+	great_missile_array_other = 25
+
+	# Radiation added to the target state per warhead that hits (before lok_nuke_radiation_factor)
+	radiation_fission = 1
+	radiation_fusion = 0.75
+	radiation_cobalt = 10
+	radiation_mondkanone = 0
+	radiation_sturmer = 0.75
+	# Share of the target's added radiation that each neighbouring state receives
+	neighbour_radiation_share = 0.25
+
+	# Soot (percentage points of sunlight blocked) per warhead that hits
+	soot_fission = 0.01
+	soot_fusion = 0.02
+	soot_cobalt = 0.01
+	soot_mondkanone = 0.01
+	soot_sturmer = 0.02
+	# Firestorm multipliers by state category
+	soot_factor_town = 1.25
+	soot_factor_large_city = 1.5
+	soot_factor_metropolis = 1.75
+	soot_factor_megalopolis = 2
+
+	# Share of the state's remaining population killed by each warhead that hits
+	casualties_fission = 0.05
+	casualties_fusion = 0.10
+	casualties_cobalt = 0.025
+	casualties_mondkanone = 0.05
+	casualties_sturmer = 0.10
+	# States at or below this population (thousands) take no blast casualties
+	min_population_for_casualties_k = 10
+
+	# AI retaliation score added to the victim per warhead received
+	retaliation_fission = 1
+	retaliation_fusion = 3
+	retaliation_cobalt = 3
+	retaliation_mondkanone = 2
+}

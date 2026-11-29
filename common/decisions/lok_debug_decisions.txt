@@ -638,7 +638,33 @@ debug_decisions = {
 		cost = 0
 
 		complete_effect = {
+			calculate_bonus_resources_from_modifiers = yes
 			calculate_total_food_consumption = yes
+		}
+	}
+	lok_log_mechanics_diagnostics_debug = { #Writes the values needed for audit finding F-1 (food production source) to game.log
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			calculate_bonus_resources_from_modifiers = yes
+			log = "LOK diagnostics [ROOT.GetTag]: max_manpower_k=[?max_manpower_k] controlled_population_k=[?lok_controlled_population_k]"
+			log = "LOK diagnostics [ROOT.GetTag]: food produced=[?resource_produced@food] consumed=[?resource_consumed@food] surplus=[?resource@food] imported=[?resource_imported@food] exported=[?resource_exported@food]"
+			log = "LOK diagnostics [ROOT.GetTag]: food state_sum=[?lok_total_food_prod] extra=[?lok_total_extra_food] consumption_modifier=[?country_food_consumption_modifier] consumption_states=[?country_food_consumption_states]"
 		}
 	}
 	lok_update_pop_relative_to_game_start_debug = {

@@ -1,0 +1,18 @@
+# Casualty counter tuning. Read with set_temp_variable = { name = constant:lok_casualties.key }.
+# Keys must not contain digits.
+lok_casualties = {
+	schema = {
+		any_key = yes
+		data = fixed_point
+	}
+
+	# Conventional strategic bombing: deaths (thousands) per newly damaged building level
+	# of industrial complexes, arms factories and infrastructure in a week.
+	bombing_deaths_per_damaged_level_k = 0.5
+	# Weekly bombing deaths never exceed this share of the state population
+	bombing_max_population_share = 0.01
+	# Largest single add_manpower change, in thousands (variables overflow above about 2,147,483)
+	manpower_chunk_k = 2000
+	# A state collapses into anarchy below population at game start / this divisor
+	collapse_population_divisor = 20
+}

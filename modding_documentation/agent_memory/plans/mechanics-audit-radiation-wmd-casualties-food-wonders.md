@@ -1,6 +1,6 @@
 # Mechanics audit: radiation, WMD, casualties, food, wonders (2026-11-29)
 
-Status: **audit and plan only. No game file was changed.** Branch `new-muno-xenon`; the
+Status: **implementation in progress (2026-11-29)**; see "Implementation log" at the end. Branch `new-muno-xenon`; the
 uncommitted OLC work (`lok_olc_*`) also touches `LOK_on_actions.txt`,
 `LOK_scripted_effects.txt` and `lok_state_view_stuff.txt`. Line numbers below are
 for the working tree on 2026-11-29 and will drift; re-locate by the quoted text.
@@ -310,13 +310,20 @@ doc), WD-7, R-11 (document ZZZ dependency in `DECISIONS.md`), W-7/W-12 decisions
 Validation: screenshot at 1920×1080 with alerts; loc BOM preserved; `git diff`
 review of the docs.
 
-## Decisions needed from the user
-1. R-2 and C-3 reduce deaths (radiation 2× → 1×; combat depopulation to match real
-   casualties). Apply?
-2. W-2/W-3 make anti-WMD work for the first time. Keep 18% per level?
-3. C-6: rename "Bombing" to nuclear strikes, or add conventional-bombing writers?
-4. W-7: should vanilla nukes and `nuke_state_fission` kill people and add soot?
-5. W-12: cap AI nuke stockpiles?
+## User decisions (answered 2026-11-29, see DECISIONS.md)
+1. R-2 and C-3: approved.
+2. W-2/W-3 are superseded by a **Superweapon Attack/Defense** system:
+   - each warhead type has a Superweapon Attack (constants);
+   - each state's Superweapon Defense = AA level x small constant + anti-WMD
+     level x large constant;
+   - walking the salvo in launch order with cumulative attack A: A <= D is
+     intercepted, D < A <= 2D passes with chance (A - D) / D, A > 2D passes;
+   - the salvo button tooltip shows the salvo's attack and the target's defense.
+   Example: fusion 5 attack, defense 50, 30 warheads: warheads 1-10 are
+   intercepted, 11-20 increasingly pass, 21-30 all pass.
+3. C-6: conventional strategic bombing starts counting toward "From Bombing".
+4. W-7: vanilla nukes are disabled in this mod; resolved, no work.
+5. W-12: no AI stockpile cap; closed.
 
 ## Out of scope, noted for follow-up
 - 16 other events with double `immediate` blocks (list in W-1).
@@ -325,3 +332,63 @@ review of the docs.
 - `calculate_strategic_resource_modifiers` on every control change (W-4).
 - `interface/lok_olc.gui` line 23: illegal close-button position in `game.log`
   (OLC work, not this audit).
+
+## Implementation log (2026-11-29)
+
+Implemented statically; **nothing has been run in game**. Nothing committed.
+New files: `common/script_constants/lok_wmd_constants.txt`, `lok_radiation_constants.txt`,
+`lok_food_constants.txt`, `lok_casualty_constants.txt`. Changed: `LOK_scripted_effects.txt`,
+`LOK_on_actions.txt`, `lok_state_view_stuff.txt`, `events/LOK_events.txt`,
+`events/AUR_events.txt` (one line), `LOK_dynamic_modifiers.txt`, `LOK_radiation_map_mode.txt`,
+`LOK_scripted_localisation.txt`, `lok_debug_decisions.txt`, `lok_misc_l_english.yml`,
+`LOK_decisions_l_english.yml`, `replace/lok_buildings_l_english.yml`,
+`wiki_doc/How to add a Wonder.md`.
+
+| Finding | Status |
+| --- | --- |
+| W-1 | Done: single `immediate` in `LOK_nuke.1` and `LOK_food.1`; log label fixed. The other 16 events are untouched (follow-up). |
+| W-2/W-3 | Replaced by the Superweapon Attack/Defense system (`fire_thermonuclear_salvo`, `lok_load_warhead_profile`, `lok_calculate_superweapon_defense`). Tooltip shows `lok_salvo_attack_preview` and the state's `lok_superweapon_defense`. |
+| W-4/WD-5 | Done: no unconditional wonder recalculation on control change; salvo capacity only for rocket sites or wonder 23. |
+| W-5 | Done: per-salvo aggregation (one recharge event with a FIFO `lok_salvo_recharge_queue`; radiation, soot, casualties, victim capacity, map refresh once per salvo; `launch_nuke` and troop damage once per hit). |
+| W-6 | Done: Hiroshima news event and per-nuke map refresh removed from `on_nuke_drop`. |
+| W-7, W-12 | Closed by user decision. |
+| W-8 | Done: at least one warhead required (`lok_salvo_needs_warheads`); one max-salvo constant. |
+| W-9, W-10, W-11 | Done (capital-first Great Missile Array, constants; AI flat capacity skips the state pass; AI fires one salvo per type and spends score only for launched warheads). |
+| R-1, R-2, R-3 | Done (R-2 approved: radiation deaths 1x by default). |
+| R-4, R-5, R-6 | Done: `global.lok_irradiated_states` + `lok_mark_state_irradiated`/`lok_add_state_radiation`/`lok_process_irradiated_states`; radiation and soot modifiers only while needed. |
+| R-7, R-8, R-9, R-12 | Done. |
+| R-10 | Accepted as is. |
+| R-11 | Documented in DECISIONS.md. |
+| C-1, C-2, C-3 | Done (C-3 approved: spread by summed controlled population). |
+| C-4 | **Open**: needs a screenshot of the top bar with alerts before moving the boxes. |
+| C-5, C-7, C-8, C-9 | Done (`lok_record_deaths`, `lok_refresh_global_death_display`, `lok_remove_state_population`; idempotent manpower save with `lok_manpower_restore_pending`). |
+| C-6 | Done: conventional strategic bombing deaths in the existing weekly controlled-state pass (`lok_apply_bombing_deaths`), only for countries at war. |
+| F-1 | **Open**: run debug decision `lok_log_mechanics_diagnostics_debug` and compare `resource_produced@food` with `resource_consumed@food`/`resource@food` in game.log before changing the production source. |
+| F-2 to F-7 | Done (food consumption and population summed in the bonus-resources pass). |
+| WD-1, WD-2, WD-4, WD-6, WD-7 | Done. WD-2 keeps `meta_effect` but only for non-zero slots. |
+| WD-3 | Kept weekly; cheap after WD-2. |
+| WD-8 | Not changed (only if the bug is seen). |
+
+Static validation performed: brace balance on every changed file; CRLF, tabs and loc BOM
+checked; `git diff --check` clean; every new scripted effect and every `constant:` key
+resolves; `tools/validate_startup.py` stops only on the pre-existing KRO 1044 capital; the
+OLC `validate.py` reports only its two pre-existing OLC problems.
+
+In-game checks still needed:
+1. Salvo: fire 30 fusion warheads (attack 150) at a state with defense 50; expect 10
+   intercepted, about 5 of the next 10 and all of the last 10 through. Check the
+   tooltip numbers, recharge after 7 days, and Mondkanone not using capacity.
+2. AI retaliation: nuke an AI with the debug nuclear-war flag; it should answer with one
+   salvo per warhead type.
+3. Casualty counters: state, country and global values rise for nuke, radiation,
+   starvation, AUR focus (misc) and strategic bombing deaths.
+4. Manpower pool after a multi-state radiation week returns to the pre-loss value.
+5. Radiation decays to 0, the state leaves `global.lok_irradiated_states` and loses the
+   modifier; the soot modifier appears with soot and disappears when it is gone.
+6. Food: run the diagnostics decision (F-1) and confirm no country starves at start.
+7. Wonders: debug spirit `lok_wonder_output_mult = 2` triples (1 + 2) wonder output.
+8. Fresh error.log with no new errors from these files; constants load (unknown
+   constant keys would be logged).
+9. Tuning placeholders to review: Superweapon Attack/Defense values and the bombing
+   deaths per damaged level (0.5k), in the constants files. `anti_wmd_desc` hard-codes
+   20 and 2 from the constants.

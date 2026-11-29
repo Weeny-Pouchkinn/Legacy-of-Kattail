@@ -1,5 +1,36 @@
 # Decisions
 
+## 2026-11-29: WMD defense, casualty fixes and audit decisions
+
+The user answered the five decisions of
+plans/mechanics-audit-radiation-wmd-casualties-food-wonders.md:
+
+1. Approved R-2 and C-3: radiation deaths use the country casualties modifier
+   directly (base 1, so 1x instead of 2x); combat deaths are spread over
+   controlled states by population share of the summed controlled population,
+   not by max_manpower_k.
+2. Replace the 18%-per-level anti-WMD interception with a Superweapon
+   Attack/Defense system. Each warhead type has an attack value; each state's
+   defense = AA level x small constant + anti-WMD level x large constant. A salvo
+   is walked in launch order with cumulative attack A: A <= D is intercepted;
+   D < A <= 2D passes with chance (A - D) / D; A > 2D always passes. D = 0 lets
+   everything through. The salvo button tooltip shows the salvo's attack and the
+   target state's defense. Tuning lives in common/script_constants/lok_wmd_constants.txt.
+   AI retaliation now fires each warhead type as one salvo at one target, so
+   defenses apply to AI salvos the same way.
+3. Conventional strategic bombing counts toward "From Bombing" casualties:
+   weekly newly damaged factory/infrastructure levels in the existing weekly
+   controlled-state pass kill a tunable number of people per level.
+4. Vanilla nukes are disabled in this mod: W-7 needs no work. on_nuke_drop is
+   reached only through launch_nuke in scripted salvos; it keeps only the
+   retaliation bookkeeping.
+5. No AI nuke stockpile cap.
+
+Global weekly simulation stays on on_weekly_ZZZ, which requires ZZZ to exist.
+ZZZ owns off-map states 966/967; do not transfer them. Radiation work iterates
+only global.lok_irradiated_states (states join through lok_mark_state_irradiated);
+the radiation state modifier exists only on those states.
+
 ## 2026-11-29: Reproject old moon names while preserving existing colonies
 
 Use true Van der Grinten I to equirectangular resampling of the frozen original

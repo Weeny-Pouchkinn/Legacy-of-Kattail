@@ -1,0 +1,29 @@
+# Radiation and nuclear soot tuning. Read with set_temp_variable = { name = constant:lok_radiation.key }.
+# Keys must not contain digits.
+lok_radiation = {
+	schema = {
+		any_key = yes
+		data = fixed_point
+	}
+
+	# Weekly share of radiation that remains (0.75 = 25% decay per week)
+	weekly_retention = 0.75
+	# Below this level the radiation is cleared
+	cleanup_level = 0.2
+	# Above this level the state collapses into anarchy
+	collapse_level = 50
+	# Share of the remaining radiation that may move to one random neighbour each week
+	spread_share = 0.5
+	# Radiation level that gives -100% to the state modifiers (before species/country factors)
+	full_effect_level = 10
+	# Clamp of the state and army penalties
+	max_penalty = 0.9
+	# Weekly deaths: level / this = share of the population killed
+	death_divisor = 500
+	# Cap on weekly deaths per state (thousands), keeps add_manpower below overflow
+	max_weekly_deaths_k = 2000
+	# Productivity lost per radiation point added: level / this
+	productivity_divisor = 500
+	# Soot percentage points removed per week
+	soot_weekly_decay = 0.1
+}

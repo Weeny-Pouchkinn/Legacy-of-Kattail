@@ -1176,7 +1176,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			set_variable = { global.lok_global_radiation_deaths = 0 } #Sum of ALL radiation deaths for ALL countries
 			set_variable = { global.lok_global_misc_deaths = 0 } #Sum of ALL misc deaths for ALL countries
 
-			set_variable = { global.lok_global_deaths_display = 0 }
+			lok_refresh_global_death_display = yes
 
 			every_possible_country = {
 				set_variable = { lok_country_deaths = 0 } #total
@@ -1186,8 +1186,6 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				set_variable = { lok_country_starvation_deaths = 0 } #Starvation deaths
 				set_variable = { lok_country_radiation_deaths = 0 } #Radiation deaths
 				set_variable = { lok_country_misc_deaths = 0 } #misc deaths
-
-				set_variable = { lok_country_deaths_display = 0 }
 			}
 
 			every_state = {
@@ -1199,27 +1197,20 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				set_variable = { lok_state_combat_deaths = 0 }
 				set_variable = { lok_state_misc_deaths = 0 }
 
-				set_variable = { lok_state_deaths_display = 0 }
+				set_variable = { lok_radiation_level = 0 } #Radiation from nukes. The radiation and soot modifiers are added only while needed.
 
-				set_variable = { lok_radiation_level = 0 } #Radiation from nukes
-
+				set_temp_variable = { c_collapse_divisor = constant:lok_casualties.collapse_population_divisor }
 				set_variable = { lok_min_manpower_before_collapse = state_population_k } #Determine the population before the state collapses into anarchy
-				divide_variable = { lok_min_manpower_before_collapse = 20 } #If 50k people are left out of 1M then stuff collapses.
+				divide_variable = { lok_min_manpower_before_collapse = c_collapse_divisor } #If 50k people are left out of 1M then stuff collapses.
 
-				#Radiation in state
-				add_dynamic_modifier = { modifier = lok_radiation_state_modifier }
-				calculate_radiation_state_modifiers = yes
-				if = {
-					limit = { is_space_state = no }
-					add_dynamic_modifier = { modifier = lok_soot_state_modifier }
-				}
+				lok_calculate_superweapon_defense = yes #Shown in the salvo tooltip; refreshed weekly for states at war
 				if = {
 					limit = { is_space_state = yes }
 					add_dynamic_modifier = { modifier = space_colony_supply_modifier }
 				}
 			}
 
-			set_variable = { global.lok_nuclear_soot_perc_weekly_decay = 0.1 } #Weekly decay of soot, in raw percentage
+			set_variable = { global.lok_nuclear_soot_perc_weekly_decay = constant:lok_radiation.soot_weekly_decay } #Weekly decay of soot, in raw percentage (shown in the soot tooltip)
 
 			#Setup the Herzlands state array to track unification
 			set_variable = { global.total_herzlands_state_count = 0 }
@@ -4735,7 +4726,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
                 limit = { is_debug = yes }
                 set_global_flag = show_debug_decisions_flag
             }
-			every_possible_country = {
+			every_country = { #Countries created later get the food modifier and refill from on_weekly
 				if = {
 					limit = { NOT = { tag = ZZZ tag = MUN tag = XEN tag = MRI tag = JSR tag = JZF tag = JVE tag = JMG tag = JLD tag = JOS tag = JGL tag = JDN tag = JNS tag = JCR tag = JML } }
 					country_event = { id = LOK_food.1 }
@@ -4922,9 +4913,18 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 					multiply_temp_variable = { KUS_basilisk_pop_to_kill = KUS.KUS_basilisk_pop_kill_perc }
 					# Set to 10000s
 					divide_temp_variable = { KUS_basilisk_pop_to_kill = 10 }
-					for_loop_effect = {
-						end = KUS_basilisk_pop_to_kill
-						set_variable = { manpower_change = -10000 }
+					# One population change per state, in chunks of at most 200 x 10k (2,000,000) people
+					while_loop_effect = {
+						limit = { check_variable = { KUS_basilisk_pop_to_kill > 200 } }
+						set_temp_variable = { manpower_change = -2000000 }
+						LOK_change_state_manpower = yes
+						subtract_from_temp_variable = { KUS_basilisk_pop_to_kill = 200 }
+					}
+					if = {
+						limit = { check_variable = { KUS_basilisk_pop_to_kill > 0 } }
+						set_temp_variable = { manpower_change = KUS_basilisk_pop_to_kill }
+						multiply_temp_variable = { manpower_change = -10000 }
+						round_temp_variable = manpower_change
 						LOK_change_state_manpower = yes
 					}
 				}
@@ -5080,38 +5080,60 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 
 	on_weekly_ZZZ = { #for weekly effects that are only needed ONCE
 		effect = {
+			# Global simulation hangs on ZZZ existing; ZZZ keeps off-map states 966/967 (see DECISIONS.md).
 			subtract_from_variable = { global.lok_nuclear_soot_perc_raw = global.lok_nuclear_soot_perc_weekly_decay } #Natural soot decline
 			update_nuclear_soot_perc = yes
 
-			# Global state simulation. Generic on_weekly runs once per country, so keep
+			# Radiation: only states on global.lok_irradiated_states (see lok_mark_state_irradiated)
+			lok_process_irradiated_states = yes
+
+			# Soot modifier: kept on states only while soot exists, removed once when it is gone
+			set_temp_variable = { lok_soot_mode = 0 } #0 nothing, 1 update states, 2 clear states
+			if = {
+				limit = { check_variable = { global.lok_nuclear_soot_perc_raw > 0 } }
+				set_temp_variable = { lok_soot_mode = 1 }
+				set_global_flag = lok_soot_modifiers_active
+			}
+			else_if = {
+				limit = { has_global_flag = lok_soot_modifiers_active }
+				set_temp_variable = { lok_soot_mode = 2 }
+				clr_global_flag = lok_soot_modifiers_active
+			}
+
+			# Global state pass. Generic on_weekly runs once per country, so keep
 			# country-independent work in this singleton hook.
 			every_state = {
 				if = {
-					limit = { is_space_state = no }
-					set_variable = { lok_nuclear_soot_perc = global.lok_nuclear_soot_perc }
+					limit = {
+						check_variable = { lok_soot_mode > 0 }
+						is_space_state = no
+					}
+					if = {
+						limit = { check_variable = { lok_soot_mode = 1 } }
+						set_variable = { lok_nuclear_soot_perc = global.lok_nuclear_soot_perc }
+						if = {
+							limit = { NOT = { has_dynamic_modifier = { modifier = lok_soot_state_modifier } } }
+							add_dynamic_modifier = { modifier = lok_soot_state_modifier }
+						}
+					}
+					else = {
+						set_variable = { lok_nuclear_soot_perc = 0 }
+						if = {
+							limit = { has_dynamic_modifier = { modifier = lok_soot_state_modifier } }
+							remove_dynamic_modifier = { modifier = lok_soot_state_modifier }
+						}
+					}
 				}
 
-				calculate_radiation_in_state = yes
-				calculate_radiation_state_modifiers = yes
-				apply_radiation_effects = yes
-
-				set_variable = { lok_state_deaths_display = lok_state_deaths }
-				round_variable = lok_state_deaths_display
-				set_variable = { lok_state_combat_deaths_display = lok_state_combat_deaths }
-				round_variable = lok_state_combat_deaths_display
-				set_variable = { lok_state_radiation_deaths_display = lok_state_radiation_deaths }
-				round_variable = lok_state_radiation_deaths_display
-				set_variable = { lok_state_bombing_deaths_display = lok_state_bombing_deaths }
-				round_variable = lok_state_bombing_deaths_display
-				set_variable = { lok_state_starvation_deaths_display = lok_state_starvation_deaths }
-				round_variable = lok_state_starvation_deaths_display
-				set_variable = { lok_state_misc_deaths_display = lok_state_misc_deaths }
-				round_variable = lok_state_misc_deaths_display
+				if = { #Superweapon Defense shown in the salvo tooltip; only states at war can be targeted
+					limit = { controller = { has_war = yes } }
+					lok_calculate_superweapon_defense = yes
+				}
 
 				if = { #State got so depopulated that it just collapses
 					limit = {
-						controller = { is_non_playable_country = no }
 						check_variable = { state_population_k < lok_min_manpower_before_collapse }
+						controller = { is_non_playable_country = no }
 						NOT = { is_infrastructure_state = yes }
 					}
 					collapse_into_anarchy = yes
@@ -5119,19 +5141,8 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				}
 			}
 
-			# Global display variables must only be derived once per week.
-			set_variable = { global.lok_global_deaths_display = global.lok_global_deaths }
-			divide_variable = { global.lok_global_deaths_display = 1000 }
-			set_variable = { global.lok_global_radiation_deaths_display = global.lok_global_radiation_deaths }
-			divide_variable = { global.lok_global_radiation_deaths_display = 1000 }
-			set_variable = { global.lok_global_combat_deaths_display = global.lok_global_combat_deaths }
-			divide_variable = { global.lok_global_combat_deaths_display = 1000 }
-			set_variable = { global.lok_global_bombing_deaths_display = global.lok_global_bombing_deaths }
-			divide_variable = { global.lok_global_bombing_deaths_display = 1000 }
-			set_variable = { global.lok_global_starvation_deaths_display = global.lok_global_starvation_deaths }
-			divide_variable = { global.lok_global_starvation_deaths_display = 1000 }
-			set_variable = { global.lok_global_misc_deaths_display = global.lok_global_misc_deaths }
-			divide_variable = { global.lok_global_misc_deaths_display = 1000 }
+			# Global display variables (also refreshed by each casualty batch)
+			lok_refresh_global_death_display = yes
 
 			force_update_map_mode = { mapmode = LOK_radiation_map_mode }
 		}
@@ -5187,7 +5198,27 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				set_variable = { damaged_infra_level_yesterday = damaged_building_level@infrastructure }
 				set_variable = { damaged_infra_level_this_week = 0 }
 
+				if = { #Conventional strategic bombing deaths from newly damaged factories and infrastructure
+					limit = { ROOT = { has_war = yes } }
+					set_temp_variable = { lok_bombing_damage_now = damaged_building_level@infrastructure }
+					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@industrial_complex }
+					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@arms_factory }
+					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@dockyard }
+					set_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_now }
+					subtract_from_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_last_week }
+					set_variable = { lok_bombing_damage_last_week = lok_bombing_damage_now }
+					if = {
+						limit = { check_variable = { lok_bombing_new_damage > 0 } }
+						lok_apply_bombing_deaths = yes
+						set_temp_variable = { lok_bombing_deaths_this_week = 1 }
+					}
+				}
+
 				update_state_productivity_modifier = yes
+			}
+			if = {
+				limit = { check_variable = { lok_bombing_deaths_this_week = 1 } }
+				lok_refresh_global_death_display = yes
 			}
 			if = {
 				limit = { any_controlled_state = { check_variable = { wonder > 0 } } }
@@ -5429,16 +5460,21 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 					add_compliance = 40
 				}
 			}
-			FROM = {
-				apply_wonder_effects = yes
-				calculate_salvo_capacity = yes
-				calculate_strategic_resource_modifiers = yes
+			# Wonders are recalculated further below, only when the state has one.
+			if = { #Salvo capacity changes only with rocket sites or the Great Missile Array (wonder 23)
+				limit = {
+					FROM.FROM = {
+						OR = {
+							check_variable = { building_level@rocket_site > 0 }
+							check_variable = { wonder = 23 }
+						}
+					}
+				}
+				FROM = { calculate_salvo_capacity = yes }
+				ROOT = { calculate_salvo_capacity = yes }
 			}
-			ROOT = {
-				apply_wonder_effects = yes
-				calculate_salvo_capacity = yes
-				calculate_strategic_resource_modifiers = yes
-			}
+			FROM = { calculate_strategic_resource_modifiers = yes }
+			ROOT = { calculate_strategic_resource_modifiers = yes }
 			if = { #Mondkanone!
 				limit = {
 					FROM.FROM = { state = 708 }
@@ -6171,83 +6207,39 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 
 	on_nuke_drop = {
 		effect = {
-			# Restore vanilla-style city nuke news for every city with a fall event.
-			news_event = { id = nuke_dropped.2 days = 1 }
-			#Nukes take away 5% of a state's population. Calculate it and remove, then add to the total counters
-			# FROM = {
-			# 	set_variable = { lok_added_radiation_level = 1 }
-			# 	multiply_variable = { lok_added_radiation_level = ROOT.modifier@lok_nuke_radiation_factor } #take the modifier into account
-			# 	add_to_variable = { lok_radiation_level = lok_added_radiation_level } #Radiation level
-			# 	divide_variable = { lok_added_radiation_level = 4 }
-			# 	calculate_radiation_state_modifiers = yes
-			# 	every_neighbor_state = { #It spreads to neighboring states too, how fun!
-			# 		add_to_variable = { lok_radiation_level = PREV.lok_added_radiation_level }
-			# 		calculate_radiation_state_modifiers = yes
-			# 	}
-			# 	if = {
-			# 		limit = { state_population_k > 10 } #There'll always at least be like 10k bozos left
-			# 		set_temp_variSable = { lok_nuke_casualties = state_population_k }
-			# 		multiply_temp_variable = { lok_nuke_casualties = 0.005 } #We divide to avoid hitting the limit of the for_loop effect
-			# 		round_temp_variable = lok_nuke_casualties
-			# 		clamp_temp_variable = { var = lok_nuke_casualties min = 1 } #At least 10k people gotta die sowwy
-			# 		for_loop_effect = {
-			# 			end = lok_nuke_casualties
-			# 			add_manpower = -10000
-			# 		}
-			# 		multiply_temp_variable = { lok_nuke_casualties = 10 } #Turn to thousands (if that's even possible)
-			# 		set_variable = { lok_recent_nuke_casualties = lok_nuke_casualties }
-			# 		#Add to the state counters
-			# 		add_to_variable = { lok_state_bombing_deaths = lok_recent_nuke_casualties }
-			# 		add_to_variable = { lok_state_deaths = lok_recent_nuke_casualties }
-			# 		add_to_variable = { lok_state_deaths_display = lok_recent_nuke_casualties }
-			# 		#Add these deaths to the controller's total and the grand total
-			# 		CONTROLLER = {
-			# 			add_to_variable = { lok_country_bombing_deaths = PREV.lok_recent_nuke_casualties }
-			# 			add_to_variable = { lok_country_deaths = PREV.lok_recent_nuke_casualties }
-			# 			add_to_variable = { global.lok_global_bombing_deaths = PREV.lok_recent_nuke_casualties }
-			# 			add_to_variable = { global.lok_global_deaths = PREV.lok_recent_nuke_casualties }
-			# 		}
-			# 	}
-			# }
-			#Remember who nuked us!
+			# Reached only through launch_nuke in scripted salvos (vanilla nukes are disabled in this mod),
+			# once per warhead that hits. Casualties, radiation, soot and the radiation map refresh are
+			# applied once per salvo in fire_thermonuclear_salvo.
 			FROM = {
 				var:controller = {
 					if = { #So if SIL nuked SOB then SOB gets nuked_by_SIL and can rightfully retaliate against SIL.
 						limit = { NOT = { has_country_flag = nuked_by_@ROOT } }
 						set_country_flag = nuked_by_@ROOT
 					}
-					#Add to AI retaliation score based on nuke type
-					if = {
+					if = { #Add to AI retaliation score based on nuke type
 						limit = { is_ai = yes }
-						if = { #Fission = 1 point
+						set_temp_variable = { lok_nuke_retaliation_score_temp = 0 }
+						if = {
 							limit = { ROOT = { check_variable = { current_nuke_type = 1 } } }
-							set_temp_variable = { lok_nuke_retaliation_score_temp = 1 }
-							multiply_temp_variable = { lok_nuke_retaliation_score_temp = modifier@lok_nuclear_retaliation_factor }
-							add_to_variable = { lok_nuke_retaliation_score = lok_nuke_retaliation_score_temp }
+							set_temp_variable = { lok_nuke_retaliation_score_temp = constant:lok_wmd.retaliation_fission }
 						}
-						else_if = { #Fusion = 3 points
+						else_if = {
 							limit = { ROOT = { check_variable = { current_nuke_type = 2 } } }
-							set_temp_variable = { lok_nuke_retaliation_score_temp = 3 }
-							multiply_temp_variable = { lok_nuke_retaliation_score_temp = modifier@lok_nuclear_retaliation_factor }
-							add_to_variable = { lok_nuke_retaliation_score = lok_nuke_retaliation_score_temp }
+							set_temp_variable = { lok_nuke_retaliation_score_temp = constant:lok_wmd.retaliation_fusion }
 						}
-						else_if = { #Cobalt = 3 points
+						else_if = {
 							limit = { ROOT = { check_variable = { current_nuke_type = 3 } } }
-							set_temp_variable = { lok_nuke_retaliation_score_temp = 3 }
-							multiply_temp_variable = { lok_nuke_retaliation_score_temp = modifier@lok_nuclear_retaliation_factor }
-							add_to_variable = { lok_nuke_retaliation_score = lok_nuke_retaliation_score_temp }
+							set_temp_variable = { lok_nuke_retaliation_score_temp = constant:lok_wmd.retaliation_cobalt }
 						}
-						else_if = { #Mondkanone = 2 points
+						else_if = {
 							limit = { ROOT = { check_variable = { current_nuke_type = 4 } } }
-							set_temp_variable = { lok_nuke_retaliation_score_temp = 2 }
-							multiply_temp_variable = { lok_nuke_retaliation_score_temp = modifier@lok_nuclear_retaliation_factor }
-							add_to_variable = { lok_nuke_retaliation_score = lok_nuke_retaliation_score_temp }
+							set_temp_variable = { lok_nuke_retaliation_score_temp = constant:lok_wmd.retaliation_mondkanone }
 						}
+						multiply_temp_variable = { lok_nuke_retaliation_score_temp = modifier@lok_nuclear_retaliation_factor }
+						add_to_variable = { lok_nuke_retaliation_score = lok_nuke_retaliation_score_temp }
 					}
 				}
 			}
-			#Radiation mapmode
-			force_update_map_mode = { mapmode = LOK_radiation_map_mode }
 		}
 	}
 

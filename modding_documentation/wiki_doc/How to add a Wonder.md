@@ -1,70 +1,35 @@
 ## Description
 
-[](https://github.com/Weeny-Pouchkinn/Legacy-of-Kattail/wiki/Wonders#description)
-
-Wonders are state-bound "features" that provide a buff to the nation controlling them, alongside a little bit of lore. Their effects are doubled if the state is the owner's capital, and halved if it is not a core.
-
-![](https://camo.githubusercontent.com/de6ca8f1be1e408350269cb373451599d73518f7298fe0f87074f87cc03e4ed2/68747470733a2f2f676967617374727563747572616c2d656e67696e656572696e672d6c6f72652e776466696c65732e636f6d2f6c6f63616c2d2d66696c65732f73746172742f707972616d69642e706e67)
+Wonders are state-bound "features" that provide a buff to the nation controlling them, alongside a little bit of lore. Their effects are doubled if the state is the owner's capital, and halved if it is not a core of the controller.
 
 ## Adding your own Wonder
 
-[](https://github.com/Weeny-Pouchkinn/Legacy-of-Kattail/wiki/Wonders#adding-your-own-wonder)
+The current, maintained guide is `common/dynamic_modifiers/wonders_documentation.md`. It lists every wonder ID, every modifier index and the localisation format. This page only summarises it.
 
-They're a _tad_ tricky as they're coded to be dynamic. The way it works is that the actual _values_ of the wonder's modifiers are stored in the state itself! This means they can be easily altered by script. What wonder a state has is simply determined by the "wonder" variable, with 0 having no Wonder and each wonder having an unique ID. For example, the Katown Pyramid has the ID of 1.
+The older system described on the GitHub wiki (`wonder_[ID]_modifier_[N]` variables, `add_to_array` with one entry per modifier, and per-wonder `var_wonder_desc` variables) no longer exists. Following it produces a broken wonder.
 
-1/ **Define your wonder's modifiers** Head to `dynamic_modifiers/LOK_dynamic_modifiers` and find the `lok_wonder_modifier` entry. Add a block for the name of your wonder modifiers, formatted like so:
+How it works now:
 
-```
-[modifier 1] = wonder_[WONDER ID]_modifier_0
-[modifier 2] = wonder_[WONDER ID]_modifier_1
-etc...
-```
+- Each state with a wonder has a `wonder` variable (its ID) and an array `wonder_modifiers_values` with one slot per entry of `lok_wonder_modifier` in `common/dynamic_modifiers/LOK_dynamic_modifiers.txt` (47 slots, indices 0-46).
+- `apply_wonder_effects` (country scope, run on the controller) multiplies each non-zero slot by 2 for a capital, 0.5 for a non-core and by 1 + the country's `lok_wonder_output_mult` modifier. It then sums the results into the controller's own `wonder_modifiers_values`, which `lok_wonder_modifier` reads. The per-state results are kept in `wonder_modifiers_values_real` for the state tooltip.
 
-For the \[WONDER ID\], just see what the ID of the latest block is and add 1.
+Steps:
 
-Example: the Katown Pyramid as shown above:
-
-```
-max_planning = wonder_1_modifier_0
-army_org_regain = wonder_1_modifier_1
-army_org_factor = wonder_1_modifier_2
-compliance_growth = wonder_1_modifier_3
-```
-
-2/ **Define your wonder's values** Head to `on_actions/LOK_on_actions` and find Line 87. This is where we define the actual _values_ of those modifiers. Add a block of modifiers formatted like so:
-
-```
-[THE STATE ID OF THE WONDER] = {
-      set_variable = { wonder = [WONDER ID] }
-      add_to_array = { array = wonder_modifiers_values value = [VALUE OF MODIFIER 1] }
-      add_to_array = { array = wonder_modifiers_values value = [VALUE OF MODIFIER 2] }
-      etc...
-}
-```
-
-So you have _as many add\_to\_arrays_ as there are modifiers for your wonder
-
-Example: the Katown Pyramid, which is in state 509:
+1. **Pick the modifiers.** Find the index of each modifier you need in the "List of Modifiers" table of `wonders_documentation.md`. To use a modifier that is not listed yet, add a line `modifier_name = wonder_modifiers_values^N` to `lok_wonder_modifier`, raise `@wonder_modifier_count` in `common/scripted_effects/LOK_scripted_effects.txt`, and add a `wonder_modifiers_N` loc line.
+2. **Define the wonder at game start** in the wonder block of `on_startup` in `common/on_actions/LOK_on_actions.txt`:
 
 ```
 509 = {
-set_variable = { wonder = 1 }
-
-#We store the modifier values in an array
-add_to_array = { array = wonder_modifiers_values value = 0.15 }
-add_to_array = { array = wonder_modifiers_values value = 0.10 }
-add_to_array = { array = wonder_modifiers_values value = 0.10 }
-add_to_array = { array = wonder_modifiers_values value = 0.10 }
+	set_variable = { wonder = 1 }
+	setup_wonder_array = yes
+	set_variable = { wonder_modifiers_values^1 = 0.15 }
+	set_variable = { wonder_modifiers_values^2 = 0.10 }
+	controller = { apply_wonder_effects = yes }
 }
 ```
 
-3/ **Define loc and GFX** Then its just a matter of defining the picture. Go to `interface/wonder_icon.gfx` and add the proper entry with the icon for your wonder. For the loc, go to `localisation/english/wonders_l_english.yml` and add a line for `var_wonder.[WONDER ID]` and a line for `var_wonder_desc.[WONDER ID]` You need to manually specify the various variables you've used as modifiers, as shown in the example below:
+3. **Add the picture and the loc.** Register `GFX_wonder_[ID]` in `interface/wonder_icon.gfx` and add the name and description keys in `localisation/english/wonders_l_english.yml`, as described in `wonders_documentation.md`.
 
-```
-var_wonder.1: "Grand Katown Pyramid"
-var_wonder_desc.1:0 "Max Planning: [?THIS.wonder_1_modifier_0|%+1=]\nDivision Recovery Rate: [?THIS.wonder_1_modifier_1|%+1=]\nDivision Organization: [?THIS.wonder_1_modifier_2|%+1=]\nCompliance Growth: [?THIS.wonder_1_modifier_3|%+1=]\n§LThe heart of the former Katzenartig Imperium, the Katown Pyramid is a gargantuan mile-tall fortified complex housing countless administrative and military command centers, intended to centralize the governance of the Katzen state.§!"
-```
+To change, add or remove a wonder during the game, see the "Adding new/Updating Modifiers Midgame" and "Removing Wonders and Modifiers" sections of `wonders_documentation.md`. Always finish with `controller = { apply_wonder_effects = yes }` on the wonder state.
 
-And there you go! The modifiers will automatically be doubled or halved based on if the state is a capital or non-core.
-
-You can then check for the wonder variable in other scopes if you want the presence of a wonder to affect things. For example, the Katown Pyramid (ID = 1) makes its state immune to nukes, so the script that processes nuke devastation will do nothing if the affected state has the "wonder" variable set to 1.
+You can check the `wonder` variable elsewhere. For example, the Katown Pyramid (ID 1) makes its state immune to nuclear casualties and radiation.

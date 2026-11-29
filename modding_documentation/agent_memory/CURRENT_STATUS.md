@@ -1,5 +1,16 @@
 # Current status
 
+## Mechanics fixes and WMD defense: implemented, not run in game (2026-11-29)
+
+Implemented the audit plan (plans/mechanics-audit-radiation-wmd-casualties-food-wonders.md)
+with the user's decisions (DECISIONS.md 2026-11-29): Superweapon Attack/Defense salvo
+interception with attack/defense in the fire tooltip, strategic bombing deaths, casualty
+counter fixes, radiation/soot only on affected states, event-driven wonder and salvo
+recalculation, food pass merge, four new script_constants files. Static checks pass;
+startup validator stops only on pre-existing KRO 1044. Open: F-1 (run the
+lok_log_mechanics_diagnostics_debug decision), C-4 (needs a top-bar screenshot). Next
+action: in-game checks listed at the end of the plan. Uncommitted, alongside the OLC work.
+
 ## Mechanics audit: radiation, WMD, casualties, food, wonders (2026-11-29)
 
 Audit and plan only; no game files changed. Plan with file:line findings,
