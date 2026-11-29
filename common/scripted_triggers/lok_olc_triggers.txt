@@ -1,0 +1,89 @@
+# Orbital Logistics Capacity (OLC) triggers.
+# Country triggers expect the country in scope. State triggers that mention ROOT expect
+# ROOT to be the country acting (player in GUIs, ticking country in effects).
+
+# COUNTRY: the OLC programme is unlocked by Orbital Rocketry.
+lok_has_olc_program = {
+	is_special_project_completed = sp:sp_lok_orbital_rocketry
+}
+
+# COUNTRY: Offworld Settlement unlocks colonisation of Muno and Xenon.
+lok_has_offworld_settlement = {
+	is_special_project_completed = sp:sp_lok_sustained_offworld_habitation
+}
+
+# STATE: an unclaimed Muno/Xenon state that can be colonised.
+lok_is_free_space_state = {
+	is_space_state = yes
+	impassable = no
+	OR = {
+		is_owned_by = MUN
+		is_owned_by = XEN
+	}
+}
+
+# STATE: an established space colony.
+lok_is_space_colony = {
+	is_space_state = yes
+	check_variable = { space_colony_level > 0 }
+}
+
+# STATE: ROOT is colonising this state.
+lok_is_colonized_by_root = {
+	has_state_flag = lok_colonizing_@ROOT
+}
+
+# STATE: borders one of ROOT's colonies (colonisation discount).
+lok_is_next_to_root_colony = {
+	any_neighbor_state = {
+		is_owned_by = ROOT
+		lok_is_space_colony = yes
+	}
+}
+
+# STATE: ROOT may start colonising this state now.
+lok_can_root_start_colony = {
+	lok_is_free_space_state = yes
+	NOT = { lok_is_colonized_by_root = yes }
+	ROOT = {
+		lok_has_olc_program = yes
+		lok_has_offworld_settlement = yes
+		check_variable = { lok_colony_targets^num < lok_olc_max_parallel_colonies }
+	}
+}
+
+# STATE: ROOT may start upgrading this colony now.
+lok_can_root_upgrade_colony = {
+	is_owned_by = ROOT
+	is_controlled_by = ROOT
+	lok_is_space_colony = yes
+	NOT = { has_state_flag = lok_colony_upgrading }
+	check_variable = { space_colony_level < ROOT.lok_olc_colony_max_level }
+	ROOT = { lok_has_olc_program = yes }
+}
+
+# STATE: ROOT may continue upgrading this colony (paused, not lost, while occupied).
+lok_is_root_upgradable_colony = {
+	is_owned_by = ROOT
+	lok_is_space_colony = yes
+	check_variable = { space_colony_level < ROOT.lok_olc_colony_max_level }
+}
+
+# COUNTRY: satellite upgrades can be started.
+lok_can_start_spy_satellite = {
+	lok_has_olc_program = yes
+	NOT = { has_country_flag = lok_sat_active_spy }
+	check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level }
+}
+
+lok_can_start_gps_satellite = {
+	lok_has_olc_program = yes
+	NOT = { has_country_flag = lok_sat_active_gps }
+	check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level }
+}
+
+lok_can_start_relay_satellite = {
+	lok_has_olc_program = yes
+	NOT = { has_country_flag = lok_sat_active_relay }
+	check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
+}

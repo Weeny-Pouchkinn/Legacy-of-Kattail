@@ -1,0 +1,376 @@
+# Orbital Logistics Capacity (OLC) GUIs. Layout: interface/lok_olc.gui
+# Logic: common/scripted_effects/lok_olc_effects.txt. The AI never uses these GUIs; it plans in
+# lok_olc_ai during its weekly update.
+scripted_gui = {
+	# Bottom-right button that opens and closes the panel.
+	lok_olc_toggle = {
+		context_type = player_context
+		window_name = "lok_olc_toggle_window"
+		dirty = lok_olc_gui_dirty
+
+		visible = {
+			lok_has_olc_program = yes
+		}
+
+		ai_enabled = { always = no }
+
+		effects = {
+			lok_olc_toggle_button_click = {
+				if = {
+					limit = { has_country_flag = lok_olc_panel_open }
+					clr_country_flag = lok_olc_panel_open
+				}
+				else = {
+					set_country_flag = lok_olc_panel_open
+					lok_olc_tick = yes
+				}
+			}
+		}
+	}
+
+	lok_olc_panel = {
+		context_type = player_context
+		window_name = "lok_olc_panel_window"
+		dirty = lok_olc_gui_dirty
+
+		visible = {
+			has_country_flag = lok_olc_panel_open
+			has_country_flag = lok_olc_initialized
+			lok_has_olc_program = yes
+		}
+
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			lok_olc_colony_list = {
+				array = lok_colony_targets
+				change_scope = yes
+				entry_container = "lok_olc_colony_entry"
+			}
+			lok_olc_upgrade_list = {
+				array = lok_colony_upgrades
+				change_scope = yes
+				entry_container = "lok_olc_upgrade_entry"
+			}
+		}
+
+		properties = {
+			lok_olc_civ_bar = { frame = lok_olc_civ_frame }
+			lok_olc_mil_bar = { frame = lok_olc_mil_frame }
+			lok_olc_sat_spy_bar = { frame = lok_sat_frame_spy }
+			lok_olc_sat_gps_bar = { frame = lok_sat_frame_gps }
+			lok_olc_sat_relay_bar = { frame = lok_sat_frame_relay }
+			lok_olc_pie_spy = { frame = lok_olc_pie_frame_spy }
+			lok_olc_pie_gps = { frame = lok_olc_pie_frame_gps }
+			lok_olc_pie_relay = { frame = lok_olc_pie_frame_relay }
+			lok_olc_pie_colony = { frame = lok_olc_pie_frame_colony }
+			lok_olc_pie_upgrade = { frame = lok_olc_pie_frame_upgrade }
+			# Dynamic list entries: scope is the state, ROOT is the player.
+			lok_olc_colony_entry_bar = { frame = lok_colony_frame_@ROOT }
+			lok_olc_upgrade_entry_bar = { frame = lok_colony_upgrade_frame }
+		}
+
+		effects = {
+			lok_olc_close_button_click = {
+				clr_country_flag = lok_olc_panel_open
+			}
+			lok_olc_civ_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				set_temp_variable = { t_large = 0 }
+				lok_olc_gui_civ_share_change = yes
+			}
+			lok_olc_civ_minus_shift_click = {
+				set_temp_variable = { t_dir = -1 }
+				set_temp_variable = { t_large = 1 }
+				lok_olc_gui_civ_share_change = yes
+			}
+			lok_olc_civ_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				set_temp_variable = { t_large = 0 }
+				lok_olc_gui_civ_share_change = yes
+			}
+			lok_olc_civ_plus_shift_click = {
+				set_temp_variable = { t_dir = 1 }
+				set_temp_variable = { t_large = 1 }
+				lok_olc_gui_civ_share_change = yes
+			}
+			lok_olc_mil_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				set_temp_variable = { t_large = 0 }
+				lok_olc_gui_mil_share_change = yes
+			}
+			lok_olc_mil_minus_shift_click = {
+				set_temp_variable = { t_dir = -1 }
+				set_temp_variable = { t_large = 1 }
+				lok_olc_gui_mil_share_change = yes
+			}
+			lok_olc_mil_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				set_temp_variable = { t_large = 0 }
+				lok_olc_gui_mil_share_change = yes
+			}
+			lok_olc_mil_plus_shift_click = {
+				set_temp_variable = { t_dir = 1 }
+				set_temp_variable = { t_large = 1 }
+				lok_olc_gui_mil_share_change = yes
+			}
+			lok_olc_w_spy_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_spy = yes
+			}
+			lok_olc_w_spy_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_spy = yes
+			}
+			lok_olc_w_spy_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_spy = yes
+			}
+			lok_olc_w_spy_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_spy = yes
+			}
+			lok_olc_w_gps_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_gps = yes
+			}
+			lok_olc_w_gps_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_gps = yes
+			}
+			lok_olc_w_gps_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_gps = yes
+			}
+			lok_olc_w_gps_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_gps = yes
+			}
+			lok_olc_w_relay_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_relay = yes
+			}
+			lok_olc_w_relay_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_relay = yes
+			}
+			lok_olc_w_relay_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_relay = yes
+			}
+			lok_olc_w_relay_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_relay = yes
+			}
+			lok_olc_w_colony_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_colony = yes
+			}
+			lok_olc_w_colony_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_colony = yes
+			}
+			lok_olc_w_colony_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_colony = yes
+			}
+			lok_olc_w_colony_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_colony = yes
+			}
+			lok_olc_w_upgrade_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_upgrade = yes
+			}
+			lok_olc_w_upgrade_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_upgrade = yes
+			}
+			lok_olc_w_upgrade_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_upgrade = yes
+			}
+			lok_olc_w_upgrade_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_upgrade = yes
+			}
+			lok_olc_sat_spy_start_click = {
+				lok_olc_start_satellite_spy = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_spy_cancel_click = {
+				lok_olc_cancel_satellite_spy = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_gps_start_click = {
+				lok_olc_start_satellite_gps = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_gps_cancel_click = {
+				lok_olc_cancel_satellite_gps = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_relay_start_click = {
+				lok_olc_start_satellite_relay = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_relay_cancel_click = {
+				lok_olc_cancel_satellite_relay = yes
+				lok_olc_tick = yes
+			}
+			# Dynamic list entries: scope is the state, ROOT is the player.
+			lok_olc_colony_entry_abandon_click = {
+				lok_olc_abandon_colony = yes
+				ROOT = { lok_olc_tick = yes }
+			}
+			lok_olc_upgrade_entry_stop_click = {
+				if = {
+					limit = { has_state_flag = lok_colony_upgrading }
+					lok_olc_stop_upgrade = yes
+				}
+				ROOT = { lok_olc_tick = yes }
+			}
+		}
+
+		triggers = {
+			lok_olc_reason_full_visible = {
+				NOT = { has_country_flag = lok_olc_limited_projects }
+			}
+			lok_olc_reason_projects_visible = {
+				has_country_flag = lok_olc_limited_projects
+			}
+			lok_olc_colonizing_empty_visible = {
+				check_variable = { lok_colony_targets^num = 0 }
+			}
+			lok_olc_upgrading_empty_visible = {
+				check_variable = { lok_colony_upgrades^num = 0 }
+			}
+			lok_olc_sat_spy_start_visible = {
+				NOT = { has_country_flag = lok_sat_active_spy }
+			}
+			lok_olc_sat_spy_start_click_enabled = {
+				lok_can_start_spy_satellite = yes
+			}
+			lok_olc_sat_spy_cancel_visible = {
+				has_country_flag = lok_sat_active_spy
+			}
+			lok_olc_sat_spy_bar_visible = {
+				OR = {
+					has_country_flag = lok_sat_active_spy
+					check_variable = { lok_sat_progress_spy > 0 }
+				}
+			}
+			lok_olc_sat_spy_text_next_visible = {
+				NOT = { has_country_flag = lok_sat_active_spy }
+				check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_progress_spy > 0 } }
+			}
+			lok_olc_sat_spy_text_paused_visible = {
+				NOT = { has_country_flag = lok_sat_active_spy }
+				check_variable = { lok_sat_progress_spy > 0 }
+			}
+			lok_olc_sat_spy_text_max_visible = {
+				NOT = { has_country_flag = lok_sat_active_spy }
+				NOT = { check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level } }
+			}
+			lok_olc_sat_spy_text_active_visible = {
+				has_country_flag = lok_sat_active_spy
+				check_variable = { lok_sat_rate_spy > 0 }
+			}
+			lok_olc_sat_spy_text_waiting_visible = {
+				has_country_flag = lok_sat_active_spy
+				NOT = { check_variable = { lok_sat_rate_spy > 0 } }
+			}
+			lok_olc_sat_gps_start_visible = {
+				NOT = { has_country_flag = lok_sat_active_gps }
+			}
+			lok_olc_sat_gps_start_click_enabled = {
+				lok_can_start_gps_satellite = yes
+			}
+			lok_olc_sat_gps_cancel_visible = {
+				has_country_flag = lok_sat_active_gps
+			}
+			lok_olc_sat_gps_bar_visible = {
+				OR = {
+					has_country_flag = lok_sat_active_gps
+					check_variable = { lok_sat_progress_gps > 0 }
+				}
+			}
+			lok_olc_sat_gps_text_next_visible = {
+				NOT = { has_country_flag = lok_sat_active_gps }
+				check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_progress_gps > 0 } }
+			}
+			lok_olc_sat_gps_text_paused_visible = {
+				NOT = { has_country_flag = lok_sat_active_gps }
+				check_variable = { lok_sat_progress_gps > 0 }
+			}
+			lok_olc_sat_gps_text_max_visible = {
+				NOT = { has_country_flag = lok_sat_active_gps }
+				NOT = { check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level } }
+			}
+			lok_olc_sat_gps_text_active_visible = {
+				has_country_flag = lok_sat_active_gps
+				check_variable = { lok_sat_rate_gps > 0 }
+			}
+			lok_olc_sat_gps_text_waiting_visible = {
+				has_country_flag = lok_sat_active_gps
+				NOT = { check_variable = { lok_sat_rate_gps > 0 } }
+			}
+			lok_olc_sat_relay_start_visible = {
+				NOT = { has_country_flag = lok_sat_active_relay }
+			}
+			lok_olc_sat_relay_start_click_enabled = {
+				lok_can_start_relay_satellite = yes
+			}
+			lok_olc_sat_relay_cancel_visible = {
+				has_country_flag = lok_sat_active_relay
+			}
+			lok_olc_sat_relay_bar_visible = {
+				OR = {
+					has_country_flag = lok_sat_active_relay
+					check_variable = { lok_sat_progress_relay > 0 }
+				}
+			}
+			lok_olc_sat_relay_text_next_visible = {
+				NOT = { has_country_flag = lok_sat_active_relay }
+				check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_progress_relay > 0 } }
+			}
+			lok_olc_sat_relay_text_paused_visible = {
+				NOT = { has_country_flag = lok_sat_active_relay }
+				check_variable = { lok_sat_progress_relay > 0 }
+			}
+			lok_olc_sat_relay_text_max_visible = {
+				NOT = { has_country_flag = lok_sat_active_relay }
+				NOT = { check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level } }
+			}
+			lok_olc_sat_relay_text_active_visible = {
+				has_country_flag = lok_sat_active_relay
+				check_variable = { lok_sat_rate_relay > 0 }
+			}
+			lok_olc_sat_relay_text_waiting_visible = {
+				has_country_flag = lok_sat_active_relay
+				NOT = { check_variable = { lok_sat_rate_relay > 0 } }
+			}
+			# Dynamic list entries: scope is the state, ROOT is the player.
+			lok_olc_colony_entry_text_active_visible = {
+				check_variable = { lok_colony_rate_@ROOT > 0 }
+			}
+			lok_olc_colony_entry_text_waiting_visible = {
+				NOT = { check_variable = { lok_colony_rate_@ROOT > 0 } }
+			}
+			lok_olc_upgrade_entry_text_active_visible = {
+				check_variable = { lok_colony_upgrade_rate > 0 }
+			}
+			lok_olc_upgrade_entry_text_waiting_visible = {
+				NOT = { check_variable = { lok_colony_upgrade_rate > 0 } }
+			}
+		}
+	}
+}

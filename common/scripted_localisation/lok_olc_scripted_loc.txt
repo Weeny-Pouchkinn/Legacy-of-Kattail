@@ -1,0 +1,32 @@
+# Orbital Logistics Capacity (OLC): status lines for the colony state actions.
+# Scope: the selected state. ROOT: the player.
+
+defined_text = {
+	name = GetOlcColonizeStatus
+	text = {
+		trigger = {
+			check_variable = { lok_colony_status_@ROOT = 2 }
+			check_variable = { lok_colony_rate_@ROOT > 0 }
+		}
+		localization_key = lok_state_actions_colonize_status_active
+	}
+	text = {
+		trigger = { check_variable = { lok_colony_status_@ROOT = 2 } }
+		localization_key = lok_state_actions_colonize_status_waiting
+	}
+}
+
+defined_text = {
+	name = GetOlcUpgradeColonyStatus
+	text = {
+		trigger = {
+			has_state_flag = lok_colony_upgrading
+			check_variable = { lok_colony_upgrade_rate > 0 }
+		}
+		localization_key = lok_state_actions_upgrade_colony_status_active
+	}
+	text = {
+		trigger = { has_state_flag = lok_colony_upgrading }
+		localization_key = lok_state_actions_upgrade_colony_status_waiting
+	}
+}

@@ -1,0 +1,1145 @@
+guiTypes = {
+	# Orbital Logistics Capacity (OLC). Scripted GUIs: common/scripted_guis/lok_olc_guis.txt
+	# Every logical row is a containerWindowType group: move the group to move the whole row.
+
+	# Space program toggle: right edge of the screen, just above the vanilla map-mode panel
+	# (MapmodesInterface_Ingame, anchored lower_right at y -244; its top element sits 30 px higher).
+	containerWindowType = {
+		name = "lok_olc_toggle_window"
+		position = { x = -52 y = -326 }
+		size = { width = 50 height = 50 }
+		orientation = lower_right
+
+		buttonType = {
+			name = "lok_olc_toggle_button"
+			position = { x = 2 y = 2 }
+			quadTextureSprite = "GFX_lok_olc_btn_toggle"
+			clicksound = click_default
+			pdx_tooltip = "lok_olc_toggle_button_tt"
+		}
+	}
+
+	# Main panel.
+	containerWindowType = {
+		name = "lok_olc_panel_window"
+		position = { x = -450 y = -315 }
+		size = { width = 900 height = 630 }
+		orientation = center
+		moveable = yes
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_2b_border"
+		}
+
+		instantTextBoxType = {
+			name = "lok_olc_title"
+			position = { x = 240 y = 12 }
+			font = "hoi_36header"
+			text = "lok_olc_title"
+			maxWidth = 600
+			maxHeight = 40
+		}
+
+		buttonType = {
+			name = "lok_olc_close_button"
+			position = { x = -44 y = 10 }
+			quadTextureSprite = "GFX_lok_olc_btn_cancel"
+			Orientation = "UPPER_RIGHT"
+			shortcut = "ESCAPE"
+			clicksound = click_close
+		}
+
+		# Summary: theoretical / used OLC, why usage is limited, factories drawn
+
+		# Factory shares: one row per factory type (label, -, bar, +, value)
+		containerWindowType = {
+			name = "lok_olc_factories_group"
+			position = { x = 17 y = 80 }
+			size = { width = 690 height = 90 }
+			clipping = no
+
+			instantTextBoxType = {
+				name = "lok_olc_header_factories"
+				position = { x = 0 y = 0 }
+				font = "hoi_24header"
+				text = "lok_olc_header_factories"
+				maxWidth = 660
+				maxHeight = 28
+			}
+
+			containerWindowType = {
+				name = "lok_olc_civ_group"
+				position = { x = 3 y = 32 }
+				size = { width = 680 height = 26 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_civ_label"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_civ_label"
+					maxWidth = 150
+					maxHeight = 20
+				}
+
+				buttonType = {
+					name = "lok_olc_civ_minus"
+					position = { x = 158 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_minus"
+					scale = 0.6
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_share_minus_tt"
+				}
+
+				iconType = {
+					name = "lok_olc_civ_bar"
+					position = { x = 186 y = -2 }
+					spriteType = "GFX_lok_olc_share_bar"
+					alwaystransparent = yes
+				}
+
+				buttonType = {
+					name = "lok_olc_civ_plus"
+					position = { x = 352 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_plus"
+					scale = 0.6
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_share_plus_tt"
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_civ_text"
+					position = { x = 186 y = 8 }
+					font = "hoi_16mbs"
+					text = "lok_olc_civ_text"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+			}
+
+			containerWindowType = {
+				name = "lok_olc_mil_group"
+				position = { x = 3 y = 60 }
+				size = { width = 680 height = 26 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_mil_label"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_mil_label"
+					maxWidth = 150
+					maxHeight = 20
+				}
+
+				buttonType = {
+					name = "lok_olc_mil_minus"
+					position = { x = 158 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_minus"
+					scale = 0.6
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_share_minus_tt"
+				}
+
+				iconType = {
+					name = "lok_olc_mil_bar"
+					position = { x = 186 y = -2 }
+					spriteType = "GFX_lok_olc_share_bar"
+					alwaystransparent = yes
+				}
+
+				buttonType = {
+					name = "lok_olc_mil_plus"
+					position = { x = 352 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_plus"
+					scale = 0.6
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_share_plus_tt"
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_mil_text"
+					position = { x = 186 y = 8 }
+					font = "hoi_16mbs"
+					text = "lok_olc_mil_text"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+			}
+			
+			containerWindowType = {
+				name = "lok_olc_summary_group"
+				position = { x = 3 y = 90 }
+				size = { width = 660 height = 90 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_summary_theoretical"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_summary_theoretical"
+					maxWidth = 660
+					maxHeight = 20
+					format = left
+					pdx_tooltip = "lok_olc_summary_theoretical_tt"
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_summary_used"
+					position = { x = 0 y = 23 }
+					font = "hoi_16mbs"
+					text = "lok_olc_summary_used"
+					maxWidth = 660
+					maxHeight = 20
+					format = left
+				}
+
+				# instantTextBoxType = {
+				# 	name = "lok_olc_reason_full"
+				# 	position = { x = 20 y = 44 }
+				# 	font = "hoi_16mbs"
+				# 	text = "lok_olc_reason_full"
+				# 	maxWidth = 640
+				# 	maxHeight = 20
+				# 	format = center
+				# }
+
+				# instantTextBoxType = {
+					# name = "lok_olc_reason_projects"
+					# position = { x = 20 y = 44 }
+					# font = "hoi_16mbs"
+					# text = "lok_olc_reason_projects"
+					# maxWidth = 640
+					# maxHeight = 20
+					# format = center
+				# }
+
+				# instantTextBoxType = {
+				# 	name = "lok_olc_summary_factories"
+				# 	position = { x = 0 y = 66 }
+				# 	font = "hoi_16mbs"
+				# 	text = "lok_olc_summary_factories"
+				# 	maxWidth = 660
+				# 	maxHeight = 20
+				# 	format = center
+				# }
+			}
+
+		}
+
+		# Satellites: one row per type (label, launch/cancel, progress, priority)
+		containerWindowType = {
+			name = "lok_olc_satellites_group"
+			position = { x = 17 y = 240 }
+			size = { width = 690 height = 140 }
+			clipping = no
+
+			instantTextBoxType = {
+				name = "lok_olc_header_satellites"
+				position = { x = 0 y = 0 }
+				font = "hoi_24header"
+				text = "lok_olc_header_satellites"
+				maxWidth = 560
+				maxHeight = 28
+			}
+
+			instantTextBoxType = {
+				name = "lok_olc_header_priority"
+				position = { x = 345 y = 8 }
+				font = "hoi_16mbs"
+				text = "lok_olc_header_priority"
+				maxWidth = 70
+				maxHeight = 20
+				format = center
+				pdx_tooltip = "lok_olc_header_priority_tt"
+			}
+
+			containerWindowType = {
+				name = "lok_olc_sat_spy_group"
+				position = { x = 3 y = 34 }
+				size = { width = 680 height = 30 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_label"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_label"
+					maxWidth = 150
+					maxHeight = 32
+					format = left
+					pdx_tooltip = "lok_olc_sat_spy_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_spy_start"
+					position = { x = 152 y = 0 }
+					spriteType = "GFX_lok_olc_btn_launch"
+					scale = 0.9
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_sat_spy_start_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_spy_cancel"
+					position = { x = 152 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_cancel"
+					scale = 0.9
+					clicksound = click_close
+					pdx_tooltip = "lok_olc_sat_cancel_tt"
+				}
+
+				iconType = {
+					name = "lok_olc_sat_spy_bar"
+					position = { x = 188 y = 2 }
+					spriteType = "GFX_lok_olc_progress_bar"
+					alwaystransparent = yes
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_text_next"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_text_next"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_text_active"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_text_active"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_text_waiting"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_text_waiting"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_text_paused"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_text_paused"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_spy_text_max"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_spy_text_max"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				containerWindowType = {
+					name = "lok_olc_w_spy_group"
+					position = { x = 350 y = 2 }
+					size = { width = 60 height = 26 }
+					clipping = no
+
+					buttonType = {
+						name = "lok_olc_w_spy_minus"
+						position = { x = 0 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_minus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_minus_tt"
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_w_spy_value"
+						position = { x = 10 y = 3 }
+						font = "hoi_16mbs"
+						text = "lok_olc_w_spy_value"
+						maxWidth = 36
+						maxHeight = 20
+						format = center
+						pdx_tooltip = "lok_olc_w_spy_tt"
+					}
+
+					buttonType = {
+						name = "lok_olc_w_spy_plus"
+						position = { x = 35 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_plus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_plus_tt"
+					}
+				}
+			}
+
+			containerWindowType = {
+				name = "lok_olc_sat_gps_group"
+				position = { x = 3 y = 68 }
+				size = { width = 680 height = 30 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_label"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_label"
+					maxWidth = 150
+					maxHeight = 32
+					format = left
+					pdx_tooltip = "lok_olc_sat_gps_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_gps_start"
+					position = { x = 152 y = 0 }
+					spriteType = "GFX_lok_olc_btn_launch"
+					scale = 0.9
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_sat_gps_start_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_gps_cancel"
+					position = { x = 152 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_cancel"
+					scale = 0.9
+					clicksound = click_close
+					pdx_tooltip = "lok_olc_sat_cancel_tt"
+				}
+
+				iconType = {
+					name = "lok_olc_sat_gps_bar"
+					position = { x = 188 y = 2 }
+					spriteType = "GFX_lok_olc_progress_bar"
+					alwaystransparent = yes
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_text_next"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_text_next"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_text_active"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_text_active"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_text_waiting"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_text_waiting"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_text_paused"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_text_paused"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_gps_text_max"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_gps_text_max"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				containerWindowType = {
+					name = "lok_olc_w_gps_group"
+					position = { x = 350 y = 2 }
+					size = { width = 60 height = 26 }
+					clipping = no
+
+					buttonType = {
+						name = "lok_olc_w_gps_minus"
+						position = { x = 0 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_minus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_minus_tt"
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_w_gps_value"
+						position = { x = 10 y = 3 }
+						font = "hoi_16mbs"
+						text = "lok_olc_w_gps_value"
+						maxWidth = 36
+						maxHeight = 20
+						format = center
+						pdx_tooltip = "lok_olc_w_gps_tt"
+					}
+
+					buttonType = {
+						name = "lok_olc_w_gps_plus"
+						position = { x = 35 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_plus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_plus_tt"
+					}
+				}
+			}
+
+			containerWindowType = {
+				name = "lok_olc_sat_relay_group"
+				position = { x = 3 y = 102 }
+				size = { width = 680 height = 30 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_label"
+					position = { x = 0 y = 0 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_label"
+					maxWidth = 150
+					maxHeight = 32
+					format = left
+					pdx_tooltip = "lok_olc_sat_relay_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_relay_start"
+					position = { x = 152 y = 0 }
+					spriteType = "GFX_lok_olc_btn_launch"
+					scale = 0.9
+					clicksound = click_default
+					pdx_tooltip = "lok_olc_sat_relay_start_tt"
+				}
+
+				buttonType = {
+					name = "lok_olc_sat_relay_cancel"
+					position = { x = 152 y = 0 }
+					quadTextureSprite = "GFX_lok_olc_btn_cancel"
+					scale = 0.9
+					clicksound = click_close
+					pdx_tooltip = "lok_olc_sat_cancel_tt"
+				}
+
+				iconType = {
+					name = "lok_olc_sat_relay_bar"
+					position = { x = 188 y = 2 }
+					spriteType = "GFX_lok_olc_progress_bar"
+					alwaystransparent = yes
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_text_next"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_text_next"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_text_active"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_text_active"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_text_waiting"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_text_waiting"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_text_paused"
+					position = { x = 188 y = 11 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_text_paused"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_sat_relay_text_max"
+					position = { x = 188 y = 6 }
+					font = "hoi_16mbs"
+					text = "lok_olc_sat_relay_text_max"
+					maxWidth = 160
+					maxHeight = 20
+					format = center
+				}
+
+				containerWindowType = {
+					name = "lok_olc_w_relay_group"
+					position = { x = 350 y = 2 }
+					size = { width = 60 height = 26 }
+					clipping = no
+
+					buttonType = {
+						name = "lok_olc_w_relay_minus"
+						position = { x = 0 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_minus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_minus_tt"
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_w_relay_value"
+						position = { x = 10 y = 3 }
+						font = "hoi_16mbs"
+						text = "lok_olc_w_relay_value"
+						maxWidth = 36
+						maxHeight = 20
+						format = center
+						pdx_tooltip = "lok_olc_w_relay_tt"
+					}
+
+					buttonType = {
+						name = "lok_olc_w_relay_plus"
+						position = { x = 35 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_plus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_plus_tt"
+					}
+				}
+			}
+		}
+
+		# Colonies: establishment (left) and upgrades (right), each with its priority
+		containerWindowType = {
+			name = "lok_olc_colonies_group"
+			position = { x = 17 y = 400 }
+			size = { width = 690 height = 200 }
+			clipping = no
+
+			containerWindowType = {
+				name = "lok_olc_colonizing_group"
+				position = { x = 0 y = 0 }
+				size = { width = 340 height = 200 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_header_colonizing"
+					position = { x = 0 y = 0 }
+					font = "hoi_24header"
+					text = "lok_olc_header_colonizing"
+					maxWidth = 230
+					maxHeight = 28
+					format = left
+				}
+
+				containerWindowType = {
+					name = "lok_olc_w_colony_group"
+					position = { x = 240 y = 4 }
+					size = { width = 60 height = 26 }
+					clipping = no
+
+					buttonType = {
+						name = "lok_olc_w_colony_minus"
+						position = { x = 0 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_minus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_minus_tt"
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_w_colony_value"
+						position = { x = 10 y = 3 }
+						font = "hoi_16mbs"
+						text = "lok_olc_w_colony_value"
+						maxWidth = 36
+						maxHeight = 20
+						format = center
+						pdx_tooltip = "lok_olc_w_colony_tt"
+					}
+
+					buttonType = {
+						name = "lok_olc_w_colony_plus"
+						position = { x = 35 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_plus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_plus_tt"
+					}
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_colonizing_empty"
+					position = { x = 2 y = 25 }
+					font = "hoi_16mbs"
+					text = "lok_olc_colonizing_empty"
+					maxWidth = 330
+					maxHeight = 40
+				}
+
+				gridBoxType = {
+					name = "lok_olc_colony_list"
+					position = { x = 3 y = 32 }
+					size = { width = 330 height = 150 }
+					slotsize = { width = 330 height = 35 }
+					format = "UPPER_LEFT"
+					max_slots_horizontal = 1
+					max_slots_vertical = 5
+				}
+			}
+
+			containerWindowType = {
+				name = "lok_olc_upgrading_group"
+				position = { x = 345 y = 0 }
+				size = { width = 340 height = 200 }
+				clipping = no
+
+				instantTextBoxType = {
+					name = "lok_olc_header_upgrading"
+					position = { x = 0 y = 0 }
+					font = "hoi_24header"
+					text = "lok_olc_header_upgrading"
+					maxWidth = 230
+					maxHeight = 28
+				}
+
+				containerWindowType = {
+					name = "lok_olc_w_upgrade_group"
+					position = { x = 240 y = 4 }
+					size = { width = 60 height = 26 }
+					clipping = no
+
+					buttonType = {
+						name = "lok_olc_w_upgrade_minus"
+						position = { x = 0 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_minus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_minus_tt"
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_w_upgrade_value"
+						position = { x = 10 y = 3 }
+						font = "hoi_16mbs"
+						text = "lok_olc_w_upgrade_value"
+						maxWidth = 36
+						maxHeight = 20
+						format = center
+						pdx_tooltip = "lok_olc_w_upgrade_tt"
+					}
+
+					buttonType = {
+						name = "lok_olc_w_upgrade_plus"
+						position = { x = 35 y = 0 }
+						quadTextureSprite = "GFX_lok_olc_btn_plus"
+						scale = 0.7
+						clicksound = click_default
+						pdx_tooltip = "lok_olc_weight_plus_tt"
+					}
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_upgrading_empty"
+					position = { x = 1 y = 25 }
+					font = "hoi_16mbs"
+					text = "lok_olc_upgrading_empty"
+					maxWidth = 330
+					maxHeight = 40
+				}
+
+				gridBoxType = {
+					name = "lok_olc_upgrade_list"
+					position = { x = 3 y = 32 }
+					size = { width = 330 height = 150 }
+					slotsize = { width = 330 height = 35 }
+					format = "UPPER_LEFT"
+					max_slots_horizontal = 1
+					max_slots_vertical = 5
+				}
+			}
+		}
+
+		# Allocation chart and legend
+		containerWindowType = {
+			name = "lok_olc_allocation_group"
+			position = { x = 680 y = 56 }
+			size = { width = 176 height = 394 }
+			clipping = no
+
+			instantTextBoxType = {
+				name = "lok_olc_header_allocation"
+				position = { x = 0 y = 0 }
+				font = "hoi_24header"
+				text = "lok_olc_header_allocation"
+				maxWidth = 176
+				maxHeight = 22
+				format = center
+			}
+
+			# Donut chart: grey base, cumulative wedges (upgrade..spy), rim
+			containerWindowType = {
+				name = "lok_olc_pie_group"
+				position = { x = 24 y = 28 }
+				size = { width = 128 height = 128 }
+				clipping = no
+
+				iconType = {
+					name = "lok_olc_pie_base"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_base"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_upgrade"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_upgrade"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_colony"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_colony"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_relay"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_relay"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_gps"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_gps"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_spy"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_spy"
+					alwaystransparent = yes
+				}
+
+				iconType = {
+					name = "lok_olc_pie_rim"
+					position = { x = 0 y = 0 }
+					spriteType = "GFX_lok_olc_pie_rim"
+					alwaystransparent = yes
+				}
+
+				instantTextBoxType = {
+					name = "lok_olc_pie_center"
+					position = { x = 24 y = 46 }
+					font = "hoi_18mbs"
+					text = "lok_olc_pie_center"
+					maxWidth = 80
+					maxHeight = 40
+					format = center
+					pdx_tooltip = "lok_olc_pie_center_tt"
+				}
+			}
+
+			containerWindowType = {
+				name = "lok_olc_legend_group"
+				position = { x = 12 y = 168 }
+				size = { width = 160 height = 216 }
+				clipping = no
+
+				containerWindowType = {
+					name = "lok_olc_legend_spy_group"
+					position = { x = 0 y = 0 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_spy_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 1
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_spy"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_spy"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+
+				containerWindowType = {
+					name = "lok_olc_legend_gps_group"
+					position = { x = 0 y = 36 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_gps_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 2
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_gps"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_gps"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+
+				containerWindowType = {
+					name = "lok_olc_legend_relay_group"
+					position = { x = 0 y = 72 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_relay_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 3
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_relay"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_relay"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+
+				containerWindowType = {
+					name = "lok_olc_legend_colony_group"
+					position = { x = 0 y = 108 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_colony_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 4
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_colony"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_colony"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+
+				containerWindowType = {
+					name = "lok_olc_legend_upgrade_group"
+					position = { x = 0 y = 144 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_upgrade_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 5
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_upgrade"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_upgrade"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+
+				containerWindowType = {
+					name = "lok_olc_legend_unused_group"
+					position = { x = 0 y = 180 }
+					size = { width = 160 height = 34 }
+					clipping = no
+
+					iconType = {
+						name = "lok_olc_legend_unused_swatch"
+						position = { x = 0 y = 8 }
+						spriteType = "GFX_lok_olc_pie_swatches"
+						frame = 6
+						alwaystransparent = yes
+					}
+
+					instantTextBoxType = {
+						name = "lok_olc_legend_unused"
+						position = { x = 22 y = 0 }
+						font = "hoi_16mbs"
+						text = "lok_olc_legend_unused"
+						maxWidth = 138
+						maxHeight = 34
+						format = center
+					}
+				}
+			}
+		}
+	}
+
+	# Entry: a state being colonised (scope: that state; ROOT: player).
+	containerWindowType = {
+		name = "lok_olc_colony_entry"
+		size = { width = 330 height = 30 }
+
+		instantTextBoxType = {
+			name = "lok_olc_colony_entry_name"
+			position = { x = 0 y = 0 }
+			font = "hoi_16mbs"
+			text = "lok_olc_colony_entry_name"
+			maxWidth = 120
+			maxHeight = 20
+		}
+
+		iconType = {
+			name = "lok_olc_colony_entry_bar"
+			position = { x = 124 y = 2 }
+			spriteType = "GFX_lok_olc_progress_bar"
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "lok_olc_colony_entry_text_active"
+			position = { x = 124 y = 13 }
+			font = "hoi_16mbs"
+			text = "lok_olc_colony_entry_text_active"
+			maxWidth = 160
+			maxHeight = 16
+			format = center
+		}
+
+		instantTextBoxType = {
+			name = "lok_olc_colony_entry_text_waiting"
+			position = { x = 124 y = 13 }
+			font = "hoi_16mbs"
+			text = "lok_olc_colony_entry_text_waiting"
+			maxWidth = 160
+			maxHeight = 16
+			format = center
+		}
+
+		buttonType = {
+			name = "lok_olc_colony_entry_abandon"
+			position = { x = 298 y = 2 }
+			quadTextureSprite = "GFX_lok_olc_btn_cancel"
+			scale = 0.8
+			clicksound = click_close
+			pdx_tooltip = "lok_olc_abandon_tt"
+		}
+	}
+
+	# Entry: a colony being upgraded (scope: that state; ROOT: player).
+	containerWindowType = {
+		name = "lok_olc_upgrade_entry"
+		size = { width = 330 height = 30 }
+
+		instantTextBoxType = {
+			name = "lok_olc_upgrade_entry_name"
+			position = { x = 0 y = 0 }
+			font = "hoi_16mbs"
+			text = "lok_olc_upgrade_entry_name"
+			maxWidth = 120
+			maxHeight = 20
+		}
+
+		iconType = {
+			name = "lok_olc_upgrade_entry_bar"
+			position = { x = 124 y = 2 }
+			spriteType = "GFX_lok_olc_progress_bar"
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "lok_olc_upgrade_entry_text_active"
+			position = { x = 124 y = 13 }
+			font = "hoi_16mbs"
+			text = "lok_olc_upgrade_entry_text_active"
+			maxWidth = 160
+			maxHeight = 16
+			format = center
+		}
+
+		instantTextBoxType = {
+			name = "lok_olc_upgrade_entry_text_waiting"
+			position = { x = 124 y = 13 }
+			font = "hoi_16mbs"
+			text = "lok_olc_upgrade_entry_text_waiting"
+			maxWidth = 160
+			maxHeight = 16
+			format = center
+		}
+
+		buttonType = {
+			name = "lok_olc_upgrade_entry_stop"
+			position = { x = 298 y = 2 }
+			quadTextureSprite = "GFX_lok_olc_btn_cancel"
+			scale = 0.8
+			clicksound = click_close
+			pdx_tooltip = "lok_olc_stop_upgrade_tt"
+		}
+	}
+
+}

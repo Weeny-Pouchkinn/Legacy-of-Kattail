@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-11-29: Reproject old moon names while preserving existing colonies
+
+Use true Van der Grinten I to equirectangular resampling of the frozen original
+moon masks before location matching. Move uncolonized proper names one-to-one;
+retain nation-owned names (owner other than MUN/XEN) at their current states.
+The user explicitly selected relocation rather than duplicate historical names,
+then exempted nation-owned states. Cardinal names use immediate straight-ray
+neighbours, with historical/protected names taking priority; competing cardinal
+claims use closest anchor and stable state-ID tie breaking. Reuse old name keys
+and add only requested directional derivatives; do not author geographic lore.
+
+Use Muno Color Sharp.png as the exact contrast source for Muno alone in all four
+DDS colour maps; retain alpha and every external pixel. Set MUN map grey to
+80/80/80 while leaving its UI swatch at 128/128/128. Reloaded-game visual result
+is unverified. Details: plans/moon-state-names/README.md.
+
 ## 2026-11-28: Native metal frame models and strict map bounds
 
 The texture-only dividers did not render as metal in the user's successful
@@ -980,3 +996,25 @@ land/-1 was not engine verified. Hide only the parked graphic patch, not all
 straits. Static validation is not engine proof: after one user-reported crash,
 the repaired build still requires a fresh launch and movement/rendering checks.
 Do not claim the exact crash cause was isolated from several corrected errors.
+
+## 2026-11-28: Orbital Logistics Capacity replaces the rocket space system
+
+**Decision:** space operations run on OLC produced by slider shares of available civilian
+factories (1 OLC each) and all military factories (0.5 each), drawn through a dynamic modifier
+(`civilian_factory_use`, negative `military_factory_donations`). OLC no project can use is not
+produced. Five priority weights split it; Space Centers (+15 throughput each) cap it. Surveys,
+upkeep, colony decay, rockets and the whole space tech folder are gone; a lost colony race
+loses all progress; colonising next to an own colony costs 33% less.
+**Rationale:** user design (plans/olc-space-logistics.md, "User decisions").
+**Consequence:** per-country colonisation data lives on states as `_@TAG` targeted variables.
+Every effect expects ROOT to be the acting country. Tuning is in
+common/script_constants/lok_olc_constants.txt. Countries with start-date colonies get the
+programme and a Space Center at startup. `rocket_site` is no longer gated by any tech.
+
+## 2026-11-28: OLC per week; no throughput cap for now
+
+**Decision:** all OLC rates are per week (constants `days_per_week`, `min_weeks_*`). The
+throughput cap and the Space Center building are removed for now.
+**Rationale:** user request.
+**Consequence:** OLC on offer equals the theoretical OLC; the only limit is project demand.
+Costs were not rescaled, so projects complete about 4.3x faster than under monthly rates.

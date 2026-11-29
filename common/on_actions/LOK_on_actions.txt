@@ -4395,40 +4395,32 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 
 			# TKW = { set_country_flag = herzlands_warlord_uniter }
 
-			# Setup space colonies
+			# Setup space colonies (Orbital Logistics Capacity, common/scripted_effects/lok_olc_effects.txt)
 			every_state = {
 				limit = {
 					is_space_state = yes
 					owner = { is_non_playable_country = no }
 				}
-				set_state_flag = lok_space_state_surveyed_by_@var:owner
-				set_variable = { space_colony_level = 3 }
+				set_variable = { space_colony_level = constant:lok_olc.start_colony_level }
 				add_extra_state_shared_building_slots = 3
 				add_building_construction = { type = infrastructure level = 1 }
 				add_building_construction = { type = industrial_complex level = 1 }
 				add_building_construction = { type = arms_factory level = 1 }
 				add_manpower = 7500
 				var:owner = {
+					# Owners of starting colonies begin with the OLC programme.
 					if = {
-						limit = { NOT = { has_country_flag = space_tech_set } }
-						set_country_flag = space_tech_set
-						set_country_flag = lok_muno_landing_done
-						add_to_variable = { space_exp = 200 }
-						add_to_variable = { muno_exp = 200 }
-						set_technology = {
-							experimental_rockets = 1
-							rocket_engines = 1
-							light_chemical_rocket = 1
-							heavy_chemical_rocket = 1
-							improved_rocket_engines = 1
-							reusable_light_chemical_rocket = 1
-							reusable_heavy_chemical_rocket = 1
-							popup = no
+						limit = { NOT = { has_country_flag = lok_olc_start_program_set } }
+						set_country_flag = lok_olc_start_program_set
+						if = {
+							limit = { NOT = { is_special_project_completed = sp:sp_lok_orbital_rocketry } }
+							complete_special_project = { project = sp:sp_lok_orbital_rocketry }
 						}
-					}
-					add_equipment_to_stockpile = {
-						type = lok_reusable_heavy_chemical_rocket_0
-						amount = 300
+						if = {
+							limit = { NOT = { is_special_project_completed = sp:sp_lok_sustained_offworld_habitation } }
+							complete_special_project = { project = sp:sp_lok_sustained_offworld_habitation }
+						}
+						lok_olc_init_country = yes
 					}
 				}
 			}
@@ -4436,8 +4428,6 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			every_possible_country = {
 				count_nukes_in_stockpile = yes
 				calculate_salvo_capacity = yes
-				calculate_all_space_colonies_stats = yes
-				calculate_orbital_logistics_capacity = yes
 			}
 
 			set_variable = { lok_current_salvo_capacity = 0 }
@@ -5234,18 +5224,10 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				calculate_combat_casualties = yes #Casualties in states
 				calculate_stab_ws_hit_from_noncore = yes #Effect of noncore states
 				#apply_wonder_effects = yes #Wonders! # No longer done weekly!
-				#Space Stuff
-				attrition_space_rockets = yes
-				calculate_all_space_colonies_stats = yes
-				calculate_orbital_logistics_capacity = yes
-
+				# Orbital Logistics Capacity (common/scripted_effects/lok_olc_effects.txt)
 				if = {
-					limit = {
-						check_variable = { orbital_logistics_damage_odds > 0 }
-						NOT = { tag = MON }
-					}
-					damage_muno_colonies = yes
-					damage_xenon_colonies = yes
+					limit = { lok_has_olc_program = yes }
+					lok_olc_tick = yes
 				}
 
 				#Checking if cores are met

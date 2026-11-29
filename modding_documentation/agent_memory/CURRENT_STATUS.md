@@ -1,11 +1,51 @@
 # Current status
 
-## OLC space logistics: plan proposed, not implemented (2026-11-28)
+## Mechanics audit: radiation, WMD, casualties, food, wonders (2026-11-29)
 
-Replacement for the rocket-based orbital logistics system: factory-funded OLC,
-priority allocation, five-level satellites, colony races and upgrades. Plan,
-values and eight open decisions (D1-D8): plans/olc-space-logistics.md. No script
-changed. Next action: user reviews D1-D8, then M0 engine spikes on a new branch.
+Audit and plan only; no game files changed. Plan with file:line findings,
+severity, fixes, perf estimates and 7 milestones:
+plans/mechanics-audit-radiation-wmd-casualties-food-wonders.md.
+Top items: anti-WMD interception never fires (temp vars read through an event
+target); every state flip recomputes wonders and salvo capacity for both
+countries (largest perf cost in war); casualty counters lose country/global
+deaths (temp manpower_change, uppercase var:CONTROLLER) and combat deaths are
+spread by max_manpower_k; LOK_nuke.1/LOK_food.1 have two immediate blocks.
+Several items need Milestone 0 in-game checks (marked [verify]); the latest
+error.log has no entries from these systems (short peaceful run). Next action:
+run Milestone 0 diagnostics, then get user decisions on the balance-changing
+fixes (plan section "Decisions needed").
+
+## Moon geographic names and Muno contrast texture (2026-11-29)
+
+Applied 31 uncolonized historical names after Van der Grinten I -> equirectangular
+reprojection of the frozen pre-migration chart; all 13 nation-owned lunar names
+and histories preserved. All 44 old proper names occur once. Added 101 immediate
+cardinal names with original-name priority. Only name scalars in 140 states
+changed; all other state content and other state files verified unchanged.
+
+Applied supplied Muno Color Sharp.png to four native DDS maps, retaining all
+non-Muno pixels and all alpha/format metadata. MUN map RGB 128 -> 80 (neutral grey),
+UI swatch unchanged. Exact paths/hashes/backups, projection limitations and 44-row
+mapping table: plans/moon-state-names/README.md, manifest.json,
+texture_manifest.json. Source image hash: 00f42e655b4f39c878ec2d42d2d3b7c712298a9f3d9a7dfb058a6e9d34591d91.
+
+Map validator, dedicated name/texture verifiers, five new tests and Python
+compilation pass; diffs/encoding checked. Existing OLC work retained. No new game
+launch. Next: reload mod and inspect geographic names, grey tint and contrast
+texture. Do not rerun the one-use name migration; use --verify. Older migration
+hash manifests remain historical, not current validation of unrelated edits.
+
+## OLC space logistics: implemented, not yet run in game (2026-11-28)
+
+Replaced the rocket-based orbital logistics with factory-funded OLC: sliders,
+priority weights, five-level spy/GPS/relay satellites, colony races (-33% next to
+own colonies) and 24 upgrades, AI. All rates are per week. The throughput cap and
+Space Center building were added and then removed at the user's request. Removed the
+space tech folder and its 9 techs, rockets, old decisions/events/surveys.
+Uncommitted on new-muno-xenon. Static validator, map validator pass; startup and
+moon validators fail only on pre-existing issues (see plan). Next action: launch,
+open the bottom-right panel, confirm factory draw and pool add-back constants,
+check GUI positions and a colony race. Details: plans/olc-space-logistics.md.
 
 ## Muno / Xenon applied; frame correction awaiting visual check (2026-11-28)
 
