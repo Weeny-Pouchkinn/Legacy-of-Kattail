@@ -2,8 +2,19 @@
 
 Audit of the current `new-muno-xenon` working tree. This is a static audit, not an
 engine playthrough. The coup/peace changes are implemented separately; the
-findings below remain open. Existing uncommitted character/history changes were
+original findings below describe the pre-repair snapshot. Existing uncommitted character/history changes were
 preserved. No new narrative or alternative political outcomes were invented.
+
+## Status update — 2026-11-30
+
+The user approved eight repairs, now implemented with static regression checks:
+F-1, F-3, K-1, K-2, K-3, F-4, F-5 and F-6. F-2 is explicitly deferred;
+P-1/P-2/L-1 and the runtime-sensitive questions remain open. No engine test yet.
+Current implementation, exact files/IDs and actual validation:
+[approved repair record](kusnurk-audit-fixes.md).
+
+The findings and source-line references below are the original 2026-11-29 audit
+snapshot, not a claim that all twelve findings remain unresolved today.
 
 ## Highest-priority findings
 
@@ -71,4 +82,4 @@ Technology-sharing semantics: [local reference, lines 447-457](../../../modding_
 3. Decide the unitary/election design questions, fill the missing description,
    then play through federal, confederal and both Katzenursk civil-war choices.
 
-No findings in this report were silently repaired as part of the coup request.
+The original coup request did not repair these findings. The subsequent user-approved repairs and their remaining engine checks are tracked above.

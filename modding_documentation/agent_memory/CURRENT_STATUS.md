@@ -1,5 +1,42 @@
 # Current status
 
+## Kusnurk technocrats moved to neutrality (2026-11-30)
+
+User supersedes the earlier authdem classification. All 28 technocrat focus
+gates, coup/popularity/drift, Roko and provisional/restored leaders now use
+neutrality / technoautocracy. Neutrality carries the Estalai Technocratic State
+name and UDR-Technocrats party. Coup clears prior cosmetics before Roko takes
+over. Authdem retains the nationalist/unitary path, using its existing name/ERL
+party labels and exact pre-overwrite authdem flags restored from 3fcb9da6e^.
+Neutrality flags, nationalist events, later Basilisk events and all eight
+approved audit fixes are preserved. F-2 remains explicitly deferred.
+Exact files/IDs/provenance/validation: plans/kusnurk-neutrality.md.
+Dedicated regressions, Python compile, localisation encoding/duplicates, source
+byte comparisons and whitespace checks pass. Loc totals unchanged 2275/8050.
+No game/CWTools run. Earlier KRO capital-1044 startup limitation is unrelated.
+Next: fresh coup (also after federal cosmetics), Roko restoration, and nationalist
+name/flag/leader checks. Earlier authdem/technocracy coup notes are historical.
+
+## Kusnurk approved audit repairs: implemented; engine checks pending (2026-11-30)
+
+Applied F-1/F-3/K-1/K-2/K-3/F-4/F-5/F-6. The three final focuses accept either
+True Union or National Defence Protocols. Joint Technology Board enrolls current
+members; existing sync and native join hooks enroll future members, with one
+informational event per enrollment. Four NEK rewards require full annexation and
+all cores owned by ROOT; nuclear flags accept original KUS. Six civil-war state
+transfers check ownership and three capital selectors use owned 225/231/716.
+Factory requirements enforce at least 1.5x; pressure acceptance leaves its old
+faction; integration refusers become independent and leave before the war notice.
+F-2 explicitly deferred, its event blocks byte-identical. P-1/P-2/L-1 and original
+runtime-sensitive concerns remain. No new recurring world scan.
+Exact files/IDs/validation/next engine cases: plans/kusnurk-audit-fixes.md.
+Dedicated regressions, Python compilation, map validator, reference/key checks,
+BOM/line-ending comparisons and whole-tree whitespace checks pass. Loc analyser:
+current global snapshot 2275 missing / 8050 potentially unused; no new key issue.
+Startup still stops at pre-existing KRO foreign capital 1044. No game/CWTools run.
+Next: fresh campaigns, current/future sharing bonuses and notification count,
+conquest/ownership gates, dynamic KUS strikes, civil-war splits and refusal wars.
+
 ## Original space-state names restored (2026-11-29)
 
 User replaced geographic naming with original per-ID names for all space states.
@@ -14,6 +51,9 @@ launch. Exact paths/hashes/backup: plans/original-space-state-names/manifest.jso
 summary and tool: its README.md. No implementation blocker remains.
 
 ## Kusnurk coup and North Akiba settlement: implemented; audit open (2026-11-29)
+
+Historical status: eight audit findings were repaired on 2026-11-30; see
+`plans/kusnurk-audit-fixes.md` and the current entry above.
 
 Converted all 28 technocrat focus gates and the coup/propaganda/provisional/Roko
 chain to authdem/technocracy; copied neutrality flags exactly at three sizes.

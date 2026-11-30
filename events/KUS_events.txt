@@ -139,7 +139,7 @@ country_event = {
 			days = 120
 		}
 		add_popularity = {
-			ideology = authoritarian_democratic
+			ideology = neutrality
 			popularity = 0.10
 		}
 		hidden_effect = {
@@ -178,13 +178,14 @@ country_event = {
 
 	option = {
 		name = KUS_event.24.a
+		hidden_effect = { drop_cosmetic_tag = yes }
 		set_politics = {
-			ruling_party = authoritarian_democratic
+			ruling_party = neutrality
 			elections_allowed = no
 		}
 		promote_character = KUS_Konstantin_Roko
 		add_popularity = {
-			ideology = authoritarian_democratic
+			ideology = neutrality
 			popularity = 0.30
 		}
 		if = {
@@ -383,7 +384,7 @@ country_event = {
 			name = "Konstantin Roko"
 			picture = "GFX_portrait_KUS_Konstantin_Roko"
 			expire = "1965.1.1"
-			ideology = technocracy
+			ideology = technoautocracy
 			traits = { KUS_mad_scientist }
 		}
 	}
@@ -748,6 +749,18 @@ country_event = {
 	option = {
 		name = KUS_event.70.b
 		KUS = {
+			set_autonomy = {
+				target = ROOT
+				autonomy_state = autonomy_free
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		if = {
+			limit = { is_in_faction_with = KUS }
+			leave_faction = yes
+		}
+		KUS = {
 			country_event = { id = KUS_event.72 days = 3 }
 		}
 		ai_chance = {
@@ -820,6 +833,13 @@ country_event = {
 	# Accept - join the faction
 	option = {
 		name = KUS_event.80.a
+		if = {
+			limit = {
+				is_in_faction = yes
+				NOT = { is_in_faction_with = KUS }
+			}
+			leave_faction = yes
+		}
 		KUS = {
 			add_to_faction = ROOT
 			KUS_sync_flusiobalkan_integration = yes
@@ -1317,5 +1337,23 @@ country_event = {
 
 	option = {
 		name = KUS_event.110.a
+	}
+}
+
+# Inform a member after joining the Union's research group.
+country_event = {
+	id = KUS_event.111
+	title = KUS_event.111.t
+	desc = KUS_event.111.desc
+	picture = GFX_report_event_generic_diplomacy
+	is_triggered_only = yes
+
+	trigger = {
+		is_in_faction_with = KUS
+		is_in_tech_sharing_group = flusiobalkan_research
+	}
+
+	option = {
+		name = KUS_event.111.a
 	}
 }

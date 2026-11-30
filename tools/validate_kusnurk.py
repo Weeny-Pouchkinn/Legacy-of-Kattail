@@ -41,6 +41,122 @@ def values(source, nodes, key):
             for _, n in walk(nodes) if n.key == key and n.children is None]
 
 
+def check_audit_fixes() -> None:
+    source, roots = load("common/national_focus/KUS.txt")
+    for identifier in ("KUS_flusiobalkan_associates", "KUS_wrestle_the_solakean_strait",
+                       "KUS_safeguard_solakea_from_tyranny"):
+        focus = identified(source, roots, identifier)
+        prerequisites = [n for n in focus.children if n.key == "prerequisite"]
+        assert len(prerequisites) == 1
+        assert set(values(source, prerequisites, "focus")) == {
+            "KUS_true_union", "KUS_national_defence_protocols"}
+    for identifier in ("KUS_we_can_learn_from_them", "KUS_unification_of_solakean_felines",
+                       "KUS_dig_into_their_stockpiles", "KUS_their_arrays_will_serve_us"):
+        focus = identified(source, roots, identifier)
+        available = child(child(focus.children, "available").children, "custom_trigger_tooltip")
+        assert scalar(source, available.children, "tooltip") == "KUS_nekaston_fully_annexed_tt"
+        assert scalar(source, child(available.children, "NOT").children, "country_exists") == "NEK"
+        ownership = child(child(available.children, "NEK").children, "all_core_state")
+        assert scalar(source, ownership.children, "is_owned_by") == "ROOT"
+        assert scalar(source, focus.children, "cancel_if_invalid") == "yes"
+    board = identified(source, roots, "KUS_joint_technology_board")
+    grant = next(n for _, n in walk([board]) if n.key == "every_country")
+    assert scalar(source, grant.children, "KUS_join_flusiobalkan_research") == "yes"
+
+    source, roots = load("common/scripted_effects/KUS_flusiobalkan_scripted_effects.txt")
+    helper = child(roots, "KUS_join_flusiobalkan_research")
+    branch = child(helper.children, "if")
+    eligible = child(branch.children, "limit")
+    assert scalar(source, child(eligible.children, "NOT").children,
+                  "is_in_tech_sharing_group") == "flusiobalkan_research"
+    assert set(values(source, [child(eligible.children, "OR")], "tag")) == {"KUS"}
+    assert values(source, [eligible], "is_in_faction_with") == ["KUS"]
+    assert scalar(source, branch.children, "add_to_tech_sharing_group") == "flusiobalkan_research"
+    notice = child(child(branch.children, "if").children, "country_event")
+    assert scalar(source, notice.children, "id") == "KUS_event.111"
+    assert source.index("add_to_tech_sharing_group", helper.start) < notice.start
+    sync = child(roots, "KUS_sync_flusiobalkan_integration")
+    assert values(source, [sync], "KUS_join_flusiobalkan_research") == ["yes"]
+    assert "KUS_joint_technology_board" in source[sync.start:sync.end]
+
+    source, roots = load("common/on_actions/00_on_actions.txt")
+    actions = child(roots, "on_actions")
+    for hook, recipient in (("on_offer_join_faction", "FROM"), ("on_join_faction", "ROOT")):
+        action = child(actions.children, hook)
+        assert values(source, [action], "KUS_join_flusiobalkan_research") == ["yes"]
+        assert any(n.key == recipient and n.children
+                   and scalar(source, n.children, "KUS_join_flusiobalkan_research") == "yes"
+                   for _, n in walk([action]))
+
+    source, roots = load("events/KUS_events.txt")
+    for identifier in ("KUS_event.50", "KUS_event.80"):
+        acceptance = child(identified(source, roots, identifier).children, "option")
+        host = child(acceptance.children, "KUS")
+        assert scalar(source, host.children, "add_to_faction") == "ROOT"
+        assert scalar(source, host.children, "KUS_sync_flusiobalkan_integration") == "yes"
+    pressure = child(identified(source, roots, "KUS_event.80").children, "option")
+    leaving = child(pressure.children, "if")
+    assert scalar(source, leaving.children, "leave_faction") == "yes"
+    assert leaving.start < child(pressure.children, "KUS").start
+    refusal = next(n for n in identified(source, roots, "KUS_event.70").children
+                   if n.key == "option" and scalar(source, n.children, "name") == "KUS_event.70.b")
+    release = child(child(refusal.children, "KUS").children, "set_autonomy")
+    assert scalar(source, release.children, "target") == "ROOT"
+    assert scalar(source, release.children, "autonomy_state") == "autonomy_free"
+    leaving = child(refusal.children, "if")
+    assert scalar(source, leaving.children, "leave_faction") == "yes"
+    notification = next(n for _, n in walk([refusal]) if n.key == "country_event")
+    assert release.start < leaving.start < notification.start
+    assert scalar(source, notification.children, "id") == "KUS_event.72"
+    assert identified(source, roots, "KUS_event.111")
+
+    source, roots = load("common/decisions/KUS_decisions.txt")
+    ratio = float(scalar(source, roots, "@kus_integration_factory_ratio"))
+    assert ratio == 1.5
+    decision = next(n for _, n in walk(roots) if n.key == "KUS_propose_full_integration")
+    for tooltip, variable, industry in (
+            ("KUS_1_5x_civs_tt", "KUS_integration_required_civs", "civilian"),
+            ("KUS_1_5x_mils_tt", "KUS_integration_required_mils", "military")):
+        block = next(n for _, n in walk([decision]) if n.key == "custom_trigger_tooltip"
+                     and scalar(source, n.children, "tooltip") == tooltip)
+        hidden = child(block.children, "hidden_trigger")
+        assert scalar(source, child(hidden.children, "set_temp_variable").children,
+                      variable) == f"FROM.num_of_{industry}_factories"
+        assert scalar(source, child(hidden.children, "multiply_temp_variable").children,
+                      variable) == "@kus_integration_factory_ratio"
+        comparison = child(hidden.children, "check_variable")
+        assert scalar(source, comparison.children, "var") == f"num_of_{industry}_factories"
+        assert scalar(source, comparison.children, "value") == variable
+        assert scalar(source, comparison.children, "compare") == "greater_than_or_equals"
+        # Check integer-factory boundary cases, including exact equality and odd totals.
+        for own, target, expected in ((14, 10, False), (15, 10, True), (16, 10, True),
+                                      (4, 3, False), (5, 3, True), (0, 0, True)):
+            assert (own >= target * ratio) is expected
+
+    source, roots = load("events/KUS_katzenursk_events.txt")
+    guards = []
+    capitals = []
+    for _, n in walk(roots):
+        if n.key == "if" and n.children and values(source, [n], "transfer_state_to"):
+            if scalar(source, child(n.children, "limit").children, "is_owned_by") == "KUS":
+                guards.append(n)
+        if n.key in ("if", "else_if") and n.children and child(n.children, "set_capital"):
+            capital = scalar(source, child(n.children, "set_capital").children, "state")
+            assert scalar(source, child(n.children, "limit").children, "owns_state") == capital
+            capitals.append(capital)
+    assert len(guards) == 6
+    assert Counter(capitals) == {"225": 3, "231": 3, "716": 3}
+
+    source, roots = load("common/scripted_effects/LOK_scripted_effects.txt")
+    marker = source.index("set_state_flag = KUS_nuked_state")
+    assert "original_tag = KUS" in source[marker - 180:marker]
+    assert any(n.key == "ROOT" and n.children
+               and scalar(source, n.children, "original_tag") == "KUS"
+               and scalar(source, n.children, "has_completed_focus") == "KUS_mandate_bilingualism"
+               for _, n in walk(roots))
+    print("Audit fix checks passed: F-1/F-3, K-1/K-2/K-3, F-4 boundaries, F-5/F-6.")
+
+
 def main() -> None:
     focus_source, focus_roots = load("common/national_focus/KUS.txt")
     tree = child(focus_roots, "focus_tree")
@@ -51,8 +167,8 @@ def main() -> None:
     end = ids.index("KUS_mandate_bilingualism")
     for focus in focuses[start:end]:
         assert values(focus_source, [child(focus.children, "available")],
-                      "has_government") == ["authoritarian_democratic"]
-    assert "technoautocracy" not in focus_source
+                      "has_government") == ["neutrality"]
+    assert "ideology = technocracy" not in focus_source
 
     for identifier in ("KUS_second_leap", "KUS_construct_computronium_factories"):
         focus = identified(focus_source, focuses, identifier)
@@ -69,18 +185,19 @@ def main() -> None:
 
     event_source, event_roots = load("events/KUS_events.txt")
     coup = identified(event_source, event_roots, "KUS_event.24")
-    assert values(event_source, [coup], "ruling_party") == ["authoritarian_democratic"]
-    assert values(event_source, [coup], "ideology") == ["authoritarian_democratic"]
+    assert values(event_source, [coup], "ruling_party") == ["neutrality"]
+    assert values(event_source, [coup], "ideology") == ["neutrality"]
     assert values(event_source, [coup], "promote_character") == ["KUS_Konstantin_Roko"]
     propaganda = identified(event_source, event_roots, "KUS_event.22")
-    assert values(event_source, [propaganda], "ideology") == ["authoritarian_democratic"]
-    assert "technoautocracy" not in event_source
+    assert values(event_source, [propaganda], "ideology") == ["neutrality"]
+    assert "ideology = technocracy" not in event_source
     assert "ruling_party = gestalt" in event_source
     idea_source, idea_roots = load("common/ideas/lok_KUS_ideas.txt")
     idea = next(n for _, n in walk(idea_roots) if n.key == "KUS_technocrat_propaganda")
     modifier = child(idea.children, "modifier")
-    assert scalar(idea_source, modifier.children, "authoritarian_democratic_drift") == "0.10"
+    assert scalar(idea_source, modifier.children, "neutrality_drift") == "0.10"
     assert child(modifier.children, "fascism_drift") is None
+    assert not values(idea_source, [modifier], "authoritarian_democratic_drift")
 
     war_source, war_roots = load("common/decisions/KUS_NEK_war_decisions.txt")
     decision = next(n for _, n in walk(war_roots) if n.key == "NEK_kusnurk_peace")
@@ -128,19 +245,62 @@ def main() -> None:
         directory = ROOT / "gfx/flags" / size
         source = directory / "KUS_neutrality.tga"
         target = directory / "KUS_authoritarian_democratic.tga"
-        assert source.read_bytes() == target.read_bytes()
+        assert source.read_bytes() != target.read_bytes()
         with Image.open(source) as original, Image.open(target) as copied:
             assert (original.size, original.mode) == (copied.size, copied.mode)
 
+    # KUS-specific leader types move; the global authdem technocracy type does not.
+    character_source, character_roots = load("common/characters/KUS - Kusnurk.txt")
+    characters = child(character_roots, "characters")
+    roko = child(characters.children, "KUS_Konstantin_Roko")
+    assert scalar(character_source, child(roko.children, "country_leader").children,
+                  "ideology") == "technoautocracy"
+    ideology_source, ideology_roots = load("common/ideologies/00_ideologies.txt")
+    ideologies = child(ideology_roots, "ideologies")
+    neutrality = child(ideologies.children, "neutrality")
+    assert child(child(neutrality.children, "types").children, "technoautocracy")
+    authdem = child(ideologies.children, "authoritarian_democratic")
+    assert child(child(authdem.children, "types").children, "technocracy")
+    provisional = identified(focus_source, focus_roots, "KUS_the_final_touches")
+    assert values(focus_source, [provisional], "ideology") == ["technoautocracy"]
+    restored = identified(event_source, event_roots, "KUS_event.42")
+    assert values(event_source, [restored], "ideology") == ["technoautocracy"]
+    assert values(event_source, [coup], "drop_cosmetic_tag") == ["yes"]
+    nationalist_source, nationalist_roots = load("events/KUS_katzenursk_events.txt")
+    nationalists = identified(nationalist_source, nationalist_roots, "KUS_katzenursk.3")
+    assert values(nationalist_source, [nationalists], "ruling_party") == [
+        "authoritarian_democratic", "authoritarian_democratic"]
+
+    def localisation(relative):
+        data = (ROOT / "localisation/english" / relative).read_bytes()
+        assert data.startswith(b"\xef\xbb\xbfl_english:\r\n")
+        return dict(re.findall(r'^\s*([^\s:#]+):\d*\s*"(.*)"',
+                               data.decode("utf-8-sig"), re.M))
+
+    countries = localisation("countries_l_english.yml")
+    parties = localisation("parties_l_english.yml")
+    kus = localisation("KUS_l_english.yml")
+    assert countries["KUS_neutrality"] == "Estalai Technocratic State"
+    assert countries["KUS_neutrality_DEF"] == "the Estalai Technocratic State"
+    for suffix in ("", "_DEF"):
+        assert countries["KUS_authoritarian_democratic" + suffix] == countries[
+            "KUS_UNITARY_STATE_authoritarian_democratic" + suffix]
+    for suffix, key in (("_party", "KUS_unitary_nationalists"),
+                        ("_party_long", "KUS_unitary_nationalists_long")):
+        assert parties["KUS_authoritarian_democratic" + suffix] == kus[key]
+    assert parties["KUS_neutrality_party"] == "UDR - Technocrats"
+    assert parties["KUS_neutrality_party_long"] == "Union for Democratic Renewal - Technocrats"
+
     for relative in ("KUS_l_english.yml", "LOK_journal_entries_l_english.yml",
-                     "LOK_news_l_english.yml"):
+                     "LOK_news_l_english.yml", "countries_l_english.yml", "parties_l_english.yml"):
         data = (ROOT / "localisation/english" / relative).read_bytes()
         assert data.startswith(b"\xef\xbb\xbfl_english:\r\n")
         keys = re.findall(r'^\s*([^\s:#]+):\d*\s*"', data.decode("utf-8-sig"), re.M)
         assert not [k for k, count in Counter(keys).items() if count > 1]
-    print(f"Kusnurk checks passed: {end - start} authdem focuses, coup/propaganda, "
+    print(f"Kusnurk checks passed: {end - start} neutrality focuses, coup/propaganda, "
           "peace requirements/preview/effects, 7 mining and 2 state decisions, "
-          "3 exact flag copies, localisation BOM/headers/unique keys, script braces.")
+          "distinct ideology flags, localisation BOM/headers/unique keys, script braces.")
+    check_audit_fixes()
 
 
 if __name__ == "__main__":

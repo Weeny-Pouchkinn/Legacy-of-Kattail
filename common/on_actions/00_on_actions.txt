@@ -203,12 +203,20 @@ on_actions = {
     #FROM is country getting invited.
     on_offer_join_faction = {
         effect = {
+			if = {
+				limit = { KUS = { has_completed_focus = KUS_joint_technology_board } }
+				FROM = { KUS_join_flusiobalkan_research = yes }
+			}
         }
     }
 
     #FROM is faction leader on join faction requests. THIS DOES NOT FIRE ON ADD_TO_FACTION EFFECT! USE ON_OFFER_JOIN_FACTION!
     on_join_faction = {
         effect = {
+			if = {
+				limit = { KUS = { has_completed_focus = KUS_joint_technology_board } }
+				ROOT = { KUS_join_flusiobalkan_research = yes }
+			}
             if = {
                 limit = {
                     KUS = {

@@ -1,5 +1,10 @@
 # Kusnurk coup, North Akiba settlement and non-technocrat audit
 
+**Superseded ideology classification (2026-11-30):** technocrats now use
+neutrality/technoautocracy, with authdem reserved for nationalists. See
+[kusnurk-neutrality.md](kusnurk-neutrality.md). The earlier authdem implementation
+below is historical; its settlement/ownership fixes are retained.
+
 Requested 2026-11-29. Working branch is `new-muno-xenon`; preserve it and all
 existing uncommitted work (including Roko's already changed character ideology).
 
@@ -127,6 +132,11 @@ NEK compliance bookkeeping uses existing `compliance_60_@NEK` and
   text files against original BOM/line-ending baselines.
 
 ## Audit outcome and remaining work
+
+**Subsequent status (2026-11-30):** eight approved audit findings are now repaired
+with static checks; F-2 remains deferred. See
+[repair record](kusnurk-audit-fixes.md). The remainder of this section records the
+original 2026-11-29 completion state.
 
 See [non-technocrat audit](kusnurk-nontechnocrat-audit.md): six priority findings,
 six additional gaps/mismatches, four runtime-sensitive checks. These are

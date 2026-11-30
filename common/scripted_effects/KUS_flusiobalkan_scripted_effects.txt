@@ -153,6 +153,10 @@ KUS_sync_flusiobalkan_integration = {
 						is_in_faction_with = KUS
 					}
 				}
+				if = {
+					limit = { KUS = { has_completed_focus = KUS_joint_technology_board } }
+					KUS_join_flusiobalkan_research = yes
+				}
 				set_variable = {
 					KUS_flusiobalkan_factory_output = KUS.KUS_flusiobalkan_factory_output
 				}
@@ -627,4 +631,20 @@ KUS_release_reformed_neighbors = {
 		add_to_faction = event_target:KUS_solakatzen_maritime_country
 	}
 	KUS_sync_flusiobalkan_integration = yes
+}
+
+# Recipient country scope; callers gate on the completed technology-board focus.
+KUS_join_flusiobalkan_research = {
+	if = {
+		limit = {
+			has_dlc = "Together for Victory"
+			OR = { tag = KUS is_in_faction_with = KUS }
+			NOT = { is_in_tech_sharing_group = flusiobalkan_research }
+		}
+		add_to_tech_sharing_group = flusiobalkan_research
+		if = {
+			limit = { NOT = { tag = KUS } }
+			country_event = { id = KUS_event.111 hours = 1 }
+		}
+	}
 }

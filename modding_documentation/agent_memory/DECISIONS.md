@@ -1,5 +1,38 @@
 # Decisions
 
+## 2026-11-30: Neutrality for Kusnurk technocrats; authdem for nationalists
+
+User explicitly supersedes the 2026-11-29 authdem choice. Move all coup government,
+support, drift and focus gates to neutrality, with KUS Roko/provisional roles
+using its existing technoautocracy subtype. Do not move the global technocracy
+subtype from authdem or change other countries. Keep the later gestalt Basilisk
+transition. Clear prior cosmetics at the coup so its name/flag can take effect.
+Move the existing Technocratic State and UDR-Technocrats name/party text to
+neutrality; reuse authored Unitary State / ERL text for authdem. Retain all
+neutrality flag bytes and restore authdem's pre-overwrite assets at all sizes
+from 3fcb9da6e^. No invented nationalist names, new public IDs or mechanical
+changes to the unitary events/approved audit repairs. F-2 stays deferred.
+Exact files, source asset hashes and engine-check limits: plans/kusnurk-neutrality.md.
+
+## 2026-11-30: Approved Kusnurk audit fixes and research enrollment
+
+User chooses OR prerequisites (True Union / National Defence Protocols) for all
+three final focuses, full NEK annexation and all cores owned for post-conquest
+rewards, original_tag for the KUS nuclear flag, ownership-checked civil-war
+transfers, actual 1.5x factory tests, faction exit before pressure acceptance,
+and independence before the integration-refusal war. F-2 is explicitly deferred.
+Use ROOT for ownership so dynamic original-KUS Katzenursk also qualifies. Prefer
+an owned Krrama, then Kikol or Tarva for the affected capitals; do not take foreign
+territory to supply them. Factory thresholds use native temporary-variable
+triggers, with exact equality allowed and no persistent cached totals.
+Research enrollment is a country-scoped idempotent effect, called by the initial
+focus, existing faction sync and native offer/join hooks (FROM/ROOT respectively).
+Existing membership prevents duplicate informational events. No new recurring
+pulse/world pass; the existing sync also covers script invitations, reformed
+neighbors and federal occupation puppets. Refusers leave KUS's faction as well as
+becoming independent; unrelated wars remain. Exact behavior and engine-check
+limits: plans/kusnurk-audit-fixes.md; helper contract beside its script file.
+
 ## 2026-11-29: Restore all original space names by state ID
 
 The user's new instruction replaces geographic reassignment and cardinal names.
@@ -24,6 +57,9 @@ or manual scroll-range changes. Latest engine scrolling/cross test remains pendi
 
 
 ## 2026-11-29: Kusnurk technocracy and the revised Nekastonian settlement
+
+Superseded classification: the 2026-11-30 instruction moves the technocrats to
+neutrality; see `plans/kusnurk-neutrality.md`. The settlement decisions remain.
 
 User requests authdem for the entire technocrat coup branch because Roko is
 already technocratic. Use authoritarian_democratic government/support/drift and
