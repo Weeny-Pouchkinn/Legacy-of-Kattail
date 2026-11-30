@@ -4176,8 +4176,8 @@ focus_tree = {
 		}
 		icon = KUS_roqualian_alliance
 		relative_position_id = KUS_proclaim_new_kusnurk
-		x = 2
-		y = 1
+		x = 1
+		y = 2
 		cost = 10
 		prerequisite = {
 			focus = KUS_proclaim_new_kusnurk
@@ -4199,8 +4199,8 @@ focus_tree = {
 		}
 		icon = KUS_anti_katzen_diplomacy
 		relative_position_id = KUS_proclaim_new_kusnurk
-		x = -2
-		y = 1
+		x = -1
+		y = 2
 		cost = 10
 		prerequisite = {
 			focus = KUS_proclaim_new_kusnurk
@@ -4243,16 +4243,23 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_nekastoni_freedom
 		available = {
-			has_democratic_gov_group = yes
+			OR = {
+				has_democratic_gov_group = yes
+				AND = {
+					has_country_flag = KUS_unitary_state_path
+					has_completed_focus = KUS_speak_estalai
+				}
+			}
 		}
-		icon = KUS_operation_nekastoni_freedom
+		icon = LOK_invade_1_NEK
 		relative_position_id = KUS_proclaim_new_kusnurk
-		x = 2
-		y = 2
+		x = 0
+		y = 3
 		cost = 10
 		prerequisite = {
 			focus = KUS_anti_katzen_diplomacy
 			focus = KUS_roqualian_alliance
+			focus = KUS_speak_estalai
 		}
 		bypass = {
 			NOT = {
@@ -4290,16 +4297,23 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_riesieger_down
 		available = {
-			has_democratic_gov_group = yes
+			OR = {
+				has_democratic_gov_group = yes
+				AND = {
+					has_country_flag = KUS_unitary_state_path
+					has_completed_focus = KUS_speak_estalai
+				}
+			}
 		}
-		icon = KTZ_riesigerkatzenpanzer
+		icon = LOK_invade_1_DOM
 		relative_position_id = KUS_proclaim_new_kusnurk
-		x = 0
-		y = 2
+		x = 2
+		y = 3
 		cost = 10
 		prerequisite = {
 			focus = KUS_anti_katzen_diplomacy
 			focus = KUS_roqualian_alliance
+			focus = KUS_speak_estalai
 		}
 		bypass = {
 			NOT = {
@@ -4337,16 +4351,23 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_unified_freistaat
 		available = {
-			has_democratic_gov_group = yes
+			OR = {
+				has_democratic_gov_group = yes
+				AND = {
+					has_country_flag = KUS_unitary_state_path
+					has_completed_focus = KUS_speak_estalai
+				}
+			}
 		}
-		icon = KTZ_every_kat_must_do_their_duty
+		icon = LOK_invade_1_FSR
 		relative_position_id = KUS_proclaim_new_kusnurk
-		x = -2
-		y = 2
+		x = 4
+		y = 3
 		cost = 5
 		prerequisite = {
 			focus = KUS_anti_katzen_diplomacy
 			focus = KUS_roqualian_alliance
+			focus = KUS_speak_estalai
 		}
 		bypass = {
 			NOT = {
@@ -4388,7 +4409,7 @@ focus_tree = {
 		}
 		icon = KUS_union_of_our_own
 		relative_position_id = KUS_operation_unified_freistaat
-		x = 2
+		x = -4
 		y = 1
 		cost = 10
 		prerequisite = {
@@ -4474,7 +4495,7 @@ focus_tree = {
 		icon = KUS_integrating_the_frontier
 		relative_position_id = KUS_proclaim_new_kusnurk
 		x = -1
-		y = 4
+		y = 5
 		cost = 10
 		mutually_exclusive = {
 			focus = KUS_reforming_our_neighbors
@@ -4539,7 +4560,7 @@ focus_tree = {
 		id = KUS_appease_roqualian_titan
 		icon = KUS_appease_roqualian_titan
 		relative_position_id = KUS_operation_unified_freistaat
-		x = 0
+		x = -1
 		y = 1
 		cost = 10
 		prerequisite = {
@@ -4560,7 +4581,10 @@ focus_tree = {
 			controls_state = 254
 			controls_state = 255
 			controls_state = 236
-			has_democratic_gov_group = yes
+			OR = {
+				has_democratic_gov_group = yes
+				has_country_flag = KUS_unitary_state_path
+			}
 		}
 		ai_will_do = {
 			factor = 5
@@ -6754,6 +6778,775 @@ focus_tree = {
 		completion_reward = {
 			set_cosmetic_tag = KUS_GROSSKATZENURK
 			custom_effect_tooltip = KUS_two_species_united_as_one_tt
+		}
+	}
+	###################################
+	# Nationalist Path (Estalai Unitary State)
+	###################################
+	focus = {
+		id = KUS_abolish_the_federal_structure
+		icon = GFX_focus_ARG_anti_corruption_policies
+		relative_position_id = KUS_proclaim_new_kusnurk
+		x = 7
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_proclaim_new_kusnurk
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = KUS_abolish_the_federal_structure_tt
+			hidden_effect = {
+				every_owned_state = {
+					clear_substate = yes
+				}
+			}
+			add_stability = -0.15
+			add_political_power = 150
+			every_owned_state = {
+				limit = {
+					NOT = { state = 218 }
+				}
+				set_temp_variable = { state_prod_change = -0.15 }
+				increase_state_productivity = yes
+			}
+			custom_effect_tooltip = KUS_one_people_one_government_add_tt
+			hidden_effect = {
+				set_country_flag = KUS_one_people_one_government
+				set_variable = { KUS_opop_political_power = -0.20 }
+				set_variable = { KUS_opop_stability_weekly = -0.001 }
+				set_variable = { KUS_opop_drift = 0.01 }
+				set_variable = { KUS_opop_advisor_cost = 0 }
+				set_variable = { KUS_opop_law_cost = 0 }
+				add_dynamic_modifier = { modifier = KUS_one_people_one_government }
+			}
+		}
+	}
+	focus = {
+		id = KUS_retain_federal_borders
+		icon = GFX_focus_generic_concessions
+		relative_position_id = KUS_abolish_the_federal_structure
+		x = -1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_abolish_the_federal_structure
+		}
+		mutually_exclusive = {
+			focus = KUS_bespoke_administrative_cartography
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 2
+		}
+		completion_reward = {
+			add_stability = 0.05
+			every_owned_state = {
+				set_temp_variable = { state_prod_change = 0.10 }
+				increase_state_productivity = yes
+			}
+			custom_effect_tooltip = KUS_opop_nullify_stability_tt
+			hidden_effect = {
+				add_to_variable = { KUS_opop_stability_weekly = 0.001 }
+			}
+		}
+	}
+	focus = {
+		id = KUS_bespoke_administrative_cartography
+		icon = GFX_focus_generic_land_reclamation
+		relative_position_id = KUS_abolish_the_federal_structure
+		x = 1
+		y = 1
+		cost = 10
+		prerequisite = {
+			focus = KUS_abolish_the_federal_structure
+		}
+		mutually_exclusive = {
+			focus = KUS_retain_federal_borders
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_political_power = 150
+			add_stability = -0.15
+			every_owned_state = {
+				set_temp_variable = { state_prod_change = 0.25 }
+				increase_state_productivity = yes
+			}
+			custom_effect_tooltip = KUS_opop_nullify_stability_tt
+			hidden_effect = {
+				add_to_variable = { KUS_opop_stability_weekly = 0.001 }
+			}
+		}
+	}
+	focus = {
+		id = KUS_enshrine_jarvalins_primacy
+		icon = GFX_focus_PRC_bolshevik_urbanization_1
+		relative_position_id = KUS_abolish_the_federal_structure
+		x = -3
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_abolish_the_federal_structure
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			218 = {
+				set_temp_variable = { state_prod_change = 0.10 }
+				increase_state_productivity = yes
+				if = {
+					limit = { has_state_category = large_city }
+					set_state_category = metropolis
+				}
+				else_if = {
+					limit = { has_state_category = metropolis }
+					set_state_category = megalopolis
+				}
+				else_if = {
+					limit = { has_state_category = city }
+					set_state_category = large_city
+				}
+			}
+			custom_effect_tooltip = KUS_enshrine_jarvalins_primacy_tt
+			hidden_effect = {
+				KUS_enshrine_jarvalin_population = yes
+			}
+		}
+	}
+	focus = {
+		id = KUS_establish_the_prefekti
+		icon = GFX_focus_generic_self_management
+		relative_position_id = KUS_enshrine_jarvalins_primacy
+		x = 6
+		y = 0
+		cost = 5
+		prerequisite = {
+			focus = KUS_abolish_the_federal_structure
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = KUS_establish_the_prefekti_tt
+			hidden_effect = {
+				add_to_variable = { KUS_opop_political_power = 0.10 }
+				add_to_variable = { KUS_opop_advisor_cost = -0.25 }
+				add_to_variable = { KUS_opop_law_cost = -0.25 }
+			}
+		}
+	}
+	focus = {
+		id = KUS_handling_confederal_leaders
+		icon = GFX_focus_ARG_crackdown_on_corruption
+		relative_position_id = KUS_establish_the_prefekti
+		x = -1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_establish_the_prefekti
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			country_event = {
+				id = KUS_nationalist.1
+			}
+		}
+	}
+	focus = {
+		id = KUS_speak_estalai
+		icon = GFX_goal_generic_propaganda
+		relative_position_id = KUS_handling_confederal_leaders
+		x = -3
+		y = 0
+		cost = 5
+		prerequisite = {
+			focus = KUS_bespoke_administrative_cartography
+			focus = KUS_retain_federal_borders
+		}
+		prerequisite = {
+			focus = KUS_enshrine_jarvalins_primacy
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_stability = -0.10
+			every_core_state = {
+				limit = {
+					is_owned_by = ROOT
+					KUS_is_original_kusnurk_state = yes
+					any_of = {
+						array = state_cultures
+						value = v
+						OR = {
+							check_variable = { v = 20 }
+							check_variable = { v = 2 }
+						}
+					}
+				}
+				remove_core_of = ROOT
+				set_compliance = 40
+				set_resistance = 20
+				custom_effect_tooltip = state_core_threshold_set_80
+				hidden_effect = {
+					set_state_flag = KUS_estalai_recore_pending
+					set_state_flag = compliance_80_@ROOT
+					KUS_add_state_to_coring_array = yes
+				}
+			}
+			custom_effect_tooltip = KUS_speak_estalai_tt
+		}
+	}
+	focus = {
+		id = KUS_bring_forth_the_etujoukko
+		icon = GFX_focus_generic_immigration
+		relative_position_id = KUS_speak_estalai
+		x = 0
+		y = 1
+		cost = 10
+		prerequisite = {
+			focus = KUS_operation_unified_freistaat
+		}
+		prerequisite = {
+			focus = KUS_handling_confederal_leaders
+		}
+		prerequisite = {
+			focus = KUS_operation_riesieger_down
+		}
+		prerequisite = {
+			focus = KUS_operation_nekastoni_freedom
+		}
+		prerequisite = {
+			focus = KUS_speak_estalai
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = KUS_owns_coreable_state_tt
+				any_owned_state = {
+					KUS_is_coreable_state = yes
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = KUS_bring_forth_the_etujoukko_tt
+		}
+	}
+	focus = {
+		id = KUS_reverse_engineer_katzenification
+		icon = GFX_focus_generic_population_growth
+		relative_position_id = KUS_bring_forth_the_etujoukko
+		x = -1
+		y = 1
+		cost = 10
+		prerequisite = {
+			focus = KUS_bring_forth_the_etujoukko
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = KUS_reverse_engineer_katzenification_tt
+		}
+	}
+	focus = {
+		id = KUS_split_nekaston_with_our_brethren
+		icon = GFX_goal_generic_demand_territory
+		relative_position_id = KUS_reverse_engineer_katzenification
+		x = 2
+		y = 0
+		cost = 5
+		prerequisite = {
+			focus = KUS_bring_forth_the_etujoukko
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = KUS_split_nekaston_owns_nekaston_tt
+				NEK = {
+					all_core_state = {
+						OR = {
+							is_owned_by = ROOT
+							AND = {
+								is_owned_by = VIX
+								KUS_is_vixenoid_nekaston_state = yes
+							}
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = KUS_split_nekaston_with_our_brethren_tt
+			hidden_effect = {
+				if = {
+					limit = { country_exists = VIX }
+					VIX = {
+						country_event = {
+							id = KUS_nationalist.10
+							days = 1
+						}
+					}
+				}
+				else = {
+					KUS_create_solakatzen_maritime_puppet = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_tying_them_round_jarvalin
+		icon = GFX_focus_generic_railroad
+		relative_position_id = KUS_split_nekaston_with_our_brethren
+		x = -3
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_split_nekaston_with_our_brethren
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			build_railway = {
+				level = 5
+				build_only_on_allied = yes
+				start_province = 736
+				target_province = 3243
+			}
+			build_railway = {
+				level = 5
+				build_only_on_allied = yes
+				start_province = 736
+				target_province = 16653
+			}
+			build_railway = {
+				level = 5
+				build_only_on_allied = yes
+				start_province = 736
+				target_province = 7095
+			}
+			every_owned_state = {
+				limit = {
+					KUS_is_coreable_state = yes
+					NOT = { is_core_of = ROOT }
+				}
+				add_compliance = 5
+			}
+		}
+	}
+	focus = {
+		id = KUS_southern_redoubt
+		icon = LOK_fortify_gallopia
+		relative_position_id = KUS_split_nekaston_with_our_brethren
+		x = -1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_split_nekaston_with_our_brethren
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_owned_state = {
+				limit = {
+					KUS_is_coreable_state = yes
+					any_neighbor_state = {
+						is_core_of = MCF
+					}
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+					instant_build = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_northern_buffer
+		icon = GFX_focus_PRC_anti_air_effort
+		relative_position_id = KUS_split_nekaston_with_our_brethren
+		x = 1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_split_nekaston_with_our_brethren
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 514
+						state = 1564
+					}
+				}
+				add_building_construction = {
+					type = bunker
+					level = 3
+					province = {
+						all_provinces = yes
+					}
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 3
+					province = {
+						all_provinces = yes
+						limit_to_coastal = yes
+					}
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 3
+					instant_build = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_the_vixenoid_question
+		icon = GFX_goal_generic_more_territorial_claims
+		relative_position_id = KUS_split_nekaston_with_our_brethren
+		x = -1
+		y = 2
+		cost = 5
+		prerequisite = {
+			focus = KUS_tying_them_round_jarvalin
+		}
+		prerequisite = {
+			focus = KUS_southern_redoubt
+		}
+		prerequisite = {
+			focus = KUS_northern_buffer
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			country_event = {
+				id = KUS_nationalist.20
+			}
+		}
+	}
+	focus = {
+		id = KUS_for_loxians_everywhere
+		icon = GFX_goal_generic_alliance
+		relative_position_id = KUS_the_vixenoid_question
+		x = -1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_the_vixenoid_question
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			has_country_flag = KUS_vixenoids_as_allies
+			country_exists = VIX
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			if = {
+				limit = { is_in_faction = no }
+				create_faction = KUS_neo_nebularian_compact
+			}
+			custom_effect_tooltip = KUS_for_loxians_everywhere_tt
+			hidden_effect = {
+				VIX = {
+					country_event = {
+						id = KUS_nationalist.30
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_estalai_rule_over_the_channel
+		icon = GFX_goal_generic_territory_or_war
+		relative_position_id = KUS_the_vixenoid_question
+		x = 1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_the_vixenoid_question
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			has_country_flag = KUS_vixenoids_must_be_conquered
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					has_war_support < 0.75
+				}
+				custom_effect_tooltip = KUS_estalai_rule_over_the_channel_warning_tt
+				add_stability = -0.25
+			}
+			add_ideas = tot_economic_mobilisation
+			VIX = {
+				every_core_state = {
+					add_claim_by = ROOT
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_preparing_the_playing_ground
+		icon = GFX_focus_generic_air_bases
+		relative_position_id = KUS_estalai_rule_over_the_channel
+		x = -1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_estalai_rule_over_the_channel
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 746
+						state = 243
+					}
+				}
+				add_building_construction = {
+					type = air_base
+					level = 3
+					instant_build = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_mobilize_our_new_frontier
+		icon = GFX_goal_generic_construct_mil_factory
+		relative_position_id = KUS_estalai_rule_over_the_channel
+		x = 1
+		y = 1
+		cost = 5
+		prerequisite = {
+			focus = KUS_estalai_rule_over_the_channel
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_stability = -0.05
+			every_owned_state = {
+				limit = {
+					KUS_is_coreable_state = yes
+				}
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+				add_manpower = -5000
+			}
+		}
+	}
+	focus = {
+		id = KUS_unite_the_loxians
+		icon = LOK_invade_1_VIX
+		relative_position_id = KUS_estalai_rule_over_the_channel
+		x = 0
+		y = 2
+		cost = 5
+		prerequisite = {
+			focus = KUS_preparing_the_playing_ground
+			focus = KUS_mobilize_our_new_frontier
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			country_exists = VIX
+			NOT = { has_war_with = VIX }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			declare_war_on = {
+				target = VIX
+				type = annex_everything
+			}
+		}
+	}
+	focus = {
+		id = KUS_mold_their_culture
+		icon = GFX_goal_generic_forceful_treaty
+		relative_position_id = KUS_unite_the_loxians
+		x = -1
+		y = 1
+		cost = 17
+		prerequisite = {
+			focus = KUS_unite_the_loxians
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			NOT = { country_exists = VIX }
+			any_owned_state = {
+				is_core_of = VIX
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_state = {
+				limit = {
+					OR = {
+						is_core_of = VIX
+						KUS_is_vixenoid_nekaston_state = yes
+					}
+					NOT = { is_core_of = ROOT }
+				}
+				custom_effect_tooltip = state_core_threshold_set_60
+				hidden_effect = {
+					set_state_flag = compliance_60_@ROOT
+					KUS_add_state_to_coring_array = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = KUS_extend_the_redoubt
+		icon = GFX_goal_generic_defence
+		relative_position_id = KUS_unite_the_loxians
+		x = 1
+		y = 1
+		cost = 10
+		prerequisite = {
+			focus = KUS_unite_the_loxians
+		}
+		available = {
+			has_country_flag = KUS_unitary_state_path
+			has_civil_war = no
+			any_owned_state = {
+				is_core_of = VIX
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = VIX
+						KUS_is_vixenoid_nekaston_state = yes
+					}
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+					instant_build = yes
+				}
+				if = {
+					limit = { is_coastal = yes }
+					add_building_construction = {
+						type = anti_air_building
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
 		}
 	}
 }

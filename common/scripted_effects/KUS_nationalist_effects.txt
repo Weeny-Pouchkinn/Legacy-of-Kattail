@@ -1,0 +1,82 @@
+# Kusnurk - Nationalist (Estalai Unitary State) path
+
+# State scope, ROOT = the country whose coring array receives the state.
+# Set the compliance_XX_@ROOT flag before calling.
+KUS_add_state_to_coring_array = {
+	if = {
+		limit = {
+			NOT = {
+				is_in_array = {
+					array = ROOT.potential_cores_array
+					value = THIS
+				}
+			}
+		}
+		add_to_array = {
+			array = ROOT.potential_cores_array
+		}
+	}
+}
+
+# State scope, ROOT = KUS. Called from the weekly coring loop once a "Speak Estalai!" state is cored again.
+KUS_estalai_state_recored = {
+	clr_state_flag = KUS_estalai_recore_pending
+	set_temp_variable = { culture_temp = 48 }
+	set_state_culture = yes
+	save_event_target_as = KUS_recored_state
+	ROOT = {
+		country_event = { id = KUS_nationalist.2 }
+	}
+}
+
+# Country scope. Move 50k population out of every owned core state (bar small ones) into Jarvalin.
+KUS_enshrine_jarvalin_population = {
+	every_core_state = {
+		limit = {
+			is_owned_by = ROOT
+			NOT = { state = 218 }
+			check_variable = { state_population_k > 150 }
+		}
+		add_manpower = -50000
+		218 = { add_manpower = 50000 }
+	}
+}
+
+# Country scope (KUS). Release the Vixenoid half of Nekaston as the Solakatzen Maritime Republic puppet.
+KUS_create_solakatzen_maritime_puppet = {
+	create_dynamic_country = {
+		original_tag = NEK
+		copy_tag = NEK
+		set_temp_variable = { KUS_solakatzen_maritime_country = this }
+		every_state = {
+			limit = {
+				KUS_is_vixenoid_nekaston_state = yes
+				is_owned_by = ROOT
+			}
+			add_core_of = var:KUS_solakatzen_maritime_country
+			transfer_state_to = var:KUS_solakatzen_maritime_country
+		}
+		var:KUS_solakatzen_maritime_country = {
+			save_global_event_target_as = KUS_solakatzen_maritime_country
+			set_cosmetic_tag = KUS_SOLAKATZEN_MARITIME_REPUBLIC
+			set_politics = {
+				ruling_party = democratic
+				elections_allowed = yes
+			}
+			set_popularities = {
+				democratic = 70
+				social_liberal = 15
+				social_conservative = 10
+				communism = 5
+			}
+			if = {
+				limit = { owns_state = 275 }
+				set_capital = { state = 275 }
+			}
+		}
+	}
+	set_autonomy = {
+		target = event_target:KUS_solakatzen_maritime_country
+		autonomy_state = autonomy_puppet
+	}
+}

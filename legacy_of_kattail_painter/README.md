@@ -17,6 +17,58 @@ root. It uses temporary UI windows and in-memory edits, reports timings and
 external source changes, then closes its test windows. Save current work and
 restart the painter to load code updates.
 
+## GFX: Focus Icon Generator
+
+Choose **GFX > Focus Icon Generator**. An icon is a background plus a layer list
+(top first): **images** (any imported picture), **flags** (a country flag drawn
+through a flag template) and **country shapes** (territory, shaded like the
+invade icons). Flag and shape layers are **fixed** (a chosen tag, or states
+picked with **Pick states on map…**: picked states are striped red; switch
+between picking states and whole strategic regions at any time, **Clear
+selection** empties it, Enter confirms) or
+**dynamic** (filled in with each tag of a batch). Any dynamic layer makes the
+composition a batch; a batch allows one dynamic flag layer and one dynamic
+shape layer, and both follow the same tag.
+
+- Flags: template (Flag Waving, Flag Sideways, Flag Overlay, Flag Overlay2),
+  ideology (a fixed ideology or the tag's starting ruling party; falls back to
+  the base flag, then any ideology flag), Mirror (pole on the other side; the
+  artwork stays readable unless "Mirror the flag artwork too"), outline.
+- Shapes: fill with the country colour (picked states: owner of the largest
+  state), a custom colour or the flag; fit circle (centre, radius, flow-out),
+  auto fit with an allowed rotation range, or manual rotation and scale;
+  grime and shading per layer. Lakes stay open; space and off-map states never
+  count. A tag without land at start uses its core states unless batch filter
+  "Only tags with land" is on.
+- Batch filters: space / non-playable (`is_non_playable_country`,
+  `is_space_nation`), elongated (spans at least half the map width: SNO, BSS),
+  land only, manual excludes; **Include tags** adds tags whatever the filters
+  (excludes still win). **Contact sheet…** previews every batch icon.
+- Preview works like an image editor: click a layer to select it, drag inside
+  to move, drag a corner to resize (opposite corner fixed), drag the round knob
+  to rotate (Shift snaps to 15°); a shape's square handle sets its radius.
+  Wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
+  have an Angle field.
+- **Generate…** asks for a group (batch: `<group>/LOK_<group>_<TAG>.tga`) or a
+  sprite name (bespoke: `LOK_develop_chalsace.tga`) under
+  `gfx/interface/goals/country_targets/`, and adds plain + `_shine` sprites to
+  `interface/lok_national_focus_country_targets_icons.gfx` (same names are
+  replaced, names used by another `.gfx` are refused). Icons are drafts: one
+  Undo removes a whole batch, Save writes them with backups. Shapes of a
+  dynamic shape layer are dumped to `generated_shapes/<group or name>/`.
+- **Generate outside mod…** writes the same icons immediately into
+  `generated_icons/<group or name>/`, laid out like the mod
+  (`gfx/interface/goals/country_targets/...` plus
+  `interface/lok_national_focus_<name>_icons.gfx`), so the folder's contents
+  can be copied into the mod later. The mod itself is not touched.
+- **Save setup…** stores the composition in `focus_icon_setups/<name>/` with
+  copies of every static file it uses; **Load setup…** restores it.
+  `python tools/generate_invasion_focus_icons.py --group NAME --setup SETUP`
+  regenerates a batch headlessly.
+- Flag templates live in `flag_templates/`; `psd_import.py` re-imports them
+  from the icon repo (PSD smart-object corner transforms, custom warp mesh and
+  Puppet Warp are reproduced).
+
 ## Land OOB
 
 Choose **Land OOB** in the map view, then choose a country and a template in

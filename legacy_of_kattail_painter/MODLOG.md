@@ -1772,3 +1772,41 @@ Imperium assignments and authored text remain intact.
 Thirteen focused save/format regressions accompany the existing suite. Full
 verification, engine-log evidence, exact paths/IDs and recovery manifests:
 ../modding_documentation/agent_memory/error_log_repair_20261125/README.md.
+
+## 2026-11-30: GFX tab and Focus Icon Generator
+
+Added `focus_icon_model.py` (no Tk), `focus_icon_ui.py`, `psd_import.py`,
+`test_focus_icons.py`, `flag_templates/` (four imported templates),
+`focus_icon_assets/` (default background, grime, shading), a GFX workspace and a
+multi-state map picker in `painter.py`. `tools/generate_invasion_focus_icons.py`
+now wraps the model (scipy no longer needed).
+
+Validation: 16 new tests and 258 existing painter tests pass (test_performance
+not run). Real-data Tk smoke run (hidden window, nothing saved): tab load 0.8 s,
+default batch 162 tags (SNO, BSS elongated), bespoke fixed-flag + picked-states
+icon and a 3-tag batch staged as drafts, one Undo removed the batch, setup save
+and load round trip, no callback errors. Real-file sprite merge keeps all 332
+existing sprites and CRLF. Port matches the earlier scipy output within 0.4/255.
+No game launch.
+
+Found while porting: state 447 and others hold commented-out `add_core_of`
+lines; the old CLI counted comments, so `invade_1` icons for IOS, NGE, NRW and
+PRO came from commented-out cores. The model reads real cores only.
+
+## 2026-11-30: Focus Icon Generator tweaks
+
+Include-tags list (bypasses the filters, not the excludes); Flag Waving no longer
+shows grey cloth slivers (the flag is extended a few pixels into uncovered cloth,
+never from the hoist edge); image-editor style handles (select by click, move,
+corner resize anchored at the opposite corner, rotation knob with Shift snapping,
+shape radius handle) and an Angle field for image/flag layers; the state picker
+stripes picked states red instead of recolouring the map, picks whole strategic
+regions on demand and has Clear selection; **Generate outside mod…** writes to
+`generated_icons/<name>/` in the mod's layout with its own `.gfx`.
+
+Validation: 20 focus-icon tests and 258 existing painter tests pass. Real-data
+smoke run (hidden window, nothing saved): include brings back SNO; handle moves,
+anchored resize, 90° rotation and snapping, radius handle and click-to-select
+behave; a strategic-region click adds its 5 states, a state click removes one,
+Clear empties; outside bespoke and 2-tag batch wrote TGAs and a CRLF `.gfx`
+without touching mod drafts; no callback errors.

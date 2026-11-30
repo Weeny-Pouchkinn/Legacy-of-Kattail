@@ -9,6 +9,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, colorchooser, simpledialog, filedialog
 
+import numpy as np
 from PIL import Image, ImageTk
 from model import World, Emblems, FLAG_SIZES, child, default_paths, parse, scalar, value, walk
 from demographics import Setup, set_local_draft, MapCatalogStore, MapDefinition, _catalog_decimal
@@ -29,6 +30,7 @@ from state_boundary_ui import NewStateDialog
 from diplomacy_model import DiplomacyStore
 from land_oob_model import LandOobStore,LAYER as LAND_OOB
 from land_oob_ui import LandOobControls
+from focus_icon_ui import GfxWorkspace
 
 
 class Painter(ttk.Frame):
@@ -48,6 +50,7 @@ class Painter(ttk.Frame):
         self.geography_picker = None
         self._vp_seen = set()
         self.capital_picker = None
+        self.states_picker = None
         self.world.docs.before_save = self.prepare_save
         self.current = None
         self.current_state = None
@@ -137,8 +140,22 @@ class Painter(ttk.Frame):
         self.workspace.add(self.character_workspace, text='CHARACTERS')
         self.country_workspace = ttk.Frame(self.workspace)
         self.workspace.add(self.country_workspace, text='COUNTRIES')
+        self.gfx_workspace = ttk.Frame(self.workspace)
+        self.workspace.add(self.gfx_workspace, text='GFX')
         top = ttk.Frame(self.map_workspace, padding=(8, 7))
         top.pack(fill='x')
+        self.map_top = top
+        self.states_pick_bar = ttk.Frame(self.map_workspace, padding=(8, 0, 8, 7))
+        self.states_pick_label = tk.StringVar()
+        self.states_pick_mode = tk.StringVar(value='states')
+        ttk.Label(self.states_pick_bar, textvariable=self.states_pick_label, font=('Segoe UI', 10, 'bold')).pack(side='left')
+        ttk.Label(self.states_pick_bar, text='Pick:').pack(side='left', padx=(14, 4))
+        for value, text in (('states', 'States'), ('regions', 'Strategic regions')):
+            ttk.Radiobutton(self.states_pick_bar, text=text, value=value, variable=self.states_pick_mode,
+                            command=self.draw_map).pack(side='left', padx=(0, 6))
+        ttk.Button(self.states_pick_bar, text='Clear selection', command=self.clear_states_pick).pack(side='left', padx=(8, 4))
+        ttk.Button(self.states_pick_bar, text='Done', command=lambda: self.finish_states_pick(True)).pack(side='left', padx=(8, 4))
+        ttk.Button(self.states_pick_bar, text='Cancel', command=lambda: self.finish_states_pick(False)).pack(side='left')
         ttk.Button(top, text='Save', command=self.save).pack(side='left')
         ttk.Button(top, text='Undo', command=self.undo).pack(side='left', padx=(6, 0))
         ttk.Button(top, text='Redo', command=self.redo).pack(side='left', padx=(6, 0))
@@ -234,7 +251,8 @@ class Painter(ttk.Frame):
 
         self.characters_panel = CharacterWorkspace(self.character_workspace, self)
         self.countries_panel = CountryWorkspace(self.country_workspace,self)
-        self.workspace.bind('<<NotebookTabChanged>>', lambda e: (self.characters_panel.refresh(),self.countries_panel.refresh()))
+        self.gfx_panel = GfxWorkspace(self.gfx_workspace, self)
+        self.workspace.bind('<<NotebookTabChanged>>', lambda e: (self.characters_panel.refresh(),self.countries_panel.refresh(),self.gfx_panel.refresh()))
 
     def _palette_panel(self, tab):
         self.palette_title = tk.StringVar()
@@ -357,6 +375,8 @@ class Painter(ttk.Frame):
         if mode=='Cores/Claims':config=replace(config,layer='Cores/Claims',country_tag=self.paint_selection.get(mode,''))
         if mode==STATE_BOUNDARIES:config=replace(config,layer='States',state_preview=tuple(sorted(self._boundary_pending)),state_target=self.paint_selection.get(mode))
         if mode==LAND_OOB:config=replace(config,layer=LAND_OOB,country_tag=self.oob_controls.country.get(),oob_template=self.paint_selection.get(mode,''),oob_global=self.oob_controls.global_view.get(),oob_source=self.oob_controls.path.get(),province_borders=True)
+        if getattr(self,'states_picker',None) is not None:   # picked states are striped in draw_map
+            config=replace(config,state_borders=True,region_borders=self.states_pick_mode.get()=='regions')
         return replace(config,names=self.display_names.get(config.name_scope,self._no_names).get())
 
     def save_overlay(self):
@@ -930,6 +950,7 @@ class Painter(ttk.Frame):
             config=self.map_config();self.names_check.configure(variable=self.display_names.get(config.name_scope,self._no_names),state='normal' if config.name_scope else 'disabled')
             image=self.map_renderer.composite(config,self.overlay_config if self.overlay_enabled.get() else None,self.overlay_opacity.get()/100,size,box,self.zoom,self.display_numbers.get(),equator=self.display_equator.get())
         except (ValueError,OSError) as exc:self._status(str(exc));return
+        if getattr(self,'states_picker',None) is not None:image=self.stripe_picked(image,box)
         self.map_source = image
         current = getattr(self, 'map_photo', None)
         if current is not None and (current.width(), current.height()) == image.size:
@@ -1008,6 +1029,18 @@ class Painter(ttk.Frame):
             return
         pid = int(ids[y, x])
         sid = self.world.province_states.get(pid)
+        if getattr(self,'states_picker',None) is not None:
+            picked=self.states_picker['states']
+            if self.states_pick_mode.get()=='regions':
+                rid=self.world.province_regions.get(pid);key=('region',rid)
+                group=set(self.world.region_states.get(rid,()))
+            else:key=('state',sid);group={sid} if sid is not None else set()
+            if group and key not in self.drag_seen:
+                self.drag_seen.add(key)
+                if group<=picked:picked.difference_update(group)   # whole group already picked: remove it
+                else:picked.update(group)
+                self.update_states_pick_label();self.schedule_map()
+            return
         if self.geography_picker:
             dialog,callback,kind,allowed=self.geography_picker
             if allowed is not None and pid not in allowed:self._status('Choose a province inside the edited state');return
@@ -1257,6 +1290,58 @@ class Painter(ttk.Frame):
         self.minority.set(str(d.get('minority', 1000)))
         self.owner_draft.set(owner)
         self.flag_target.set(owner or 'Unassigned draft')
+
+    def update_states_pick_label(self):
+        if self.states_picker is None:return
+        n=len(self.states_picker['states'])
+        self.states_pick_label.set(f'Focus icon shape: {n} state{"s" if n!=1 else ""} picked. '
+                                   'Click to toggle; Enter confirms, Escape cancels.')
+
+    def clear_states_pick(self):
+        if self.states_picker is None:return
+        self.states_picker['states'].clear();self.update_states_pick_label();self.schedule_map()
+
+    def stripe_picked(self, image, box):
+        """Red diagonal stripes and a dark-red edge over the picked states in the current view."""
+        picked=self.states_picker['states'] if self.states_picker else ()
+        pids=[p for s in picked if s in self.world.states for p in self.world.states[s].provinces]
+        if not pids:return image
+        ids=self.world.map_ids;h,w=ids.shape
+        xs=np.clip(((np.arange(box[0],box[2])+.5)/self.zoom).astype(int),0,w-1)
+        ys=np.clip(((np.arange(box[1],box[3])+.5)/self.zoom).astype(int),0,h-1)
+        lut=np.zeros(int(ids.max())+1,bool);lut[[p for p in pids if p<len(lut)]]=True
+        sel=lut[ids[np.ix_(ys,xs)]]
+        if not sel.any():return image
+        mode=image.mode;px=np.asarray(image.convert('RGB')).astype(np.float32)
+        yy,xx=np.mgrid[box[1]:box[3],box[0]:box[2]]
+        stripe=sel&(((xx+yy)//5)%2==0)
+        edge=sel&~(np.roll(sel,1,0)&np.roll(sel,-1,0)&np.roll(sel,1,1)&np.roll(sel,-1,1))
+        red=np.array([225,30,30],np.float32)
+        px[sel]=px[sel]*.8+red*.2
+        px[stripe]=px[stripe]*.25+red*.75
+        px[edge]=(120,0,0)
+        out=Image.fromarray(px.astype(np.uint8),'RGB')
+        return out.convert(mode) if mode!='RGB' else out
+
+    def begin_states_pick(self, initial, callback):
+        """Toggle states (or whole strategic regions) on the map for a focus-icon shape;
+        callback(set) on Done/Enter."""
+        if self.states_picker is not None:self.finish_states_pick(False)
+        self.states_picker={'states':set(initial),'callback':callback}
+        self.update_states_pick_label()
+        self.states_pick_bar.pack(fill='x',after=self.map_top)
+        self._states_keys=(self.root.bind('<Return>',lambda e:self.finish_states_pick(True),add='+'),
+                           self.root.bind('<Escape>',lambda e:self.finish_states_pick(False),add='+'))
+        self.workspace.select(self.map_workspace);self.tabs.select(self.map_tab)
+        self.refresh_map();self.canvas.focus_set()
+
+    def finish_states_pick(self, confirm):
+        if self.states_picker is None:return
+        picker,self.states_picker=self.states_picker,None
+        self.root.unbind('<Return>',self._states_keys[0]);self.root.unbind('<Escape>',self._states_keys[1])
+        self.states_pick_bar.pack_forget()
+        self.refresh_map()
+        if confirm:picker['callback'](picker['states'])
 
     def begin_capital_pick(self,dialog):
         self.capital_picker=dialog;self.workspace.select(self.map_workspace);self.tabs.select(0)

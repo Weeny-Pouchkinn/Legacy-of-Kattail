@@ -5300,6 +5300,15 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 						set_temp_variable = { culture_temp = 36 }
 						add_state_culture = yes
 					}
+					#Kusnurk nationalist path: re-cored Estalai states
+					if = {
+						limit = {
+							is_core_of = ROOT
+							has_state_flag = KUS_estalai_recore_pending
+							ROOT = { original_tag = KUS }
+						}
+						KUS_estalai_state_recored = yes
+					}
 				}
 
 				#Fire nukes
@@ -6248,6 +6257,10 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				}
 				event_target:KUS_unitary_country = {
 					set_country_flag = KUS_unitary_state_path
+					load_focus_tree = {
+						tree = KUS_TREE
+						copy_completed_from = ROOT
+					}
 					set_cosmetic_tag = KUS_UNITARY_STATE
 					news_event = { id = KUS_katzenursk_news.2 hours = 6 }
 				}

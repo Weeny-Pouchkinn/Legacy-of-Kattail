@@ -1,0 +1,241 @@
+add_namespace = KUS_nationalist
+
+# Handling Confederal Leaders
+country_event = {
+	id = KUS_nationalist.1
+	title = KUS_nationalist.1.t
+	desc = KUS_nationalist.1.d
+	picture = GFX_report_event_generic_parliament
+
+	is_triggered_only = yes
+
+	# Bribe them into retirement
+	option = {
+		name = KUS_nationalist.1.a
+		add_political_power = -150
+		add_stability = 0.05
+		ai_chance = { base = 40 }
+	}
+
+	# Reinstate them as Prefekti
+	option = {
+		name = KUS_nationalist.1.b
+		add_stability = 0.10
+		custom_effect_tooltip = KUS_opop_political_power_minus_10_tt
+		hidden_effect = {
+			add_to_variable = { KUS_opop_political_power = -0.10 }
+		}
+		ai_chance = { base = 40 }
+	}
+
+	# Ignore them
+	option = {
+		name = KUS_nationalist.1.c
+		add_stability = -0.10
+		custom_effect_tooltip = KUS_opop_political_power_minus_10_tt
+		hidden_effect = {
+			add_to_variable = { KUS_opop_political_power = -0.10 }
+		}
+		ai_chance = { base = 20 }
+	}
+}
+
+# A Speak Estalai! state has been cored again
+country_event = {
+	id = KUS_nationalist.2
+	title = KUS_nationalist.2.t
+	desc = KUS_nationalist.2.d
+	picture = GFX_report_event_generic_read_write
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_nationalist.2.a
+		custom_effect_tooltip = KUS_opop_political_power_plus_5_tt
+		hidden_effect = {
+			add_to_variable = { KUS_opop_political_power = 0.05 }
+		}
+		add_stability = 0.05
+	}
+}
+
+# VIX: Kusnurk proposes to partition Nekaston
+country_event = {
+	id = KUS_nationalist.10
+	title = KUS_nationalist.10.t
+	desc = KUS_nationalist.10.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	# Accept
+	option = {
+		name = KUS_nationalist.10.a
+		trigger = {
+			NOT = { has_war_with = FROM }
+		}
+		every_state = {
+			limit = {
+				KUS_is_vixenoid_nekaston_state = yes
+				is_owned_by = FROM
+			}
+			transfer_state_to = ROOT
+			custom_effect_tooltip = state_core_threshold_set_40
+			hidden_effect = {
+				set_state_flag = compliance_40_@ROOT
+				KUS_add_state_to_coring_array = yes
+			}
+		}
+		FROM = {
+			country_event = { id = KUS_nationalist.11 hours = 6 }
+		}
+		ai_chance = { base = 90 }
+	}
+
+	# Refuse
+	option = {
+		name = KUS_nationalist.10.b
+		FROM = {
+			country_event = { id = KUS_nationalist.12 hours = 6 }
+		}
+		ai_chance = { base = 10 }
+	}
+}
+
+# KUS: the Vixenoids accept the partition
+country_event = {
+	id = KUS_nationalist.11
+	title = KUS_nationalist.11.t
+	desc = KUS_nationalist.11.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_nationalist.11.a
+	}
+}
+
+# KUS: the Vixenoids refuse the partition
+country_event = {
+	id = KUS_nationalist.12
+	title = KUS_nationalist.12.t
+	desc = KUS_nationalist.12.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_nationalist.12.a
+		custom_effect_tooltip = KUS_create_solakatzen_maritime_puppet_tt
+		hidden_effect = {
+			KUS_create_solakatzen_maritime_puppet = yes
+		}
+	}
+}
+
+# The Vixenoid Question
+country_event = {
+	id = KUS_nationalist.20
+	title = KUS_nationalist.20.t
+	desc = KUS_nationalist.20.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	# Treat them as allies
+	option = {
+		name = KUS_nationalist.20.a
+		custom_effect_tooltip = KUS_nationalist.20.a_tt
+		hidden_effect = {
+			set_country_flag = KUS_vixenoids_as_allies
+		}
+		ai_chance = { base = 50 }
+	}
+
+	# They must be conquered!
+	option = {
+		name = KUS_nationalist.20.b
+		custom_effect_tooltip = KUS_nationalist.20.b_tt
+		hidden_effect = {
+			set_country_flag = KUS_vixenoids_must_be_conquered
+		}
+		ai_chance = { base = 50 }
+	}
+}
+
+# VIX: invitation to the Neo-Nebularian Compact
+country_event = {
+	id = KUS_nationalist.30
+	title = KUS_nationalist.30.t
+	desc = KUS_nationalist.30.d
+	picture = GFX_report_event_generic_handshake
+
+	is_triggered_only = yes
+
+	# Accept
+	option = {
+		name = KUS_nationalist.30.a
+		trigger = {
+			is_in_faction = no
+		}
+		FROM = {
+			add_to_faction = ROOT
+			country_event = { id = KUS_nationalist.31 hours = 6 }
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				has_war = yes
+			}
+		}
+	}
+
+	# Refuse
+	option = {
+		name = KUS_nationalist.30.b
+		FROM = {
+			country_event = { id = KUS_nationalist.32 hours = 6 }
+		}
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				has_war = yes
+			}
+		}
+	}
+}
+
+# KUS: the Vixenoids join the Compact
+country_event = {
+	id = KUS_nationalist.31
+	title = KUS_nationalist.31.t
+	desc = KUS_nationalist.31.d
+	picture = GFX_report_event_generic_handshake
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_nationalist.31.a
+	}
+}
+
+# KUS: the Vixenoids spurn the Compact
+country_event = {
+	id = KUS_nationalist.32
+	title = KUS_nationalist.32.t
+	desc = KUS_nationalist.32.d
+	picture = GFX_report_event_generic_riot
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_nationalist.32.a
+		hidden_effect = {
+			set_country_flag = KUS_vixenoids_must_be_conquered
+		}
+		complete_national_focus = KUS_estalai_rule_over_the_channel
+	}
+}

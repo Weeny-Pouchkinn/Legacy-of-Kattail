@@ -1,0 +1,148 @@
+KUS_nationalist_decisions = {
+	# Speak Estalai! - push an uncored Chalsacian/Sudherzlander state toward re-coring
+	KUS_enforce_monolinguism = {
+		icon = GFX_decision_generic_police_action
+		allowed = { original_tag = KUS }
+		state_target = yes
+		on_map_mode = map_only
+		targets = { 213 225 231 716 717 }
+		visible = {
+			FROM = {
+				is_owned_by = ROOT
+				has_state_flag = KUS_estalai_recore_pending
+			}
+		}
+		available = {
+			FROM = { is_controlled_by = ROOT }
+		}
+		cancel_trigger = {
+			FROM = { NOT = { is_controlled_by = ROOT } }
+		}
+		custom_cost_trigger = {
+			has_political_power > 49.99
+			has_equipment = { infantry_equipment > 4999 }
+		}
+		custom_cost_text = KUS_cost_enforce_monolinguism
+		days_remove = 120
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -50
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -5000
+				}
+			}
+		}
+		remove_effect = {
+			FROM = {
+				add_compliance = 20
+				add_resistance = 20
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# Bring Forth the Etujoukko - Step I
+	KUS_etujoukko_settlement = {
+		icon = GFX_decision_generic_civil_support
+		allowed = { original_tag = KUS }
+		state_target = yes
+		on_map_mode = map_only
+		targets = { 236 254 255 730 242 244 233 240 241 243 248 287 746 }
+		visible = {
+			has_completed_focus = KUS_bring_forth_the_etujoukko
+			FROM = {
+				is_owned_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = KUS_etujoukko_settled }
+			}
+		}
+		available = {
+			FROM = { is_controlled_by = ROOT }
+		}
+		cancel_trigger = {
+			FROM = { NOT = { is_controlled_by = ROOT } }
+		}
+		custom_cost_trigger = {
+			has_political_power > 49.99
+			has_equipment = { infantry_equipment > 4999 }
+			has_manpower > 74999
+		}
+		custom_cost_text = KUS_cost_etujoukko_settlement
+		days_remove = 180
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -50
+				add_manpower = -75000
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -5000
+				}
+			}
+		}
+		remove_effect = {
+			FROM = {
+				add_manpower = 75000
+				add_compliance = 20
+				set_temp_variable = { species_temp = 12 }
+				change_state_minority_species = yes
+				set_state_flag = KUS_etujoukko_settled
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# Reverse-Engineer Katzenification - Step II
+	KUS_kusnurkification = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { original_tag = KUS }
+		state_target = yes
+		on_map_mode = map_only
+		targets = { 236 254 255 730 242 244 233 240 241 243 248 287 746 }
+		visible = {
+			has_completed_focus = KUS_reverse_engineer_katzenification
+			FROM = {
+				is_owned_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_state_flag = KUS_etujoukko_settled
+				NOT = { has_state_flag = KUS_kusnurkified }
+			}
+		}
+		available = {
+			FROM = { is_controlled_by = ROOT }
+		}
+		cancel_trigger = {
+			FROM = { NOT = { is_controlled_by = ROOT } }
+		}
+		custom_cost_trigger = {
+			has_political_power > 49.99
+			has_manpower > 74999
+		}
+		custom_cost_text = KUS_cost_kusnurkification
+		days_remove = 180
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -50
+				add_manpower = -75000
+			}
+		}
+		remove_effect = {
+			FROM = {
+				add_manpower = 75000
+				add_compliance = 20
+				set_temp_variable = { state_prod_change = 0.10 }
+				increase_state_productivity = yes
+				set_temp_variable = { culture_temp = 48 }
+				add_state_culture = yes
+				rename_state_kusnurk = yes
+				custom_effect_tooltip = state_core_threshold_set_60
+				hidden_effect = {
+					set_state_flag = KUS_kusnurkified
+					set_state_flag = compliance_60_@ROOT
+					KUS_add_state_to_coring_array = yes
+				}
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+}

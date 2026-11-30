@@ -1,0 +1,1214 @@
+"""Focus Icon Generator model: layer stack, territory masks, fitting, rendering,
+flag templates, focus-icon output (.tga + .gfx sprites) and saved setups. No Tk.
+
+An icon is a background plus an ordered list of layers (bottom to top):
+  image  - an imported picture
+  flag   - a country flag drawn through a flag template
+  shape  - a country shape (territory) shaded and filled with a colour or flag
+Flag and shape layers are fixed (their own tag / picked states) or dynamic
+(filled in with the tag being generated). Any dynamic layer makes the
+composition a batch: one icon per tag, with at most one dynamic layer per kind.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import re
+import shutil
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+from model import parse, child, scalar, value
+
+HERE = Path(__file__).resolve().parent
+ASSET_DIR = HERE / "focus_icon_assets"
+TEMPLATE_DIR = HERE / "flag_templates"
+SETUP_DIR = HERE / "focus_icon_setups"
+SHAPE_DUMP_DIR = HERE / "generated_shapes"
+OUTSIDE_DIR = HERE / "generated_icons"
+OUTPUT_DIR = "gfx/interface/goals/country_targets"
+GFX_FILE = "interface/lok_national_focus_country_targets_icons.gfx"
+SETUP_VERSION = 1
+
+SS = 4                          # supersampling factor
+SPACE_CONTINENTS = {"muno", "xenon", "offmap"}
+SPACE_CONTINENT_PREFIXES = ("jublio",)
+ELONGATED_SPAN = 0.5            # a country spanning this share of the map width is "elongated"
+
+# shape fitting
+ANGLE_STEP = 2
+ANGLE_PENALTY = 0.01
+OUTSIDE_TOLERANCE = 0.01
+
+# shape shading
+GRADIENT_TOP, GRADIENT_BOTTOM = 0.72, 0.22
+BEVEL_STRENGTH = 0.30
+TINT_SATURATION = 0.55
+COLOR_LIGHTNESS = 0.45
+OUTLINE_RGB = (22, 14, 12)
+SHADOW_OPACITY = 0.55
+EDGE_SMOOTHING = 0.6
+SHAPE_DUMP_SIZE = 128
+SHAPE_DUMP_MARGIN = 11
+NAME_PATTERN = re.compile(r"[A-Za-z0-9_]+")
+
+
+# ================================================================ data classes
+@dataclass
+class Layer:
+    kind: str                       # image | flag | shape
+    name: str = ""
+    visible: bool = True
+    dynamic: bool = False
+    x: float = 0.0                  # image/flag: top-left; shape: fit-circle centre
+    y: float = 0.0
+    scale: float = 1.0
+    mirror: bool = False
+    angle: float = 0.0              # image/flag layers: counter-clockwise degrees about the centre
+    opacity: float = 1.0
+    outline: bool = True            # flag/image layers: dark edge + drop shadow like the shapes
+    image: str = ""                 # image layers
+    tag: str = ""                   # fixed flag/shape layers
+    ideology: str = "ruling"        # flag layers and flag fills: "ruling" or an ideology
+    template: str = "Flag Waving"   # flag layers
+    mirror_artwork: bool = False
+    states: list = field(default_factory=list)   # fixed shape layers: picked state ids
+    fill: str = "country"           # shape layers: country | custom | flag
+    color: str = "#808080"
+    radius: float = 28.0            # fit circle radius
+    flow_out: float = 0.2
+    auto_fit: bool = True
+    rotation: float = 0.0
+    max_rotation: int = 30
+    grime: bool = True
+    grime_opacity: float = 0.55
+    shading: bool = True
+    shading_strength: float = 1.0
+
+    def label(self) -> str:
+        if self.kind == "image":
+            return self.name or Path(self.image).name or "Image"
+        what = "dynamic" if self.dynamic else (self.tag or (f"{len(self.states)} states" if self.states else "unset"))
+        return f"{'Flag' if self.kind == 'flag' else 'Country shape'} ({what})"
+
+
+@dataclass
+class Composition:
+    background: str = ""
+    layers: list = field(default_factory=list)
+    grime_texture: str = ""
+    shading_texture: str = ""
+    exclude_space: bool = True
+    exclude_elongated: bool = True
+    land_only: bool = False
+    exclude: list = field(default_factory=list)
+    include: list = field(default_factory=list)     # added to a batch whatever the filters
+
+    def dynamic_layers(self, kind=None):
+        return [l for l in self.layers if l.dynamic and l.kind != "image" and (kind is None or l.kind == kind)]
+
+    @property
+    def is_batch(self) -> bool:
+        return bool(self.dynamic_layers())
+
+    def to_dict(self) -> dict:
+        data = asdict(self)
+        data["version"] = SETUP_VERSION
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Composition":
+        known = {f.name for f in fields(Layer)}
+        layers = [Layer(**{k: v for k, v in l.items() if k in known}) for l in data.get("layers", [])]
+        top = {f.name for f in fields(cls)} - {"layers"}
+        return cls(layers=layers, **{k: v for k, v in data.items() if k in top})
+
+
+def default_composition() -> Composition:
+    """The invade_1 look: medallion background and one dynamic country shape."""
+    comp = Composition(background=str(ASSET_DIR / "BACKGROUND.png"),
+                       grime_texture=str(ASSET_DIR / "GRIME MASK.png"),
+                       shading_texture=str(ASSET_DIR / "TOP LAYER SHADING.png"))
+    shape = Layer("shape", dynamic=True)
+    bg = load_rgba(comp.background)
+    shape.x, shape.y, shape.radius = medallion_circle(bg)
+    comp.layers.append(shape)
+    return comp
+
+
+def problems(comp: Composition) -> list[str]:
+    out = []
+    if not comp.background or not Path(comp.background).is_file():
+        out.append("Import a background.")
+    if len(comp.dynamic_layers("flag")) > 1:
+        out.append("A batch can have only one dynamic flag layer.")
+    if len(comp.dynamic_layers("shape")) > 1:
+        out.append("A batch can have only one dynamic country shape layer.")
+    for i, l in enumerate(comp.layers, 1):
+        if l.kind == "image" and not Path(l.image).is_file():
+            out.append(f"Layer {i}: image file missing.")
+        if l.kind == "flag" and not l.dynamic and not l.tag:
+            out.append(f"Layer {i}: choose the flag's country.")
+        if l.kind == "flag" and not (TEMPLATE_DIR / l.template / "template.json").is_file():
+            out.append(f"Layer {i}: flag template '{l.template}' missing.")
+        if l.kind == "shape" and not l.dynamic and not l.tag and not l.states:
+            out.append(f"Layer {i}: choose a country or pick states.")
+    return out
+
+
+# ================================================================ imaging helpers
+def load_rgba(path) -> np.ndarray:
+    with Image.open(path) as im:
+        return np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
+
+
+def to_image(rgba: np.ndarray) -> Image.Image:
+    return Image.fromarray((np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+
+
+def resize_f(arr: np.ndarray, size: tuple[int, int], resample=Image.LANCZOS) -> np.ndarray:
+    """Resize a 2-D float array to (width, height)."""
+    return np.asarray(Image.fromarray(arr.astype(np.float32), "F").resize(size, resample)).clip(0, 1)
+
+
+def resize_rgba(arr: np.ndarray, size: tuple[int, int], resample=Image.BICUBIC) -> np.ndarray:
+    return np.dstack([resize_f(arr[..., c], size, resample) for c in range(arr.shape[2])])
+
+
+def blur(arr: np.ndarray, sigma: float) -> np.ndarray:
+    """Separable gaussian blur with edge padding (numpy only)."""
+    if sigma <= 0:
+        return arr
+    r = max(1, int(3 * sigma))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    out = arr.astype(np.float32)
+    for axis in (0, 1):
+        pad = [(0, 0), (0, 0)]
+        pad[axis] = (r, r)
+        p = np.pad(out, pad, mode="edge")
+        acc = np.zeros_like(out)
+        n = out.shape[axis]
+        for i, w in enumerate(k):
+            acc += w * (p[i:i + n] if axis == 0 else p[:, i:i + n])
+        out = acc
+    return out
+
+
+def max_filter(arr: np.ndarray, size: int) -> np.ndarray:
+    return np.asarray(Image.fromarray(arr.astype(np.float32), "F").filter(ImageFilter.MaxFilter(size)))
+
+
+def shift(arr: np.ndarray, dy: int, dx: int) -> np.ndarray:
+    out = np.zeros_like(arr)
+    h, w = arr.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = arr[max(-dy, 0):h - max(dy, 0), max(-dx, 0):w - max(dx, 0)]
+    return out
+
+
+def crop_to_content(arr: np.ndarray, threshold: float = 0.5) -> np.ndarray:
+    ys, xs = np.where(arr > threshold)
+    if not len(xs):
+        return arr
+    return arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def rotated(mask: np.ndarray, angle: float) -> np.ndarray:
+    """Rotate counter-clockwise by `angle` degrees and crop."""
+    im = Image.fromarray(mask.astype(np.float32), "F").rotate(angle, Image.BILINEAR, expand=True)
+    return crop_to_content(np.asarray(im))
+
+
+def overlay_blend(base: np.ndarray, blend: np.ndarray) -> np.ndarray:
+    return np.where(base < 0.5, 2 * base * blend, 1 - 2 * (1 - base) * (1 - blend))
+
+
+def luminance(rgb: np.ndarray) -> np.ndarray:
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+def over(dst: np.ndarray, src: np.ndarray, x: int = 0, y: int = 0, opacity: float = 1.0) -> None:
+    """Alpha-composite straight-alpha `src` onto `dst` (in place) at (x, y)."""
+    h, w = dst.shape[:2]
+    sh, sw = src.shape[:2]
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + sw, w), min(y + sh, h)
+    if x0 >= x1 or y0 >= y1:
+        return
+    s = src[y0 - y:y1 - y, x0 - x:x1 - x]
+    d = dst[y0:y1, x0:x1]
+    sa = s[..., 3:4] * opacity
+    da = d[..., 3:4]
+    oa = sa + da * (1 - sa)
+    rgb = np.where(oa > 0, (s[..., :3] * sa + d[..., :3] * da * (1 - sa)) / np.maximum(oa, 1e-6), 0)
+    dst[y0:y1, x0:x1] = np.concatenate([rgb, oa], axis=2)
+
+
+def downsample(premult_rgb: np.ndarray, alpha: np.ndarray, factor: int = SS) -> np.ndarray:
+    """Box-filter a supersampled premultiplied layer to straight RGBA."""
+    h, w = alpha.shape[0] // factor, alpha.shape[1] // factor
+    rgb = premult_rgb[:h * factor, :w * factor].reshape(h, factor, w, factor, 3).mean((1, 3))
+    a = alpha[:h * factor, :w * factor].reshape(h, factor, w, factor).mean((1, 3))
+    rgb = np.where(a[..., None] > 0, rgb / np.maximum(a[..., None], 1e-6), 0)
+    return np.dstack([rgb, a]).astype(np.float32)
+
+
+OUTLINE_PAD = 3
+
+
+def rotate_rgba(rgba: np.ndarray, angle: float) -> np.ndarray:
+    """Rotate counter-clockwise about the centre (canvas grows), premultiplied."""
+    if not angle % 360:
+        return rgba
+    a = rgba[..., 3]
+
+    def rot(channel):
+        return np.asarray(Image.fromarray(channel.astype(np.float32), "F").rotate(angle, Image.BICUBIC, expand=True))
+    ra = np.clip(rot(a), 0, 1)
+    rgb = np.dstack([rot(rgba[..., c] * a) for c in range(3)])
+    rgb = np.where(ra[..., None] > 1e-4, rgb / np.maximum(ra[..., None], 1e-4), 0)
+    return np.dstack([np.clip(rgb, 0, 1), ra]).astype(np.float32)
+
+
+def outlined(rgba: np.ndarray) -> np.ndarray:
+    """The same dark 1px edge and drop shadow the country shapes get, around any layer.
+    The result is OUTLINE_PAD pixels larger on every side."""
+    p = OUTLINE_PAD
+    padded = np.pad(rgba, ((p, p), (p, p), (0, 0)))
+    h, w = padded.shape[:2]
+    a = padded[..., 3]
+    big_a = resize_f(a, (w * SS, h * SS), Image.BICUBIC)
+    big_rgb = resize_rgba(padded[..., :3] * a[..., None], (w * SS, h * SS))
+    edge = max_filter(big_a, 2 * SS + 1)
+    shadow = blur(shift(edge, SS, SS), SS) * SHADOW_OPACITY
+    o_rgb = np.array(OUTLINE_RGB, np.float32) / 255
+    prgb = o_rgb * edge[..., None]
+    pa = shadow * (1 - edge) + edge
+    prgb = prgb * (1 - big_a[..., None]) + big_rgb
+    pa = pa * (1 - big_a) + big_a
+    return downsample(prgb, pa)
+
+
+def hex_rgb(color: str) -> tuple[int, int, int]:
+    c = color.strip().lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        raise ValueError(f"Use a #rrggbb colour, not {color!r}")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+# ================================================================ map data
+class MapData:
+    """Draft-aware access to territory, colours and flags through the painter's World."""
+
+    def __init__(self, world):
+        self.world = world
+        world.load_map()
+        self._states_cache = (None, None)
+        self._triggers = {}
+        names = re.findall(r"^\s*([a-z_]+)", world.docs.text("map/continent.txt").split("{", 1)[1], re.M)
+        space = {str(i + 1) for i, n in enumerate(names) if n in SPACE_CONTINENTS or n.startswith(SPACE_CONTINENT_PREFIXES)}
+        self.space_provinces = {pid for pid, r in world.provinces.items() if str(r.get("continent")) in space}
+        self._lookup_size = int(world.map_ids.max()) + 1
+        self._columns = None
+
+    # -- script data
+    def scripted_trigger_values(self, name: str, key: str) -> set[str]:
+        cache_key = (name, key, self.world.docs.revision)
+        if cache_key not in self._triggers:
+            found = set()
+            for path in sorted((self.world.root / "common/scripted_triggers").glob("*.txt")):
+                text = self.world.docs.text(path.relative_to(self.world.root).as_posix())
+                m = re.search(rf"(?m)^{name}\s*=\s*\{{", text)
+                if not m:
+                    continue
+                depth, i = 1, m.end()
+                while depth and i < len(text):
+                    depth += {"{": 1, "}": -1}.get(text[i], 0)
+                    i += 1
+                found = set(re.findall(rf"\b{key}\s*=\s*(\w+)", re.sub(r"#[^\n]*", "", text[m.end():i])))
+                break
+            self._triggers[cache_key] = found
+        return self._triggers[cache_key]
+
+    def states(self) -> dict:
+        revision = self.world.docs.revision
+        if self._states_cache[0] != revision:
+            offmap = {int(s) for s in self.scripted_trigger_values("is_offmap_state", "state") if s.isdigit()}
+            out = {}
+            for sid, state in self.world.states.items():
+                if sid in offmap:
+                    continue
+                provinces = set(state.provinces) - self.space_provinces
+                if provinces:
+                    rel = self.world.state_relations(sid)
+                    # cores added in dated history blocks count too (releasables use them)
+                    text = re.sub(r"#[^\n]*", "", self.world.docs.text(state.path))
+                    cores = rel["cores"] | set(re.findall(r"\badd_core_of\s*=\s*\"?(\w+)", text))
+                    out[sid] = {"owner": rel["owner"], "cores": cores, "provinces": provinces}
+            self._states_cache = (revision, out)
+        return self._states_cache[1]
+
+    def all_tags(self) -> list[str]:
+        dynamic = set()
+        for path in (self.world.root / "common/country_tags").glob("*.txt"):
+            text = self.world.docs.text(path.relative_to(self.world.root).as_posix())
+            if re.search(r"dynamic_tags\s*=\s*yes", text):
+                dynamic |= set(re.findall(r'(?m)^\s*([A-Z0-9]{3})\s*=', text))
+        return sorted(t for t in self.world.country_paths if t not in dynamic)
+
+    def non_playable(self) -> set[str]:
+        return self.scripted_trigger_values("is_non_playable_country", "tag") | \
+            self.scripted_trigger_values("is_space_nation", "tag")
+
+    # -- territory
+    def territory(self, tag: str, cores_fallback: bool = True) -> tuple[set[int], str]:
+        states = self.states().values()
+        owned = set().union(*(s["provinces"] for s in states if s["owner"] == tag))
+        if owned or not cores_fallback:
+            return owned, "owned"
+        return set().union(*(s["provinces"] for s in states if tag in s["cores"])), "cores"
+
+    def state_territory(self, sids) -> set[int]:
+        states = self.states()
+        return set().union(*(states[s]["provinces"] for s in sids if s in states))
+
+    def largest_owner(self, sids) -> str:
+        states = self.states()
+        picked = [states[s] for s in sids if s in states]
+        return max(picked, key=lambda s: len(s["provinces"]))["owner"] if picked else ""
+
+    def mask(self, provinces: set[int]) -> tuple[np.ndarray, float]:
+        """Cropped territory mask and its span as a share of the map width."""
+        lookup = np.zeros(self._lookup_size, bool)
+        lookup[[p for p in provinces if p < self._lookup_size]] = True
+        mask = lookup[self.world.map_ids]
+        if not mask.any():
+            raise ValueError("no territory")
+        if mask[:, 0].any() and mask[:, -1].any():      # crosses the map seam
+            empty = np.where(~mask.any(0))[0]
+            if len(empty):
+                mask = np.roll(mask, -int(empty[len(empty) // 2]), axis=1)
+        ys, xs = np.where(mask)
+        span = (xs.max() - xs.min() + 1) / mask.shape[1]
+        return mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1], span
+
+    def span(self, provinces: set[int]) -> float:
+        """Share of the map width a province set covers (seam-aware), without a full mask."""
+        if self._columns is None:      # first and last column of every province, computed once
+            ids = self.world.map_ids
+            h, w = ids.shape
+            cols = np.broadcast_to(np.arange(w, dtype=np.int32), ids.shape).ravel()
+            flat = ids.ravel().astype(np.int64)
+            lo = np.full(self._lookup_size, w, np.int32)
+            hi = np.full(self._lookup_size, -1, np.int32)
+            np.minimum.at(lo, flat, cols)
+            np.maximum.at(hi, flat, cols)
+            self._columns = (lo, hi, w)
+        lo, hi, w = self._columns
+        covered = np.zeros(w, bool)
+        for p in provinces:
+            if p < len(lo) and hi[p] >= 0:
+                covered[lo[p]:hi[p] + 1] = True
+        if not covered.any():
+            return 0.0
+        if covered.all():
+            return 1.0
+        gaps = np.diff(np.flatnonzero(np.r_[covered, covered]))   # circular: longest empty run
+        longest = int(gaps.max()) - 1 if len(gaps) else 0
+        return (w - longest) / w
+
+    # -- colours and flags
+    def colour(self, tag: str) -> tuple[int, int, int]:
+        return tuple(self.world.country_colours().get(tag) or (128, 128, 128))
+
+    def ideologies(self) -> list[str]:
+        out = []
+        for path in sorted((self.world.root / "common/ideologies").glob("*.txt")):
+            text, roots = self.world.docs.parsed(path.relative_to(self.world.root).as_posix())
+            root = child(roots, "ideologies")
+            out += [n.key for n in (root.children if root else []) if n.children is not None]
+        return out
+
+    def ruling(self, tag: str) -> str:
+        path = self.world.countries.get(tag)
+        if not path:
+            return ""
+        text = self.world.docs.text(path)
+        politics = [n for n in parse(text) if n.key == "set_politics" and n.children]
+        return scalar(text, politics[-1].children, "ruling_party") if politics else ""
+
+    def flag(self, tag: str, ideology: str = "ruling") -> Image.Image | None:
+        wanted = self.ruling(tag) if ideology == "ruling" else ideology
+        candidates = [f"gfx/flags/{tag}_{wanted}.tga"] if wanted else []
+        candidates.append(f"gfx/flags/{tag}.tga")
+        candidates += [f"gfx/flags/{tag}_{i}.tga" for i in self.ideologies()]
+        for path in candidates:
+            blob = self.world.docs.binary(path)
+            if blob:
+                with Image.open(io.BytesIO(blob)) as im:
+                    return im.convert("RGB")
+        return None
+
+    # -- batches
+    def batch_tags(self, comp: Composition) -> tuple[list[str], dict[str, str]]:
+        """Tags a batch generates, and the reason each other tag is left out."""
+        skip = self.non_playable() if comp.exclude_space else set()
+        excluded = set(comp.exclude)
+        included = set(comp.include)
+        needs_shape = bool(comp.dynamic_layers("shape"))
+        needs_flag = bool(comp.dynamic_layers("flag")) or any(
+            l.dynamic and l.fill == "flag" for l in comp.dynamic_layers("shape"))
+        tags, skipped = [], {}
+        candidates = self.all_tags()
+        candidates += sorted(t for t in included if t in self.world.country_paths and t not in candidates)
+        for tag in candidates:
+            forced = tag in included
+            if tag in excluded:
+                skipped[tag] = "excluded"
+                continue
+            if tag in skip and not forced:
+                skipped[tag] = "space or non-playable"
+                continue
+            provinces, source = self.territory(tag, cores_fallback=not comp.land_only or forced)
+            if needs_shape or (not forced and (comp.exclude_elongated or comp.land_only)):
+                if not provinces:
+                    skipped[tag] = "no land" if comp.land_only and not forced else "no land or cores"
+                    continue
+                if not forced and comp.exclude_elongated and self.span(provinces) >= ELONGATED_SPAN:
+                    skipped[tag] = "elongated"
+                    continue
+            if needs_flag and self.flag(tag) is None:
+                skipped[tag] = "no flag"
+                continue
+            tags.append(tag)
+        return tags, skipped
+
+
+# ================================================================ fitting
+def medallion_circle(background: np.ndarray) -> tuple[float, float, float]:
+    """Centre and radius of the background's inner (reddish) disc, or a centred guess."""
+    h, w = background.shape[:2]
+    rgb = background[..., :3]
+    disc = (rgb[..., 0] > rgb[..., 1] + 0.14) & (rgb[..., 0] > 0.31) & (background[..., 3] > 0.8)
+    if disc.sum() < 0.05 * h * w:
+        return w / 2, h / 2, min(w, h) * 0.3
+    # largest 4-connected component
+    seen = np.zeros_like(disc)
+    best = None
+    for sy, sx in zip(*np.where(disc)):
+        if seen[sy, sx]:
+            continue
+        stack, comp = [(sy, sx)], []
+        seen[sy, sx] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < h and 0 <= nx < w and disc[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+        if best is None or len(comp) > len(best):
+            best = comp
+    ys, xs = np.array(best).T
+    radius = (xs.max() - xs.min() + 1) / 2
+    return float(xs.min() + radius), float(ys.min() + radius), float(radius)
+
+
+def fit(mask: np.ndarray, layer: Layer, canvas: tuple[int, int]) -> tuple[float, int, int, int]:
+    """(angle, size, x, y): the shape's box centred on the fit circle, as large as fits
+    inside it (grown by flow-out), rotation within ±max_rotation around layer.rotation."""
+    h, w = canvas
+    yy, xx = np.mgrid[:h, :w]
+    r = layer.radius * (1 + layer.flow_out)
+    area = (xx + 0.5 - layer.x) ** 2 + (yy + 0.5 - layer.y) ** 2 <= r ** 2
+    small = mask.astype(np.float32)
+    if max(mask.shape) > 240:
+        k = 240 / max(mask.shape)
+        small = resize_f(small, (max(1, round(mask.shape[1] * k)), max(1, round(mask.shape[0] * k))))
+
+    def place(rot, size):
+        k = size / max(rot.shape)
+        sw, sh = max(1, round(rot.shape[1] * k)), max(1, round(rot.shape[0] * k))
+        s = resize_f(rot, (sw, sh)) > 0.5
+        x, y = round(layer.x - sw / 2), round(layer.y - sh / 2)
+        canvas_mask = np.zeros(area.shape, bool)
+        y0, x0, y1, x1 = max(y, 0), max(x, 0), min(y + sh, h), min(x + sw, w)
+        if y0 < y1 and x0 < x1:
+            canvas_mask[y0:y1, x0:x1] = s[y0 - y:y1 - y, x0 - x:x1 - x]
+        spill = s.sum() - canvas_mask.sum() + (canvas_mask & ~area).sum()
+        return spill <= OUTSIDE_TOLERANCE * s.sum(), s.sum(), x, y
+
+    best = None
+    step = ANGLE_STEP
+    span = int(layer.max_rotation) if layer.auto_fit else 0
+    for offset in range(-span, span + 1, step) if span else [0]:
+        angle = layer.rotation + offset
+        rot = rotated(small, angle)
+        lo, hi = 4, 4 * max(h, w)
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if place(rot, mid)[0]:
+                lo = mid
+            else:
+                hi = mid
+        ok, filled, x, y = place(rot, lo)
+        score = filled * (1 - ANGLE_PENALTY * abs(offset))
+        if ok and (best is None or score > best[0]):
+            best = (score, angle, lo, x, y)
+    if best is None:
+        raise ValueError("the country does not fit the circle")
+    return best[1:]
+
+
+def manual_placement(mask: np.ndarray, layer: Layer) -> tuple[float, int, int, int]:
+    rot = rotated(mask.astype(np.float32), layer.rotation)
+    size = max(4, round(2 * layer.radius * (1 + layer.flow_out) * layer.scale))
+    k = size / max(rot.shape)
+    sw, sh = max(1, round(rot.shape[1] * k)), max(1, round(rot.shape[0] * k))
+    return layer.rotation, size, round(layer.x - sw / 2), round(layer.y - sh / 2)
+
+
+def dump_placement(mask: np.ndarray) -> tuple[float, int, int, int]:
+    rot = crop_to_content(mask.astype(np.float32))
+    size = SHAPE_DUMP_SIZE - 2 * SHAPE_DUMP_MARGIN
+    k = size / max(rot.shape)
+    sw, sh = max(1, round(rot.shape[1] * k)), max(1, round(rot.shape[0] * k))
+    return 0, size, (SHAPE_DUMP_SIZE - sw) // 2, (SHAPE_DUMP_SIZE - sh) // 2
+
+
+# ================================================================ shape rendering
+class Textures:
+    def __init__(self, grime_path: str, shading_path: str):
+        self.grime = load_rgba(grime_path) if grime_path and Path(grime_path).is_file() else None
+        self.shading = load_rgba(shading_path) if shading_path and Path(shading_path).is_file() else None
+        self._ramp = None
+        self._grime_cache = {}
+
+    def ramp(self):
+        """Plane fitted to the shading layer's alpha ramp (normalised to its box)."""
+        if self._ramp is None and self.shading is not None:
+            alpha = self.shading[..., 3]
+            ys, xs = np.where(alpha > 0)
+            lx0, lx1, ly0, ly1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+            top = alpha.max()
+            ramp = (alpha > 0.01 * top) & (alpha < 0.99 * top)
+            ry, rx = np.where(ramp)
+            basis = np.c_[np.ones(len(rx)), (rx - lx0) / (lx1 - lx0), (ry - ly0) / (ly1 - ly0)]
+            plane, *_ = np.linalg.lstsq(basis, alpha[ramp], rcond=None)
+            self._ramp = (plane, top, self.shading[alpha > 0][:, :3].mean(0))
+        return self._ramp
+
+    def grime_canvas(self, shape: tuple[int, int]) -> np.ndarray | None:
+        """Grime extended over a supersampled canvas, keeping its pixel scale."""
+        if self.grime is None:
+            return None
+        if shape not in self._grime_cache:
+            layer = self.grime
+            h, w = shape[0] // SS, shape[1] // SS
+            lh, lw = layer.shape[:2]
+            oy, ox = (h - lh) // 2, (w - lw) // 2
+            canvas = np.zeros((h, w, 4), np.float32)
+            sy0, sx0, dy0, dx0 = max(-oy, 0), max(-ox, 0), max(oy, 0), max(ox, 0)
+            ch, cw = min(lh - sy0, h - dy0), min(lw - sx0, w - dx0)
+            canvas[dy0:dy0 + ch, dx0:dx0 + cw] = layer[sy0:sy0 + ch, sx0:sx0 + cw]
+            ys, xs = np.where(canvas[..., 3] > 0.99)
+            cx, cy = (xs.min() + xs.max() + 1) // 2, (ys.min() + ys.max() + 1) // 2
+            half = int(min(xs.max() - xs.min(), ys.max() - ys.min()) / 2 / np.sqrt(2)) - 1
+            patch = canvas[cy - half:cy + half, cx - half:cx + half, :3]
+            size = 2 * half
+            rng = np.random.default_rng(0)
+            full = np.zeros((h, w, 3), np.float32)
+            for ty in range((cy - half) % size - size, h, size):
+                for tx in range((cx - half) % size - size, w, size):
+                    tile = np.rot90(patch, int(rng.integers(4)))
+                    if rng.integers(2):
+                        tile = tile[:, ::-1]
+                    y0, x0, y1, x1 = max(ty, 0), max(tx, 0), min(ty + size, h), min(tx + size, w)
+                    full[y0:y1, x0:x1] = tile[y0 - ty:y1 - ty, x0 - tx:x1 - tx]
+            a = canvas[..., 3:4]
+            full = canvas[..., :3] * a + full * (1 - a)
+            self._grime_cache[shape] = resize_rgba(full, (shape[1], shape[0]))
+        return self._grime_cache[shape]
+
+
+def render_shape(mask, placement, canvas, fill_rgb=None, fill_flag=None, layer: Layer | None = None,
+                 textures: Textures | None = None) -> np.ndarray:
+    """Straight RGBA (canvas size) of one shaded country shape."""
+    angle, size, x, y = placement
+    H, W = canvas[0] * SS, canvas[1] * SS
+    rot = rotated(mask.astype(np.float32), angle)
+    k = size * SS / max(rot.shape)
+    sw, sh = max(1, round(rot.shape[1] * k)), max(1, round(rot.shape[0] * k))
+    shp = resize_f(rot, (sw, sh))
+    shp = np.clip((blur(shp, EDGE_SMOOTHING * SS) - 0.5) * 2.5 + 0.5, 0, 1)
+    A = np.zeros((H, W), np.float32)
+    ox, oy = x * SS, y * SS
+    y0, x0, y1, x1 = max(oy, 0), max(ox, 0), min(oy + sh, H), min(ox + sw, W)
+    if y0 >= y1 or x0 >= x1:
+        return np.zeros(canvas + (4,), np.float32)
+    A[y0:y1, x0:x1] = shp[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    ys, xs = np.where(A > 0.5)
+    if not len(xs):
+        return np.zeros(canvas + (4,), np.float32)
+    box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+
+    t = np.clip((np.arange(H)[:, None] - box[1]) / max(1, box[3] - box[1]), 0, 1)
+    L = GRADIENT_TOP + (GRADIENT_BOTTOM - GRADIENT_TOP) * np.broadcast_to(t, A.shape)
+    sigma = 0.8 * SS
+    gy, gx = np.gradient(blur(A, sigma))
+    L = np.clip(L + BEVEL_STRENGTH * np.clip((gx + gy) * 0.707 * sigma * 2.5, -1, 1), 0, 1)
+
+    if fill_flag is not None:      # flag stretched to cover the shape's box, lit by the shading
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        fw, fh = fill_flag.size
+        s = max(bw / fw, bh / fh)
+        im = fill_flag.resize((max(1, round(fw * s)), max(1, round(fh * s))), Image.BICUBIC)
+        left, top = (im.width - bw) // 2, (im.height - bh) // 2
+        im = im.crop((left, top, left + bw, top + bh))
+        flag = np.zeros((H, W, 3), np.float32)
+        flag[box[1]:box[3], box[0]:box[2]] = np.asarray(im.convert("RGB")).astype(np.float32) / 255
+        rgb = np.clip(flag * (0.6 + 0.6 * L[..., None]), 0, 1)
+    else:
+        c = np.array(fill_rgb or (128, 128, 128), np.float32) / 255
+        L = np.clip(L + (luminance(c) - 0.5) * COLOR_LIGHTNESS, 0, 1)
+        rgb = np.clip(L[..., None] + (c - luminance(c)) * TINT_SATURATION, 0, 1)
+
+    if textures is not None and (layer is None or layer.shading) and textures.ramp() is not None:
+        plane, top, shade_rgb = textures.ramp()
+        yy, xx = np.mgrid[:H, :W]
+        u, v = (xx - box[0]) / max(1, box[2] - box[0]), (yy - box[1]) / max(1, box[3] - box[1])
+        sa = np.clip(plane[0] + plane[1] * u + plane[2] * v, 0, top)[..., None]
+        sa = sa * (layer.shading_strength if layer else 1.0)
+        rgb = rgb * (1 - sa) + shade_rgb * sa
+    if textures is not None and (layer is None or layer.grime):
+        grime = textures.grime_canvas((H, W))
+        if grime is not None:
+            g = layer.grime_opacity if layer else 0.55
+            rgb = rgb * (1 - g) + overlay_blend(rgb, grime) * g
+
+    outline = max_filter(A, 2 * SS + 1)
+    shadow = blur(shift(outline, SS, SS), SS) * SHADOW_OPACITY
+    o_rgb = np.array(OUTLINE_RGB, np.float32) / 255
+    prgb = o_rgb * outline[..., None]               # premultiplied
+    pa = shadow * (1 - outline) + outline
+    prgb = prgb * (1 - A[..., None]) + rgb * A[..., None]
+    pa = pa * (1 - A) + A
+    return downsample(prgb, pa)
+
+
+# ================================================================ flag templates
+def perspective_unit_square(quad) -> np.ndarray:
+    """3x3 matrix mapping (0,0),(1,0),(1,1),(0,1) to the quad's corners."""
+    src = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    a, b = [], []
+    for (u, v), (x, y) in zip(src, quad):
+        a.append([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.append(x)
+        a.append([0, 0, 0, u, v, 1, -u * y, -v * y]); b.append(y)
+    h = np.linalg.solve(np.array(a, float), np.array(b, float))
+    return np.append(h, 1).reshape(3, 3)
+
+
+def bezier_patch(points: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """Bicubic Bezier patch over 4x4 row-major control points."""
+    def bern(t):
+        return np.stack([(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t ** 2 * (1 - t), t ** 3], -1)
+    bu, bv = bern(u), bern(v)
+    grid = points.reshape(4, 4, 2)
+    return np.einsum("...i,...j,jik->...k", bu, bv, grid)
+
+
+def puppet(points: np.ndarray, original: np.ndarray, deformed: np.ndarray, triangles: np.ndarray) -> np.ndarray:
+    """Move points with a Puppet Warp triangle mesh (nearest triangle outside the mesh)."""
+    a, b, c = original[triangles[:, 0]], original[triangles[:, 1]], original[triangles[:, 2]]
+    v0, v1 = b - a, c - a
+    d00, d01, d11 = (v0 * v0).sum(1), (v0 * v1).sum(1), (v1 * v1).sum(1)
+    den = d00 * d11 - d01 ** 2
+    den[den == 0] = 1e-9
+    p = points[:, None, :] - a[None]
+    d20, d21 = (p * v0[None]).sum(2), (p * v1[None]).sum(2)
+    w1 = (d11 * d20 - d01 * d21) / den
+    w2 = (d00 * d21 - d01 * d20) / den
+    w0 = 1 - w1 - w2
+    best = np.argmax(np.minimum(np.minimum(w0, w1), w2), axis=1)
+    i = np.arange(len(points))
+    t = triangles[best]
+    return (deformed[t[:, 0]] * w0[i, best, None] + deformed[t[:, 1]] * w1[i, best, None]
+            + deformed[t[:, 2]] * w2[i, best, None])
+
+
+class FlagTemplate:
+    GRID = 40
+
+    def __init__(self, folder: Path):
+        self.folder = Path(folder)
+        self.spec = json.loads((self.folder / "template.json").read_text(encoding="utf-8"))
+        self.name = self.spec["name"]
+        self.size = tuple(self.spec["size"])
+        self.base = load_rgba(self.folder / self.spec["base"]) if self.spec.get("base") else None
+        self.overlay = load_rgba(self.folder / self.spec["overlay"]) if self.spec.get("overlay") else None
+        self.clip_mask = load_rgba(self.folder / self.spec["clip_mask"])[..., 3] if self.spec.get("clip_mask") else None
+        self._uv = {}
+
+    def forward(self, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+        """Flag (u, v) in [0,1] -> template pixel coordinates."""
+        m = self.spec["mapping"]
+        if m["kind"] == "rect":
+            x0, y0, x1, y1 = m["rect"]
+            return np.stack([x0 + u * (x1 - x0), y0 + v * (y1 - y0)], -1)
+        sw, sh = m["source_size"]
+        if m["kind"] == "mesh":
+            p = bezier_patch(np.array(m["mesh"], float), u, v) / np.array([sw, sh])
+        else:
+            p = np.stack([u, v], -1)
+        h = perspective_unit_square(m["quad"])
+        q = np.concatenate([p, np.ones(p.shape[:-1] + (1,))], -1) @ h.T
+        out = q[..., :2] / q[..., 2:3]
+        if "puppet" in m:
+            pp = m["puppet"]
+            flat = puppet(out.reshape(-1, 2), np.array(pp["original"]), np.array(pp["deformed"]),
+                          np.array(pp["triangles"]))
+            out = flat.reshape(out.shape)
+        return out
+
+    def uv_map(self, scale: float, mirror: bool):
+        """(U, V, cover) at SS x the scaled template size, cached."""
+        key = (round(scale, 3), mirror)
+        if key not in self._uv:
+            W, H = max(1, round(self.size[0] * scale)) * SS, max(1, round(self.size[1] * scale)) * SS
+            n = self.GRID
+            g = np.linspace(0, 1, n + 1)
+            uu, vv = np.meshgrid(g, g)
+            pts = self.forward(uu, vv)
+            if mirror:
+                pts[..., 0] = self.size[0] - pts[..., 0]
+            pts = pts * scale * SS
+            U = np.zeros((H, W), np.float32)
+            V = np.zeros((H, W), np.float32)
+            C = np.zeros((H, W), np.float32)
+            for j in range(n):
+                for i in range(n):
+                    for tri in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):
+                        P = np.array([pts[a, b] for a, b in tri])
+                        T = np.array([(uu[a, b], vv[a, b]) for a, b in tri])
+                        x0, y0 = np.floor(P.min(0)).astype(int)
+                        x1, y1 = np.ceil(P.max(0)).astype(int) + 1
+                        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
+                        if x0 >= x1 or y0 >= y1:
+                            continue
+                        yy, xx = np.mgrid[y0:y1, x0:x1] + 0.5
+                        v0, v1 = P[1] - P[0], P[2] - P[0]
+                        den = v0[0] * v1[1] - v1[0] * v0[1]
+                        if abs(den) < 1e-9:
+                            continue
+                        px, py = xx - P[0][0], yy - P[0][1]
+                        w1 = (px * v1[1] - v1[0] * py) / den
+                        w2 = (v0[0] * py - px * v0[1]) / den
+                        w0 = 1 - w1 - w2
+                        inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+                        if not inside.any():
+                            continue
+                        sub = (slice(y0, y1), slice(x0, x1))
+                        U[sub] = np.where(inside, w0 * T[0, 0] + w1 * T[1, 0] + w2 * T[2, 0], U[sub])
+                        V[sub] = np.where(inside, w0 * T[0, 1] + w1 * T[1, 1] + w2 * T[2, 1], V[sub])
+                        C[sub] = np.maximum(C[sub], inside)
+            if self.base is not None and self.spec.get("flag_blend") == "multiply":
+                self._close_cloth_gaps(U, V, C, scale, mirror)
+            self._uv[key] = (U, V, C)
+        return self._uv[key]
+
+    def _close_cloth_gaps(self, U, V, C, scale, mirror, reach: int = 3):
+        """Extend the flag a few pixels into base cloth it leaves uncovered (thin bright
+        slivers along the edges), never from the hoist edge, so the pole stays bare."""
+        H, W = C.shape
+        base = self.base[:, ::-1] if mirror else self.base
+        cloth = resize_f(base[..., 3], (W, H), Image.BILINEAR) > 0.3
+        for _ in range(reach * SS):
+            todo = cloth & (C == 0)
+            if not todo.any():
+                break
+            grown = False
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                src_c, src_u, src_v = shift(C, dy, dx), shift(U, dy, dx), shift(V, dy, dx)
+                take = todo & (src_c > 0) & (src_u > 0.05)
+                if take.any():
+                    U[take], V[take], C[take] = src_u[take], src_v[take], 1.0
+                    todo &= ~take
+                    grown = True
+            if not grown:
+                break
+
+    def render(self, flag: Image.Image, scale: float = 1.0, mirror: bool = False,
+               mirror_artwork: bool = False) -> np.ndarray:
+        """Straight RGBA at the scaled template size."""
+        U, V, C = self.uv_map(scale, mirror)
+        H, W = C.shape
+        f = np.asarray(flag.convert("RGB")).astype(np.float32) / 255
+        fh, fw = f.shape[:2]
+        uu = (1 - U) if (mirror and not mirror_artwork) else U
+        x = np.clip(uu * fw - 0.5, 0, fw - 1)
+        y = np.clip(V * fh - 0.5, 0, fh - 1)
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        x1, y1 = np.minimum(x0 + 1, fw - 1), np.minimum(y0 + 1, fh - 1)
+        ax, ay = (x - x0)[..., None], (y - y0)[..., None]
+        sample = (f[y0, x0] * (1 - ax) * (1 - ay) + f[y0, x1] * ax * (1 - ay)
+                  + f[y1, x0] * (1 - ax) * ay + f[y1, x1] * ax * ay)
+
+        def scaled(layer):
+            if layer is None:
+                return None
+            if mirror:
+                layer = layer[:, ::-1]
+            return resize_rgba(layer, (W, H))
+        base, top = scaled(self.base), scaled(self.overlay)
+        op = float(self.spec.get("flag_opacity", 1.0))
+        clip = self.spec.get("clip", "none")
+        if self.spec.get("flag_blend") == "multiply" and base is not None:
+            mix = 1 - op * C[..., None] + op * C[..., None] * sample
+            rgb, a = base[..., :3] * mix, base[..., 3]
+        else:
+            cover = C * op
+            if clip == "mask" and self.clip_mask is not None:
+                cm = self.clip_mask[:, ::-1] if mirror else self.clip_mask
+                cover = cover * resize_f(cm, (W, H))
+            if base is not None:
+                a = cover + base[..., 3] * (1 - cover)
+                rgb = np.where(a[..., None] > 0, (sample * cover[..., None] + base[..., :3] * base[..., 3:4]
+                                                  * (1 - cover[..., None])) / np.maximum(a[..., None], 1e-6), 0)
+            else:
+                rgb, a = sample, cover
+        if top is not None:
+            ta = top[..., 3:4]
+            na = ta[..., 0] + a * (1 - ta[..., 0])
+            rgb = np.where(na[..., None] > 0, (top[..., :3] * ta + rgb * a[..., None] * (1 - ta))
+                           / np.maximum(na[..., None], 1e-6), 0)
+            a = na
+        return downsample(rgb * a[..., None], a)
+
+
+_templates: dict[str, FlagTemplate] = {}
+
+
+def flag_template(name: str) -> FlagTemplate:
+    if name not in _templates:
+        _templates[name] = FlagTemplate(TEMPLATE_DIR / name)
+    return _templates[name]
+
+
+def template_names() -> list[str]:
+    return sorted(p.parent.name for p in TEMPLATE_DIR.glob("*/template.json"))
+
+
+# ================================================================ composition rendering
+class Renderer:
+    """Renders a composition; caches images, textures and territory masks."""
+
+    def __init__(self, data: MapData):
+        self.data = data
+        self._images = {}
+        self._masks = {}
+        self._textures = {}
+        self._layers = {}           # rendered layer results, keyed by every input
+
+    def image(self, path: str) -> np.ndarray:
+        p = Path(path)
+        key = (str(p), p.stat().st_mtime if p.is_file() else 0)
+        if key not in self._images:
+            self._images[key] = load_rgba(p)
+        return self._images[key]
+
+    def textures(self, comp: Composition) -> Textures:
+        key = (comp.grime_texture, comp.shading_texture)
+        if key not in self._textures:
+            self._textures[key] = Textures(*key)
+        return self._textures[key]
+
+    def shape_mask(self, layer: Layer, tag: str | None, land_only: bool = False):
+        if layer.dynamic:
+            provinces, _ = self.data.territory(tag, cores_fallback=not land_only)
+            key = ("tag", tag, land_only)
+        elif layer.states:
+            provinces = self.data.state_territory(layer.states)
+            key = ("states", tuple(sorted(layer.states)))
+        else:
+            provinces, _ = self.data.territory(layer.tag)
+            key = ("tag", layer.tag, False)
+        key += (self.data.world.docs.revision,)
+        if key not in self._masks:
+            self._masks[key] = self.data.mask(provinces)[0]
+        return self._masks[key]
+
+    def layer_tag(self, layer: Layer, tag: str | None) -> str:
+        if layer.dynamic:
+            return tag or ""
+        if layer.kind == "shape" and layer.states:
+            return self.data.largest_owner(layer.states)
+        return layer.tag
+
+    def render(self, comp: Composition, tag: str | None = None, dumps: bool = False):
+        """Return (icon image, {layer index: north-up shape image}) for one tag."""
+        bg = self.image(comp.background)
+        canvas = bg.shape[:2]
+        out = bg.copy()
+        shapes = {}
+        for index, layer in enumerate(comp.layers):
+            if not layer.visible:
+                continue
+            ltag = self.layer_tag(layer, tag)
+            if layer.kind in ("image", "flag"):
+                if layer.kind == "flag" and not ltag:
+                    continue
+                if layer.kind == "image":
+                    p = Path(layer.image)
+                    key = ("image", str(p), p.stat().st_mtime if p.is_file() else 0)
+                else:
+                    key = ("flag", ltag, layer.ideology, layer.template, layer.mirror_artwork,
+                           self.data.world.docs.revision)
+                key += (layer.scale, layer.mirror, layer.angle, layer.outline)
+                if key not in self._layers:
+                    if layer.kind == "image":
+                        img = self.image(layer.image)
+                        if layer.scale != 1:
+                            img = resize_rgba(img, (max(1, round(img.shape[1] * layer.scale)),
+                                                    max(1, round(img.shape[0] * layer.scale))))
+                        if layer.mirror:
+                            img = img[:, ::-1]
+                    else:
+                        flag = self.data.flag(ltag, layer.ideology)
+                        if flag is None:
+                            raise ValueError(f"{ltag} has no flag")
+                        img = flag_template(layer.template).render(flag, layer.scale, layer.mirror,
+                                                                   layer.mirror_artwork)
+                    img = rotate_rgba(img, layer.angle)
+                    self._remember(key, outlined(img) if layer.outline else img)
+                img = self._layers[key]
+                cx, cy, _, _, _ = self.geometry(layer)       # rotation and outline keep the centre fixed
+                over(out, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2), layer.opacity)
+            elif layer.kind == "shape":
+                if not ltag and not layer.states:
+                    continue
+                params = asdict(layer)
+                params.pop("opacity"); params.pop("visible"); params.pop("name")
+                key = ("shape", json.dumps(params, sort_keys=True), tag if layer.dynamic else None, ltag,
+                       comp.grime_texture, comp.shading_texture, comp.land_only, canvas, dumps,
+                       self.data.world.docs.revision)
+                if key in self._layers:
+                    img, dump = self._layers[key]
+                    over(out, img, 0, 0, layer.opacity)
+                    if dump is not None:
+                        shapes[index] = dump
+                    continue
+                mask = self.shape_mask(layer, tag, comp.land_only and tag not in comp.include)
+                if layer.mirror:
+                    mask = mask[:, ::-1]
+                fill_rgb = fill_flag = None
+                if layer.fill == "flag":
+                    fill_flag = self.data.flag(ltag, layer.ideology)
+                    if fill_flag is None:
+                        raise ValueError(f"{ltag} has no flag")
+                elif layer.fill == "custom":
+                    fill_rgb = hex_rgb(layer.color)
+                else:
+                    fill_rgb = self.data.colour(ltag)
+                place = fit(mask, layer, canvas) if layer.auto_fit else manual_placement(mask, layer)
+                textures = self.textures(comp)
+                img = render_shape(mask, place, canvas, fill_rgb, fill_flag, layer, textures)
+                over(out, img, 0, 0, layer.opacity)
+                dump = None
+                if dumps:
+                    dump = shapes[index] = to_image(render_shape(mask, dump_placement(mask),
+                                                                 (SHAPE_DUMP_SIZE, SHAPE_DUMP_SIZE),
+                                                                 fill_rgb, fill_flag, layer, textures))
+                self._remember(key, (img, dump))
+        return to_image(out), shapes
+
+    def geometry(self, layer: Layer) -> tuple[float, float, float, float, float]:
+        """(centre x, centre y, width, height, angle) of a layer, in icon pixels.
+        Image/flag: the unrotated scaled box (x, y = its top-left). Shape: the fit circle."""
+        if layer.kind == "shape":
+            d = 2 * layer.radius
+            return layer.x, layer.y, d, d, layer.rotation
+        if layer.kind == "image":
+            img = self.image(layer.image)
+            w, h = img.shape[1], img.shape[0]
+        else:
+            w, h = flag_template(layer.template).size
+        w, h = max(1, round(w * layer.scale)), max(1, round(h * layer.scale))
+        return layer.x + w / 2, layer.y + h / 2, w, h, layer.angle
+
+    def _remember(self, key, result, limit: int = 64):
+        if len(self._layers) >= limit:
+            self._layers.pop(next(iter(self._layers)))
+        self._layers[key] = result
+
+
+# ================================================================ output
+def check_name(name: str) -> str:
+    name = name.strip()
+    if not NAME_PATTERN.fullmatch(name):
+        raise ValueError("Use only letters, digits and underscores.")
+    return name
+
+
+def batch_outputs(group: str, tags) -> list[tuple[str, str, str]]:
+    """(tag, sprite name, texture path) for a batch."""
+    group = check_name(group)
+    return [(t, f"LOK_{group}_{t}", f"{OUTPUT_DIR}/{group}/LOK_{group}_{t}.tga") for t in tags]
+
+
+def bespoke_output(name: str) -> tuple[str, str]:
+    name = check_name(name)
+    return name, f"{OUTPUT_DIR}/{name}.tga"
+
+
+def tga_bytes(image: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    image.convert("RGBA").save(buf, format="TGA")
+    return buf.getvalue()
+
+
+def dds_bytes(image: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    image.convert("RGBA").save(buf, format="DDS")
+    return buf.getvalue()
+
+
+SHINE_ANIMATION = (
+    "\t\tanimation = {{\n"
+    "\t\t\tanimationmaskfile = \"{texture}\"\n"
+    "\t\t\tanimationtexturefile = \"gfx/interface/goals/shine_overlay.dds\"\n"
+    "\t\t\tanimationrotation = {rotation}\n"
+    "\t\t\tanimationlooping = no\n"
+    "\t\t\tanimationtime = 0.75\n"
+    "\t\t\tanimationdelay = 0\n"
+    "\t\t\tanimationblendmode = \"add\"\n"
+    "\t\t\tanimationtype = \"scrolling\"\n"
+    "\t\t\tanimationrotationoffset = {{ x = 0.0 y = 0.0 }}\n"
+    "\t\t\tanimationtexturescale = {{ x = 1.0 y = 1.0 }}\n"
+    "\t\t}}\n"
+)
+
+
+def sprite_blocks(name: str, texture: str) -> str:
+    return (f"\tSpriteType = {{\n\t\tname = \"{name}\"\n\t\ttexturefile = \"{texture}\"\n\t}}\n"
+            f"\tSpriteType = {{\n\t\tname = \"{name}_shine\"\n\t\ttexturefile = \"{texture}\"\n"
+            "\t\teffectFile = \"gfx/FX/buttonstate.lua\"\n"
+            + SHINE_ANIMATION.format(texture=texture, rotation="-90.0")
+            + SHINE_ANIMATION.format(texture=texture, rotation="90.0")
+            + "\t\tlegacy_lazy_load = no\n\t}\n\n")
+
+
+def sprite_names(text: str) -> list[str]:
+    return re.findall(r'\bname\s*=\s*"([^"]+)"', re.sub(r"#[^\n]*", "", text))
+
+
+def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
+    """Replace or append plain + _shine sprites, keeping everything else."""
+    newline = "\r\n" if "\r\n" in text else "\n"
+    body = text.replace("\r\n", "\n")
+    names = {n for s, _ in sprites for n in (s, s + "_shine")}
+    if not body.strip():
+        body = "spriteTypes = {\n}\n"
+    roots = parse(body)
+    root = child(roots, "spriteTypes")
+    if root is None:
+        raise ValueError("The sprite file has no spriteTypes block")
+    cuts = []
+    for node in root.children:
+        if node.key.lower() == "spritetype" and node.children:
+            if scalar(body, node.children, "name") in names:
+                start = body.rfind("\n", 0, node.start) + 1
+                end = node.end
+                while end < len(body) and body[end] in " \t":
+                    end += 1
+                if body.startswith("\n", end):
+                    end += 1
+                cuts.append((start, end))
+    for start, end in sorted(cuts, reverse=True):
+        body = body[:start] + body[end:]
+    root = child(parse(body), "spriteTypes")
+    close = body.rfind("}", 0, root.end)
+    insert = "".join(sprite_blocks(n, t) for n, t in sprites)
+    before = body[:close]
+    if not before.endswith("\n"):
+        before += "\n"
+    body = before + insert + body[close:]
+    body = re.sub(r"\n{3,}", "\n\n", body)
+    return body.replace("\n", newline)
+
+
+def write_outside(items, name: str) -> Path:
+    """Write (sprite, mod-relative texture path, image) items into
+    generated_icons/<name>/ using the mod's folder layout (copy its contents into the
+    mod as they are), plus a standalone interface/<name>.gfx with their sprites."""
+    folder = OUTSIDE_DIR / check_name(name)
+    for sprite, path, image in items:
+        target = folder / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(tga_bytes(image))
+    gfx = folder / "interface" / f"lok_national_focus_{name}_icons.gfx"
+    gfx.parent.mkdir(parents=True, exist_ok=True)
+    gfx.write_bytes(merge_sprites("", [(s, p) for s, p, _ in items]).replace("\n", "\r\n").encode("utf-8"))
+    return folder
+
+
+def sprite_collisions(world, names, own_file: str = GFX_FILE) -> set[str]:
+    """Names already used by sprites in other interface/*.gfx files."""
+    paths = {p.relative_to(world.root).as_posix() for p in (world.root / "interface").glob("*.gfx")}
+    paths |= {p for p in world.docs.drafts if p.startswith("interface/") and p.endswith(".gfx")}
+    used = set()
+    for p in paths - {own_file}:
+        used |= set(sprite_names(world.docs.text(p)))
+    wanted = {n for s in names for n in (s, s + "_shine")}
+    return wanted & used
+
+
+# ================================================================ setups
+def _copy_asset(path: str, folder: Path, cache: dict) -> str:
+    if not path:
+        return ""
+    src = Path(path)
+    if not src.is_file():
+        raise ValueError(f"Missing file: {path}")
+    if str(src) not in cache:
+        digest = hashlib.sha1(src.read_bytes()).hexdigest()[:8]
+        target = folder / "assets" / f"{src.stem}_{digest}{src.suffix}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            shutil.copyfile(src, target)
+        cache[str(src)] = target.relative_to(folder).as_posix()
+    return cache[str(src)]
+
+
+def save_setup(comp: Composition, name: str) -> Path:
+    folder = SETUP_DIR / check_name(name)
+    folder.mkdir(parents=True, exist_ok=True)
+    cache = {}
+    data = comp.to_dict()
+    for key in ("background", "grime_texture", "shading_texture"):
+        data[key] = _copy_asset(data[key], folder, cache)
+    for layer in data["layers"]:
+        if layer["kind"] == "image":
+            layer["image"] = _copy_asset(layer["image"], folder, cache)
+    (folder / "setup.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    return folder
+
+
+def load_setup(folder: Path) -> Composition:
+    folder = Path(folder)
+    data = json.loads((folder / "setup.json").read_text(encoding="utf-8"))
+    if data.get("version", 1) > SETUP_VERSION:
+        raise ValueError("This setup was saved by a newer painter")
+    for key in ("background", "grime_texture", "shading_texture"):
+        if data.get(key):
+            data[key] = str(folder / data[key])
+    for layer in data.get("layers", []):
+        if layer.get("kind") == "image" and layer.get("image"):
+            layer["image"] = str(folder / layer["image"])
+    return Composition.from_dict(data)
+
+
+def setup_names() -> list[str]:
+    return sorted(p.parent.name for p in SETUP_DIR.glob("*/setup.json"))

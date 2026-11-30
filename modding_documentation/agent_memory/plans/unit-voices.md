@@ -16,7 +16,7 @@ German: every tag whose infantry entity clones the Katzen model in
 `gfx/entities/z_lok_units_infantry.asset` (32 tags).
 French: PER, ROQ, LMB, TAK, ALK, CRE, KEP, LTR (Loutterie).
 Chinese: SLR. Spanish: GAL. Russian: KRO, YIN, ACR, SOB, NKR, BAZ, DAW.
-Polish: MER, WSF. British: KTN, SMP. Greek: KAP. Italian: PRC.
+Polish: MER, WSF. British: KTN, SMP. Greek: KAP. Italian: PRC. Finnish: KUS.
 Romanian: DRO, VAR, FRO, the species-26 tags in
 `common/scripted_triggers/LOK_advisor_setup_tag_triggers.txt:502`.
 
@@ -53,8 +53,8 @@ https://store.steampowered.com/news/posts/?appids=394360&enddate=1481128440
 ## Validation
 
 Completed via `python -B -` (read-only checks using the repository's `model.parse`,
-`scalar`, `child`): 58 registered countries, 32 Katzen model tags, 284 effects,
-876 distinct referenced sample definitions, all referenced WAV files present.
+`scalar`, `child`): 59 registered countries, 288 effects,
+945 distinct referenced sample definitions, all referenced WAV files present.
 Follow-up adds 38 effects for eight countries; all 231 prior effects in the
 combined asset were proven unchanged before writing.
 All mapped effect fields (including ordered sample pools) equal the selected
@@ -75,8 +75,8 @@ override precedence and cosmetic-tag behavior remain engine checks.
 
 ## Files and identifiers
 
-- `sound/z_lok_unit_voices.asset`: 254 added `<TAG>_infantry_<context>` definitions
-  for 52 countries, plus their Voices category registrations.
+- `sound/z_lok_unit_voices.asset`: 258 added `<TAG>_infantry_<context>` definitions
+  for 53 countries, plus their Voices category registrations.
 - `sound/vo.asset`: native snapshot with FRA German and PRC Italian (10 effects).
 - `sound/goe_vo.asset`: native snapshot with PER French (5 effects).
   Follow-up IDs: `NKR_infantry_*`, `BAZ_infantry_*`, `DAW_infantry_*`,
@@ -137,3 +137,21 @@ native sample files, just as in the installed source snapshot.
 species-trigger whitespace at line 28. Scoped tracked-file checks and
 `git -c core.fsmonitor=false diff --no-index --check -- NUL <asset>` pass for all
 three audio assets. Native-relative diff/stat reviewed; no new game launch.
+
+## 2026-11-30: KUS Finnish voices
+
+Added KUS_infantry_idle, KUS_infantry_neutral_combat,
+KUS_infantry_positive_combat and KUS_infantry_retreat to the additive asset and
+its Voices category. Uses the four native FIN contexts from integrated TfV,
+already preserved in sound/vo.asset, including all 69 samples and playback fields.
+No native move_out context exists; none invented. Repository/native searches
+found no existing KUS audio definitions (the similar model/focus IDs are unrelated).
+No exact-path override is needed. All 254 prior additive effects are unchanged.
+
+Validation: `python -B -` mounted-file regression passes for 59 countries,
+288 mapped effects, 945 samples with actual audio, unique effect/category entries,
+source-native settings/contexts, parse and UTF-8/CRLF checks. Reviewed
+`git -c core.fsmonitor=false diff -- sound/z_lok_unit_voices.asset` and scoped
+`diff --check` / `diff --stat`. No game launch; next: restart and hear KUS selection,
+combat and retreat. The older 58/284/876 counts below the native-overwrite heading
+are historical results before this addition.

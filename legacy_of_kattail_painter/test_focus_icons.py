@@ -1,0 +1,214 @@
+"""Focus Icon Generator model: naming, .gfx merge, layer rules, setups, warps, spans."""
+from pathlib import Path
+from unittest.mock import patch
+import json
+import tempfile
+import unittest
+
+import numpy as np
+from PIL import Image
+
+import focus_icon_model as fim
+from model import parse
+
+
+SAMPLE_GFX = (
+    'spriteTypes = {\r\n'
+    '\tSpriteType = {\r\n\t\tname = "KEEP_ME"\r\n\t\ttexturefile = "gfx/a.tga"\r\n\t}\r\n'
+    '\tSpriteType = {\r\n\t\tname = "LOK_x_AAA"\r\n\t\ttexturefile = "gfx/old.tga"\r\n\t}\r\n'
+    '\tSpriteType = {\r\n\t\tname = "LOK_x_AAA_shine"\r\n\t\ttexturefile = "gfx/old.tga"\r\n'
+    '\t\teffectFile = "gfx/FX/buttonstate.lua"\r\n\t}\r\n'
+    '}\r\n')
+
+
+class NamingTests(unittest.TestCase):
+    def test_batch_and_bespoke_names(self):
+        rows = fim.batch_outputs("attack_2", ["AAA", "BBB"])
+        self.assertEqual(rows[0], ("AAA", "LOK_attack_2_AAA",
+                                   "gfx/interface/goals/country_targets/attack_2/LOK_attack_2_AAA.tga"))
+        self.assertEqual(fim.bespoke_output("LOK_develop_chalsace"),
+                         ("LOK_develop_chalsace", "gfx/interface/goals/country_targets/LOK_develop_chalsace.tga"))
+
+    def test_bad_names_are_refused(self):
+        for bad in ("", "has space", "../x", "a-b"):
+            with self.assertRaises(ValueError):
+                fim.check_name(bad)
+
+
+class GfxMergeTests(unittest.TestCase):
+    def test_replaces_same_names_and_keeps_others(self):
+        out = fim.merge_sprites(SAMPLE_GFX, [("LOK_x_AAA", "gfx/new.tga"), ("LOK_x_BBB", "gfx/b.tga")])
+        names = fim.sprite_names(out)
+        self.assertEqual(names.count("LOK_x_AAA"), 1)
+        self.assertEqual(names.count("LOK_x_AAA_shine"), 1)
+        self.assertIn("KEEP_ME", names)
+        self.assertIn("LOK_x_BBB_shine", names)
+        self.assertNotIn("gfx/old.tga", out)
+        self.assertIn("\r\n", out)
+        self.assertNotIn("\n", out.replace("\r\n", ""))   # CRLF kept
+        parse(out.replace("\r\n", "\n"))                     # still valid script
+
+    def test_creates_a_file_from_nothing(self):
+        out = fim.merge_sprites("", [("LOK_new", "gfx/n.tga")])
+        self.assertEqual(fim.sprite_names(out), ["LOK_new", "LOK_new_shine"])
+        self.assertIn('animationtexturefile = "gfx/interface/goals/shine_overlay.dds"', out)
+
+
+class LayerRuleTests(unittest.TestCase):
+    def comp(self, *layers):
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            Image.new("RGBA", (100, 88)).save(f.name)
+        self.addCleanup(Path(f.name).unlink)
+        return fim.Composition(background=f.name, layers=list(layers))
+
+    def test_batch_mode_follows_dynamic_layers(self):
+        self.assertFalse(self.comp(fim.Layer("shape", tag="AAA")).is_batch)
+        self.assertTrue(self.comp(fim.Layer("shape", dynamic=True)).is_batch)
+
+    def test_one_dynamic_layer_per_kind(self):
+        c = self.comp(fim.Layer("shape", dynamic=True), fim.Layer("shape", dynamic=True),
+                      fim.Layer("flag", dynamic=True))
+        problems = fim.problems(c)
+        self.assertTrue(any("dynamic country shape" in p for p in problems))
+        self.assertFalse(any("dynamic flag" in p for p in problems))
+
+    def test_fixed_layers_need_a_target(self):
+        problems = fim.problems(self.comp(fim.Layer("flag"), fim.Layer("shape")))
+        self.assertEqual(len([p for p in problems if "choose" in p.lower()]), 2)
+        self.assertEqual(fim.problems(self.comp(fim.Layer("shape", states=[1, 2]))), [])
+
+    def test_dict_round_trip_ignores_unknown_fields(self):
+        c = self.comp(fim.Layer("flag", tag="AAA", mirror=True), fim.Layer("image", image="x.png", x=3))
+        data = c.to_dict()
+        data["layers"][0]["future_field"] = 1
+        back = fim.Composition.from_dict(json.loads(json.dumps(data)))
+        self.assertEqual(back.layers[0].tag, "AAA")
+        self.assertTrue(back.layers[0].mirror)
+        self.assertEqual(back.layers[1].x, 3)
+
+
+class SetupTests(unittest.TestCase):
+    def test_setup_copies_static_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            bg, piece = tmp / "bg.png", tmp / "gun.png"
+            Image.new("RGBA", (100, 88), (9, 9, 9, 255)).save(bg)
+            Image.new("RGBA", (10, 10), (200, 0, 0, 255)).save(piece)
+            comp = fim.Composition(background=str(bg), layers=[fim.Layer("image", image=str(piece)),
+                                                               fim.Layer("shape", dynamic=True)])
+            with patch.object(fim, "SETUP_DIR", tmp / "setups"):
+                folder = fim.save_setup(comp, "conquer")
+                bg.unlink(); piece.unlink()                 # originals gone: the setup is self-contained
+                back = fim.load_setup(folder)
+                self.assertEqual(fim.setup_names(), ["conquer"])
+            self.assertTrue(Path(back.background).is_file())
+            self.assertTrue(Path(back.layers[0].image).is_file())
+            self.assertTrue(back.layers[1].dynamic)
+
+
+class WarpTests(unittest.TestCase):
+    def test_perspective_maps_the_corners(self):
+        quad = [(2, 3), (60, 5), (58, 40), (4, 44)]
+        h = fim.perspective_unit_square(quad)
+        for (u, v), target in zip([(0, 0), (1, 0), (1, 1), (0, 1)], quad):
+            x, y, w = h @ np.array([u, v, 1.0])
+            self.assertAlmostEqual(x / w, target[0])
+            self.assertAlmostEqual(y / w, target[1])
+
+    def test_bezier_patch_hits_its_corners(self):
+        grid = np.array([[x * 10, y * 7] for y in range(4) for x in range(4)], float)
+        corners = fim.bezier_patch(grid, np.array([0, 1, 1, 0.0]), np.array([0, 0, 1, 1.0]))
+        np.testing.assert_allclose(corners, [[0, 0], [30, 0], [30, 21], [0, 21]])
+
+    def test_puppet_without_deformation_is_identity(self):
+        original = np.array([[0, 0], [10, 0], [0, 10], [10, 10]], float)
+        tris = np.array([[0, 1, 2], [1, 3, 2]])
+        pts = np.array([[2, 3], [8, 8], [5, 1]], float)
+        np.testing.assert_allclose(fim.puppet(pts, original, original, tris), pts)
+
+    def test_bundled_templates_render_and_mirror(self):
+        flag = Image.new("RGB", (82, 52), (200, 30, 30))
+        flag.paste((30, 30, 200), (0, 0, 41, 52))            # blue hoist half
+        for name in fim.template_names():
+            t = fim.flag_template(name)
+            out = t.render(flag)
+            self.assertEqual(out.shape[:2], (t.size[1], t.size[0]))
+            self.assertGreater(out[..., 3].max(), 0.9)
+            mirrored = t.render(flag, mirror=True)
+            self.assertEqual(mirrored.shape, out.shape)
+
+    def test_outline_pads_and_darkens_the_edge(self):
+        layer = np.zeros((10, 10, 4), np.float32)
+        layer[3:7, 3:7] = (1, 1, 1, 1)
+        out = fim.outlined(layer)
+        p = fim.OUTLINE_PAD
+        self.assertEqual(out.shape[:2], (10 + 2 * p, 10 + 2 * p))
+        self.assertGreater(out[p + 2, p + 2, 3], 0.5)     # just outside the square: outline
+        self.assertLess(out[p + 2, p + 2, :3].max(), 0.5)
+
+
+class TransformAndOutputTests(unittest.TestCase):
+    def test_rotation_keeps_content_and_grows_canvas(self):
+        layer = np.zeros((10, 20, 4), np.float32)
+        layer[...] = (1, 0, 0, 1)
+        out = fim.rotate_rgba(layer, 90)
+        self.assertEqual(out.shape[:2], (20, 10))
+        self.assertAlmostEqual(float(out[..., 3].sum()), 200, delta=20)
+        self.assertIs(fim.rotate_rgba(layer, 0), layer)
+
+    def test_geometry_is_centred_on_the_unrotated_box(self):
+        renderer = fim.Renderer.__new__(fim.Renderer)
+        renderer._images = {}
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            Image.new("RGBA", (40, 20)).save(f.name)
+        self.addCleanup(Path(f.name).unlink)
+        cx, cy, w, h, angle = renderer.geometry(fim.Layer("image", image=f.name, x=10, y=5, scale=0.5, angle=30))
+        self.assertEqual((cx, cy, w, h, angle), (20, 10, 20, 10, 30))
+        self.assertEqual(renderer.geometry(fim.Layer("shape", x=4, y=6, radius=9, rotation=-5)), (4, 6, 18, 18, -5))
+
+    def test_write_outside_mirrors_the_mod_layout(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fim, "OUTSIDE_DIR", Path(tmp)):
+            items = [(s, p, Image.new("RGBA", (100, 88))) for _, s, p in fim.batch_outputs("diplo", ["AAA", "BBB"])]
+            folder = fim.write_outside(items, "diplo")
+            self.assertTrue((folder / "gfx/interface/goals/country_targets/diplo/LOK_diplo_BBB.tga").is_file())
+            gfx = (folder / "interface/lok_national_focus_diplo_icons.gfx").read_bytes().decode("utf-8")
+            self.assertEqual(fim.sprite_names(gfx), ["LOK_diplo_AAA", "LOK_diplo_AAA_shine",
+                                                     "LOK_diplo_BBB", "LOK_diplo_BBB_shine"])
+            self.assertIn("\r\n", gfx)
+
+    def test_included_tags_bypass_filters_but_not_excludes(self):
+        d = object.__new__(fim.MapData)
+        d.world = type("W", (), {"country_paths": {"AAA": "", "BBB": "", "SPC": ""}})()
+        d.all_tags = lambda: ["AAA", "BBB", "SPC"]
+        d.non_playable = lambda: {"SPC"}
+        d.territory = lambda tag, cores_fallback=True: ({1}, "owned")
+        d.span = lambda provinces: 0.9                # everything looks elongated
+        d.flag = lambda tag, ideology="ruling": object()
+        comp = fim.Composition(layers=[fim.Layer("shape", dynamic=True)], include=["SPC", "AAA"], exclude=["AAA"])
+        tags, skipped = d.batch_tags(comp)
+        self.assertEqual(tags, ["SPC"])
+        self.assertEqual(skipped, {"AAA": "excluded", "BBB": "elongated"})
+
+
+class SpanTests(unittest.TestCase):
+    def data(self, columns):
+        """MapData stub whose provinces cover the given [lo, hi] columns of a 100-wide map."""
+        d = object.__new__(fim.MapData)
+        lo = np.array([c[0] for c in columns] + [100], np.int32)
+        hi = np.array([c[1] for c in columns] + [-1], np.int32)
+        d._columns = (lo, hi, 100)
+        d._lookup_size = len(lo)
+        return d
+
+    def test_seam_crossing_country_is_not_elongated(self):
+        d = self.data([(0, 4), (95, 99)])
+        self.assertAlmostEqual(d.span({0, 1}), 0.10)
+
+    def test_band_round_the_world_is_elongated(self):
+        d = self.data([(0, 40), (35, 80), (75, 99)])
+        self.assertEqual(d.span({0, 1, 2}), 1.0)
+        self.assertGreaterEqual(d.span({0, 1}), fim.ELONGATED_SPAN)
+
+
+if __name__ == "__main__":
+    unittest.main()

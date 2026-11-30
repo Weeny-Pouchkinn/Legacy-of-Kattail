@@ -1,5 +1,20 @@
 # Decisions
 
+## 2026-11-30: Country-coloured invasion icon samples and explicit layer order
+
+Generate silhouettes from actual owned land provinces at the selected bookmark,
+keeping all disconnected territories, lakes and relative positions. Read map RGB
+from countries/colors.txt before falling back to the tag's country definition.
+Use uniform scaling, bounded rotation near north-up, and fourfold supersampling.
+User explicitly requires country tint and layer order country -> TOP LAYER
+SHADING -> GRIME MASK. Extend overlays across the country and clip them to it;
+soften the blue cutoff layer's alpha to keep the complete country stack behind
+the guns. Retain exact supplied template copies in-repository and output PNG plus
+lossless uncompressed RGBA DDS samples with provenance/overwrite protection.
+Keep sprite/focus assignments outside this art-sampling pass. Actual runtime
+appearance and event-driven ownership are not inferred from static generation.
+Implementation, outputs and validation: plans/invasion-focus-icons.md.
+
 ## 2026-11-30: Neutrality for Kusnurk technocrats; authdem for nationalists
 
 User explicitly supersedes the 2026-11-29 authdem choice. Move all coup government,
@@ -1185,3 +1200,32 @@ Costs were not rescaled, so projects complete about 4.3x faster than under month
 factories) and made the allocation fluctuate in play.
 **Consequence:** the military factory count is untouched; the modifier tooltip shows a factory
 output penalty rather than fewer military factories.
+
+## 2026-11-30: Kusnurk nationalist path design choices
+
+**Decision:** "Original Kusnurk states", "coreable states" (FSR/DOM cores plus the
+Nekaston strategic region: 233 240 241 243 248 287 746) and the Vixenoid half of
+Nekaston (1563 239 270 275 286 745) are fixed state lists in
+KUS_nationalist_triggers.txt. Speak Estalai! uncores original states with
+Chalsacian (20) or Sudherzlander (2) culture. "Prod" means the mod's state
+productivity (`increase_state_productivity`). Etujoukko Step I sets the minority
+species to Loxian (12). Step II costs 50 PP + 75k manpower (user listed only the
+manpower). Focuses 15/16 are gated by event flags, not mutually_exclusive, so the
+angry compact refusal can complete Estalai Rule Over the Channel.
+**Rationale:** user plan and answers (2026-11-30); user asked for simple code with
+one reusable decision per action, so values stay literal like the rest of KUS.txt.
+**Consequence:** population moves change productivity through the mod's
+population-linked productivity. States under 150k population are skipped by
+Enshrine Jarvalin's Primacy.
+
+## 2026-11-30: Focus Icon Generator lives in the painter, renderer without scipy
+
+**Decision:** the generator is a painter workspace over `focus_icon_model.py`;
+the renderer uses Pillow + numpy only; outputs are staged drafts written by Save;
+flag templates are imported once into `flag_templates/` (PSD warp data reproduced).
+Commented-out `add_core_of` lines are not cores.
+**Rationale:** user plan (2026-11-30); keeps the painter's two dependencies and its
+Undo/backup guarantees.
+**Consequence:** `tools/generate_invasion_focus_icons.py` is a thin wrapper; tags whose
+only "cores" were comments (IOS, NGE, NRW, PRO) no longer get shape icons.
+

@@ -217,3 +217,6 @@ provinces and 46 hub logos; 4,224 source hashes unchanged, no remaining drafts o
 callback errors. Map validator retains the two known jumps; the railway layer
 also identifies two original links crossing explicit impassable borders. No game
 launch. Current milestone details: ../modding_documentation/agent_memory/plans/railway-painting.md.
+
+GFX tab / Focus Icon Generator — implemented 2026-11-30; validation in MODLOG.md,
+plan in ../modding_documentation/agent_memory/plans/painter-focus-icon-generator.md.

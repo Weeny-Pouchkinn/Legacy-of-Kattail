@@ -1,5 +1,72 @@
 # Current status
 
+## Painter GFX tab / Focus Icon Generator: implemented; no game check (2026-11-30)
+
+New GFX workspace (legacy_of_kattail_painter/focus_icon_*.py, psd_import.py,
+flag_templates/, focus_icon_assets/) with image, flag and country-shape layers,
+fixed or dynamic, batch filters, contact sheet, setups and a multi-state map
+picker. Output: gfx/interface/goals/country_targets/ plus
+interface/lok_national_focus_country_targets_icons.gfx, staged as drafts.
+Tests: 20 focus-icon + 258 existing pass; real-data Tk smoke runs passed (nothing saved).
+Follow-up tweaks (same day): include tags, Flag Waving sliver fix, transform handles,
+striped state/region picker with Clear, Generate outside mod (generated_icons/).
+Open: invade_1 icons for IOS, NGE, NRW, PRO were drawn by the old CLI from
+commented-out cores; kept at the user's request (2026-11-30). Not shown in game.
+Plan/details: plans/painter-focus-icon-generator.md, painter MODLOG.md.
+
+## Invade-country focus icons generated (2026-11-30)
+
+tools/generate_invasion_focus_icons.py builds "invade <country>" icons from the
+map (start-date owned land; core states if a tag owns none; space/offmap states
+excluded) using the user's template layers in
+Documents/Modding/Hearts of Iron IV/Legacy of Kattail/Focus Icons/Country Shapes/Focus Icon Generator.
+Generated with `--all --exclude SNO BSS` (non-playable and space nations are read
+from their scripted triggers): 166 icons in gfx/interface/goals/country_targets/invade_1
+(LOK_invade_1_<TAG>.tga), 332 sprites (plain + _shine) in
+interface/lok_national_focus_country_targets_icons.gfx. 27 tags have no land or
+cores and got none (e.g. KTZ, PUR, MON). Standalone 128x128 shapes went to the
+template folder's `shapes` subfolder. Re-run the same command to regenerate.
+Validation: sprite names unique across interface/*.gfx, all textures exist,
+braces balanced, 100x88 RGBA TGAs. No game run; no focus uses the sprites yet.
+
+## Invasion focus samples: generated, art review pending (2026-11-30)
+
+`tools/generate_invasion_icons.py` extracts owned land at earliest bookmark
+100.1.1.12, keeps islands/holes, fits within +/-25 degrees of north-up, tints with
+actual map colour, and layers country -> top shading -> grime with soft gun cutoff.
+Six 100x88 RGBA PNG/DDS pairs for SAR/WSF/LAU/DOM/NEK/KUS, preview and provenance
+manifest are in `gfx/interface/goals/invasion_samples/`. Exact source artwork and
+usage README are in `tools/templates/invasion_icons/`. No focus/sprite IDs added.
+Seven regression checks, py_compile, map validator, dry run, pixel-exact DDS round
+trip, byte-identical fresh regeneration and manual-edit refusal passed. All six
+samples visually inspected. No game/CWTools run. Existing unrelated edits and a
+concurrently appearing separate invasion-focus generator were left untouched.
+Details/limits: plans/invasion-focus-icons.md. Next: review appearance, then assign
+approved assets to normal/shine sprites and relevant focuses if requested.
+
+## Kusnurk nationalist (unitary/authdem) path: implemented; engine checks pending (2026-11-30)
+
+21 focuses after Proclaim the New Kusnurk, gated on `KUS_unitary_state_path`,
+placed at x+4..x+9 / y+1..y+15 from Proclaim (between the federal/confederal
+block and the Katzenursk block). The three Operations and Appease the Roqualian
+Titan are now shared: nationalists can take them after Speak Estalai!.
+New files: decisions/KUS_nationalist_decisions.txt (Enforce Monolinguism,
+Etujoukko Step I, Kusnurkification Step II, each one decision with a `targets`
+list), events/KUS_nationalist_events.txt (namespace KUS_nationalist),
+scripted_effects/KUS_nationalist_effects.txt, scripted_triggers/KUS_nationalist_triggers.txt.
+Dynamic modifier `KUS_one_people_one_government` (variables `KUS_opop_*`).
+Hooks: the weekly coring loop re-cultures states flagged `KUS_estalai_recore_pending`
+and fires KUS_nationalist.2; on_state_control_changed no longer gives KUS
+substates once it has `KUS_one_people_one_government`; a unitary civil-war winner
+loads KUS_TREE with KUS's completed focuses.
+Events KUS_nationalist.1 and .20 descriptions are "PLACEHOLDER" for the user to write.
+State names from rename_state_kusnurk are user-acknowledged German placeholders.
+Validation: tools/validate_kusnurk.py passes, brace balance, duplicate focus
+IDs/loc keys, loc BOM and every referenced loc key checked, git diff --check clean.
+No game/CWTools run.
+Next: launch, take the path as KUS (yield in KUS_katzenursk.3), check tooltips,
+re-coring popup, Etujoukko decisions, VIX partition/compact events.
+
 ## Kusnurk technocrats moved to neutrality (2026-11-30)
 
 User supersedes the earlier authdem classification. All 28 technocrat focus
@@ -74,6 +141,10 @@ Next: fresh-campaign peace/coup/factory-fallback checks, then audit repairs.
 
 ## Unit voice assignments: complete; engine check pending (2026-11-29)
 
+2026-11-30: KUS now has four native Finnish voice contexts (69 samples) in
+sound/z_lok_unit_voices.asset; no native KUS collision. All prior effects unchanged.
+Mounted-set checks pass; playback after a restart remains untested.
+
 German voices for all 32 explicitly assigned Katzen infantry model tags; French
 for PER/ROQ/LMB/TAK/ALK/CRE/KEP/LTR; Chinese SLR; Spanish GAL; Russian
 KRO/YIN/ACR/SOB/NKR/BAZ/DAW; Polish MER/WSF; British KTN/SMP; Greek KAP;
@@ -84,7 +155,7 @@ confirmation of rejected duplicate IDs, moved FRA/PRC into exact-path sound/vo.a
 and PER into sound/goe_vo.asset. Removed their 15 additive effects/registrations.
 All other native definitions preserved; snapshots require rebasing after native
 voice-file updates. DoD audio is integrated for the declared target.
-Static checks pass: 58 countries, 284 effects, 876 samples, all WAV paths present,
+Static checks pass: 59 countries, 288 effects, 945 samples, all WAV paths present,
 source-native pools/playback, complete contexts, unique mounted IDs/categories,
 parse and encoding checks. Scoped diff checks pass. Whole-tree diff check now
 flags unrelated concurrent whitespace at lok_species_trait_scripted_triggers.txt:28.
