@@ -92,3 +92,77 @@ country_event = {
 		name = lok_olc.5.a
 	}
 }
+
+# An interceptor constellation tier was completed.
+country_event = {
+	id = lok_olc.6
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_olc.6"
+		}
+	}
+	title = lok_olc.6.t
+	desc = lok_olc.6.d
+	is_triggered_only = yes
+	picture = GFX_report_event_space_exploration
+
+	option = {
+		name = lok_olc.6.a
+	}
+}
+
+# Orbital troop transport: daily, while a transport runs, our units in the source lose all
+# organisation. Reschedules itself; stops when the transport ends.
+country_event = {
+	id = lok_olc.7
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			clr_country_flag = lok_ott_daily_pending
+			if = {
+				limit = { has_country_flag = lok_ott_active }
+				lok_ott_ground_units = yes
+				set_country_flag = lok_ott_daily_pending
+				country_event = { id = lok_olc.7 days = 1 }
+			}
+		}
+	}
+}
+
+# Orbital troop transport completed. Event targets: lok_ott_source_state, lok_ott_target_state.
+country_event = {
+	id = lok_olc.8
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_olc.8"
+		}
+	}
+	title = lok_olc.8.t
+	desc = lok_olc.8.d
+	is_triggered_only = yes
+	picture = GFX_report_event_space_exploration
+
+	option = {
+		name = lok_olc.8.a
+	}
+}
+
+# Orbital troop transport cancelled: a state is no longer fully owned and controlled, or no
+# battalions are left in the source.
+country_event = {
+	id = lok_olc.9
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_olc.9"
+		}
+	}
+	title = lok_olc.9.t
+	desc = lok_olc.9.d
+	is_triggered_only = yes
+	picture = GFX_report_event_space_exploration
+
+	option = {
+		name = lok_olc.9.a
+	}
+}

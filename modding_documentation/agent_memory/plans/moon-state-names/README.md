@@ -1,5 +1,10 @@
 # Moon names and Muno contrast texture
 
+**Naming superseded on 2026-11-29:** the user requested all original space-state
+names restored by state ID. See ../original-space-state-names/README.md. The Sharp
+Muno texture and grey colour changes below remain in effect. Naming verifiers
+for this historical geographic snapshot are no longer current.
+
 Applied on 2026-11-29. Existing working-tree edits were retained.
 
 ## Result

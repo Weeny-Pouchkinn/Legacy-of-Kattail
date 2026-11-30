@@ -30,3 +30,32 @@ defined_text = {
 		localization_key = lok_state_actions_upgrade_colony_status_waiting
 	}
 }
+
+# Orbitally Transport Troops state action: what the button does on this state.
+defined_text = {
+	name = GetOttStatus
+	text = {
+		trigger = {
+			ROOT = { has_country_flag = lok_ott_active }
+			OR = {
+				has_state_flag = lok_ott_source_@ROOT
+				has_state_flag = lok_ott_target_@ROOT
+			}
+		}
+		localization_key = lok_state_actions_orbital_transport_status_active
+	}
+	text = {
+		trigger = {
+			ROOT = { has_country_flag = lok_ott_selecting }
+			has_state_flag = lok_ott_source_@ROOT
+		}
+		localization_key = lok_state_actions_orbital_transport_status_selecting_source
+	}
+	text = {
+		trigger = { ROOT = { has_country_flag = lok_ott_selecting } }
+		localization_key = lok_state_actions_orbital_transport_status_destination
+	}
+	text = {
+		localization_key = lok_state_actions_orbital_transport_status_idle
+	}
+}

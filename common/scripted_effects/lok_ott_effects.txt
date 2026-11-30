@@ -1,0 +1,308 @@
+# Orbitally Transport Troops (OTT): a state action that teleports our battalions from one fully
+# owned and controlled state to another, paid for as an OLC project
+# (5 OLC per battalion, recounted weekly). Plan: modding_documentation/agent_memory/plans/orbital-troop-transport.md
+#
+# Country (the acting country, always ROOT):
+#   flags lok_ott_selecting (choosing a destination), lok_ott_active (transport running),
+#         lok_ott_daily_pending (the daily grounding event is scheduled)
+#   vars  lok_ott_source / lok_ott_target (state scopes), lok_ott_battalions, lok_ott_cost,
+#         lok_ott_progress, lok_ott_rate, lok_ott_demand, lok_ott_eta, lok_ott_frame
+# State:
+#   flags lok_ott_source_@TAG / lok_ott_target_@TAG; var lok_ott_button_@TAG (2 = button active)
+#   dynamic modifier lok_ott_grounded on the source while the transport runs
+# Allocation: category "transport" in common/scripted_effects/lok_olc_effects.txt.
+
+# STATE (ROOT = country). Output t_ott_count: ROOT's battalions in this state, 0..transport_search_max.
+# num_battalions_in_states only compares, so this is a binary search (count >= lo, count < hi).
+lok_ott_count_battalions = {
+	set_temp_variable = { t_ott_lo = 0 }
+	set_temp_variable = { t_ott_hi = constant:lok_olc.transport_search_max }
+	add_to_temp_variable = { t_ott_hi = 1 }
+	for_loop_effect = {
+		start = 0
+		end = 11
+		value = t_ott_step
+		break = t_ott_break
+		set_temp_variable = { t_ott_gap = t_ott_hi }
+		subtract_from_temp_variable = { t_ott_gap = t_ott_lo }
+		if = {
+			limit = { check_variable = { t_ott_gap > 1 } }
+			# mid = floor((lo + hi) / 2)
+			set_temp_variable = { t_ott_mid = t_ott_lo }
+			add_to_temp_variable = { t_ott_mid = t_ott_hi }
+			divide_temp_variable = { t_ott_mid = 2 }
+			subtract_from_temp_variable = { t_ott_mid = 0.25 }
+			round_temp_variable = t_ott_mid
+			# count >= mid  <=>  count > mid - 1
+			set_temp_variable = { t_ott_test = t_ott_mid }
+			subtract_from_temp_variable = { t_ott_test = 1 }
+			if = {
+				limit = {
+					meta_trigger = {
+						text = {
+							ROOT = { num_battalions_in_states = { count > [N] states = { [STATE] } } }
+						}
+						N = "[?t_ott_test|0]"
+						STATE = "[THIS.GetID]"
+					}
+				}
+				set_temp_variable = { t_ott_lo = t_ott_mid }
+			}
+			else = {
+				set_temp_variable = { t_ott_hi = t_ott_mid }
+			}
+		}
+	}
+	set_temp_variable = { t_ott_count = t_ott_lo }
+}
+
+# COUNTRY. Recounts the battalions in the source and sets the cost (battalions x OLC each).
+lok_ott_recount = {
+	var:lok_ott_source = { lok_ott_count_battalions = yes }
+	set_variable = { lok_ott_battalions = t_ott_count }
+	set_temp_variable = { t_ott_per = constant:lok_olc.transport_olc_per_battalion }
+	set_variable = { lok_ott_cost = t_ott_count }
+	multiply_variable = { lok_ott_cost = t_ott_per }
+}
+
+# STATE (ROOT = country). First click: this state becomes the source.
+lok_ott_select_source = {
+	if = {
+		limit = {
+			ROOT = {
+				NOT = { has_country_flag = lok_ott_active }
+				NOT = { has_country_flag = lok_ott_selecting }
+			}
+			lok_ott_valid_endpoint = yes
+		}
+		lok_ott_count_battalions = yes
+		if = {
+			limit = { check_variable = { t_ott_count > 0 } }
+			set_state_flag = lok_ott_source_@ROOT
+			set_variable = { lok_ott_button_@ROOT = 2 }
+			ROOT = {
+				set_country_flag = lok_ott_selecting
+				set_variable = { lok_ott_source = PREV }
+				set_variable = { lok_ott_battalions = t_ott_count }
+				set_temp_variable = { t_ott_per = constant:lok_olc.transport_olc_per_battalion }
+				set_variable = { lok_ott_cost = t_ott_count }
+				multiply_variable = { lok_ott_cost = t_ott_per }
+			}
+		}
+	}
+}
+
+# COUNTRY. Drops a selection that has not started.
+lok_ott_cancel_selection = {
+	if = {
+		limit = { has_variable = lok_ott_source }
+		var:lok_ott_source = {
+			clr_state_flag = lok_ott_source_@ROOT
+			clear_variable = lok_ott_button_@ROOT
+		}
+	}
+	clr_country_flag = lok_ott_selecting
+	clear_variable = lok_ott_source
+}
+
+# STATE (ROOT = country). Second click: this state becomes the destination and the transport starts.
+lok_ott_start = {
+	if = {
+		limit = {
+			ROOT = { has_country_flag = lok_ott_selecting }
+			NOT = { lok_ott_is_root_source = yes }
+			lok_ott_valid_endpoint = yes
+		}
+		set_state_flag = lok_ott_target_@ROOT
+		set_variable = { lok_ott_button_@ROOT = 2 }
+		ROOT = {
+			clr_country_flag = lok_ott_selecting
+			set_country_flag = lok_ott_active
+			set_variable = { lok_ott_target = PREV }
+			set_variable = { lok_ott_progress = 0 }
+			set_variable = { lok_ott_rate = 0 }
+			set_variable = { lok_ott_frame = 1 }
+			lok_ott_recount = yes
+			var:lok_ott_source = { add_dynamic_modifier = { modifier = lok_ott_grounded } }
+			lok_ott_ground_units = yes
+			if = {
+				limit = { NOT = { has_country_flag = lok_ott_daily_pending } }
+				set_country_flag = lok_ott_daily_pending
+				country_event = { id = lok_olc.7 days = 1 }
+			}
+		}
+	}
+}
+
+# COUNTRY. Our armies in the source lose all organisation (re-applied daily by lok_olc.7).
+lok_ott_ground_units = {
+	if = {
+		limit = {
+			has_country_flag = lok_ott_active
+			has_variable = lok_ott_source
+		}
+		var:lok_ott_source = {
+			meta_effect = {
+				text = {
+					damage_units = {
+						state = [STATE]
+						org_damage = 1
+						ratio = yes
+						army = yes
+						limit = { tag = ROOT }
+					}
+				}
+				STATE = "[THIS.GetID]"
+			}
+		}
+	}
+}
+
+# COUNTRY (ROOT = this country; tuning constants loaded). Weekly validation, recount and completion.
+lok_ott_update = {
+	if = {
+		limit = { has_country_flag = lok_ott_active }
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = lok_ott_source }
+					NOT = { has_variable = lok_ott_target }
+				}
+			}
+			lok_ott_end = yes
+		}
+		else_if = {
+			limit = {
+				OR = {
+					var:lok_ott_source = { NOT = { lok_ott_valid_endpoint = yes } }
+					var:lok_ott_target = { NOT = { lok_ott_valid_endpoint = yes } }
+				}
+			}
+			lok_ott_cancel_with_notice = yes
+		}
+		else = {
+			lok_ott_recount = yes
+			if = {
+				limit = { check_variable = { lok_ott_battalions < 1 } }
+				lok_ott_cancel_with_notice = yes
+			}
+			else = {
+				set_temp_variable = { t_have = lok_ott_progress }
+				add_to_temp_variable = { t_have = c_completion_tolerance }
+				if = {
+					limit = { check_variable = { var = t_have value = lok_ott_cost compare = greater_than_or_equals } }
+					lok_ott_complete = yes
+				}
+			}
+		}
+	}
+	# A selection whose source is no longer valid is dropped.
+	if = {
+		limit = {
+			has_country_flag = lok_ott_selecting
+			has_variable = lok_ott_source
+		}
+		if = {
+			limit = { var:lok_ott_source = { NOT = { lok_ott_valid_endpoint = yes } } }
+			lok_ott_cancel_selection = yes
+		}
+	}
+}
+
+# COUNTRY. Teleports our armies from the source to the destination, then cleans up.
+lok_ott_complete = {
+	var:lok_ott_target = { save_event_target_as = lok_ott_target_state }
+	var:lok_ott_source = {
+		save_event_target_as = lok_ott_source_state
+		meta_effect = {
+			text = {
+				teleport_armies = {
+					to_state = [TARGET]
+					limit = { tag = ROOT }
+				}
+			}
+			TARGET = "[lok_ott_target_state.GetID]"
+		}
+	}
+	if = {
+		limit = { is_ai = no }
+		country_event = { id = lok_olc.8 }
+	}
+	lok_ott_end = yes
+}
+
+# COUNTRY. Ends the transport because a condition failed, telling a human player why.
+lok_ott_cancel_with_notice = {
+	if = {
+		limit = { is_ai = no }
+		if = {
+			limit = { has_variable = lok_ott_source }
+			var:lok_ott_source = { save_event_target_as = lok_ott_source_state }
+		}
+		if = {
+			limit = { has_variable = lok_ott_target }
+			var:lok_ott_target = { save_event_target_as = lok_ott_target_state }
+		}
+		country_event = { id = lok_olc.9 }
+	}
+	lok_ott_end = yes
+}
+
+# COUNTRY. Removes every trace of the transport (completion, cancellation, invalidation).
+lok_ott_end = {
+	if = {
+		limit = { has_variable = lok_ott_source }
+		var:lok_ott_source = {
+			remove_dynamic_modifier = { modifier = lok_ott_grounded }
+			clr_state_flag = lok_ott_source_@ROOT
+			clear_variable = lok_ott_button_@ROOT
+		}
+	}
+	if = {
+		limit = { has_variable = lok_ott_target }
+		var:lok_ott_target = {
+			clr_state_flag = lok_ott_target_@ROOT
+			clear_variable = lok_ott_button_@ROOT
+		}
+	}
+	clr_country_flag = lok_ott_active
+	clr_country_flag = lok_ott_selecting
+	clear_variable = lok_ott_source
+	clear_variable = lok_ott_target
+	set_variable = { lok_ott_battalions = 0 }
+	set_variable = { lok_ott_cost = 0 }
+	set_variable = { lok_ott_progress = 0 }
+	set_variable = { lok_ott_rate = 0 }
+	set_variable = { lok_ott_demand = 0 }
+	set_variable = { lok_ott_frame = 1 }
+}
+
+# STATE (ROOT = country). The state action button.
+lok_ott_action_click = {
+	if = {
+		limit = { ROOT = { has_country_flag = lok_ott_active } }
+		if = {
+			limit = {
+				OR = {
+					lok_ott_is_root_source = yes
+					lok_ott_is_root_target = yes
+				}
+			}
+			ROOT = { lok_ott_end = yes }
+		}
+	}
+	else_if = {
+		limit = { ROOT = { has_country_flag = lok_ott_selecting } }
+		if = {
+			limit = { lok_ott_is_root_source = yes }
+			ROOT = { lok_ott_cancel_selection = yes }
+		}
+		else = {
+			lok_ott_start = yes
+		}
+	}
+	else = {
+		lok_ott_select_source = yes
+	}
+	ROOT = { lok_olc_tick = yes }
+}

@@ -26,7 +26,8 @@ new_files = ['common/script_constants/lok_olc_constants.txt', 'common/modifier_d
              'interface/lok_olc.gui', 'interface/lok_olc.gfx', 'events/lok_olc_events.txt',
              'interface/lok_state_actions.gui', 'common/scripted_triggers/lok_state_actions_triggers.txt',
              'common/scripted_effects/lok_state_actions_effects.txt',
-             'common/scripted_localisation/lok_olc_scripted_loc.txt']
+             'common/scripted_localisation/lok_olc_scripted_loc.txt',
+             'common/scripted_effects/lok_ott_effects.txt', 'common/scripted_triggers/lok_ott_triggers.txt']
 changed = subprocess.run(['git', 'diff', '--name-only'], capture_output=True, text=True).stdout.split('\n')
 check_files = [f for f in set(new_files + changed) if f and os.path.exists(f) and f.endswith(('.txt', '.gui', '.gfx'))]
 
@@ -86,7 +87,7 @@ ours = text('localisation/english/lok_olc_l_english.yml') + text('localisation/e
 for k in set(re.findall(r'\$([A-Za-z_][\w]*)\$', ours)):
     if k not in loc: bad('loc references unknown $%s$' % k)
 # lok_ variables shown in our loc must be written somewhere in script
-script_all = ''.join(strip_comments(text(f)) for f in glob.glob('common/scripted_effects/lok_olc_effects.txt'))
+script_all = ''.join(strip_comments(text(f)) for f in ['common/scripted_effects/lok_olc_effects.txt', 'common/scripted_effects/lok_ott_effects.txt'])
 for v in set(re.findall(r'\[\?(?:ROOT|THIS)\.(lok_[a-z_0-9]+?)(?:_@ROOT)?(?:\^num)?\|', text('localisation/english/lok_olc_l_english.yml'))):
     if not re.search(r'\b%s(_@ROOT)?\b' % re.escape(v), script_all) and v not in ('lok_colony_targets', 'lok_colonizers'):
         bad('loc shows variable never written: %s' % v)

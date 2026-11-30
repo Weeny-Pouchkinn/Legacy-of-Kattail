@@ -10,10 +10,10 @@ lok_olc = {
 	# Generation (OLC per week per allocated factory)
 	civ_rate = 1
 	mil_rate = 0.5
-	# 1 = add the factories already drawn by OLC back into the pool before taking the share.
-	# Set to 0 if engine testing shows the draw is not subtracted from the counted factories.
+	# 1 = add the civilian factories already drawn by OLC back into the pool before taking the
+	# share. Set to 0 if engine testing shows the draw is not subtracted from the counted factories.
+	# (Military factories are drawn as an output cut and never change the count.)
 	civ_pool_add_back = 1
-	mil_pool_add_back = 1
 
 	# Sliders
 	share_step = 5
@@ -51,6 +51,9 @@ lok_olc = {
 	satellite_cost_base = 200
 	satellite_cost_linear = 150
 	satellite_cost_quadratic = 25
+	interceptor_cost_multiplier = 2
+	interceptor_defense_per_level = 2
+	allocation_categories = 7
 	spy_intel_per_level = 0.05
 	spy_network_per_level = 0.04
 	spy_operation_per_level = 0.02
@@ -76,4 +79,11 @@ lok_olc = {
 	ai_civ_share_peace = 15
 	ai_civ_share_war = 0
 	ai_mil_share = 0
+
+	# Orbital troop transport (common/scripted_effects/lok_ott_effects.txt)
+	transport_olc_per_battalion = 5
+	min_weeks_transport = 1
+	# Battalion counts are found by binary search on a comparison trigger; counts above this
+	# value read as this value. Kept below 1000 so the number is injected without separators.
+	transport_search_max = 999
 }

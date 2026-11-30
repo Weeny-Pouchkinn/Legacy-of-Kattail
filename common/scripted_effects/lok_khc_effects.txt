@@ -1,0 +1,85 @@
+# High Command dossiers. See modding_documentation/agent_memory/plans/katzen-high-command-tab.md.
+
+# CHARACTER. Generated binding sets lok_khc_dossier_id first. Preserves legacy
+# counts for fate events, and retains the character's original named global target.
+lok_khc_register_member = {
+	set_character_flag = katzen_high_command_member
+	if = {
+		limit = { NOT = { is_in_array = { array = global.lok_khc_members value = lok_khc_dossier_id } } }
+		add_to_array = { array = global.lok_khc_members value = lok_khc_dossier_id }
+		if = {
+			limit = { NOT = { has_character_flag = leader_is_dead } }
+			add_to_variable = { global.katzen_high_command_member_count_total = 1 }
+			owner = { add_to_variable = { katzen_high_command_member_count = 1 } }
+		}
+	}
+	lok_khc_remember_member = yes
+}
+
+# CHARACTER. Preserve the last meaningful country and confirmed death separately
+# from the character scope. ZZZ is an escape destination, not a known location.
+lok_khc_remember_member = {
+	if = {
+		limit = { has_variable = lok_khc_dossier_id }
+		# meta_effect performs native token substitution; scripted-effect argument
+		# blocks are not accepted by this engine. All callers use = yes.
+		meta_effect = {
+			text = {
+				if = {
+					limit = { owner = { NOT = { tag = ZZZ } } }
+					owner = { save_global_event_target_as = lok_khc_location_[ID] }
+				}
+				if = {
+					limit = { has_character_flag = leader_is_dead }
+					set_global_flag = lok_khc_dead_[ID]
+				}
+			}
+			ID = "[?lok_khc_dossier_id|0]"
+		}
+	}
+}
+
+# CHARACTER. Call before retire = yes and after scripted nationality changes.
+lok_khc_record_current_member = {
+	if = {
+		limit = { has_variable = lok_khc_dossier_id }
+		lok_khc_remember_member = yes
+	}
+}
+
+# ANY. Refresh a bounded roster and only countries subscribed to this overview.
+# No world scan or recurring on-action. Entry properties also read live targets.
+lok_khc_notify = {
+	lok_khc_sync_roster = yes
+	for_each_scope_loop = {
+		array = global.lok_khc_viewers
+		if = {
+			limit = { has_country_flag = lok_khc_panel_open lok_khc_is_eligible = yes }
+			lok_khc_recount = yes
+		}
+	}
+}
+
+# COUNTRY. Closing does not clear or rebuild the roster/grid.
+lok_khc_close_panel = {
+	clr_country_flag = lok_khc_panel_open
+	if = {
+		limit = { is_in_array = { array = global.lok_khc_viewers value = THIS } }
+		remove_from_array = { array = global.lok_khc_viewers value = THIS }
+	}
+}
+
+lok_khc_open_panel = {
+	if = {
+		limit = { lok_khc_is_eligible = yes }
+		clr_country_flag = lok_olc_panel_open
+		add_to_variable = { lok_olc_gui_dirty = 1 }
+		if = {
+			limit = { NOT = { is_in_array = { array = global.lok_khc_viewers value = THIS } } }
+			add_to_array = { array = global.lok_khc_viewers value = THIS }
+		}
+		lok_khc_sync_roster = yes
+		lok_khc_recount = yes
+		set_country_flag = lok_khc_panel_open
+	}
+}

@@ -1642,6 +1642,19 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 					add_ideas = { specialty_nothing }
 				}
 			}
+			KTW = {
+				if = {
+					limit = { has_country_flag = lok_country_attribute_defined_in_history has_idea = specialty_nuclear }
+					add_tech_bonus = {
+						name = specialty_nuclear
+						bonus = 0
+						uses = 1000
+						ahead_reduction = 1
+						category = nuclear
+					}
+				}
+			}
+
 			CAT = {
 				if = {
 					limit = { has_country_flag = lok_country_attribute_defined_in_history has_idea = specialty_nuclear }
@@ -4374,7 +4387,9 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			MEC = { set_country_flag = herzlands_warlord_independentist }
 			PTQ = { set_country_flag = herzlands_warlord_independentist }
 			KPK = { set_country_flag = herzlands_warlord_independentist }
-			KTW = { set_country_flag = herzlands_warlord_uniter }
+			KTW = {
+				set_country_flag = herzlands_warlord_uniter
+			}
 			KKH = { set_country_flag = herzlands_warlord_uniter }
 			KVK = { set_country_flag = herzlands_warlord_regionalist }
 			BLM = { set_country_flag = herzlands_warlord_independentist }
@@ -4385,6 +4400,21 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			PSR = { set_country_flag = herzlands_warlord_uniter }
 
 			# TKW = { set_country_flag = herzlands_warlord_uniter }
+
+			# Every starting nation except PLR/HAR/KAR has Orbital Rocketry, with tier zero.
+			every_country = {
+				limit = {
+					NOT = { tag = PLR }
+					NOT = { tag = HAR }
+					NOT = { tag = KAR }
+				}
+				if = {
+					limit = { NOT = { is_special_project_completed = sp:sp_lok_orbital_rocketry } }
+					complete_special_project = { project = sp:sp_lok_orbital_rocketry }
+				}
+				# Initialization only uses country scope; colony target work is left to the country's tick.
+				lok_olc_init_country = yes
+			}
 
 			# Setup space colonies (Orbital Logistics Capacity, common/scripted_effects/lok_olc_effects.txt)
 			every_state = {
@@ -4399,14 +4429,10 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				add_building_construction = { type = arms_factory level = 1 }
 				add_manpower = 7500
 				var:owner = {
-					# Owners of starting colonies begin with the OLC programme.
+					# Existing colonies retain their separate Offworld Settlement grant.
 					if = {
 						limit = { NOT = { has_country_flag = lok_olc_start_program_set } }
 						set_country_flag = lok_olc_start_program_set
-						if = {
-							limit = { NOT = { is_special_project_completed = sp:sp_lok_orbital_rocketry } }
-							complete_special_project = { project = sp:sp_lok_orbital_rocketry }
-						}
 						if = {
 							limit = { NOT = { is_special_project_completed = sp:sp_lok_sustained_offworld_habitation } }
 							complete_special_project = { project = sp:sp_lok_sustained_offworld_habitation }
@@ -4414,6 +4440,30 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 						lok_olc_init_country = yes
 					}
 				}
+			}
+
+			# Starting satellite constellations for the established space powers.
+			# Bonuses are applied now so they show from the first day.
+			ROQ = {
+				set_variable = { lok_sat_level_spy = 2 }
+				set_variable = { lok_sat_level_gps = 2 }
+				set_variable = { lok_sat_level_relay = 1 }
+				lok_olc_load_constants = yes
+				lok_olc_apply = yes
+			}
+			GAL = {
+				set_variable = { lok_sat_level_spy = 1 }
+				set_variable = { lok_sat_level_gps = 2 }
+				set_variable = { lok_sat_level_relay = 2 }
+				lok_olc_load_constants = yes
+				lok_olc_apply = yes
+			}
+			KTN = {
+				set_variable = { lok_sat_level_spy = 1 }
+				set_variable = { lok_sat_level_gps = 1 }
+				set_variable = { lok_sat_level_relay = 1 }
+				lok_olc_load_constants = yes
+				lok_olc_apply = yes
 			}
 
 			every_possible_country = {
@@ -4446,7 +4496,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				}
 			}
 
-			set_variable = { global.katzen_high_command_member_count_total = 11 }
+			set_variable = { global.katzen_high_command_member_count_total = 0 }
 
 			#The High Command
 			every_possible_country = {
@@ -4464,86 +4514,8 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				}
 			}
 
-			#Pawtton is in Auralia
-			AUR = {
-				set_variable = { katzen_high_command_member_count = 2 }
-				AUR_Pawtton = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = AUR_Pawtton
-				}
-				AUR_Meorwin = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = AUR_Meorwin
-				}
-			}
-
-			NAV = {
-				set_variable = { katzen_high_command_member_count = 2 }
-				NAV_Koko_Von_Beumien = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = NAV_Koko_Von_Beumien
-				}
-				NAV_Kimitz = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = NAV_Kimitz
-				}
-			}
-
-			CLE = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				CLE_Itch = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = CLE_Itch
-				}
-			}
-
-			FRA = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				FRA_Hell = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = FRA_Hell
-				}
-			}
-
-			CAT = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				CAT_Rex = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = CAT_Rex
-				}
-			}
-
-			FSR = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				FSR_Stefan_Katzauffe = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = FSR_Stefan_Katzauffe
-				}
-			}
-
-			OST = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				OST_Katzhaum = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = OST_Katzhaum
-				}
-			}
-
-			KTW = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				KTW_Douclaw = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = KTW_Douclaw
-				}
-			}
-
-			FOD = {
-				set_variable = { katzen_high_command_member_count = 1 }
-				FOD_Loris = {
-					set_character_flag = katzen_high_command_member
-					save_global_event_target_as = FOD_Loris
-				}
-			}
+			# Registry-generated membership, targets and counts (no fixed roster limit).
+			ZZZ = { lok_khc_register_initial_members = yes }
 
 			#Spawn units for countries that lack them
 			every_country = {
@@ -5389,6 +5361,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 
 			# Gained control: check if the state owner changed
 			FROM.FROM = {
+				lok_calculate_superweapon_defense = yes
 				set_temp_variable = { current_owner_var = owner }
 				if = {
 					limit = {
@@ -6651,17 +6624,23 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 						tag = FOD
 						any_character = { is_character = FOD_Loris }
 					}
-					FOD_Loris = { set_nationality = ZZZ }
+					FOD_Loris = {
+						lok_khc_record_current_member = yes
+						set_nationality = ZZZ
+					}
+					lok_khc_notify = yes
 				}
 				if = { #Deal with Katzen High Command members
 					limit = { any_character = { has_character_flag = katzen_high_command_member } }
 					every_character = {
-						limit = { has_character_flag = katzen_high_command_member }
+						limit = { has_character_flag = katzen_high_command_member NOT = { has_character_flag = leader_is_dead } }
 						set_character_flag = katzen_high_command_member_not_dealt_with
 						set_variable = { katzen_high_command_member_prev_country = owner }
 						set_nationality = ROOT
+						lok_khc_record_current_member = yes
 						ROOT = { add_to_variable = { katzen_high_command_member_count = 1 } }
 					}
+					lok_khc_notify = yes
 				}
 			}
 			ROOT = {
@@ -6739,7 +6718,11 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 				}
 				KKN = { retire_all_characters = yes }
 				FOD = { #Store him in the ZZZ tag
-					FOD_Loris = { set_nationality = ZZZ }
+					FOD_Loris = {
+						lok_khc_record_current_member = yes
+						set_nationality = ZZZ
+					}
+					lok_khc_notify = yes
 				}
 				TEM = { retire_all_characters = yes }
 				ACR = { annex_country = { target = KKN } }

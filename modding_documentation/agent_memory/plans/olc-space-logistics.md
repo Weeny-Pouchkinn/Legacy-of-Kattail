@@ -471,3 +471,51 @@ Built on `new-muno-xenon` on top of commit a000b753f ("moon"); uncommitted.
   `civ_pool_add_back` / `mil_pool_add_back` to 0).
 - GUI placement (toggle at the bottom right, state-view panel at y 470), frames, targeted
   `_@ROOT` variables in GUI text and frame properties, events, AI behaviour.
+
+**Space exploitation (2026-11-29):**
+- The four satellite dynamic modifiers are merged into one visible modifier,
+  `lok_space_exploitation` ("Satellite Constellations & Space Exploitation", icon
+  `GFX_lok_space_exploitation` = `gfx/interface/olc/lok_space_exploitation.tga`, supplied by the
+  user), so every country's space gains are inspectable. It is added on every
+  `lok_olc_init_country` call (outside the first-time guard), so already-initialised countries
+  get it too.
+- 239 Muno/Xenon states received mineral deposits (`sprinkle_moon_resources.py`, seeded by
+  state id, skips states that already have resources): Muno steel 652, chromium 307,
+  aluminium 228, tungsten 176, fissiles 92, no fossil fuels; Xenon adds oil 489 (steel 446,
+  chromium 247, aluminium 206, tungsten 198, fissiles 84).
+- Space states have no supply route, so their resources are summed each tick from controlled
+  colonies (`resource@<res>` in the owned-colony loop of `lok_olc_resolve`) into
+  `lok_space_res_<res>` and granted by `country_resource_<res>` in the same modifier.
+  Assumes the engine itself never delivers them; if it does, they would count twice.
+- Panel: "Resources Returned from Space" block (`lok_olc_resources_group`, bottom right) with
+  the mod's 10-frame resource strip (`GFX_lok_olc_resources_strip`) and yellow amounts.
+- ROQ (spy 2 / GPS 2 / relay 1), GAL (1/2/2) and KTN (1/1/1) start with satellite tiers
+  (startup block in `LOK_on_actions.txt`, applied immediately).
+- `lok_olc_effects.txt` and `lok_olc_guis.txt` are now hand-maintained (the audit session added
+  interceptors directly); `gen_effects.py` / `gen_guis.py` no longer match them. Edit in place.
+- (2026-11-29) The space modifier is only attached while the country has space gains
+  (`lok_has_space_gains`: any satellite tier or any `lok_space_res_*` > 0); otherwise it is
+  removed in `lok_olc_apply`. Moon deposits were doubled at the user's request: Muno steel 1304,
+  chromium 614, aluminium 456, tungsten 352, fissiles 184; Xenon oil 978, steel 892, chromium
+  494, aluminium 412, tungsten 396, fissiles 168.
+- (2026-11-29) Supersedes the deposit numbers above: every Muno and Xenon state now has exactly
+  one resource (weighted pick, doubled ranges, seeded by state id; `sprinkle_moon_resources.py`
+  replaces any existing moon resources block). Muno (201 states): steel 1537, chromium 745,
+  aluminium 681, tungsten 577, fissiles 285, no oil. Xenon (206): oil 1063, steel 981,
+  chromium 636, aluminium 568, tungsten 458, fissiles 189.
+
+**Bug fix (2026-11-29, user report: allocation fluctuating, pools showing "0 of 0"):**
+- Civilian pool used `num_of_available_civilian_factories`, which evidently counts only idle
+  civilian factories, so it swung with the construction queue (0 while building). It now uses
+  `num_of_civilian_factories_available_for_projects` (the counter vanilla pairs with
+  `civilian_factory_use`), plus the civilian factories already drawn.
+- Overrides D1: military factories are no longer drawn with negative
+  `military_factory_donations`. In this mod a positive value adds off-map military factories
+  (TAK painters); a negative value is unsupported and produced erratic military factory counts.
+  The draw is now an exact output cut, `industrial_capacity_factory = lok_olc_mil_output_cut`
+  = -(drawn / all mils) * (1 + other output bonuses), recomputed every update. The military
+  factory count never changes, so the pool is simply `num_of_military_factories` and the
+  `mil_pool_add_back` constant was removed.
+- Still to confirm in game: whether `num_of_civilian_factories_available_for_projects` already
+  excludes our `civilian_factory_use` (if the civilian pool grows by the drawn amount, set
+  `civ_pool_add_back = 0`).

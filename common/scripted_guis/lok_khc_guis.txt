@@ -1,0 +1,45 @@
+scripted_gui = {
+	lok_khc_toggle = {
+		context_type = player_context
+		window_name = "lok_khc_toggle_window"
+		visible = { lok_khc_is_eligible = yes }
+		ai_enabled = { always = no }
+		effects = {
+			lok_khc_toggle_button_click = {
+				if = {
+					limit = { has_country_flag = lok_khc_panel_open }
+					lok_khc_close_panel = yes
+				}
+				else = { lok_khc_open_panel = yes }
+			}
+		}
+	}
+	lok_khc_panel = {
+		context_type = player_context
+		window_name = "lok_khc_panel_window"
+		visible = { has_country_flag = lok_khc_panel_open lok_khc_is_eligible = yes }
+		ai_enabled = { always = no }
+		# No dirty variable: foreign fate/owner changes must refresh live properties
+		# without clearing/recreating the member array or resetting its scroll offset.
+		dynamic_lists = {
+			lok_khc_member_list = {
+				array = global.lok_khc_members
+				value = lok_khc_member_id
+				index = lok_khc_member_index
+				change_scope = no
+				entry_container = "lok_khc_member_entry"
+			}
+		}
+		properties = {
+			lok_khc_member_portrait = { image = "[ROOT.GetKHCMemberPortrait]" }
+		}
+		triggers = {
+			lok_khc_dead_overlay_visible = { lok_khc_entry_is_dead = yes }
+			lok_khc_prison_overlay_visible = { lok_khc_entry_is_jailed = yes }
+			lok_khc_missing_overlay_visible = { lok_khc_entry_is_missing = yes }
+		}
+		effects = {
+			lok_khc_close_button_click = { lok_khc_close_panel = yes }
+		}
+	}
+}

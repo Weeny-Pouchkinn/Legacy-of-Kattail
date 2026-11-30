@@ -675,7 +675,11 @@ country_event = {
 				if = {
 					limit = { check_variable = { SIL.sil_itch_loyalty > 80 } }
 					CLE = { every_character = { set_nationality = SIL } }
-					CLE_Itch = { set_nationality = SIL }
+					CLE_Itch = {
+						set_nationality = SIL
+						hidden_effect = { lok_khc_record_current_member = yes }
+					}
+					hidden_effect = { lok_khc_notify = yes }
 				}
 				else = { drop_cosmetic_tag = yes }
 			}
@@ -1129,6 +1133,9 @@ country_event = {
 	id = LOK_NEK.1
 	trigger = {
 		has_global_flag = KUS_NEK_war_active
+		has_war_with = NEK
+		229 = { is_controlled_by = NEK }
+		225 = { is_controlled_by = NEK }
 	}
 	immediate = {log = "[GetDateText]: [Root.GetName]: event LOK_NEK.1"}
 	title = "LOK_NEK.1.t"
@@ -1146,11 +1153,20 @@ country_event = {
 		229 = {
 			transfer_state_to = NEK
 			custom_effect_tooltip = state_core_threshold_set_60
-			set_state_flag = compliance_60_@ROOT
-			add_to_array = { array = ROOT.potential_cores_array }
+			set_state_flag = compliance_60_@NEK
+			add_to_array = { array = NEK.potential_cores_array }
 			add_compliance = 10
 		}
-		225 = { set_demilitarized_zone = yes }
+		225 = {
+			transfer_state_to = NEK
+			custom_effect_tooltip = state_core_threshold_set_60
+			set_state_flag = compliance_60_@NEK
+			add_to_array = { array = NEK.potential_cores_array }
+			add_compliance = 10
+		}
+		715 = { set_demilitarized_zone = yes }
+		218 = { set_demilitarized_zone = yes }
+		231 = { set_demilitarized_zone = yes }
 		NEK = {
 			add_stability = 0.10
 			add_war_support = 0.05

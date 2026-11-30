@@ -87,3 +87,25 @@ lok_can_start_relay_satellite = {
 	NOT = { has_country_flag = lok_sat_active_relay }
 	check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
 }
+
+lok_can_start_interceptor_satellite = {
+	lok_has_olc_program = yes
+	NOT = { has_country_flag = lok_sat_active_interceptor }
+	check_variable = { lok_sat_level_interceptor < lok_olc_satellite_max_level }
+}
+
+# COUNTRY: has at least one satellite tier or receives resources from space colonies.
+lok_has_space_gains = {
+	OR = {
+		check_variable = { lok_sat_level_spy > 0 }
+		check_variable = { lok_sat_level_gps > 0 }
+		check_variable = { lok_sat_level_relay > 0 }
+		check_variable = { lok_sat_level_interceptor > 0 }
+		check_variable = { lok_space_res_oil > 0 }
+		check_variable = { lok_space_res_aluminium > 0 }
+		check_variable = { lok_space_res_tungsten > 0 }
+		check_variable = { lok_space_res_steel > 0 }
+		check_variable = { lok_space_res_chromium > 0 }
+		check_variable = { lok_space_res_fissiles > 0 }
+	}
+}

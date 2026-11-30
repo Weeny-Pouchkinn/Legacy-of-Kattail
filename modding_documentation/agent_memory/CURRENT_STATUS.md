@@ -1,5 +1,111 @@
 # Current status
 
+## Original space-state names restored (2026-11-29)
+
+User replaced geographic naming with original per-ID names for all space states.
+All 407 original STATE_<id> keys restored; 394 name-only edits, 13 already correct.
+Removed generated directional localisation after hash/reference checks. State
+ownership/resources/history and current textures/colours unchanged. Earlier
+geographic naming notes are historical; Muno Sharp/grey changes remain active.
+
+All restored keys resolve; exact name-only/unchanged-state preservation verified.
+Map validator, Python compilation and scoped whitespace checks pass. No game
+launch. Exact paths/hashes/backup: plans/original-space-state-names/manifest.json;
+summary and tool: its README.md. No implementation blocker remains.
+
+## Kusnurk coup and North Akiba settlement: implemented; audit open (2026-11-29)
+
+Converted all 28 technocrat focus gates and the coup/propaganda/provisional/Roko
+chain to authdem/technocracy; copied neutrality flags exactly at three sizes.
+NEK peace requires 229 + 225, cedes both, and demilitarizes Evla 715, Jarvalin 218
+and Kikol 231. Suppression/culture reform and seven Krrama extraction decisions
+now guard ownership/control; two Krrama factory rewards have owned-core fallback.
+Subdue Jarvalin remilitarizes the owned/controlled capital.
+Task script, exact files/IDs and results: plans/kusnurk-coup-and-audit.md.
+Non-technocrat static audit: plans/kusnurk-nontechnocrat-audit.md (open findings).
+Critical: federal late focuses require confederal True Union; Dominion autonomy
+key malformed; unconquered NEK rewards; dynamic Katzenursk cannot set nuke flag;
+civil-war transfers can steal foreign Krrama; sharing lacks member enrollment.
+Dedicated validator, Python compile, map validator, scoped diff, references,
+flag/BOM/CRLF checks pass. Loc totals unchanged 2279 missing / 8042 unused.
+Startup remains blocked by pre-existing KRO capital 1044; whole-tree diff check
+has unrelated species-trigger whitespace at line 28. No game/CWTools run.
+Next: fresh-campaign peace/coup/factory-fallback checks, then audit repairs.
+
+## Unit voice assignments: complete; engine check pending (2026-11-29)
+
+German voices for all 32 explicitly assigned Katzen infantry model tags; French
+for PER/ROQ/LMB/TAK/ALK/CRE/KEP/LTR; Chinese SLR; Spanish GAL; Russian
+KRO/YIN/ACR/SOB/NKR/BAZ/DAW; Polish MER/WSF; British KTN/SMP; Greek KAP;
+Italian PRC; Romanian DRO/VAR/FRO. ROQ/LMB unchanged;
+CRE pools switched from Italian in its existing file; most mappings in
+sound/z_lok_unit_voices.asset. After user-reported PRC Chinese playback and log
+confirmation of rejected duplicate IDs, moved FRA/PRC into exact-path sound/vo.asset
+and PER into sound/goe_vo.asset. Removed their 15 additive effects/registrations.
+All other native definitions preserved; snapshots require rebasing after native
+voice-file updates. DoD audio is integrated for the declared target.
+Static checks pass: 58 countries, 284 effects, 876 samples, all WAV paths present,
+source-native pools/playback, complete contexts, unique mounted IDs/categories,
+parse and encoding checks. Scoped diff checks pass. Whole-tree diff check now
+flags unrelated concurrent whitespace at lok_species_trait_scripted_triggers.txt:28.
+No engine/CWTools test.
+User confirmed NKR and chose Polish for WSF. Bogdessa=BAZ, Svitanok=DAW,
+Swamplands=SMP, Kapybara=KAP, Procione=PRC; KPE is separate and unchanged.
+Greek uses installed Battle for the Bosporus assets. All requested edits done;
+next: restart and verify PRC Italian, FRA German, PER French and cosmetic tags.
+No post-fix engine run; GoE-disabled inherited-sample behavior untested.
+Details, source paths and next engine checks: plans/unit-voices.md.
+
+## IPF/KSK passive ideology drift removed (2026-11-29)
+
+Removed only passive network ideology drift from LOK_KSK_IPF_activity and
+calculate_ipf_ksk_resistance; retired ipf_democratic_drift/ksk_communism_drift.
+Removed the two daily-support rows from lok_IPF_KSK_cat_desc and adjusted the
+portrait containers for the shorter description (Katlinin -90, Meowrius -217).
+All decision effects, including Auralia suppression drift, remain unchanged per
+the user's clarification. Other network bonuses/penalties remain unchanged.
+Validation: scoped git diff --check passed; stat/diff reviewed. Python -B parser/braces, BOM/header,
+unique category key, stale-reference and unchanged-decision checks passed.
+loc_analyzer.py ran with only its output redirected to temporary storage; unrelated
+repository-wide missing/unused keys remain (2279 missing, 8042 potentially unused).
+Whole-tree diff check found concurrent OLC localisation trailing whitespace; task files pass.
+No game launch or CWTools check.
+Next action: inspect the shortened decision panel and passive modifiers in game.
+
+## Katzen High Command: roster and scrolling confirmed (2026-11-29)
+
+User confirmed roster loading after the rejected ID-argument/null-scope fixes,
+then confirmed scrolling works after the generated full-content-height correction.
+Fresh engine error log has zero KHC/high_command/red_cross_small entries.
+Dead members now retain original portraits under one inherited native red X,
+per latest user request; removed 11 verified generated grayscale PNGs and their
+portrait GFX file, with no remaining runtime references. No separate dead portrait
+GFX is required. Death overlay rendering/fate transitions not separately exercised.
+Source layout: tools/templates/lok_khc.gui.in; generator derives row extent from
+its column/slot sizes and metadata count (11/13/30 members: 600/750/1500 pixels).
+15 regressions, generation check, Python compilation, scoped diff/reference and
+encoding checks pass. Full-tree diff check still reports unrelated existing species
+trigger whitespace at line 28. Details/current files: plans/katzen-high-command-tab.md;
+authoring/effects: common/scripted_effects/lok_khc_effects.md.
+No further implementation blocker. Remaining engine checks: death/prison/missing
+combinations and scroll retention during live changes; avoid claiming these passed.
+
+
+## Interceptor Constellation: implemented, not run in game (2026-11-29)
+
+Fourth constellation now gives +2 additive country Superweapon Defense per tier
+(up to +10 in every controlled state) at twice the normal tier costs: 400/700/1100/
+1600/2200 OLC. Includes full OLC lifecycle, grouped GUI row, AI selection, red usage,
+purple colony establishment and guarded starting Orbital Rocketry for all existing
+nations except PLR/HAR/KAR. Offworld Settlement remains separately gated.
+Plan and exact files/IDs: `plans/interceptor-constellation.md`.
+Numeric/static regression suite and Python compilation pass; generated graphics and
+layout schematic inspected; OLC validator has only its two verified baseline findings.
+Startup validator still stops at pre-existing KRO capital 1044. Loc analyser reports
+2279 missing / 8042 potentially unused keys globally; new OLC keys resolve. Diff and
+encoding reviewed. No engine/CWTools validation. Next action: fresh-start UI, capture
+and salvo checks listed in the plan. Earlier uncommitted-baseline notes are stale.
+
 ## Mechanics fixes and WMD defense: implemented, not run in game (2026-11-29)
 
 Implemented the audit plan (plans/mechanics-audit-radiation-wmd-casualties-food-wonders.md)

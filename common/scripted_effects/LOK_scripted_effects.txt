@@ -1764,13 +1764,11 @@ calculate_ipf_ksk_resistance = {
 		set_variable = { ipf_industrial_capacity_factory = 0.025 }
 		set_variable = { ipf_resistance_activity = -0.05 }
 		set_variable = { ipf_resistance_growth = -0.05 }
-		set_variable = { ipf_democratic_drift = 0.01 }
 
 		multiply_variable = { ipf_stability_factor = ipf_strength }
 		multiply_variable = { ipf_industrial_capacity_factory = ipf_strength }
 		multiply_variable = { ipf_resistance_activity = ipf_strength }
 		multiply_variable = { ipf_resistance_growth = ipf_strength }
-		multiply_variable = { ipf_democratic_drift = ipf_strength }
 		
 		if = {
 			limit = { check_variable = { ipf_opinion < 0 } }
@@ -1791,12 +1789,10 @@ calculate_ipf_ksk_resistance = {
 		set_variable = { ksk_war_support_factor = 0.025 }
 		set_variable = { ksk_production_factory_max_efficiency_factor = 0.025 }
 		set_variable = { ksk_compliance_gain = 0.005 }
-		set_variable = { ksk_communism_drift = 0.01 }
 
 		multiply_variable = { ksk_war_support_factor = ksk_strength }
 		multiply_variable = { ksk_production_factory_max_efficiency_factor = ksk_strength }
 		multiply_variable = { ksk_compliance_gain = ksk_strength }
-		multiply_variable = { ksk_communism_drift = ksk_strength }
 
 		if = {
 			limit = { check_variable = { ksk_opinion < 0 } }
@@ -1987,7 +1983,7 @@ lok_load_warhead_profile = {
 }
 
 # STATE scope. Superweapon Defense of this state, stored in lok_superweapon_defense:
-# undamaged AA levels x defense_per_aa_level + Anti-ICBM Network levels x defense_per_anti_wmd_level.
+# Undamaged AA and Anti-ICBM Network defense plus the current controller's flat country defense.
 lok_calculate_superweapon_defense = {
 	set_temp_variable = { lok_swd_aa = non_damaged_building_level@anti_air_building }
 	set_temp_variable = { lok_swd_factor = constant:lok_wmd.defense_per_aa_level }
@@ -1997,6 +1993,12 @@ lok_calculate_superweapon_defense = {
 	multiply_temp_variable = { lok_swd_wmd = lok_swd_factor }
 	set_variable = { lok_superweapon_defense = lok_swd_aa }
 	add_to_variable = { lok_superweapon_defense = lok_swd_wmd }
+	set_temp_variable = { lok_swd_country = 0 }
+	var:controller = {
+		set_temp_variable = { lok_swd_country = modifier@lok_country_superweapon_defense }
+	}
+	add_to_variable = { lok_superweapon_defense = lok_swd_country }
+	clamp_variable = { var = lok_superweapon_defense min = 0 }
 }
 
 # COUNTRY scope. Superweapon Attack of the salvo being prepared (nuke_launch_count warheads of

@@ -5069,7 +5069,7 @@ focus_tree = {
 		cost = 5
 		available = {
 			has_country_flag = KUS_technocratic_coup_complete
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		ai_will_do = {
 			factor = 1
@@ -5087,13 +5087,19 @@ focus_tree = {
 				}
 				remove_ideas = KUS_extremism_ascendant
 			}
+			218 = {
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					set_demilitarized_zone = no
+				}
+			}
 			add_ideas = KUS_public_opposition
 		}
 	}
 	focus = {
 		id = KUS_crush_rebel_groups
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_crush_rebel_groups
 		relative_position_id = KUS_subdue_jarvalin
@@ -5115,7 +5121,7 @@ focus_tree = {
 	focus = {
 		id = KUS_unite_aligned_political_groups
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_unite_aligned_political_groups
 		relative_position_id = KUS_subdue_jarvalin
@@ -5137,7 +5143,7 @@ focus_tree = {
 	focus = {
 		id = KUS_form_technocratic_council
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_form_technocratic_council
 		relative_position_id = KUS_subdue_jarvalin
@@ -5166,7 +5172,7 @@ focus_tree = {
 	focus = {
 		id = KUS_new_leap_program
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_new_leap_program
 		relative_position_id = KUS_form_technocratic_council
@@ -5202,7 +5208,7 @@ focus_tree = {
 	focus = {
 		id = KUS_direct_scientific_development
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_direct_scientific_development
 		relative_position_id = KUS_form_technocratic_council
@@ -5236,7 +5242,7 @@ focus_tree = {
 	focus = {
 		id = KUS_end_to_starvation
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_end_to_starvation
 		relative_position_id = KUS_form_technocratic_council
@@ -5271,7 +5277,7 @@ focus_tree = {
 	focus = {
 		id = KUS_agromaxx
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_agromaxx
 		relative_position_id = KUS_end_to_starvation
@@ -5304,7 +5310,7 @@ focus_tree = {
 	focus = {
 		id = KUS_encourage_technical_education
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_encourage_technical_education
 		relative_position_id = KUS_form_technocratic_council
@@ -5331,7 +5337,7 @@ focus_tree = {
 	focus = {
 		id = KUS_economic_insulation
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_economic_insulation
 		relative_position_id = KUS_form_technocratic_council
@@ -5365,19 +5371,33 @@ focus_tree = {
 			NOT = {
 				has_country_flag = KUS_leap_cooldown
 			}
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			225 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { owns_state = 225 controls_state = 225 }
+				225 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
 				}
-				add_extra_state_shared_building_slots = 2
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT is_infrastructure_state = no }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
+				}
 			}
 			716 = {
 				add_building_construction = {
@@ -5396,7 +5416,7 @@ focus_tree = {
 	focus = {
 		id = KUS_high_tech_factories
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_state_of_research
 		relative_position_id = KUS_economic_insulation
@@ -5430,7 +5450,7 @@ focus_tree = {
 			NOT = {
 				has_country_flag = KUS_leap_cooldown
 			}
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		ai_will_do = {
 			factor = 1
@@ -5482,7 +5502,7 @@ focus_tree = {
 			}
 			controls_state = 229
 			controls_state = 213
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		ai_will_do = {
 			factor = 1
@@ -5509,7 +5529,7 @@ focus_tree = {
 	focus = {
 		id = KUS_cybernetics_program
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_cybernetics_program
 		relative_position_id = KUS_the_landing
@@ -5535,7 +5555,7 @@ focus_tree = {
 	focus = {
 		id = KUS_revive_moores_law
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_revive_moores_law
 		relative_position_id = KUS_high_tech_factories
@@ -5560,7 +5580,7 @@ focus_tree = {
 	focus = {
 		id = KUS_amat
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_amat
 		relative_position_id = KUS_high_tech_factories
@@ -5580,7 +5600,7 @@ focus_tree = {
 	focus = {
 		id = KUS_project_babuloon
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_project_babuloon
 		relative_position_id = KUS_amat
@@ -5611,7 +5631,7 @@ focus_tree = {
 	focus = {
 		id = KUS_project_adaptiv
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_new_recon
 		relative_position_id = KUS_amat
@@ -5635,7 +5655,7 @@ focus_tree = {
 	focus = {
 		id = KUS_project_fooniks
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_making_landfall
 		relative_position_id = KUS_amat
@@ -5659,7 +5679,7 @@ focus_tree = {
 	focus = {
 		id = KUS_further_beyond
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_further_beyond
 		relative_position_id = KUS_amat
@@ -5688,7 +5708,7 @@ focus_tree = {
 	focus = {
 		id = KUS_construct_ai_infrastructure
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_planning_computer
 		relative_position_id = KUS_further_beyond
@@ -5728,7 +5748,7 @@ focus_tree = {
 	focus = {
 		id = KUS_prepare_defense_installations
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_prepare_weapons
 		relative_position_id = KUS_further_beyond
@@ -5772,7 +5792,7 @@ focus_tree = {
 	focus = {
 		id = KUS_mass_cybernetics_program
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_mass_cybernetics_program
 		relative_position_id = KUS_further_beyond
@@ -5807,7 +5827,7 @@ focus_tree = {
 	focus = {
 		id = KUS_construct_computronium_factories
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_a_curious_proposal
 		relative_position_id = KUS_further_beyond
@@ -5837,20 +5857,34 @@ focus_tree = {
 				}
 				add_extra_state_shared_building_slots = 2
 			}
-			225 = {
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { owns_state = 225 controls_state = 225 }
+				225 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = arms_factory
+						level = 2
+						instant_build = yes
+					}
 				}
-				add_extra_state_shared_building_slots = 2
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT is_infrastructure_state = no }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = arms_factory
+						level = 2
+						instant_build = yes
+					}
+				}
 			}
 		}
 	}
 	focus = {
 		id = KUS_supercomputer_facility
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KUS_supercomputer_facility
 		relative_position_id = KUS_further_beyond
@@ -5891,7 +5925,7 @@ focus_tree = {
 	focus = {
 		id = KUS_create_milnet
 		available = {
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		icon = KTZ_radar_everywhere
 		relative_position_id = KUS_supercomputer_facility
@@ -5926,7 +5960,7 @@ focus_tree = {
 		}
 		available = {
 			has_tech = advanced_computing_machine
-			has_government = neutrality
+			has_government = authoritarian_democratic
 		}
 		ai_will_do = {
 			factor = 1
@@ -5938,7 +5972,7 @@ focus_tree = {
 					name = "Provisional Government"
 					picture = "GFX_portrait_Fallen_Government"
 					expire = "1965.1.1"
-					ideology = technoautocracy
+					ideology = technocracy
 				}
 				country_event = {
 					id = KUS_event.40

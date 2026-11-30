@@ -112,6 +112,14 @@ ACTIONS = [
 		lok_olc_stop_upgrade = yes
 		ROOT = { lok_olc_tick = yes }
 	}'''),
+    # Orbitally Transport Troops: logic in common/scripted_effects/lok_ott_effects.txt and
+    # common/scripted_triggers/lok_ott_triggers.txt (select source, pick destination, cancel).
+    dict(id='orbital_transport', sprite='GFX_lok_state_actions_orbital_transport',
+         frame='THIS.lok_ott_button_@ROOT',
+         tooltip='lok_state_actions_orbital_transport_button_tooltip',
+         visible='lok_ott_action_visible = yes',
+         enabled='lok_ott_action_enabled = yes',
+         click='lok_ott_action_click = yes'),
 ]
 
 def indent(block, n):

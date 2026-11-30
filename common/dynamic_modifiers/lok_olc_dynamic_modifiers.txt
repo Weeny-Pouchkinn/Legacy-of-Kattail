@@ -1,12 +1,13 @@
 # Orbital Logistics Capacity (OLC). Values are country variables kept up to date by
 # lok_olc_tick (common/scripted_effects/lok_olc_effects.txt).
 
-# Factories drawn to produce the OLC that projects actually use.
+# Factories drawn to produce the OLC that projects actually use: civilian factories directly,
+# military factories as an equivalent cut of military factory output.
 lok_olc_factory_draw = {
 	enable = { always = yes }
 
 	civilian_factory_use = lok_olc_civs_in_use
-	military_factory_donations = lok_olc_mil_donation
+	industrial_capacity_factory = lok_olc_mil_output_cut
 }
 
 # Bonuses from special projects and focuses (recomputed from what has been completed).
@@ -18,27 +19,46 @@ lok_olc_program_bonuses = {
 	lok_olc_from_mils_factor = lok_olc_bonus_mils_factor
 }
 
-lok_spy_satellites = {
+# Satellite constellation effects and resources shipped home from space colonies, in one
+# visible modifier so every country's space gains can be inspected.
+lok_space_exploitation = {
 	enable = { always = yes }
+	icon = GFX_lok_space_exploitation
 
+	# Spy constellation
 	civilian_intel_factor = lok_sat_spy_intel
 	army_intel_factor = lok_sat_spy_intel
 	navy_intel_factor = lok_sat_spy_intel
 	airforce_intel_factor = lok_sat_spy_intel
 	intel_network_gain_factor = lok_sat_spy_network
 	operation_outcome = lok_sat_spy_operation
-}
 
-lok_gps_satellites = {
-	enable = { always = yes }
-
+	# GPS constellation
 	planning_speed = lok_sat_gps_planning
 	army_speed_factor = lok_sat_gps_speed
-}
 
-lok_relay_satellites = {
-	enable = { always = yes }
-
+	# Relay constellation
 	coordination_bonus = lok_sat_relay_coordination
 	initiative_factor = lok_sat_relay_initiative
+
+	# Interceptor constellation: completed tiers protect all controlled states.
+	lok_country_superweapon_defense = lok_sat_interceptor_defense
+
+	# Resources produced on controlled space colonies (no supply route can deliver them).
+	country_resource_oil = lok_space_res_oil
+	country_resource_aluminium = lok_space_res_aluminium
+	country_resource_tungsten = lok_space_res_tungsten
+	country_resource_steel = lok_space_res_steel
+	country_resource_chromium = lok_space_res_chromium
+	country_resource_fissiles = lok_space_res_fissiles
+}
+
+# Source state of an orbital troop transport: our units there cannot move or redeploy
+# (their organisation is zeroed daily by event lok_olc.7). Removed when the transport ends.
+lok_ott_grounded = {
+	enable = { always = yes }
+	icon = GFX_lok_state_actions_orbital_transport_modifier
+
+	army_speed_factor_for_controller = -10
+	disable_strategic_redeployment_for_controller = 1
 }

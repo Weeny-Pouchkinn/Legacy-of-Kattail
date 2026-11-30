@@ -1,0 +1,68 @@
+# Orbitally Transport Troops (OTT). Logic: common/scripted_effects/lok_ott_effects.txt
+# State triggers: the state in scope, ROOT = the acting country.
+
+# STATE: fully owned and controlled by ROOT (required for both the source and the destination).
+lok_ott_valid_endpoint = {
+	is_owned_by = ROOT
+	is_fully_controlled_by = ROOT
+}
+
+# STATE: ROOT has at least one battalion here.
+lok_ott_root_has_battalions_here = {
+	meta_trigger = {
+		text = {
+			ROOT = { num_battalions_in_states = { count > 0 states = { [STATE] } } }
+		}
+		STATE = "[THIS.GetID]"
+	}
+}
+
+# STATE: source / destination of ROOT's selection or transport.
+lok_ott_is_root_source = {
+	has_state_flag = lok_ott_source_@ROOT
+}
+
+lok_ott_is_root_target = {
+	has_state_flag = lok_ott_target_@ROOT
+}
+
+# STATE: the state action button is shown here.
+lok_ott_action_visible = {
+	ROOT = { lok_has_olc_program = yes }
+	OR = {
+		# Active transport: cancel from either end.
+		AND = {
+			ROOT = { has_country_flag = lok_ott_active }
+			OR = {
+				lok_ott_is_root_source = yes
+				lok_ott_is_root_target = yes
+			}
+		}
+		# Choosing a destination: the source (to cancel) and every valid destination.
+		AND = {
+			ROOT = { has_country_flag = lok_ott_selecting }
+			OR = {
+				lok_ott_is_root_source = yes
+				lok_ott_valid_endpoint = yes
+			}
+		}
+		# Idle: any fully owned and controlled state where we have battalions.
+		AND = {
+			ROOT = {
+				NOT = { has_country_flag = lok_ott_active }
+				NOT = { has_country_flag = lok_ott_selecting }
+			}
+			lok_ott_valid_endpoint = yes
+			lok_ott_root_has_battalions_here = yes
+		}
+	}
+}
+
+# STATE: the button can be clicked (cancelling is always allowed).
+lok_ott_action_enabled = {
+	OR = {
+		ROOT = { has_country_flag = lok_ott_active }
+		lok_ott_is_root_source = yes
+		lok_ott_valid_endpoint = yes
+	}
+}

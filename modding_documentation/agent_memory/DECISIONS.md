@@ -1,5 +1,95 @@
 # Decisions
 
+## 2026-11-29: Restore all original space names by state ID
+
+The user's new instruction replaces geographic reassignment and cardinal names.
+Restore all 407 original STATE_<id> keys from the pre-migration/pre-renaming
+backups. Reuse existing authored localisation; remove the generated directional
+keys after verifying they have no remaining game references. Preserve all other
+state data and the independently requested Muno texture/colour improvements.
+Details: plans/original-space-state-names/README.md.
+
+## 2026-11-29: Shared death cross and registry-derived roster scroll extent
+
+The user replaces the initial grayscale death treatment: dead members retain the
+original portrait and use one inherited GFX_red_cross_small overlay, with no
+per-member dead portrait GFX/assets. Remove verified generated grayscale outputs;
+keep persistent death/location bookkeeping. Following user-confirmed roster loading
+and a missing-scrollbar report, generate the GUI's complete content height from
+registry count and the template's actual column/row dimensions. The native scroll
+container then sees overflow; show its scrollbar explicitly. Keep grouped layout
+in tools/templates/lok_khc.gui.in; generator writes the marked production GUI.
+Rationale: additions require metadata/regeneration only, no duplicate portrait art
+or manual scroll-range changes. Latest engine scrolling/cross test remains pending.
+
+
+## 2026-11-29: Kusnurk technocracy and the revised Nekastonian settlement
+
+User requests authdem for the entire technocrat coup branch because Roko is
+already technocratic. Use authoritarian_democratic government/support/drift and
+technocracy for provisional/restored Roko; preserve the intentional later gestalt
+Basilisk outcome. Copy existing neutrality flag bytes to authdem at all sizes.
+Interpret "Evla Jarvalin and Kikol" as three verified states (715/218/231).
+NEK must control Northern Akiba 229 and Krrama 225 and receives both in peace.
+Preserve progression without subsidizing foreign Krrama: own/control checks and
+cancellation for state decisions, owned-core fallback for its two factory rewards.
+Subdue Jarvalin clears the capital DMZ; rebel suppression restores other states.
+Audit requests produce sourced findings; do not silently redesign the federal,
+confederal, unitary or Katzenursk continuations. No game IDs renamed/new recurring
+loops. Details: plans/kusnurk-coup-and-audit.md and kusnurk-nontechnocrat-audit.md.
+
+## 2026-11-29: Native unit voice pools and verified country mappings
+
+Map unit voice effects by registered country tag. German assignments follow the
+32 actual Katzen infantry model clones, not inferred species or geography.
+Use existing native sample definitions/pools/playback settings, including their
+four-context ROM/POL sets; do not copy WAVs or invent movement samples. DoD audio
+is integrated for the declared 1.17 target, so no ownership gate is necessary.
+Keep existing ROQ/LMB effects; change CRE pools in place. FRA German and PER French
+require exact-path sound/vo.asset replacement for FRA; PER uses sound/goe_vo.asset.
+PRC Italian uses the same vo.asset replacement. User-reported Chinese playback
+and error.log duplicate-registration entries disprove the earlier late-file
+overwrite assumption. Remove all 15 duplicate additive definitions/registrations;
+preserve all other native blocks and sample paths. These necessary native snapshots
+must be rebased if their source assets change. See plan for source hashes and
+GoE-disabled limitation; no post-fix playback validation yet.
+User follow-up confirms NKR (Russian), WSF (Polish), BAZ/DAW (Russian),
+KTN/SMP (British), KAP (Greek), PRC (Italian). PRC also overrides native Chinese
+voices. KAP is the specific Kapybara country with Greek names; KPE is separate
+Kapilan and remains unchanged. Greek uses installed Battle for the Bosporus
+samples without redistributing audio. Loutteria resolves to LTR from localisation.
+Exact implementation and evidence: plans/unit-voices.md.
+
+## 2026-11-29: Array-driven Katzen High Command dossiers
+
+The user approved revision 2: native scrolling roster without a legend or fixed
+member limit, one grouped GUI entry per stable numeric dossier ID, same eligibility
+as the original category, screen icon above Space Program. Maintain one authoring
+registry and generate native metadata/registration bindings and grayscale portrait
+sprites. Membership survives death, retirement and missing character scopes;
+persist confirmed death and last-known country outside the live character.
+Country-level location follows existing data; ZZZ is unknown. Event-driven updates
+visit only the registry and subscribed viewers; no new recurring country scan.
+Keep fate-event choices and existing IDs/text. Empty old category is hidden.
+Rationale: expansion requires one metadata record and regeneration, no copied GUI
+cards; stable dossier IDs retain dead/missing entries and safe fallback labels.
+Consequence: validate registry generation and the native scroll/refresh behaviour
+in game. Exact implementation and engine-check gaps: plans/katzen-high-command-tab.md.
+
+
+## 2026-11-29: Interceptor constellations and starting Space Programs
+
+The user approved the interceptor proposal with doubled tier costs and +2 defence
+per tier. Use five tiers (400/700/1100/1600/2200 OLC), no efficiency multiplier or
+upkeep, and an additive `lok_country_superweapon_defense` modifier. State defence
+reads the current controller's modifier; this covers occupied and offworld states
+without copying permanent bonuses onto states. Reuse the existing OLC allocator
+and defence/control-change hooks. Interceptors use red, colony establishment purple.
+Every existing starting country except PLR/HAR/KAR receives Orbital Rocketry;
+remove the old colony-owner grant so it cannot bypass these exclusions. Retain the
+separate Offworld Settlement gate and existing colony-owner settlement grants.
+Implementation/validation: `plans/interceptor-constellation.md`; game checks pending.
+
 ## 2026-11-29: WMD defense, casualty fixes and audit decisions
 
 The user answered the five decisions of
@@ -1049,3 +1139,13 @@ throughput cap and the Space Center building are removed for now.
 **Rationale:** user request.
 **Consequence:** OLC on offer equals the theoretical OLC; the only limit is project demand.
 Costs were not rescaled, so projects complete about 4.3x faster than under monthly rates.
+
+## 2026-11-29: OLC military factory draw is an output cut (overrides D1)
+
+**Decision:** military factories drawn for OLC reduce military factory output
+(`industrial_capacity_factory`) by exactly their share, instead of negative
+`military_factory_donations`.
+**Rationale:** negative donations are unsupported (in this mod positive donations add off-map
+factories) and made the allocation fluctuate in play.
+**Consequence:** the military factory count is untouched; the modifier tooltip shows a factory
+output penalty rather than fewer military factories.
