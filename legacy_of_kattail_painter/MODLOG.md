@@ -1810,3 +1810,27 @@ anchored resize, 90° rotation and snapping, radius handle and click-to-select
 behave; a strategic-region click adds its 5 states, a state click removes one,
 Clear empties; outside bespoke and 2-tag batch wrote TGAs and a CRLF `.gfx`
 without touching mod drafts; no callback errors.
+
+## 2026-11-30: Configurable outlines
+
+Outline width (icon px) and strength (scales edge and drop shadow) on every layer
+kind; country shapes (also flag-filled) can now switch their outline off. The
+outline grows with a near-round footprint. Default 1 px / strength 1 matches the
+earlier look (invade_1 SLR within 0.6/255). 20 focus-icon tests pass; Tk check:
+the three controls update shape, flag and image layers, no callback errors.
+
+## 2026-11-30: "Only these tags"
+
+The include field is now a whitelist: when it lists tags, the batch is exactly
+those tags (filters skipped, excludes still win, unknown tags reported); empty
+means every tag. Tag fields update the count while typing (debounced). Tk check
+with 11 listed tags + SNO + one unknown: 12 icons, 1 unknown; cleared back to 162.
+
+## 2026-11-30: Duplicate, flag-from fills, saved shapes
+
+Duplicate layer (dynamic copies become fixed to the previewed tag); flag fills
+take their flag from the shape's country, any tag, or the batch tag (a batch-tag
+fill makes the composition a batch and counts for the "no flag" filter); shape
+layers can be saved to `saved_shapes/` and added back. 22 focus-icon tests pass.
+Tk check: duplicate, KUS/SAR in AUR's flag, fixed AUR shape in KUS/SAR/DOM flags
+as a 3-tag batch, save + re-add of a shape; no callback errors.

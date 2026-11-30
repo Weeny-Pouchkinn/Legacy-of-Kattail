@@ -35,15 +35,22 @@ shape layer, and both follow the same tag.
   the base flag, then any ideology flag), Mirror (pole on the other side; the
   artwork stays readable unless "Mirror the flag artwork too"), outline.
 - Shapes: fill with the country colour (picked states: owner of the largest
-  state), a custom colour or the flag; fit circle (centre, radius, flow-out),
+  state), a custom colour or a flag. **Flag from** picks whose flag: the shape's
+  own country, any tag (e.g. a conquered country in the conqueror's flag), or
+  the batch tag (e.g. a fixed AUR shape in each generated country's flag; this
+  makes the composition a batch); fit circle (centre, radius, flow-out),
   auto fit with an allowed rotation range, or manual rotation and scale;
-  grime and shading per layer. Lakes stay open; space and off-map states never
+  grime and shading per layer. Every layer (shapes, flag-filled shapes, flags,
+  images) has Outline and shadow with a width in pixels and a strength
+  (0 = none, 1 = default, up to 2 = darker). Lakes stay open; space and off-map states never
   count. A tag without land at start uses its core states unless batch filter
   "Only tags with land" is on.
 - Batch filters: space / non-playable (`is_non_playable_country`,
   `is_space_nation`), elongated (spans at least half the map width: SNO, BSS),
-  land only, manual excludes; **Include tags** adds tags whatever the filters
-  (excludes still win). **Contact sheet…** previews every batch icon.
+  land only, manual excludes. **Only these tags** limits the batch to the listed
+  tags (empty = every tag); listed tags skip the filters, **Exclude tags** still
+  wins, unknown tags are reported. Both fields update the count as you type.
+  **Contact sheet…** previews every batch icon.
 - Preview works like an image editor: click a layer to select it, drag inside
   to move, drag a corner to resize (opposite corner fixed), drag the round knob
   to rotate (Shift snaps to 15°); a shape's square handle sets its radius.
@@ -61,6 +68,11 @@ shape layer, and both follow the same tag.
   (`gfx/interface/goals/country_targets/...` plus
   `interface/lok_national_focus_<name>_icons.gfx`), so the folder's contents
   can be copied into the mod later. The mod itself is not touched.
+- **Duplicate** copies the selected layer above itself (a copy of a dynamic
+  layer becomes fixed to the previewed tag, since a batch allows one dynamic
+  layer per kind). **Save shape…** on a shape layer stores it (territory or
+  picked states, fill, outline, placement) in `saved_shapes/<name>.json`;
+  **+ Saved shape…** adds it back to any composition.
 - **Save setup…** stores the composition in `focus_icon_setups/<name>/` with
   copies of every static file it uses; **Load setup…** restores it.
   `python tools/generate_invasion_focus_icons.py --group NAME --setup SETUP`

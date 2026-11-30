@@ -141,7 +141,7 @@ class WarpTests(unittest.TestCase):
         layer = np.zeros((10, 10, 4), np.float32)
         layer[3:7, 3:7] = (1, 1, 1, 1)
         out = fim.outlined(layer)
-        p = fim.OUTLINE_PAD
+        p = fim.OUTLINE_PAD + 1                            # default width 1 px
         self.assertEqual(out.shape[:2], (10 + 2 * p, 10 + 2 * p))
         self.assertGreater(out[p + 2, p + 2, 3], 0.5)     # just outside the square: outline
         self.assertLess(out[p + 2, p + 2, :3].max(), 0.5)
@@ -176,7 +176,7 @@ class TransformAndOutputTests(unittest.TestCase):
                                                      "LOK_diplo_BBB", "LOK_diplo_BBB_shine"])
             self.assertIn("\r\n", gfx)
 
-    def test_included_tags_bypass_filters_but_not_excludes(self):
+    def test_only_listed_tags_skip_filters_but_not_excludes(self):
         d = object.__new__(fim.MapData)
         d.world = type("W", (), {"country_paths": {"AAA": "", "BBB": "", "SPC": ""}})()
         d.all_tags = lambda: ["AAA", "BBB", "SPC"]
@@ -184,10 +184,34 @@ class TransformAndOutputTests(unittest.TestCase):
         d.territory = lambda tag, cores_fallback=True: ({1}, "owned")
         d.span = lambda provinces: 0.9                # everything looks elongated
         d.flag = lambda tag, ideology="ruling": object()
-        comp = fim.Composition(layers=[fim.Layer("shape", dynamic=True)], include=["SPC", "AAA"], exclude=["AAA"])
+        comp = fim.Composition(layers=[fim.Layer("shape", dynamic=True)], include=["SPC", "AAA", "XXX"], exclude=["AAA"])
         tags, skipped = d.batch_tags(comp)
-        self.assertEqual(tags, ["SPC"])
-        self.assertEqual(skipped, {"AAA": "excluded", "BBB": "elongated"})
+        self.assertEqual(tags, ["SPC"])                  # only listed tags, filters skipped
+        self.assertEqual(skipped, {"AAA": "excluded", "XXX": "unknown tag"})
+        comp.include = []
+        self.assertEqual(d.batch_tags(comp)[0], [])        # every tag again: all elongated or space
+
+
+class FlagFillAndSavedShapeTests(unittest.TestCase):
+    def test_batch_flag_fill_makes_a_batch(self):
+        fixed = fim.Layer("shape", tag="AUR", fill="flag")
+        self.assertFalse(fim.Composition(layers=[fixed]).is_batch)
+        fixed.fill_tag = "KUS"
+        self.assertFalse(fim.Composition(layers=[fixed]).is_batch)
+        fixed.fill_tag = fim.BATCH_TAG
+        self.assertTrue(fim.Composition(layers=[fixed]).is_batch)
+        self.assertIn("flag of batch tag", fixed.label())
+
+    def test_saved_shape_round_trip(self):
+        layer = fim.Layer("shape", states=[218, 225], fill="flag", fill_tag="AUR", outline_width=2, x=40)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fim, "SAVED_SHAPE_DIR", Path(tmp)):
+            fim.save_shape(layer, "greater_chalsace")
+            self.assertEqual(fim.saved_shape_names(), ["greater_chalsace"])
+            back = fim.load_shape("greater_chalsace")
+        self.assertEqual((back.states, back.fill_tag, back.outline_width, back.x), ([218, 225], "AUR", 2, 40))
+        self.assertEqual(back.name, "greater_chalsace")
+        with self.assertRaises(ValueError):
+            fim.save_shape(fim.Layer("flag"), "nope")
 
 
 class SpanTests(unittest.TestCase):

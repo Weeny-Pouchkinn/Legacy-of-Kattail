@@ -30,6 +30,8 @@ TEMPLATE_DIR = HERE / "flag_templates"
 SETUP_DIR = HERE / "focus_icon_setups"
 SHAPE_DUMP_DIR = HERE / "generated_shapes"
 OUTSIDE_DIR = HERE / "generated_icons"
+SAVED_SHAPE_DIR = HERE / "saved_shapes"
+BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
 OUTPUT_DIR = "gfx/interface/goals/country_targets"
 GFX_FILE = "interface/lok_national_focus_country_targets_icons.gfx"
 SETUP_VERSION = 1
@@ -70,7 +72,9 @@ class Layer:
     mirror: bool = False
     angle: float = 0.0              # image/flag layers: counter-clockwise degrees about the centre
     opacity: float = 1.0
-    outline: bool = True            # flag/image layers: dark edge + drop shadow like the shapes
+    outline: bool = True            # dark edge + drop shadow (all layer kinds)
+    outline_width: float = 1.0      # icon pixels
+    outline_strength: float = 1.0   # scales the edge and its shadow (0..2)
     image: str = ""                 # image layers
     tag: str = ""                   # fixed flag/shape layers
     ideology: str = "ruling"        # flag layers and flag fills: "ruling" or an ideology
@@ -78,6 +82,7 @@ class Layer:
     mirror_artwork: bool = False
     states: list = field(default_factory=list)   # fixed shape layers: picked state ids
     fill: str = "country"           # shape layers: country | custom | flag
+    fill_tag: str = ""              # flag fill source: "" = the shape's own country, BATCH_TAG, or a tag
     color: str = "#808080"
     radius: float = 28.0            # fit circle radius
     flow_out: float = 0.2
@@ -93,7 +98,10 @@ class Layer:
         if self.kind == "image":
             return self.name or Path(self.image).name or "Image"
         what = "dynamic" if self.dynamic else (self.tag or (f"{len(self.states)} states" if self.states else "unset"))
-        return f"{'Flag' if self.kind == 'flag' else 'Country shape'} ({what})"
+        if self.kind == "shape" and self.fill == "flag" and self.fill_tag:
+            what += ", flag of " + ("batch tag" if self.fill_tag == BATCH_TAG else self.fill_tag)
+        kind = "Flag" if self.kind == "flag" else "Country shape"
+        return f"{self.name or kind} ({what})"
 
 
 @dataclass
@@ -106,14 +114,15 @@ class Composition:
     exclude_elongated: bool = True
     land_only: bool = False
     exclude: list = field(default_factory=list)
-    include: list = field(default_factory=list)     # added to a batch whatever the filters
+    include: list = field(default_factory=list)     # if set, only these tags (filters skipped)
 
     def dynamic_layers(self, kind=None):
         return [l for l in self.layers if l.dynamic and l.kind != "image" and (kind is None or l.kind == kind)]
 
     @property
     def is_batch(self) -> bool:
-        return bool(self.dynamic_layers())
+        return bool(self.dynamic_layers()) or any(
+            l.kind == "shape" and l.fill == "flag" and l.fill_tag == BATCH_TAG for l in self.layers)
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -273,17 +282,38 @@ def rotate_rgba(rgba: np.ndarray, angle: float) -> np.ndarray:
     return np.dstack([np.clip(rgb, 0, 1), ra]).astype(np.float32)
 
 
-def outlined(rgba: np.ndarray) -> np.ndarray:
-    """The same dark 1px edge and drop shadow the country shapes get, around any layer.
-    The result is OUTLINE_PAD pixels larger on every side."""
-    p = OUTLINE_PAD
+def dilate(alpha: np.ndarray, steps: int) -> np.ndarray:
+    """Grow a mask by `steps` pixels with a near-round (octagonal) footprint."""
+    out = alpha.astype(np.float32)
+    for i in range(steps):
+        if i % 2 == 0:
+            out = max_filter(out, 3)
+        else:
+            out = np.maximum.reduce([out, shift(out, 1, 0), shift(out, -1, 0), shift(out, 0, 1), shift(out, 0, -1)])
+    return out
+
+
+def edge_and_shadow(big_alpha: np.ndarray, width: float = 1.0, strength: float = 1.0):
+    """Supersampled outline and drop-shadow alphas around a supersampled mask.
+    width: outline thickness in icon pixels; strength: scales both (0 = none)."""
+    if width <= 0 or strength <= 0:
+        zero = np.zeros_like(big_alpha)
+        return zero, zero
+    edge = dilate(big_alpha, max(1, round(width * SS)))
+    shadow = np.clip(blur(shift(edge, SS, SS), SS) * SHADOW_OPACITY * strength, 0, 1)
+    return np.clip(edge * strength, 0, 1), shadow
+
+
+def outlined(rgba: np.ndarray, width: float = 1.0, strength: float = 1.0) -> np.ndarray:
+    """The same dark edge and drop shadow the country shapes get, around any layer.
+    The result is padded on every side; place it by its centre."""
+    p = OUTLINE_PAD + int(np.ceil(max(width, 0)))
     padded = np.pad(rgba, ((p, p), (p, p), (0, 0)))
     h, w = padded.shape[:2]
     a = padded[..., 3]
     big_a = resize_f(a, (w * SS, h * SS), Image.BICUBIC)
     big_rgb = resize_rgba(padded[..., :3] * a[..., None], (w * SS, h * SS))
-    edge = max_filter(big_a, 2 * SS + 1)
-    shadow = blur(shift(edge, SS, SS), SS) * SHADOW_OPACITY
+    edge, shadow = edge_and_shadow(big_a, width, strength)
     o_rgb = np.array(OUTLINE_RGB, np.float32) / 255
     prgb = o_rgb * edge[..., None]
     pa = shadow * (1 - edge) + edge
@@ -460,10 +490,18 @@ class MapData:
         included = set(comp.include)
         needs_shape = bool(comp.dynamic_layers("shape"))
         needs_flag = bool(comp.dynamic_layers("flag")) or any(
-            l.dynamic and l.fill == "flag" for l in comp.dynamic_layers("shape"))
+            l.kind == "shape" and l.fill == "flag" and (l.fill_tag == BATCH_TAG or (l.dynamic and not l.fill_tag))
+            for l in comp.layers)
         tags, skipped = [], {}
-        candidates = self.all_tags()
-        candidates += sorted(t for t in included if t in self.world.country_paths and t not in candidates)
+        if included:            # only the listed tags, in the order given; filters do not apply to them
+            candidates = []
+            for t in comp.include:
+                if t not in self.world.country_paths:
+                    skipped[t] = "unknown tag"
+                elif t not in candidates:
+                    candidates.append(t)
+        else:
+            candidates = self.all_tags()
         for tag in candidates:
             forced = tag in included
             if tag in excluded:
@@ -689,8 +727,11 @@ def render_shape(mask, placement, canvas, fill_rgb=None, fill_flag=None, layer: 
             g = layer.grime_opacity if layer else 0.55
             rgb = rgb * (1 - g) + overlay_blend(rgb, grime) * g
 
-    outline = max_filter(A, 2 * SS + 1)
-    shadow = blur(shift(outline, SS, SS), SS) * SHADOW_OPACITY
+    if layer is None or layer.outline:
+        outline, shadow = edge_and_shadow(A, layer.outline_width if layer else 1.0,
+                                          layer.outline_strength if layer else 1.0)
+    else:
+        outline = shadow = np.zeros_like(A)
     o_rgb = np.array(OUTLINE_RGB, np.float32) / 255
     prgb = o_rgb * outline[..., None]               # premultiplied
     pa = shadow * (1 - outline) + outline
@@ -966,7 +1007,8 @@ class Renderer:
                 else:
                     key = ("flag", ltag, layer.ideology, layer.template, layer.mirror_artwork,
                            self.data.world.docs.revision)
-                key += (layer.scale, layer.mirror, layer.angle, layer.outline)
+                key += (layer.scale, layer.mirror, layer.angle, layer.outline, layer.outline_width,
+                        layer.outline_strength)
                 if key not in self._layers:
                     if layer.kind == "image":
                         img = self.image(layer.image)
@@ -982,7 +1024,8 @@ class Renderer:
                         img = flag_template(layer.template).render(flag, layer.scale, layer.mirror,
                                                                    layer.mirror_artwork)
                     img = rotate_rgba(img, layer.angle)
-                    self._remember(key, outlined(img) if layer.outline else img)
+                    self._remember(key, outlined(img, layer.outline_width, layer.outline_strength)
+                                   if layer.outline else img)
                 img = self._layers[key]
                 cx, cy, _, _, _ = self.geometry(layer)       # rotation and outline keep the centre fixed
                 over(out, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2), layer.opacity)
@@ -991,7 +1034,8 @@ class Renderer:
                     continue
                 params = asdict(layer)
                 params.pop("opacity"); params.pop("visible"); params.pop("name")
-                key = ("shape", json.dumps(params, sort_keys=True), tag if layer.dynamic else None, ltag,
+                follows_batch = layer.dynamic or (layer.fill == "flag" and layer.fill_tag == BATCH_TAG)
+                key = ("shape", json.dumps(params, sort_keys=True), tag if follows_batch else None, ltag,
                        comp.grime_texture, comp.shading_texture, comp.land_only, canvas, dumps,
                        self.data.world.docs.revision)
                 if key in self._layers:
@@ -1005,9 +1049,12 @@ class Renderer:
                     mask = mask[:, ::-1]
                 fill_rgb = fill_flag = None
                 if layer.fill == "flag":
-                    fill_flag = self.data.flag(ltag, layer.ideology)
+                    flag_tag = (tag if layer.fill_tag == BATCH_TAG else layer.fill_tag) or ltag
+                    if not flag_tag:
+                        continue
+                    fill_flag = self.data.flag(flag_tag, layer.ideology)
                     if fill_flag is None:
-                        raise ValueError(f"{ltag} has no flag")
+                        raise ValueError(f"{flag_tag} has no flag")
                 elif layer.fill == "custom":
                     fill_rgb = hex_rgb(layer.color)
                 else:
@@ -1212,3 +1259,27 @@ def load_setup(folder: Path) -> Composition:
 
 def setup_names() -> list[str]:
     return sorted(p.parent.name for p in SETUP_DIR.glob("*/setup.json"))
+
+
+# ================================================================ saved shapes
+def save_shape(layer: Layer, name: str) -> Path:
+    """Store a shape layer (territory, fill, outline, placement...) for reuse."""
+    if layer.kind != "shape":
+        raise ValueError("Only country shape layers can be saved as shapes.")
+    SAVED_SHAPE_DIR.mkdir(parents=True, exist_ok=True)
+    path = SAVED_SHAPE_DIR / f"{check_name(name)}.json"
+    data = asdict(layer)
+    data["name"] = name
+    data["version"] = SETUP_VERSION
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    return path
+
+
+def load_shape(name: str) -> Layer:
+    data = json.loads((SAVED_SHAPE_DIR / f"{check_name(name)}.json").read_text(encoding="utf-8"))
+    known = {f.name for f in fields(Layer)}
+    return Layer(**{k: v for k, v in data.items() if k in known})
+
+
+def saved_shape_names() -> list[str]:
+    return sorted(p.stem for p in SAVED_SHAPE_DIR.glob("*.json"))

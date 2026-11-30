@@ -1,6 +1,7 @@
 """GFX workspace and its Focus Icon Generator (see focus_icon_model for the rules)."""
 from __future__ import annotations
 
+import copy
 import math
 from pathlib import Path
 import tkinter as tk
@@ -79,6 +80,7 @@ class FocusIconGenerator(ttk.Frame):
         self.exclude_text = tk.StringVar(value=" ".join(self.comp.exclude))
         self.include_text = tk.StringVar(value=" ".join(self.comp.include))
         self._render_job = None
+        self._filter_job = None
         self._photo = None
         self._drag = None
         self._batch_tags, self._skipped = [], {}
@@ -126,11 +128,13 @@ class FocusIconGenerator(ttk.Frame):
         self.tree.bind("<<TreeviewSelect>>", self.tree_selected)
         row = ttk.Frame(layers)
         row.pack(fill="x", pady=(4, 0))
-        for text, command in [("+ Image…", self.add_image), ("+ Flag", self.add_flag), ("+ Shape", self.add_shape)]:
+        for text, command in [("+ Image…", self.add_image), ("+ Flag", self.add_flag), ("+ Shape", self.add_shape),
+                              ("+ Saved shape…", self.add_saved_shape)]:
             ttk.Button(row, text=text, command=command).pack(side="left", padx=(0, 4))
         row = ttk.Frame(layers)
         row.pack(fill="x", pady=(4, 0))
-        for text, command in [("Remove", self.remove_layer), ("Up", lambda: self.move_layer(1)),
+        for text, command in [("Duplicate", self.duplicate_layer), ("Remove", self.remove_layer),
+                              ("Up", lambda: self.move_layer(1)),
                               ("Down", lambda: self.move_layer(-1)), ("Show/Hide", self.toggle_layer)]:
             ttk.Button(row, text=text, command=command).pack(side="left", padx=(0, 4))
 
@@ -153,15 +157,17 @@ class FocusIconGenerator(ttk.Frame):
                           ("land_only", "Only tags with land (no core-state fallback)")]:
             ttk.Checkbutton(self.batch_frame, text=text, variable=self.filters[key],
                             command=self.filters_changed).pack(anchor="w")
-        for label, var in (("Exclude tags:", self.exclude_text), ("Include tags:", self.include_text)):
+        for label, var in (("Only these tags:", self.include_text), ("Exclude tags:", self.exclude_text)):
             r = ttk.Frame(self.batch_frame)
             r.pack(fill="x", pady=(4, 0))
-            ttk.Label(r, text=label, width=13).pack(side="left")
+            ttk.Label(r, text=label, width=15).pack(side="left")
             entry = ttk.Entry(r, textvariable=var)
             entry.pack(side="left", fill="x", expand=True, padx=(4, 0))
+            entry.bind("<KeyRelease>", lambda e: self.schedule_filters())
             entry.bind("<FocusOut>", lambda e: self.filters_changed())
             entry.bind("<Return>", lambda e: self.filters_changed())
-        ttk.Label(self.batch_frame, text="Included tags are added whatever the filters (excludes still win).",
+        ttk.Label(self.batch_frame, text="Only these tags: leave empty for every tag. Listed tags skip the filters "
+                                         "above; Exclude tags always wins. Separate tags with spaces or commas.",
                   foreground="#555", wraplength=330).pack(anchor="w")
         ttk.Label(self.batch_frame, textvariable=self.batch_info, wraplength=330, foreground="#555").pack(anchor="w", pady=(4, 0))
 
@@ -295,6 +301,88 @@ class FocusIconGenerator(ttk.Frame):
             x, y, r = w / 2, h / 2, min(w, h) * 0.3
         self.insert_layer(fim.Layer("shape", x=x, y=y, radius=r))
 
+    def _fit_dynamic_rule(self, layer):
+        """Make a layer fixed if adding it would give a batch two dynamic layers of one kind;
+        it takes the tag shown in the preview so it renders straight away."""
+        if layer.dynamic and self.comp.dynamic_layers(layer.kind):
+            layer.dynamic = False
+            if not layer.tag and not layer.states:
+                layer.tag = self.current_tag() or ""
+            return (f"The new layer is fixed{' to ' + layer.tag if layer.tag else ''}: "
+                    f"a batch allows only one dynamic {layer.kind} layer.")
+        return ""
+
+    def _note(self, text):
+        """Show a note after the preview has written its own status."""
+        if text:
+            self.after(150, lambda: self.status.set(text))
+
+    def duplicate_layer(self):
+        layer = self.layer()
+        if layer is None:
+            return
+        twin = copy.deepcopy(layer)
+        note = self._fit_dynamic_rule(twin)
+        self.insert_layer(twin)
+        self._note(note or "Layer duplicated (placed above the original).")
+
+    def save_shape(self):
+        layer = self.layer()
+        name = simpledialog.askstring("Save shape", "Shape name (letters, digits, underscores):",
+                                      initialvalue=layer.name or "", parent=self)
+        if not name:
+            return
+        try:
+            name = fim.check_name(name)
+            if name in fim.saved_shape_names() and not messagebox.askyesno(
+                    "Save shape", f"Replace the saved shape '{name}'?", parent=self):
+                return
+            path = fim.save_shape(layer, name)
+        except (ValueError, OSError) as exc:
+            messagebox.showerror("Save shape", str(exc), parent=self)
+            return
+        layer.name = name
+        self.layer_changed()
+        self.status.set(f"Shape saved to {path.relative_to(fim.HERE.parent)}")
+
+    def add_saved_shape(self):
+        names = fim.saved_shape_names()
+        if not names:
+            messagebox.showinfo("Saved shapes", "No saved shapes yet. Select a shape layer and use Save shape….",
+                                parent=self)
+            return
+        self.choose_from_list("Add saved shape", names, self._insert_saved_shape)
+
+    def _insert_saved_shape(self, name):
+        try:
+            layer = fim.load_shape(name)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            messagebox.showerror("Saved shapes", str(exc), parent=self)
+            return
+        note = self._fit_dynamic_rule(layer)
+        self.insert_layer(layer)
+        self._note(note or f"Added saved shape {name}.")
+
+    def choose_from_list(self, title, names, callback):
+        dialog = tk.Toplevel(self)
+        dialog.title(title)
+        dialog.transient(self.winfo_toplevel())
+        lb = tk.Listbox(dialog, height=min(14, len(names)), width=40)
+        lb.pack(fill="both", expand=True, padx=8, pady=8)
+        for n in names:
+            lb.insert("end", n)
+        lb.selection_set(0)
+
+        def choose(event=None):
+            if lb.curselection():
+                name = names[lb.curselection()[0]]
+                dialog.destroy()
+                callback(name)
+        lb.bind("<Double-1>", choose)
+        lb.bind("<Return>", choose)
+        ttk.Button(dialog, text="Add", command=choose).pack(pady=(0, 8))
+        dialog.grab_set()
+
     def remove_layer(self):
         if self.layer() is None:
             return
@@ -339,7 +427,7 @@ class FocusIconGenerator(ttk.Frame):
                 self.number_row("Scale", "scale", 0.05, 8, 0.05)
                 self.number_row("Angle (°)", "angle", -180, 180, 1)
                 self.check_row("Mirror", "mirror")
-                self.check_row("Outline and shadow", "outline")
+                self.outline_rows()
             elif layer.kind == "flag":
                 self.dynamic_row(layer)
                 self.tag_row(layer)
@@ -351,7 +439,7 @@ class FocusIconGenerator(ttk.Frame):
                 self.number_row("Angle (°)", "angle", -180, 180, 1)
                 self.check_row("Mirror (pole on the other side)", "mirror")
                 self.check_row("Mirror the flag artwork too", "mirror_artwork")
-                self.check_row("Outline and shadow", "outline")
+                self.outline_rows()
             else:
                 self.dynamic_row(layer)
                 if not layer.dynamic:
@@ -374,12 +462,14 @@ class FocusIconGenerator(ttk.Frame):
                 else:
                     self.number_row("Scale", "scale", 0.05, 8, 0.05)
                 self.check_row("Mirror", "mirror")
+                self.outline_rows()
                 self.check_row("Grime", "grime")
                 self.number_row("Grime opacity", "grime_opacity", 0, 1, 0.05)
                 self.check_row("Shading", "shading")
                 self.number_row("Shading strength", "shading_strength", 0, 2, 0.1)
                 ttk.Button(self.props, text="Fit circle to the background's disc",
                            command=self.circle_to_background).pack(anchor="w", pady=(4, 0))
+                ttk.Button(self.props, text="Save shape…", command=self.save_shape).pack(anchor="w", pady=(4, 0))
             self.number_row("Opacity", "opacity", 0, 1, 0.05)
             self.check_row("Visible", "visible")
         finally:
@@ -415,6 +505,11 @@ class FocusIconGenerator(ttk.Frame):
         ttk.Spinbox(self.row(label), from_=lo, to=hi, increment=step, textvariable=var, width=9).pack(side="left")
         self._bind_var(var, attr, conv)
         setattr(self, f"_var_{attr}", var)
+
+    def outline_rows(self):
+        self.check_row("Outline and shadow", "outline")
+        self.number_row("Outline width (px)", "outline_width", 0.25, 8, 0.25)
+        self.number_row("Outline strength", "outline_strength", 0, 2, 0.05)
 
     def check_row(self, label, attr, rebuild=False):
         var = tk.BooleanVar(value=getattr(self.layer(), attr))
@@ -479,6 +574,21 @@ class FocusIconGenerator(ttk.Frame):
                     self.layer_changed()
             ttk.Button(r, text="Pick…", command=choose).pack(side="left", padx=6)
         if layer.fill == "flag":
+            sources = [Choice("", "The shape's own country"), Choice(fim.BATCH_TAG, "Batch tag (each generated tag)")]
+            var = tk.StringVar(value=layer.fill_tag)
+            ChoiceBox(self.row("Flag from"), values=sources + self._tag_choices, textvariable=var,
+                      width=22).pack(side="left", fill="x", expand=True)
+
+            def write(*_):
+                if self._building_props:
+                    return
+                value = var.get()
+                if value in ("", fim.BATCH_TAG) or value in {c.code for c in self._tag_choices}:
+                    if layer.fill_tag != value:
+                        layer.fill_tag = value
+                        self.layer_changed()
+                        self.update_batch()
+            var.trace_add("write", write)
             self.ideology_row()
 
     def replace_image(self):
@@ -588,6 +698,15 @@ class FocusIconGenerator(ttk.Frame):
         self.update_batch()
         self.schedule_render()
 
+    def schedule_filters(self):
+        if self._filter_job is not None:
+            self.after_cancel(self._filter_job)
+        self._filter_job = self.after(350, self._apply_typed_filters)
+
+    def _apply_typed_filters(self):
+        self._filter_job = None
+        self.filters_changed()
+
     def update_batch(self):
         if self.data is None:
             return
@@ -601,7 +720,8 @@ class FocusIconGenerator(ttk.Frame):
         for reason in self._skipped.values():
             reasons[reason] = reasons.get(reason, 0) + 1
         detail = ", ".join(f"{n} {r}" for r, n in sorted(reasons.items()))
-        self.batch_info.set(f"{len(self._batch_tags)} icons will be generated." + (f" Left out: {detail}." if detail else ""))
+        scope = " (only the listed tags)" if self.comp.include else ""
+        self.batch_info.set(f"{len(self._batch_tags)} icons will be generated{scope}." + (f" Left out: {detail}." if detail else ""))
         choices = [c for c in self._tag_choices if c.code in set(self._batch_tags)]
         self.tag_box.configure(values=choices)
         if self.preview_tag.get() not in self._batch_tags and self._batch_tags:
