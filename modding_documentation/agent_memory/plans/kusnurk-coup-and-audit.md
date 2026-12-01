@@ -1,5 +1,9 @@
 # Kusnurk coup, North Akiba settlement and non-technocrat audit
 
+**Historical mapping, superseded 2026-12-01:** unitary/nationalist content now uses
+social conservative, technocrats authdem, neutrality a future kingdom placeholder.
+Current implementation and validation: [ideology mapping](kusnurk-final-ideology-mapping.md).
+
 **Superseded ideology classification (2026-11-30):** technocrats now use
 neutrality/technoautocracy, with authdem reserved for nationalists. See
 [kusnurk-neutrality.md](kusnurk-neutrality.md). The earlier authdem implementation

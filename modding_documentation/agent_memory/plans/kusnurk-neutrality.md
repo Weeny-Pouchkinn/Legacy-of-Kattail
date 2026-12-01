@@ -1,5 +1,9 @@
 # Kusnurk technocrats move to neutrality — 2026-11-30
 
+**Historical mapping, superseded 2026-12-01:** unitary/nationalist content now uses
+social conservative, technocrats authdem, neutrality a future kingdom placeholder.
+Current implementation and validation: [ideology mapping](kusnurk-final-ideology-mapping.md).
+
 User supersedes the earlier authdem classification: all technocrat coup content,
 including country name, flag and Roko, belongs to neutrality. Authdem remains
 the existing nationalist/unitary path. Preserve all approved audit repairs and

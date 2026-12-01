@@ -1834,3 +1834,47 @@ fill makes the composition a batch and counts for the "no flag" filter); shape
 layers can be saved to `saved_shapes/` and added back. 22 focus-icon tests pass.
 Tk check: duplicate, KUS/SAR in AUR's flag, fixed AUR shape in KUS/SAR/DOM flags
 as a 3-tag batch, save + re-add of a shape; no callback errors.
+
+## 2026-12-01: Library, masks, zoom and pan
+
+`focus_icon_library/` (backgrounds, images) with pixel-level duplicate detection
+on import, an optional save-and-name step and a thumbnail picker; `.pdn` files
+import through the full-size flattened image Paint.NET stores in the header.
+Seeded with the 23 frames from the icon repo, the invade background and the 18
+distinct pictures used by the 14 saved setups. Layer masks (icon-space, base64
+PNG in the layer, painted in the preview) with "outline the cut edge" and soft
+or sharp cut; wheel zoom about the cursor, drag/middle-drag pan, Fit. Setup
+saving no longer stacks hash suffixes on asset names.
+
+Validation: 26 focus-icon tests and 96 painter tests pass. Tk smoke run: picker
+shows the 28 backgrounds; re-importing a frame reuses it without a question; a
+new picture is asked once, saved, then reused (test file removed); mask paint,
+reveal, invert, clear; wheel zoom keeps the cursor point; empty-space drag pans;
+no callback errors.
+
+## 2026-12-01: Reused names replace instead of duplicating
+
+Generating with an existing sprite name now replaces it everywhere: names match
+case-insensitively, definitions in other `.gfx` files are removed, icon files
+left unused are staged for deletion (backed up on Save), and regenerating a
+group can drop the group's sprites for tags no longer in the batch. Generate
+outside mod empties its folder first. One confirmation lists replacements,
+removals and deletions; it is all one Undo step.
+
+Validation: 27 focus-icon tests pass. Real-mod drafts (nothing saved): same
+name, other case, a batch icon's name, a name from lok_national_focus_icons.gfx
+and invade_1 regenerated with 3 tags all left each name defined once; the
+orphaned TGAs (invade_1/LOK_invade_1_SLR, KUS/KUS_proclaim_greater_kusnurk, the
+163 dropped invade_1 icons) were staged for deletion; no callback errors.
+
+## 2026-12-01: Output folders; one sprite file
+
+Generated icons go to a chosen folder inside `gfx/interface/goals/` (list of
+existing folders plus New folder…; batches add their group folder inside it);
+the composition/setup stores it, the CLI takes `--folder`. All sprites now go to
+`interface/lok_national_focus_icons.gfx`: the 446 sprites of
+`lok_national_focus_country_targets_icons.gfx` were merged into it (2218 unique
+sprites, CRLF kept) and that file was removed. Regenerating an icon into another
+folder moves it (old TGA staged for deletion). 28 focus-icon tests pass; Tk run:
+bespoke into KUS, batch into a new folder, move from country_targets to KUS, no
+callback errors.

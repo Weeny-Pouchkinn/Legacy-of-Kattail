@@ -51,23 +51,45 @@ shape layer, and both follow the same tag.
   tags (empty = every tag); listed tags skip the filters, **Exclude tags** still
   wins, unknown tags are reported. Both fields update the count as you type.
   **Contact sheet…** previews every batch icon.
+- **Library:** backgrounds (Background > Choose…) and images (+ Image…,
+  Replace image…) are picked from thumbnails in `focus_icon_library/` or
+  imported. An imported picture already in the library (same pixels, any file
+  format) reuses the library copy; otherwise you are asked whether to save it
+  and under which name. Paint.NET `.pdn` files import as their flattened image.
+  The library ships with the 23 frames from the icon repo's "Frames for
+  Paint.NET" plus every picture earlier setups used.
+- **Masks:** every layer can hide parts of itself without erasing anything:
+  tick "Paint mask in the preview" (left hides, right reveals, brush size in
+  pixels), Clear / Invert mask. "Outline the cut edge" traces the cut with the
+  layer's outline; off gives a clean cut through layer and outline. "Soft cut
+  edge" (default) anti-aliases it; off keeps a sharp pixel edge. Masks are in
+  icon space, so a dynamic shape is cut in the same place for every tag.
+- **View:** wheel zooms about the cursor (1x to 24x), dragging empty space or
+  middle-dragging pans, **Fit** centres the icon.
 - Preview works like an image editor: click a layer to select it, drag inside
   to move, drag a corner to resize (opposite corner fixed), drag the round knob
   to rotate (Shift snaps to 15°); a shape's square handle sets its radius.
-  Wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
+  Ctrl+wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
   have an Angle field.
-- **Generate…** asks for a group (batch: `<group>/LOK_<group>_<TAG>.tga`) or a
-  sprite name (bespoke: `LOK_develop_chalsace.tga`) under
-  `gfx/interface/goals/country_targets/`, and adds plain + `_shine` sprites to
-  `interface/lok_national_focus_country_targets_icons.gfx` (same names are
-  replaced, names used by another `.gfx` are refused). Icons are drafts: one
+- **Output folder** (top of the panel) picks the folder inside
+  `gfx/interface/goals/` (every existing folder, or **New folder…**, created on
+  Save); setups remember it. **Generate…** asks for a group (batch:
+  `<folder>/<group>/LOK_<group>_<TAG>.tga`) or a sprite name (bespoke:
+  `<folder>/LOK_develop_chalsace.tga`) and adds plain + `_shine` sprites to
+  `interface/lok_national_focus_icons.gfx`.
+  replaces instead of duplicating: names match whatever the letter case, an
+  existing definition in any other `.gfx` is removed, and old icon files no
+  sprite uses any more are deleted. Regenerating a group with fewer tags asks
+  whether to remove the group's icons for the tags left out. One confirmation
+  lists all of it first. Icons are drafts: one
   Undo removes a whole batch, Save writes them with backups. Shapes of a
   dynamic shape layer are dumped to `generated_shapes/<group or name>/`.
 - **Generate outside mod…** writes the same icons immediately into
   `generated_icons/<group or name>/`, laid out like the mod
   (`gfx/interface/goals/country_targets/...` plus
   `interface/lok_national_focus_<name>_icons.gfx`), so the folder's contents
-  can be copied into the mod later. The mod itself is not touched.
+  can be copied into the mod later; the folder is emptied first, so a rerun
+  leaves no stale icons. The mod itself is not touched.
 - **Duplicate** copies the selected layer above itself (a copy of a dynamic
   layer becomes fixed to the previewed tag, since a batch allows one dynamic
   layer per kind). **Save shape…** on a shape layer stores it (territory or

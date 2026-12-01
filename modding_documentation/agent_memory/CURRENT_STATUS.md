@@ -1,5 +1,61 @@
 # Current status
 
+## TAI / CKG source audit (2026-12-01)
+
+Audited current working tree on new-muno-xenon, HEAD 0208e1f83 (not the branch
+named in root instructions). Gameplay was not changed. Full evidence, source
+lines, 13-house matrix and ordered repair backlog:
+plans/tai-ckg-content-audit.md.
+
+14 TAI focuses, 68 CKG focuses (67 substantive rewards), 30 distinct CKG events;
+all 82 focus icons and 13 house portrait references resolve to existing textures.
+The restoration campaign is substantially authored; Estates General is partial.
+Only houses 102/104/106/109/111 have normal focus unlocks; even those have incomplete
+initialisation/assignment. Management only selects an ID; support has no approval
+gates. The old category points to a commented-out GUI window. Assignment scopes a
+temporary variable as TAI.substate_id_temp and hardcodes TAI cores; Purrsen raises
+in state scope. NAV refusal calls the OST response; Meon uses an unsaved Purrsia
+target; fallback actions reference nonexistent KTZ_local_heir. Local monarchy,
+Klaus and status-quo follow-through remain incomplete. Scandal has no caller.
+
+Validation: 18 coupled files pass quote/comment-aware brace checks; no duplicate
+TAI/CKG focus IDs or CKG event IDs; feature localisation BOM/header retained and
+relevant duplicate keys absent. Existing loc_analyzer functions invoked read-only;
+false positives separated from actual missing keys. No game/CWTools run.
+git -c core.fsmonitor=false diff --check passed; diff/stat reviewed, source links
+resolve. Existing unrelated EOL notices only. No gameplay identifiers changed.
+
+Next: repair assignment/initialisation and concrete routing/reference defects,
+then finish management and agree the missing house roles/approval thresholds.
+Existing puppet implementations are not proof of completed Estates integration.
+
+## Kusnurk current ideology mapping: unitary SC, technocrat authdem (2026-12-01)
+
+User supersedes prior mappings: nationalist/unitary -> social_conservative /
+conservatism; technocrats -> authoritarian_democratic / technocracy; neutrality
+reserved for a possible kingdom. Both unitary outcomes/leaders, all event support
+shares and One People, One Government drift/tooltip follow SC. Jon's old 20 SC +
+10 authdem support merges to 30 SC. 21 unitary focuses / 3 decisions require SC;
+28 coup focuses/support/drift and Roko/provisional roles use authdem. Names,
+party labels and 9 flag assets reassigned; neutrality has only the prior Kingdom
+name/pre-Roko flag and a generic party label, no new kingdom mechanics.
+All prior audit fixes and concurrent focus-icon work retained. Exact paths,
+IDs, hashes and checks: plans/kusnurk-final-ideology-mapping.md.
+Dedicated regressions and Python compile pass; all 5 event popularity totals are
+100, 218 focus IDs/links resolve, BOM/newline/duplicate and source-byte checks
+pass. Loc analyser current global snapshot: 2283 missing / 8049 unused; not a
+clean whole-repository result. No game/CWTools run; F-2 remains deferred.
+Next: fresh unitary/coup outcomes, decision/drift, cosmetic names/flags and later
+gestalt checks. Older Kusnurk ideology mapping notes are historical.
+
+## Focus icon sprites moved into lok_national_focus_icons.gfx (2026-12-01)
+
+interface/lok_national_focus_country_targets_icons.gfx was merged into
+interface/lok_national_focus_icons.gfx (446 sprites appended, 2218 unique) and removed;
+the painter GFX tab and tools/generate_invasion_focus_icons.py write there now and let
+the user pick the folder inside gfx/interface/goals. Older notes naming the targets
+file are historical. No game run.
+
 ## Painter GFX tab / Focus Icon Generator: implemented; no game check (2026-11-30)
 
 New GFX workspace (legacy_of_kattail_painter/focus_icon_*.py, psd_import.py,

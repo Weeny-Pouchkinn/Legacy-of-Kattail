@@ -11,6 +11,7 @@ composition a batch: one icon per tag, with at most one dynamic layer per kind.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -31,9 +32,14 @@ SETUP_DIR = HERE / "focus_icon_setups"
 SHAPE_DUMP_DIR = HERE / "generated_shapes"
 OUTSIDE_DIR = HERE / "generated_icons"
 SAVED_SHAPE_DIR = HERE / "saved_shapes"
+LIBRARY_DIR = HERE / "focus_icon_library"
+LIBRARY_KINDS = ("backgrounds", "images")
+IMAGE_TYPES = (".png", ".dds", ".tga", ".jpg", ".jpeg", ".bmp", ".pdn")
 BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
-OUTPUT_DIR = "gfx/interface/goals/country_targets"
-GFX_FILE = "interface/lok_national_focus_country_targets_icons.gfx"
+GOALS_DIR = "gfx/interface/goals"
+DEFAULT_FOLDER = "country_targets"
+OUTPUT_DIR = f"{GOALS_DIR}/{DEFAULT_FOLDER}"     # default output folder
+GFX_FILE = "interface/lok_national_focus_icons.gfx"
 SETUP_VERSION = 1
 
 SS = 4                          # supersampling factor
@@ -91,6 +97,9 @@ class Layer:
     max_rotation: int = 30
     grime: bool = True
     grime_opacity: float = 0.55
+    mask: str = ""                  # base64 PNG (mode L, icon size x SS); white = hidden
+    mask_outline: bool = False      # outline the cut edge (False: clean cut, outline hidden too)
+    mask_soft: bool = True          # anti-aliased cut (False: sharp pixel edge)
     shading: bool = True
     shading_strength: float = 1.0
 
@@ -115,6 +124,7 @@ class Composition:
     land_only: bool = False
     exclude: list = field(default_factory=list)
     include: list = field(default_factory=list)     # if set, only these tags (filters skipped)
+    output_folder: str = DEFAULT_FOLDER              # folder inside gfx/interface/goals
 
     def dynamic_layers(self, kind=None):
         return [l for l in self.layers if l.dynamic and l.kind != "image" and (kind is None or l.kind == kind)]
@@ -170,9 +180,30 @@ def problems(comp: Composition) -> list[str]:
 
 
 # ================================================================ imaging helpers
-def load_rgba(path) -> np.ndarray:
+def open_image(path) -> Image.Image:
+    """Open any supported picture as RGBA; a Paint.NET .pdn gives its flattened image
+    (the full-size composite thumbnail Paint.NET stores in the file header)."""
+    path = Path(path)
+    if path.suffix.lower() == ".pdn":
+        blob = path.read_bytes()
+        if blob[:4] != b"PDN3":
+            raise ValueError(f"{path.name} is not a Paint.NET file")
+        size = blob[4] | (blob[5] << 8) | (blob[6] << 16)
+        header = blob[7:7 + size].decode("utf-8", "replace")
+        dims = re.search(r'width="(\d+)" height="(\d+)"', header)
+        thumb = re.search(r'png="([^"]+)"', header)
+        if not thumb:
+            raise ValueError(f"{path.name} has no stored image")
+        img = Image.open(io.BytesIO(base64.b64decode(thumb.group(1)))).convert("RGBA")
+        if dims and img.size != tuple(map(int, dims.groups())):
+            raise ValueError(f"{path.name}: Paint.NET stored only a reduced preview; flatten it to PNG first")
+        return img
     with Image.open(path) as im:
-        return np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
+        return im.convert("RGBA")
+
+
+def load_rgba(path) -> np.ndarray:
+    return np.asarray(open_image(path)).astype(np.float32) / 255.0
 
 
 def to_image(rgba: np.ndarray) -> Image.Image:
@@ -673,7 +704,7 @@ class Textures:
 
 
 def render_shape(mask, placement, canvas, fill_rgb=None, fill_flag=None, layer: Layer | None = None,
-                 textures: Textures | None = None) -> np.ndarray:
+                 textures: Textures | None = None, cut: np.ndarray | None = None) -> np.ndarray:
     """Straight RGBA (canvas size) of one shaded country shape."""
     angle, size, x, y = placement
     H, W = canvas[0] * SS, canvas[1] * SS
@@ -727,6 +758,8 @@ def render_shape(mask, placement, canvas, fill_rgb=None, fill_flag=None, layer: 
             g = layer.grime_opacity if layer else 0.55
             rgb = rgb * (1 - g) + overlay_blend(rgb, grime) * g
 
+    if cut is not None:                                # mask cut before the outline: outline follows it
+        A = A * (1 - cut)
     if layer is None or layer.outline:
         outline, shadow = edge_and_shadow(A, layer.outline_width if layer else 1.0,
                                           layer.outline_strength if layer else 1.0)
@@ -1007,8 +1040,7 @@ class Renderer:
                 else:
                     key = ("flag", ltag, layer.ideology, layer.template, layer.mirror_artwork,
                            self.data.world.docs.revision)
-                key += (layer.scale, layer.mirror, layer.angle, layer.outline, layer.outline_width,
-                        layer.outline_strength)
+                key += (layer.scale, layer.mirror, layer.angle)
                 if key not in self._layers:
                     if layer.kind == "image":
                         img = self.image(layer.image)
@@ -1023,17 +1055,36 @@ class Renderer:
                             raise ValueError(f"{ltag} has no flag")
                         img = flag_template(layer.template).render(flag, layer.scale, layer.mirror,
                                                                    layer.mirror_artwork)
-                    img = rotate_rgba(img, layer.angle)
-                    self._remember(key, outlined(img, layer.outline_width, layer.outline_strength)
-                                   if layer.outline else img)
+                    self._remember(key, rotate_rgba(img, layer.angle))
                 img = self._layers[key]
                 cx, cy, _, _, _ = self.geometry(layer)       # rotation and outline keep the centre fixed
-                over(out, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2), layer.opacity)
+                line = (layer.outline_width, layer.outline_strength)
+                if not layer.mask:
+                    okey = key + ("outline",) + line
+                    if layer.outline and okey not in self._layers:
+                        self._remember(okey, outlined(img, *line))
+                    img = self._layers[okey] if layer.outline else img
+                    over(out, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2), layer.opacity)
+                    continue
+                _, hide = mask_levels(layer, canvas)
+                full = np.zeros(canvas + (4,), np.float32)
+                if layer.outline and layer.mask_outline:     # cut first, then outline the cut edge
+                    over(full, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2))
+                    full[..., 3] *= 1 - hide
+                    p = OUTLINE_PAD + int(np.ceil(max(layer.outline_width, 0)))
+                    full = outlined(full, *line)[p:p + canvas[0], p:p + canvas[1]]
+                else:                                        # clean cut through layer and outline
+                    if layer.outline:
+                        img = outlined(img, *line)
+                    over(full, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2))
+                    full[..., 3] *= 1 - hide
+                over(out, full, 0, 0, layer.opacity)
             elif layer.kind == "shape":
                 if not ltag and not layer.states:
                     continue
                 params = asdict(layer)
                 params.pop("opacity"); params.pop("visible"); params.pop("name")
+                params["mask"] = hashlib.sha1(layer.mask.encode()).hexdigest() if layer.mask else ""
                 follows_batch = layer.dynamic or (layer.fill == "flag" and layer.fill_tag == BATCH_TAG)
                 key = ("shape", json.dumps(params, sort_keys=True), tag if follows_batch else None, ltag,
                        comp.grime_texture, comp.shading_texture, comp.land_only, canvas, dumps,
@@ -1061,7 +1112,11 @@ class Renderer:
                     fill_rgb = self.data.colour(ltag)
                 place = fit(mask, layer, canvas) if layer.auto_fit else manual_placement(mask, layer)
                 textures = self.textures(comp)
-                img = render_shape(mask, place, canvas, fill_rgb, fill_flag, layer, textures)
+                cut = mask_levels(layer, canvas) if layer.mask else None
+                img = render_shape(mask, place, canvas, fill_rgb, fill_flag, layer, textures,
+                                   cut=cut[0] if cut and layer.mask_outline else None)
+                if cut is not None and not layer.mask_outline:
+                    img[..., 3] *= 1 - cut[1]
                 over(out, img, 0, 0, layer.opacity)
                 dump = None
                 if dumps:
@@ -1099,15 +1154,31 @@ def check_name(name: str) -> str:
     return name
 
 
-def batch_outputs(group: str, tags) -> list[tuple[str, str, str]]:
-    """(tag, sprite name, texture path) for a batch."""
+def output_dir(folder: str = DEFAULT_FOLDER) -> str:
+    """gfx/interface/goals/<folder> (one folder level, e.g. KUS or country_targets)."""
+    return f"{GOALS_DIR}/{check_name(folder or DEFAULT_FOLDER)}"
+
+
+def goal_folders(world) -> list[str]:
+    """Folders inside gfx/interface/goals, existing on disk or created by drafts."""
+    root = world.root / GOALS_DIR
+    found = {p.name for p in root.iterdir() if p.is_dir()} if root.is_dir() else set()
+    found |= {p[len(GOALS_DIR) + 1:].split("/")[0] for p in world.docs.drafts
+              if p.startswith(GOALS_DIR + "/") and p.count("/") > GOALS_DIR.count("/") + 1}
+    return sorted(found, key=str.casefold)
+
+
+def batch_outputs(group: str, tags, folder: str = DEFAULT_FOLDER) -> list[tuple[str, str, str]]:
+    """(tag, sprite name, texture path) for a batch: <goals>/<folder>/<group>/LOK_<group>_<TAG>.tga."""
     group = check_name(group)
-    return [(t, f"LOK_{group}_{t}", f"{OUTPUT_DIR}/{group}/LOK_{group}_{t}.tga") for t in tags]
+    base = output_dir(folder)
+    return [(t, f"LOK_{group}_{t}", f"{base}/{group}/LOK_{group}_{t}.tga") for t in tags]
 
 
-def bespoke_output(name: str) -> tuple[str, str]:
+def bespoke_output(name: str, folder: str = DEFAULT_FOLDER) -> tuple[str, str]:
+    """(sprite name, texture path): <goals>/<folder>/<name>.tga."""
     name = check_name(name)
-    return name, f"{OUTPUT_DIR}/{name}.tga"
+    return name, f"{output_dir(folder)}/{name}.tga"
 
 
 def tga_bytes(image: Image.Image) -> bytes:
@@ -1151,21 +1222,20 @@ def sprite_names(text: str) -> list[str]:
     return re.findall(r'\bname\s*=\s*"([^"]+)"', re.sub(r"#[^\n]*", "", text))
 
 
-def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
-    """Replace or append plain + _shine sprites, keeping everything else."""
+def remove_sprites(text: str, names) -> tuple[str, list[tuple[str, str]]]:
+    """Drop SpriteType blocks whose name is in `names` (case-insensitive).
+    Returns the new text (same line endings) and the removed (name, texture) pairs."""
     newline = "\r\n" if "\r\n" in text else "\n"
     body = text.replace("\r\n", "\n")
-    names = {n for s, _ in sprites for n in (s, s + "_shine")}
-    if not body.strip():
-        body = "spriteTypes = {\n}\n"
-    roots = parse(body)
-    root = child(roots, "spriteTypes")
+    wanted = {n.lower() for n in names}
+    root = child(parse(body), "spriteTypes") if body.strip() else None
     if root is None:
-        raise ValueError("The sprite file has no spriteTypes block")
-    cuts = []
+        return text, []
+    cuts, removed = [], []
     for node in root.children:
         if node.key.lower() == "spritetype" and node.children:
-            if scalar(body, node.children, "name") in names:
+            name = scalar(body, node.children, "name")
+            if name.lower() in wanted:
                 start = body.rfind("\n", 0, node.start) + 1
                 end = node.end
                 while end < len(body) and body[end] in " \t":
@@ -1173,9 +1243,22 @@ def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
                 if body.startswith("\n", end):
                     end += 1
                 cuts.append((start, end))
+                removed.append((name, scalar(body, node.children, "texturefile")))
     for start, end in sorted(cuts, reverse=True):
         body = body[:start] + body[end:]
+    return body.replace("\n", newline), removed
+
+
+def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
+    """Replace (case-insensitive) or append plain + _shine sprites, keeping everything else."""
+    newline = "\r\n" if "\r\n" in text else "\n"
+    body, _ = remove_sprites(text, [n for s, _ in sprites for n in (s, s + "_shine")])
+    body = body.replace("\r\n", "\n")
+    if not body.strip():
+        body = "spriteTypes = {\n}\n"
     root = child(parse(body), "spriteTypes")
+    if root is None:
+        raise ValueError("The sprite file has no spriteTypes block")
     close = body.rfind("}", 0, root.end)
     insert = "".join(sprite_blocks(n, t) for n, t in sprites)
     before = body[:close]
@@ -1189,8 +1272,11 @@ def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
 def write_outside(items, name: str) -> Path:
     """Write (sprite, mod-relative texture path, image) items into
     generated_icons/<name>/ using the mod's folder layout (copy its contents into the
-    mod as they are), plus a standalone interface/<name>.gfx with their sprites."""
+    mod as they are), plus a standalone interface/<name>.gfx with their sprites.
+    The folder is emptied first, so a regenerated batch leaves no stale icons."""
     folder = OUTSIDE_DIR / check_name(name)
+    if folder.is_dir():
+        shutil.rmtree(folder)
     for sprite, path, image in items:
         target = folder / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -1201,15 +1287,58 @@ def write_outside(items, name: str) -> Path:
     return folder
 
 
-def sprite_collisions(world, names, own_file: str = GFX_FILE) -> set[str]:
-    """Names already used by sprites in other interface/*.gfx files."""
+def gfx_files(world) -> list[str]:
     paths = {p.relative_to(world.root).as_posix() for p in (world.root / "interface").glob("*.gfx")}
     paths |= {p for p in world.docs.drafts if p.startswith("interface/") and p.endswith(".gfx")}
+    return sorted(p for p in paths if world.docs.binary(p) is not None)
+
+
+def sprite_collisions(world, names, own_file: str = GFX_FILE) -> set[str]:
+    """Names (case-insensitive) already used by sprites in other interface/*.gfx files."""
     used = set()
-    for p in paths - {own_file}:
-        used |= set(sprite_names(world.docs.text(p)))
-    wanted = {n for s in names for n in (s, s + "_shine")}
-    return wanted & used
+    for p in set(gfx_files(world)) - {own_file}:
+        used |= {n.lower() for n in sprite_names(world.docs.text(p))}
+    return {n for s in names for n in (s, s + "_shine") if n.lower() in used}
+
+
+def plan_replacement(world, sprites: list[tuple[str, str]], stale_prefix: str = "",
+                     own_file: str = GFX_FILE) -> dict:
+    """What writing `sprites` (name, texture) into the mod changes, without duplicates:
+      own_text   - the sprite file with same-named sprites replaced (and, with stale_prefix,
+                   every other sprite starting with it removed);
+      other_text - {other .gfx: text without the same-named sprites};
+      deletes    - old icon files no sprite uses any more (never one being written);
+      replaced, elsewhere, stale - names for the confirmation message."""
+    names = [n for s, _ in sprites for n in (s, s + "_shine")]
+    own = world.docs.text(own_file)
+    keep_lower = {n.lower() for n in names}
+    stale = []
+    if stale_prefix:
+        stale = [n for n in sprite_names(own)
+                 if n.lower().startswith(stale_prefix.lower()) and n.lower() not in keep_lower]
+    stripped, removed = remove_sprites(own, names + stale)
+    own_text = merge_sprites(stripped, sprites)
+    other_text, elsewhere = {}, {}
+    for path in gfx_files(world):
+        if path == own_file:
+            continue
+        text = world.docs.text(path)
+        new, gone = remove_sprites(text, names)
+        if gone:
+            other_text[path] = new
+            removed += gone
+            elsewhere[path] = sorted({n for n, _ in gone if not n.lower().endswith("_shine")})
+    writing = {tex.lower() for _, tex in sprites}
+    still_used = set()
+    for path in gfx_files(world):
+        text = own_text if path == own_file else other_text.get(path, world.docs.text(path))
+        still_used |= {m.lower() for m in re.findall(r'(?:texturefile|animationmaskfile)\s*=\s*"([^"]+)"', text)}
+    deletes = sorted({tex for _, tex in removed
+                      if tex and tex.lower() not in writing and tex.lower() not in still_used
+                      and world.docs.binary(tex) is not None})
+    replaced = sorted({n for n, _ in removed if not n.lower().endswith("_shine") and n.lower() in keep_lower})
+    return {"own_text": own_text, "other_text": other_text, "deletes": deletes, "replaced": replaced,
+            "elsewhere": elsewhere, "stale": sorted({n for n in stale if not n.lower().endswith("_shine")})}
 
 
 # ================================================================ setups
@@ -1221,7 +1350,8 @@ def _copy_asset(path: str, folder: Path, cache: dict) -> str:
         raise ValueError(f"Missing file: {path}")
     if str(src) not in cache:
         digest = hashlib.sha1(src.read_bytes()).hexdigest()[:8]
-        target = folder / "assets" / f"{src.stem}_{digest}{src.suffix}"
+        stem = re.sub(r"(_[0-9a-f]{8})+$", "", src.stem)        # do not stack hashes on re-save
+        target = folder / "assets" / f"{stem}_{digest}{src.suffix}"
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
             shutil.copyfile(src, target)
@@ -1283,3 +1413,146 @@ def load_shape(name: str) -> Layer:
 
 def saved_shape_names() -> list[str]:
     return sorted(p.stem for p in SAVED_SHAPE_DIR.glob("*.json"))
+
+
+
+# ================================================================ asset library
+_digests: dict = {}
+
+
+def pixel_digest(path) -> str:
+    """Hash of the decoded pixels, so the same picture in another file or format matches."""
+    path = Path(path)
+    key = (str(path), path.stat().st_mtime, path.stat().st_size)
+    if key not in _digests:
+        img = open_image(path)
+        _digests[key] = hashlib.sha1(repr(img.size).encode() + img.tobytes()).hexdigest()
+    return _digests[key]
+
+
+def library_entries(kind: str) -> list[tuple[str, Path]]:
+    folder = LIBRARY_DIR / kind
+    return sorted(((p.stem, p) for p in folder.glob("*.png")), key=lambda e: e[0].casefold())
+
+
+def library_duplicate(path) -> Path | None:
+    """The library file (any kind) showing the same pixels as `path`, if there is one."""
+    wanted = pixel_digest(path)
+    for kind in LIBRARY_KINDS:
+        for _, entry in library_entries(kind):
+            try:
+                if pixel_digest(entry) == wanted:
+                    return entry
+            except (OSError, ValueError):
+                continue
+    return None
+
+
+def library_name(name: str) -> str:
+    name = re.sub(r"[^\w\s()&'+.-]", "", name).strip().strip(".")
+    if not name:
+        raise ValueError("Give the picture a name.")
+    return name
+
+
+def library_add(kind: str, source, name: str, replace: bool = False) -> Path:
+    if kind not in LIBRARY_KINDS:
+        raise ValueError(f"Unknown library kind {kind}")
+    target = LIBRARY_DIR / kind / f"{library_name(name)}.png"
+    if target.exists() and not replace:
+        raise FileExistsError(f"'{target.stem}' already exists in the {kind} library.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    open_image(source).save(target)
+    return target
+
+
+def library_seed_from_setups() -> list[Path]:
+    """Add every background/image used by saved setups to the library (once per picture)."""
+    added = []
+    for setup in sorted(SETUP_DIR.glob("*/setup.json")):
+        try:
+            data = json.loads(setup.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        used = [("backgrounds", data.get("background", ""))]
+        used += [("images", l.get("image", "")) for l in data.get("layers", []) if l.get("kind") == "image"]
+        for kind, rel in used:
+            src = setup.parent / rel if rel else None
+            if not src or not src.is_file():
+                continue
+            try:
+                if library_duplicate(src) is not None:
+                    continue
+                name = re.sub(r"(_[0-9a-f]{8})+$", "", src.stem)
+                n, base = 2, name
+                while (LIBRARY_DIR / kind / f"{name}.png").exists():
+                    name, n = f"{base} {n}", n + 1
+                added.append(library_add(kind, src, name))
+            except (OSError, ValueError):
+                continue
+    return added
+
+
+# ================================================================ layer masks
+_masks: dict = {}
+
+
+def mask_array(layer: Layer, canvas: tuple[int, int]) -> np.ndarray:
+    """The layer's mask as float 0..1 at SS x canvas size (zeros when it has none)."""
+    shape = (canvas[0] * SS, canvas[1] * SS)
+    if not layer.mask:
+        return np.zeros(shape, np.float32)
+    key = (hashlib.sha1(layer.mask.encode()).hexdigest(), shape)
+    if key not in _masks:
+        img = Image.open(io.BytesIO(base64.b64decode(layer.mask))).convert("L")
+        if img.size != (shape[1], shape[0]):
+            img = img.resize((shape[1], shape[0]), Image.NEAREST)
+        if len(_masks) > 32:
+            _masks.pop(next(iter(_masks)))
+        _masks[key] = np.asarray(img).astype(np.float32) / 255
+    return _masks[key]
+
+
+def encode_mask(mask: np.ndarray) -> str:
+    if not mask.any():
+        return ""
+    buf = io.BytesIO()
+    Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8), "L").save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def paint_mask(layer: Layer, canvas: tuple[int, int], x: float, y: float, radius: float, hide: bool = True,
+               previous: tuple[float, float] | None = None) -> None:
+    """Paint (hide) or erase (reveal) a round brush stroke at icon coordinates."""
+    mask = mask_array(layer, canvas).copy()
+    h, w = mask.shape
+    yy, xx = np.mgrid[:h, :w]
+    pts = [(x, y)]
+    if previous is not None:            # fill the gap between two mouse positions
+        steps = max(1, int(np.hypot(x - previous[0], y - previous[1]) / max(radius / 2, 0.25)))
+        pts = [(previous[0] + (x - previous[0]) * i / steps, previous[1] + (y - previous[1]) * i / steps)
+               for i in range(1, steps + 1)]
+    r = radius * SS
+    for px, py in pts:
+        cx, cy = px * SS, py * SS
+        x0, x1 = max(int(cx - r) - 1, 0), min(int(cx + r) + 2, w)
+        y0, y1 = max(int(cy - r) - 1, 0), min(int(cy + r) + 2, h)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        d = np.hypot(xx[y0:y1, x0:x1] + 0.5 - cx, yy[y0:y1, x0:x1] + 0.5 - cy)
+        brush = np.clip(r + 0.5 - d, 0, 1)
+        sub = mask[y0:y1, x0:x1]
+        mask[y0:y1, x0:x1] = np.maximum(sub, brush) if hide else np.minimum(sub, 1 - brush)
+    layer.mask = encode_mask(mask)
+
+
+def mask_levels(layer: Layer, canvas: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
+    """(supersampled, icon-size) hide amounts, soft or sharp as the layer asks."""
+    big = mask_array(layer, canvas)
+    if layer.mask_soft:
+        big = np.clip(blur(big, 0.6 * SS), 0, 1)
+        small = big.reshape(canvas[0], SS, canvas[1], SS).mean((1, 3))
+    else:
+        small = (big.reshape(canvas[0], SS, canvas[1], SS).mean((1, 3)) >= 0.5).astype(np.float32)
+        big = np.repeat(np.repeat(small, SS, 0), SS, 1)
+    return big, small

@@ -13,6 +13,8 @@ import focus_icon_model as fim
 from select_ui import Choice, ChoiceBox
 
 PREVIEW_PAD = 16
+ZOOMS = (1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24)
+IMAGE_FILES = [("Images", "*.png *.dds *.tga *.jpg *.jpeg *.bmp *.pdn"), ("All files", "*.*")]
 
 
 def checker(size: tuple[int, int], cell: int = 8) -> Image.Image:
@@ -70,7 +72,12 @@ class FocusIconGenerator(ttk.Frame):
         self.selected = 0 if self.comp.layers else None
         self.setup_name = ""
         self.preview_tag = tk.StringVar()
-        self.zoom = tk.IntVar(value=4)
+        self.zoom = tk.DoubleVar(value=4)
+        self.view = [PREVIEW_PAD, PREVIEW_PAD]         # screen position of the icon's top-left corner
+        self._pan = None
+        self.mask_mode = tk.BooleanVar(value=False)
+        self.brush = tk.DoubleVar(value=4)
+        self._mask_last = None
         self.status = tk.StringVar(value="Open this tab to load the map.")
         self.batch_info = tk.StringVar()
         self.bg_name = tk.StringVar()
@@ -79,6 +86,7 @@ class FocusIconGenerator(ttk.Frame):
                         for k in ("exclude_space", "exclude_elongated", "land_only")}
         self.exclude_text = tk.StringVar(value=" ".join(self.comp.exclude))
         self.include_text = tk.StringVar(value=" ".join(self.comp.include))
+        self.output_folder = tk.StringVar(value=self.comp.output_folder)
         self._render_job = None
         self._filter_job = None
         self._photo = None
@@ -110,10 +118,22 @@ class FocusIconGenerator(ttk.Frame):
         right = ttk.Frame(split, padding=(10, 0, 0, 0))
         split.add(right, weight=1)
 
+        out = ttk.LabelFrame(left, text="Output folder (in gfx/interface/goals)", padding=6)
+        out.pack(fill="x", pady=(0, 6))
+        r = ttk.Frame(out)
+        r.pack(fill="x")
+        self.folder_box = ttk.Combobox(r, textvariable=self.output_folder, state="readonly", width=24)
+        self.folder_box.pack(side="left")
+        self.folder_box.bind("<<ComboboxSelected>>", lambda e: self.folder_changed())
+        ttk.Button(r, text="New folder…", command=self.new_folder).pack(side="left", padx=6)
+        ttk.Label(out, text="Bespoke icons go straight in it; a batch makes its group folder inside it. "
+                            "Sprites go to interface/lok_national_focus_icons.gfx.",
+                  foreground="#555", wraplength=330).pack(anchor="w", pady=(4, 0))
+
         bg = ttk.LabelFrame(left, text="Background", padding=6)
         bg.pack(fill="x", pady=(0, 6))
         ttk.Label(bg, textvariable=self.bg_name, wraplength=330).pack(anchor="w")
-        ttk.Button(bg, text="Import…", command=self.import_background).pack(anchor="w", pady=(4, 0))
+        ttk.Button(bg, text="Choose…", command=self.choose_background).pack(anchor="w", pady=(4, 0))
 
         layers = ttk.LabelFrame(left, text="Layers (top first)", padding=6)
         layers.pack(fill="x", pady=(0, 6))
@@ -180,21 +200,29 @@ class FocusIconGenerator(ttk.Frame):
         ttk.Button(nav, text="▶", width=3, command=lambda: self.step_tag(1)).pack(side="left", padx=2)
         ttk.Button(nav, text="Contact sheet…", command=self.contact_sheet).pack(side="left", padx=(10, 0))
         ttk.Label(nav, text="Zoom:").pack(side="left", padx=(14, 4))
-        zoom = ttk.Combobox(nav, values=(2, 3, 4, 5, 6, 8), textvariable=self.zoom, width=4, state="readonly")
+        zoom = ttk.Combobox(nav, values=ZOOMS, textvariable=self.zoom, width=4, state="readonly")
         zoom.pack(side="left")
-        zoom.bind("<<ComboboxSelected>>", lambda e: self.schedule_render())
+        zoom.bind("<<ComboboxSelected>>", lambda e: self.zoom_to(float(self.zoom.get())))
+        ttk.Button(nav, text="Fit", command=self.fit_view).pack(side="left", padx=(6, 0))
         self.preview_tag.trace_add("write", lambda *a: self.schedule_render())
 
         self.canvas = tk.Canvas(right, background="#2b2b2e", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Button-1>", self.press)
         self.canvas.bind("<B1-Motion>", self.motion)
-        self.canvas.bind("<ButtonRelease-1>", lambda e: setattr(self, "_drag", None))
+        self.canvas.bind("<ButtonRelease-1>", self.release)
+        self.canvas.bind("<Button-3>", lambda e: self.mask_press(e, hide=False))
+        self.canvas.bind("<B3-Motion>", lambda e: self.mask_stroke(e, hide=False))
+        self.canvas.bind("<ButtonRelease-3>", self.release)
+        self.canvas.bind("<Button-2>", self.pan_start)
+        self.canvas.bind("<B2-Motion>", self.pan_move)
         self.canvas.bind("<MouseWheel>", self.wheel)
         self.canvas.bind("<Motion>", self.hover)
-        ttk.Label(right, text="Click a layer to select it. Drag inside to move, a corner to resize, the round knob to "
-                              "rotate (Shift snaps to 15°); a shape's square handle sets its radius. "
-                              "Wheel: radius / scale, Shift+wheel: rotation.", foreground="#555",
+        self.canvas.bind("<Leave>", lambda e: self.canvas.delete("brush"))
+        ttk.Label(right, text="Wheel zooms; drag empty space or middle-drag pans. Click a layer to select it; drag "
+                              "inside to move, a corner to resize, the knob to rotate (Shift snaps to 15°); a shape's "
+                              "square handle sets its radius. Ctrl+wheel: radius / scale, Shift+wheel: rotation. "
+                              "Mask painting: left hides, right reveals.", foreground="#555",
                   wraplength=700).pack(anchor="w", pady=(4, 0))
 
     # ------------------------------------------------------------ state
@@ -211,6 +239,7 @@ class FocusIconGenerator(ttk.Frame):
                 return
             self.renderer = fim.Renderer(self.data)
             self.status.set("")
+            self.after(120, self.fit_view)
         loc = self.app.character_store.localisations()
         self._tag_choices = [Choice(t, self.app.character_store.neutral_name(t, loc)) for t in self.data.all_tags()]
         self.sync_all()
@@ -224,6 +253,7 @@ class FocusIconGenerator(ttk.Frame):
             var.set(getattr(self.comp, key))
         self.exclude_text.set(" ".join(self.comp.exclude))
         self.include_text.set(" ".join(self.comp.include))
+        self.refresh_folders()
         self.fill_tree()
         self.build_props()
         self.update_batch()
@@ -279,10 +309,8 @@ class FocusIconGenerator(ttk.Frame):
         self.schedule_render()
 
     def add_image(self):
-        path = filedialog.askopenfilename(parent=self, title="Import layer image",
-                                          filetypes=[("Images", "*.png *.dds *.tga *.jpg"), ("All files", "*.*")])
-        if path:
-            self.insert_layer(fim.Layer("image", name=Path(path).stem, image=path, outline=False))
+        self.choose_asset("images", lambda path: self.insert_layer(
+            fim.Layer("image", name=Path(path).stem, image=path, outline=False)))
 
     def add_flag(self):
         names = fim.template_names()
@@ -470,6 +498,7 @@ class FocusIconGenerator(ttk.Frame):
                 ttk.Button(self.props, text="Fit circle to the background's disc",
                            command=self.circle_to_background).pack(anchor="w", pady=(4, 0))
                 ttk.Button(self.props, text="Save shape…", command=self.save_shape).pack(anchor="w", pady=(4, 0))
+            self.mask_rows()
             self.number_row("Opacity", "opacity", 0, 1, 0.05)
             self.check_row("Visible", "visible")
         finally:
@@ -505,6 +534,40 @@ class FocusIconGenerator(ttk.Frame):
         ttk.Spinbox(self.row(label), from_=lo, to=hi, increment=step, textvariable=var, width=9).pack(side="left")
         self._bind_var(var, attr, conv)
         setattr(self, f"_var_{attr}", var)
+
+    def mask_rows(self):
+        box = ttk.LabelFrame(self.props, text="Mask (hide parts without erasing)", padding=4)
+        box.pack(fill="x", pady=(6, 2))
+        ttk.Checkbutton(box, text="Paint mask in the preview (left hides, right reveals)", variable=self.mask_mode,
+                        command=self.schedule_render).pack(anchor="w")
+        r = ttk.Frame(box)
+        r.pack(fill="x", pady=1)
+        ttk.Label(r, text="Brush size (px)", width=22).pack(side="left")
+        ttk.Spinbox(r, from_=0.5, to=60, increment=0.5, textvariable=self.brush, width=7).pack(side="left")
+        r = ttk.Frame(box)
+        r.pack(fill="x", pady=2)
+        ttk.Button(r, text="Clear mask", command=self.clear_mask).pack(side="left")
+        ttk.Button(r, text="Invert mask", command=self.invert_mask).pack(side="left", padx=4)
+        layer = self.layer()
+        for attr, text in (("mask_outline", "Outline the cut edge (off: clean cut)"),
+                           ("mask_soft", "Soft (anti-aliased) cut edge")):
+            var = tk.BooleanVar(value=getattr(layer, attr))
+            ttk.Checkbutton(box, text=text, variable=var).pack(anchor="w")
+            self._bind_var(var, attr, bool)
+
+    def clear_mask(self):
+        layer = self.layer()
+        if layer is not None and layer.mask:
+            layer.mask = ""
+            self.layer_changed()
+
+    def invert_mask(self):
+        layer = self.layer()
+        if layer is None:
+            return
+        size = self.canvas_size()
+        layer.mask = fim.encode_mask(1 - fim.mask_array(layer, (size[1], size[0])))
+        self.layer_changed()
 
     def outline_rows(self):
         self.check_row("Outline and shadow", "outline")
@@ -592,11 +655,12 @@ class FocusIconGenerator(ttk.Frame):
             self.ideology_row()
 
     def replace_image(self):
-        path = filedialog.askopenfilename(parent=self, title="Replace layer image",
-                                          filetypes=[("Images", "*.png *.dds *.tga *.jpg"), ("All files", "*.*")])
-        if path:
-            self.layer().image = path
+        layer = self.layer()
+
+        def use(path):
+            layer.image = path
             self.layer_changed()
+        self.choose_asset("images", use)
 
     def circle_to_background(self):
         layer = self.layer()
@@ -620,16 +684,152 @@ class FocusIconGenerator(ttk.Frame):
         self.layer_changed(rebuild=True)
 
     # ------------------------------------------------------------ files and textures
-    def import_background(self):
-        path = filedialog.askopenfilename(parent=self, title="Import focus background",
-                                          filetypes=[("Images", "*.png *.dds *.tga"), ("All files", "*.*")])
-        if path:
+    def refresh_folders(self, extra=()):
+        folders = fim.goal_folders(self.world) if self.world else []
+        folders = sorted(set(folders) | set(extra) | {self.comp.output_folder}, key=str.casefold)
+        self.folder_box.configure(values=folders)
+        self.output_folder.set(self.comp.output_folder)
+
+    def folder_changed(self):
+        self.comp.output_folder = self.output_folder.get() or fim.DEFAULT_FOLDER
+        self._note(f"Icons will go to {fim.output_dir(self.comp.output_folder)}/")
+
+    def new_folder(self):
+        name = simpledialog.askstring("New folder", "Folder name inside gfx/interface/goals "
+                                      "(letters, digits, underscores; e.g. a country tag):", parent=self)
+        if not name:
+            return
+        try:
+            name = fim.check_name(name)
+        except ValueError as exc:
+            messagebox.showerror("New folder", str(exc), parent=self)
+            return
+        self.comp.output_folder = name
+        self.refresh_folders(extra=[name])
+        self._note(f"Icons will go to {fim.output_dir(name)}/ (the folder is created when you Save).")
+
+    def choose_background(self):
+        def use(path):
             self.comp.background = path
             self.sync_all()
+            self.fit_view()
+        self.choose_asset("backgrounds", use)
+
+    def import_to_library(self, kind, path):
+        """Reuse a library copy of the same picture, or offer to save it. Returns the path to use."""
+        try:
+            same = fim.library_duplicate(path)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Import", str(exc), parent=self)
+            return None
+        if same is not None:
+            self._note(f"Already in the library as '{same.stem}' ({same.parent.name}); using that copy.")
+            return str(same)
+        answer = messagebox.askyesnocancel("Save to library", f"Save '{Path(path).name}' in the {kind} library "
+                                           "so you can reuse it later?", parent=self)
+        if answer is None:
+            return None
+        if not answer:
+            return str(path)
+        name = simpledialog.askstring("Save to library", "Name:", initialvalue=Path(path).stem, parent=self)
+        if not name:
+            return None
+        try:
+            return str(fim.library_add(kind, path, name))
+        except FileExistsError:
+            if messagebox.askyesno("Save to library", f"'{name}' already exists. Replace it?", parent=self):
+                return str(fim.library_add(kind, path, name, replace=True))
+            return None
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Save to library", str(exc), parent=self)
+            return None
+
+    def choose_asset(self, kind, callback):
+        """Pick a library picture (thumbnails) or import a file; callback(path)."""
+        win = tk.Toplevel(self)
+        win.title("Choose " + ("a background" if kind == "backgrounds" else "an image"))
+        win.transient(self.winfo_toplevel())
+        win.geometry("760x560")
+        top = ttk.Frame(win, padding=8)
+        top.pack(fill="x")
+        shown = tk.StringVar(value=kind)
+        query = tk.StringVar()
+        ttk.Label(top, text="Library:").pack(side="left")
+        ttk.Combobox(top, values=fim.LIBRARY_KINDS, textvariable=shown, state="readonly", width=12).pack(side="left", padx=4)
+        ttk.Label(top, text="Search:").pack(side="left", padx=(12, 4))
+        search = ttk.Entry(top, textvariable=query)
+        search.pack(side="left", fill="x", expand=True)
+        canvas = tk.Canvas(win, background="#2b2b2e", highlightthickness=0)
+        bar = ttk.Scrollbar(win, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=bar.set)
+        bottom = ttk.Frame(win, padding=8)
+        bottom.pack(side="bottom", fill="x")
+        bar.pack(side="right", fill="y")
+        canvas.pack(fill="both", expand=True)
+        canvas.bind("<MouseWheel>", lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+        state = {"chosen": None, "photos": [], "paths": {}}
+
+        def finish(path):
+            win.destroy()
+            if path:
+                callback(path)
+
+        def fill(*_):
+            canvas.delete("all")
+            state["photos"].clear()
+            state["paths"].clear()
+            state["chosen"] = None
+            entries = [e for e in fim.library_entries(shown.get()) if query.get().casefold() in e[0].casefold()]
+            cols, cw, ch = 6, 120, 120
+            for i, (name, path) in enumerate(entries):
+                x, y = (i % cols) * cw + 10, (i // cols) * ch + 10
+                try:
+                    img = fim.open_image(path)
+                except (OSError, ValueError):
+                    continue
+                img.thumbnail((100, 88))
+                tile = checker((104, 92))
+                tile.alpha_composite(img, ((104 - img.width) // 2, (92 - img.height) // 2))
+                photo = ImageTk.PhotoImage(tile)
+                state["photos"].append(photo)
+                item = canvas.create_image(x, y, anchor="nw", image=photo, tags=("tile", f"t{i}"))
+                canvas.create_text(x + 52, y + 98, text=name[:18], fill="white", anchor="n", font=("Segoe UI", 8))
+                state["paths"][item] = path
+            canvas.configure(scrollregion=(0, 0, cols * cw + 20, (len(entries) // cols + 1) * ch + 20))
+
+        def click(event, use=False):
+            items = canvas.find_overlapping(canvas.canvasx(event.x), canvas.canvasy(event.y),
+                                            canvas.canvasx(event.x), canvas.canvasy(event.y))
+            hit = next((i for i in items if i in state["paths"]), None)
+            if hit is None:
+                return
+            canvas.delete("pick")
+            x0, y0, x1, y1 = canvas.bbox(hit)
+            canvas.create_rectangle(x0 - 2, y0 - 2, x1 + 2, y1 + 2, outline="#ffd24d", width=2, tags="pick")
+            state["chosen"] = state["paths"][hit]
+            if use:
+                finish(str(state["chosen"]))
+
+        def import_file():
+            path = filedialog.askopenfilename(parent=win, title="Import a picture", filetypes=IMAGE_FILES)
+            if path:
+                chosen = self.import_to_library(shown.get(), path)
+                if chosen:
+                    finish(chosen)
+
+        canvas.bind("<Button-1>", click)
+        canvas.bind("<Double-1>", lambda e: click(e, use=True))
+        shown.trace_add("write", fill)
+        query.trace_add("write", fill)
+        ttk.Button(bottom, text="Import file…", command=import_file).pack(side="left")
+        ttk.Button(bottom, text="Cancel", command=win.destroy).pack(side="right")
+        ttk.Button(bottom, text="Use selected", command=lambda: finish(str(state["chosen"]) if state["chosen"] else None)).pack(side="right", padx=6)
+        fill()
+        win.grab_set()
+        search.focus_set()
 
     def import_texture(self, kind):
-        path = filedialog.askopenfilename(parent=self, title=f"Import {kind} texture",
-                                          filetypes=[("Images", "*.png *.dds *.tga"), ("All files", "*.*")])
+        path = filedialog.askopenfilename(parent=self, title=f"Import {kind} texture", filetypes=IMAGE_FILES)
         if path:
             setattr(self.comp, f"{kind}_texture", path)
             self.sync_all()
@@ -684,6 +884,7 @@ class FocusIconGenerator(ttk.Frame):
             self.setup_name = name
             self.selected = len(self.comp.layers) - 1 if self.comp.layers else None
             self.sync_all()
+            self.fit_view()
             self.status.set(f"Loaded setup {name}")
         lb.bind("<Double-1>", choose)
         ttk.Button(dialog, text="Load", command=choose).pack(pady=(0, 8))
@@ -763,14 +964,22 @@ class FocusIconGenerator(ttk.Frame):
         except (ValueError, OSError) as exc:
             self.status.set(f"Preview: {exc}")
             return
-        z = int(self.zoom.get())
-        big = img.resize((img.width * z, img.height * z), Image.NEAREST)
+        z = self.z()
+        big = img.resize((max(1, round(img.width * z)), max(1, round(img.height * z))), Image.NEAREST)
         view = checker(big.size)
         view.alpha_composite(big)
+        layer = self.layer()
+        if self.mask_mode.get() and layer is not None and layer.mask:
+            hidden = fim.mask_array(layer, (img.height, img.width))
+            tint = Image.fromarray((hidden * 110).astype("uint8"), "L").resize(big.size, Image.BILINEAR)
+            red = Image.new("RGBA", big.size, (230, 40, 40, 255))
+            red.putalpha(tint)
+            view.alpha_composite(red)
         self._photo = ImageTk.PhotoImage(view)
         self.canvas.delete("all")
-        self.canvas.create_image(PREVIEW_PAD, PREVIEW_PAD, anchor="nw", image=self._photo)
-        self.draw_handles(z)
+        self.canvas.create_image(self.view[0], self.view[1], anchor="nw", image=self._photo)
+        if not self.mask_mode.get():
+            self.draw_handles(z)
         problems = fim.problems(self.comp)
         self.status.set(problems[0] if problems else (f"Previewing {self.current_tag()}" if self.comp.is_batch else "Bespoke icon"))
 
@@ -786,11 +995,11 @@ class FocusIconGenerator(ttk.Frame):
 
     def to_screen(self, cx, cy, dx, dy, angle):
         """Screen point of offset (dx, dy) from the centre, rotated counter-clockwise."""
-        z = int(self.zoom.get())
+        z = self.z()
         t = math.radians(angle)
         x = dx * math.cos(t) + dy * math.sin(t)
         y = -dx * math.sin(t) + dy * math.cos(t)
-        return PREVIEW_PAD + (cx + x) * z, PREVIEW_PAD + (cy + y) * z
+        return self.view[0] + (cx + x) * z, self.view[1] + (cy + y) * z
 
     def handles(self, layer):
         """Screen positions: centre, four corners (or the radius handle) and the rotation knob."""
@@ -798,7 +1007,7 @@ class FocusIconGenerator(ttk.Frame):
         if geo is None:
             return None
         cx, cy, w, h, angle = geo
-        z = int(self.zoom.get())
+        z = self.z()
         centre = self.to_screen(cx, cy, 0, 0, angle)
         if layer.kind == "shape":
             corners = [self.to_screen(cx, cy, w / 2, 0, angle)]           # radius handle on the edge
@@ -820,8 +1029,8 @@ class FocusIconGenerator(ttk.Frame):
         colour = "#ffd24d"
         if layer.kind == "shape":
             for r, dash in ((layer.radius, (4, 3)), (layer.radius * (1 + layer.flow_out), (2, 4))):
-                self.canvas.create_oval(PREVIEW_PAD + (cx - r) * z, PREVIEW_PAD + (cy - r) * z,
-                                        PREVIEW_PAD + (cx + r) * z, PREVIEW_PAD + (cy + r) * z,
+                self.canvas.create_oval(self.view[0] + (cx - r) * z, self.view[1] + (cy - r) * z,
+                                        self.view[0] + (cx + r) * z, self.view[1] + (cy + r) * z,
                                         outline=colour, dash=dash)
             self.canvas.create_line(centre[0] - 8, centre[1], centre[0] + 8, centre[1], fill=colour)
             self.canvas.create_line(centre[0], centre[1] - 8, centre[0], centre[1] + 8, fill=colour)
@@ -845,7 +1054,7 @@ class FocusIconGenerator(ttk.Frame):
         for i, c in enumerate(corners):
             if math.dist((x, y), c) <= reach:
                 return f"corner{i}"
-        z = int(self.zoom.get())
+        z = self.z()
         if layer.kind == "shape":
             return "move" if math.dist((x, y), centre) <= layer.radius * z else None
         t = math.radians(angle)                       # into the layer's unrotated frame
@@ -854,7 +1063,82 @@ class FocusIconGenerator(ttk.Frame):
         uy = dx * math.sin(t) + dy * math.cos(t)
         return "move" if abs(ux) <= w / 2 and abs(uy) <= h / 2 else None
 
+    def z(self):
+        try:
+            return max(0.25, float(self.zoom.get()))
+        except (tk.TclError, ValueError):
+            return 4.0
+
+    def zoom_to(self, new, at=None):
+        """Zoom keeping the icon point under `at` (screen x, y; default: canvas centre) fixed."""
+        old = self.z()
+        if at is None:
+            at = (self.canvas.winfo_width() / 2, self.canvas.winfo_height() / 2)
+        self.view = [at[0] - (at[0] - self.view[0]) * new / old, at[1] - (at[1] - self.view[1]) * new / old]
+        self.zoom.set(new)
+        self.schedule_render()
+
+    def fit_view(self):
+        w, h = self.canvas_size()
+        cw, chh = max(self.canvas.winfo_width(), 100), max(self.canvas.winfo_height(), 100)
+        fitting = [z for z in ZOOMS if w * z <= cw - 24 and h * z <= chh - 24]
+        z = fitting[-1] if fitting else ZOOMS[0]
+        self.zoom.set(z)
+        self.view = [(cw - w * z) / 2, (chh - h * z) / 2]
+        self.schedule_render()
+
+    def pan_start(self, event):
+        self._pan = (event.x, event.y, *self.view)
+
+    def pan_move(self, event):
+        """Slide what is drawn (no re-render while dragging)."""
+        if self._pan is None:
+            return
+        sx, sy, vx, vy = self._pan
+        new = [vx + event.x - sx, vy + event.y - sy]
+        self.canvas.move("all", new[0] - self.view[0], new[1] - self.view[1])
+        self.view = new
+
+    def release(self, event=None):
+        self._drag = self._pan = self._mask_last = None
+
+    def icon_point(self, event):
+        z = self.z()
+        return (event.x - self.view[0]) / z, (event.y - self.view[1]) / z
+
+    def mask_press(self, event, hide=True):
+        if not self.mask_mode.get() or self.layer() is None:
+            return False
+        self._mask_last = None
+        self.mask_stroke(event, hide)
+        return True
+
+    def mask_stroke(self, event, hide=True):
+        layer = self.layer()
+        if not self.mask_mode.get() or layer is None:
+            return
+        x, y = self.icon_point(event)
+        w, h = self.canvas_size()
+        try:
+            radius = max(0.25, float(self.brush.get()) / 2)
+        except (tk.TclError, ValueError):
+            radius = 2
+        fim.paint_mask(layer, (h, w), x, y, radius, hide, self._mask_last)
+        self._mask_last = (x, y)
+        self.draw_brush(event)
+        self.schedule_render()
+
+    def draw_brush(self, event):
+        self.canvas.delete("brush")
+        try:
+            r = float(self.brush.get()) / 2 * self.z()
+        except (tk.TclError, ValueError):
+            return
+        self.canvas.create_oval(event.x - r, event.y - r, event.x + r, event.y + r, outline="#ff6060", tags="brush")
+
     def press(self, event):
+        if self.mask_press(event, hide=True):
+            return
         layer = self.layer()
         part = self.hit(layer, event.x, event.y) if layer is not None and layer.visible else None
         if part is None:                               # click selects the topmost layer under the cursor
@@ -867,8 +1151,9 @@ class FocusIconGenerator(ttk.Frame):
                     self.schedule_render()
                     layer, part = other, "move"
                     break
-        if part is None:
+        if part is None:                               # empty space: pan the view
             self._drag = None
+            self.pan_start(event)
             return
         geo = self.geometry(layer)
         self._drag = {"part": part, "start": (event.x, event.y), "layer": layer, "geo": geo,
@@ -877,11 +1162,17 @@ class FocusIconGenerator(ttk.Frame):
                       "corners": self.handles(layer)[1]}
 
     def motion(self, event):
+        if self.mask_mode.get():
+            self.mask_stroke(event, hide=True)
+            return
+        if self._pan is not None:
+            self.pan_move(event)
+            return
         d = self._drag
         if d is None or d["layer"] is not self.layer():
             return
         layer = d["layer"]
-        z = int(self.zoom.get())
+        z = self.z()
         cx, cy, w, h, angle = d["geo"]
         sx, sy = d["start"]
         part = d["part"]
@@ -920,7 +1211,7 @@ class FocusIconGenerator(ttk.Frame):
             # new centre: midpoint of the fixed corner and the moved one, back in icon pixels
             mx = anchor[0] + vx * s / 2
             my = anchor[1] + vy * s / 2
-            ncx, ncy = (mx - PREVIEW_PAD) / z, (my - PREVIEW_PAD) / z
+            ncx, ncy = (mx - self.view[0]) / z, (my - self.view[1]) / z
             layer.x, layer.y = round(ncx - nw / 2, 1), round(ncy - nh / 2, 1)
             changed = ["scale", "x", "y"]
         self.sync_vars(layer, changed)
@@ -938,6 +1229,12 @@ class FocusIconGenerator(ttk.Frame):
         self._building_props = False
 
     def hover(self, event):
+        if self.mask_mode.get():
+            self.draw_brush(event)
+            if str(self.canvas.cget("cursor")) != "crosshair":
+                self.canvas.configure(cursor="crosshair")
+            return
+        self.canvas.delete("brush")
         layer = self.layer()
         part = self.hit(layer, event.x, event.y) if layer is not None and layer.visible else None
         cursor = {"move": "fleur", "rotate": "exchange"}.get(part, "sizing" if part else "")
@@ -945,10 +1242,18 @@ class FocusIconGenerator(ttk.Frame):
             self.canvas.configure(cursor=cursor)
 
     def wheel(self, event):
+        up = event.delta > 0
+        if not event.state & 0x5:                      # plain wheel: zoom about the cursor
+            levels = list(ZOOMS)
+            z = self.z()
+            new = next((l for l in levels if l > z + 1e-6), levels[-1]) if up else \
+                next((l for l in reversed(levels) if l < z - 1e-6), levels[0])
+            if new != z:
+                self.zoom_to(new, (event.x, event.y))
+            return
         layer = self.layer()
         if layer is None or layer.kind == "image" and not layer.image:
             return
-        up = event.delta > 0
         if event.state & 1:
             attr = "rotation" if layer.kind == "shape" else "angle"
             setattr(layer, attr, max(-180, min(180, getattr(layer, attr) + (2 if up else -2))))
@@ -1013,38 +1318,65 @@ class FocusIconGenerator(ttk.Frame):
         else:
             self.generate_bespoke(outside)
 
-    def _confirm_names(self, sprites, outside=False):
+    def _confirm_outside(self, sprites):
         docs = self.world.docs
-        clash = fim.sprite_collisions(self.world, sprites)
-        if clash and not outside:
-            messagebox.showerror("Generate", "These sprite names are already used in another .gfx file:\n"
-                                 + ", ".join(sorted(clash)[:20]), parent=self)
-            return False
-        existing = set(fim.sprite_names(docs.text(fim.GFX_FILE))) & set(sprites)
-        if outside:
-            used = clash | existing
-            if used and not messagebox.askyesno(
-                    "Generate outside the mod", f"{len(used)} of these sprite names already exist in the mod; "
-                    "copying the result in would replace or clash with them. Continue?", parent=self):
-                return False
-            return True
-        if existing and not messagebox.askyesno(
-                "Generate", f"{len(existing)} of these sprites already exist in {fim.GFX_FILE}. Replace them?", parent=self):
-            return False
-        return True
+        used = fim.sprite_collisions(self.world, sprites)
+        used |= {n for n in sprites if n.lower() in {m.lower() for m in fim.sprite_names(docs.text(fim.GFX_FILE))}}
+        return not used or messagebox.askyesno(
+            "Generate outside the mod", f"{len(used)} of these sprite names already exist in the mod; copying the "
+            "result in would replace them. Continue?", parent=self)
 
-    def _deliver(self, items, outside, name):
+    def _confirm_replacement(self, items, stale_prefix=""):
+        """Ask before replacing existing sprites/icons. Returns None (cancel) or whether to
+        also remove the group's sprites for tags not in this batch."""
+        sprites = [(s, p) for s, p in items]
+        plan = fim.plan_replacement(self.world, sprites, stale_prefix)
+        drop_stale = False
+        if plan["stale"]:
+            shown = ", ".join(plan["stale"][:12]) + (" …" if len(plan["stale"]) > 12 else "")
+            drop_stale = messagebox.askyesno(
+                "Generate", f"This group already has {len(plan['stale'])} icons for tags that are not in this batch:\n"
+                f"{shown}\n\nRemove them too (sprites and icon files)?", parent=self)
+            if not drop_stale:
+                plan = fim.plan_replacement(self.world, sprites)
+        lines = []
+        if plan["replaced"]:
+            names = ", ".join(plan["replaced"][:12]) + (" …" if len(plan["replaced"]) > 12 else "")
+            lines.append(f"{len(plan['replaced'])} existing icon(s) with these names will be replaced:\n{names}")
+        for path, names in plan["elsewhere"].items():
+            lines.append(f"Their old definitions in {path} will be removed: " + ", ".join(names[:12]))
+        if plan["deletes"]:
+            files = "\n".join(plan["deletes"][:10]) + ("\n…" if len(plan["deletes"]) > 10 else "")
+            lines.append(f"{len(plan['deletes'])} old icon file(s) nothing uses any more will be deleted:\n{files}")
+        if lines and not messagebox.askyesno(
+                "Replace existing icons?", "\n\n".join(lines) + "\n\nNothing is written until Save (with backups); "
+                "Undo reverts it.", parent=self):
+            return None
+        return drop_stale
+
+    def _deliver(self, items, outside, name, stale_prefix=""):
         """items: (sprite, texture path, image). Returns a short description of where they went."""
         if outside:
             folder = fim.write_outside(items, name)
             return f"Wrote {len(items)} icons and their .gfx to {folder.relative_to(fim.HERE.parent)}"
         docs = self.world.docs
+        plan = fim.plan_replacement(self.world, [(s, p) for s, p, _ in items], stale_prefix)
         with docs.grouped():                        # one undo step; written by Save
             for _, path, image in items:
                 docs.stage_bytes(path, fim.tga_bytes(image))
-            docs.replace(fim.GFX_FILE, fim.merge_sprites(docs.text(fim.GFX_FILE), [(s, p) for s, p, _ in items]))
-        self.app._status(f"Staged {len(items)} focus icons; Save writes them.")
-        return f"Staged {len(items)} icons (press Save to write them)"
+            for path, text in plan["other_text"].items():
+                docs.replace(path, text)
+            docs.replace(fim.GFX_FILE, plan["own_text"])
+            for path in plan["deletes"]:
+                docs.stage_bytes(path, None)
+        extra = []
+        if plan["replaced"]:
+            extra.append(f"{len(plan['replaced'])} replaced")
+        if plan["deletes"]:
+            extra.append(f"{len(plan['deletes'])} old icon files removed")
+        self.app._status(f"Staged {len(items)} focus icons" + (f" ({', '.join(extra)})" if extra else "")
+                         + "; Save writes them.")
+        return f"Staged {len(items)} icons" + (f" ({', '.join(extra)})" if extra else "") + " (press Save to write them)"
 
     @staticmethod
     def _dump(folder: Path, name: str, image: Image.Image):
@@ -1058,8 +1390,11 @@ class FocusIconGenerator(ttk.Frame):
         if not name:
             return
         try:
-            sprite, path = fim.bespoke_output(name)
-            if not self._confirm_names([sprite], outside):
+            sprite, path = fim.bespoke_output(name, self.comp.output_folder)
+            if outside:
+                if not self._confirm_outside([sprite]):
+                    return
+            elif self._confirm_replacement([(sprite, path)]) is None:
                 return
             img, shapes = self.renderer.render(self.comp, None, dumps=True)
             where = self._deliver([(sprite, path, img)], outside, sprite)
@@ -1078,15 +1413,22 @@ class FocusIconGenerator(ttk.Frame):
         if not group:
             return
         try:
-            outputs = fim.batch_outputs(group, self._batch_tags)
+            outputs = fim.batch_outputs(group, self._batch_tags, self.comp.output_folder)
         except ValueError as exc:
             messagebox.showerror("Generate", str(exc), parent=self)
             return
         if not outputs:
             messagebox.showerror("Generate", "No tag passes the batch filters.", parent=self)
             return
-        if not self._confirm_names([s for _, s, _ in outputs], outside):
-            return
+        stale_prefix = ""
+        if outside:
+            if not self._confirm_outside([s for _, s, _ in outputs]):
+                return
+        else:
+            drop = self._confirm_replacement([(s, p) for _, s, p in outputs], f"LOK_{group}_")
+            if drop is None:
+                return
+            stale_prefix = f"LOK_{group}_" if drop else ""
         dynamic_shape = next((i for i, l in enumerate(self.comp.layers) if l.kind == "shape" and l.dynamic), None)
         win = tk.Toplevel(self)
         win.title(f"Generating {group}")
@@ -1122,7 +1464,7 @@ class FocusIconGenerator(ttk.Frame):
             where = "Nothing generated."
             if made:
                 try:
-                    where = self._deliver(made, outside, group)
+                    where = self._deliver(made, outside, group, stale_prefix)
                 except (ValueError, OSError) as exc:
                     messagebox.showerror("Generate", str(exc), parent=self)
                     return

@@ -8,9 +8,10 @@ Usage (from the mod root):
     python tools/generate_invasion_focus_icons.py --group invade_1 [--setup NAME] [--exclude SNO BSS] [TAG ...]
     python tools/generate_invasion_focus_icons.py --name LOK_develop_chalsace --setup NAME
 
-Batch icons go to gfx/interface/goals/country_targets/<group>/LOK_<group>_<TAG>.tga,
-bespoke icons to gfx/interface/goals/country_targets/<name>.tga; both get plain and
-_shine sprites in interface/lok_national_focus_country_targets_icons.gfx. Shapes of a
+Batch icons go to gfx/interface/goals/<folder>/<group>/LOK_<group>_<TAG>.tga, bespoke
+icons to gfx/interface/goals/<folder>/<name>.tga (--folder, default: the setup's output
+folder, else country_targets); both get plain and _shine sprites in
+interface/lok_national_focus_icons.gfx. Shapes of a
 dynamic shape layer are dumped to legacy_of_kattail_painter/generated_shapes/<group>/.
 Listing TAGs limits a batch to those tags (the setup's filters still apply).
 """
@@ -35,11 +36,14 @@ def main():
     target.add_argument("--group", help="batch group name, e.g. invade_1")
     target.add_argument("--name", help="bespoke sprite name, e.g. LOK_develop_chalsace")
     ap.add_argument("--exclude", nargs="*", default=None, help="tags to leave out (adds to the setup's list)")
+    ap.add_argument("--folder", help="folder inside gfx/interface/goals (e.g. KUS)")
     args = ap.parse_args()
 
     comp = fim.load_setup(fim.SETUP_DIR / args.setup) if args.setup else fim.default_composition()
     if args.exclude:
         comp.exclude = sorted(set(comp.exclude) | set(args.exclude))
+    if args.folder:
+        comp.output_folder = fim.check_name(args.folder)
     problems = fim.problems(comp)
     if problems:
         ap.error("; ".join(problems))
@@ -51,7 +55,7 @@ def main():
     if args.name:
         if comp.is_batch:
             ap.error("this setup has a dynamic layer: use --group")
-        sprite, path = fim.bespoke_output(args.name)
+        sprite, path = fim.bespoke_output(args.name, comp.output_folder)
         img, shapes = renderer.render(comp, None, dumps=True)
         (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
         img.save(ROOT / path)
@@ -69,7 +73,7 @@ def main():
             tags = [t for t in tags if t in set(args.tags)]
         dynamic_shape = next((i for i, l in enumerate(comp.layers) if l.kind == "shape" and l.dynamic), None)
         failed = []
-        for tag, sprite, path in fim.batch_outputs(args.group, tags):
+        for tag, sprite, path in fim.batch_outputs(args.group, tags, comp.output_folder):
             try:
                 img, shapes = renderer.render(comp, tag, dumps=dynamic_shape is not None)
             except ValueError as exc:
@@ -83,7 +87,7 @@ def main():
                 shapes[dynamic_shape].save(folder / f"{tag}.png")
                 (folder / f"{tag}.dds").write_bytes(fim.dds_bytes(shapes[dynamic_shape]))
             sprites.append((sprite, path))
-        print(f"Wrote {len(sprites)} icons to {fim.OUTPUT_DIR}/{args.group}/")
+        print(f"Wrote {len(sprites)} icons to {fim.output_dir(comp.output_folder)}/{args.group}/")
         if failed:
             print("Failed: " + ", ".join(failed))
         if skipped:

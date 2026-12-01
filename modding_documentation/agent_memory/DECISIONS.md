@@ -1,5 +1,22 @@
 # Decisions
 
+## 2026-12-01: Kusnurk unitary social conservative; technocrat authdem
+
+Latest user instruction replaces both earlier mapping choices. Unitary/nationalist
+politics, leaders, support shares, drift, availability and branding use social
+conservative/conservatism. Technocrats use authdem/technocracy, including Roko and
+the dormant recruited Basilisk role; preserve the later explicit gestalt event.
+Merge Jon's existing 20 conservative + 10 old-nationalist-authdem support into 30,
+retaining all popularity totals and unrelated shares. Global ideology definitions
+and base country-history popularity values stay unchanged.
+Reuse existing Unitary State/ERL labels for SC and Technocratic State/UDR-Technocrat
+labels for authdem. Rotate existing flags to their corresponding paths. Neutrality
+recovers its authored Kingdom of Kusnurk name and pre-Roko flag, using a generic
+ideology party label until an actual kingdom is designed. No royal lore/gameplay.
+Only automatic unitary cosmetic ideology localisation keys are renamed to SC;
+public script IDs/audit repairs are retained. Decision cancellation uses OR for
+government change or loss of control. Details: plans/kusnurk-final-ideology-mapping.md.
+
 ## 2026-11-30: Country-coloured invasion icon samples and explicit layer order
 
 Generate silhouettes from actual owned land provinces at the selected bookmark,
@@ -16,6 +33,9 @@ appearance and event-driven ownership are not inferred from static generation.
 Implementation, outputs and validation: plans/invasion-focus-icons.md.
 
 ## 2026-11-30: Neutrality for Kusnurk technocrats; authdem for nationalists
+
+Superseded by the 2026-12-01 mapping: unitary social conservative,
+technocrat authdem, future kingdom neutrality. See the latest decision above.
 
 User explicitly supersedes the 2026-11-29 authdem choice. Move all coup government,
 support, drift and focus gates to neutrality, with KUS Roko/provisional roles

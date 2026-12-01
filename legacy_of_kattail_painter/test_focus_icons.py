@@ -29,6 +29,14 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(fim.bespoke_output("LOK_develop_chalsace"),
                          ("LOK_develop_chalsace", "gfx/interface/goals/country_targets/LOK_develop_chalsace.tga"))
 
+    def test_output_folder_inside_goals(self):
+        self.assertEqual(fim.bespoke_output("LOK_x", "KUS")[1], "gfx/interface/goals/KUS/LOK_x.tga")
+        self.assertEqual(fim.batch_outputs("attack_1", ["AAA"], "KUS")[0][2],
+                         "gfx/interface/goals/KUS/attack_1/LOK_attack_1_AAA.tga")
+        with self.assertRaises(ValueError):
+            fim.bespoke_output("LOK_x", "../escape")
+        self.assertEqual(fim.GFX_FILE, "interface/lok_national_focus_icons.gfx")
+
     def test_bad_names_are_refused(self):
         for bad in ("", "has space", "../x", "a-b"):
             with self.assertRaises(ValueError):
@@ -47,6 +55,15 @@ class GfxMergeTests(unittest.TestCase):
         self.assertIn("\r\n", out)
         self.assertNotIn("\n", out.replace("\r\n", ""))   # CRLF kept
         parse(out.replace("\r\n", "\n"))                     # still valid script
+
+    def test_names_match_whatever_the_case(self):
+        out = fim.merge_sprites(SAMPLE_GFX, [("lok_X_aaa", "gfx/new.tga")])
+        lowered = [n.lower() for n in fim.sprite_names(out)]
+        self.assertEqual(lowered.count("lok_x_aaa"), 1)
+        self.assertEqual(lowered.count("lok_x_aaa_shine"), 1)
+        text, removed = fim.remove_sprites(SAMPLE_GFX, ["LOK_X_AAA", "keep_me"])
+        self.assertEqual(sorted(n for n, _ in removed), ["KEEP_ME", "LOK_x_AAA"])
+        self.assertEqual(fim.sprite_names(text), ["LOK_x_AAA_shine"])
 
     def test_creates_a_file_from_nothing(self):
         out = fim.merge_sprites("", [("LOK_new", "gfx/n.tga")])
@@ -212,6 +229,72 @@ class FlagFillAndSavedShapeTests(unittest.TestCase):
         self.assertEqual(back.name, "greater_chalsace")
         with self.assertRaises(ValueError):
             fim.save_shape(fim.Layer("flag"), "nope")
+
+
+class LibraryAndMaskTests(unittest.TestCase):
+    def pdn(self, folder, image):
+        """A minimal Paint.NET file: PDN3 header whose thumbnail is the full image."""
+        import base64
+        import io
+        buf = io.BytesIO()
+        image.save(buf, format="PNG")
+        xml = (f'<pdnImage width="{image.width}" height="{image.height}" layers="1"><custom>'
+               f'<thumb png="{base64.b64encode(buf.getvalue()).decode()}" /></custom></pdnImage>').encode()
+        path = folder / "frame.pdn"
+        path.write_bytes(b"PDN3" + len(xml).to_bytes(3, "little") + xml + b"\x00\x01rest")
+        return path
+
+    def test_pdn_reads_the_flattened_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            img = Image.new("RGBA", (100, 88), (120, 30, 40, 255))
+            got = fim.open_image(self.pdn(Path(tmp), img))
+            self.assertEqual(got.size, (100, 88))
+            self.assertEqual(got.getpixel((5, 5)), (120, 30, 40, 255))
+
+    def test_library_finds_the_same_pixels_in_another_format(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fim, "LIBRARY_DIR", Path(tmp) / "lib"):
+            tmp = Path(tmp)
+            img = Image.new("RGBA", (10, 8), (1, 2, 3, 255))
+            png = tmp / "a.png"
+            img.save(png)
+            self.assertIsNone(fim.library_duplicate(png))
+            saved = fim.library_add("images", self.pdn(tmp, img), "Same thing")
+            self.assertEqual(fim.library_duplicate(png), saved)
+            self.assertEqual([n for n, _ in fim.library_entries("images")], ["Same thing"])
+            with self.assertRaises(FileExistsError):
+                fim.library_add("images", png, "Same thing")
+
+    def test_mask_paint_reveal_and_soft_or_sharp_levels(self):
+        layer = fim.Layer("shape")
+        fim.paint_mask(layer, (20, 30), 10, 10, 4)
+        big = fim.mask_array(layer, (20, 30))
+        self.assertEqual(big.shape, (20 * fim.SS, 30 * fim.SS))
+        self.assertAlmostEqual(float(big[40, 40]), 1.0)
+        fim.paint_mask(layer, (20, 30), 10, 10, 2, hide=False)
+        self.assertAlmostEqual(float(fim.mask_array(layer, (20, 30))[40, 40]), 0.0)
+        layer.mask_soft = False
+        _, sharp = fim.mask_levels(layer, (20, 30))
+        self.assertTrue(set(np.unique(sharp)) <= {0.0, 1.0})
+        layer.mask_soft = True
+        _, soft = fim.mask_levels(layer, (20, 30))
+        self.assertTrue(((soft > 0) & (soft < 1)).any())
+        fim.paint_mask(layer, (20, 30), 10, 10, 9, hide=False)
+        self.assertEqual(layer.mask, "")                    # fully revealed: nothing stored
+
+    def test_cut_edge_outline_option(self):
+        layer = np.zeros((40, 40), bool)
+        layer[5:35, 5:35] = True
+        common = dict(placement=(0, 30, 5, 5), canvas=(40, 40), fill_rgb=(200, 200, 200))
+        style = fim.Layer("shape", outline_width=2)
+        cut = np.zeros((40 * fim.SS, 40 * fim.SS), np.float32)
+        cut[20 * fim.SS:] = 1                                # hide the lower half
+        clean = fim.render_shape(layer, layer=style, **common).copy()
+        clean[..., 3] *= 1 - (cut.reshape(40, fim.SS, 40, fim.SS).mean((1, 3)))
+        traced = fim.render_shape(layer, layer=style, cut=cut, **common)
+        row = 20                                             # just past the cut line: the outline grows into it
+        self.assertLess(clean[row, 20, 3], 0.2)              # clean cut: nothing there
+        self.assertGreater(traced[row, 20, 3], 0.8)          # traced cut: the dark outline
+        self.assertLess(traced[row, 20, :3].max(), 0.2)
 
 
 class SpanTests(unittest.TestCase):
