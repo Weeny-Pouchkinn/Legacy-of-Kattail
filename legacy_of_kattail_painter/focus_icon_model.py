@@ -33,13 +33,45 @@ SHAPE_DUMP_DIR = HERE / "generated_shapes"
 OUTSIDE_DIR = HERE / "generated_icons"
 SAVED_SHAPE_DIR = HERE / "saved_shapes"
 LIBRARY_DIR = HERE / "focus_icon_library"
-LIBRARY_KINDS = ("backgrounds", "images")
+LIBRARY_KINDS = ("backgrounds", "idea_backgrounds", "decision_backgrounds", "decision_category_backgrounds",
+                 "images")
 IMAGE_TYPES = (".png", ".dds", ".tga", ".jpg", ".jpeg", ".bmp", ".pdn")
 BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
 GOALS_DIR = "gfx/interface/goals"
 DEFAULT_FOLDER = "country_targets"
 OUTPUT_DIR = f"{GOALS_DIR}/{DEFAULT_FOLDER}"     # default output folder
 GFX_FILE = "interface/lok_national_focus_icons.gfx"
+
+
+@dataclass(frozen=True)
+class IconType:
+    """What an icon is made for: canvas size, where it is written and how it is named."""
+    label: str
+    size: tuple                  # (width, height)
+    root: str                    # folder the output folder is chosen in
+    gfx: str                     # sprite file
+    prefix: str                  # sprite name = prefix + file name (what the game looks up)
+    shine: bool                  # write a _shine sprite too (focuses)
+    pool: str                    # background library
+    default_folder: str          # "" = the root itself
+
+
+ICON_TYPES = {
+    "focus": IconType("Focus", (100, 88), "gfx/interface/goals", GFX_FILE, "", True, "backgrounds", "country_targets"),
+    "idea": IconType("National spirit", (60, 68), "gfx/interface/ideas", "interface/lok_ideas.gfx", "GFX_idea_",
+                     False, "idea_backgrounds", ""),
+    "decision": IconType("Decision", (33, 32), "gfx/interface/decisions", "interface/lok_decisions.gfx",
+                         "GFX_decision_", False, "decision_backgrounds", ""),
+    "decision_category": IconType("Decision category", (52, 40), "gfx/interface/decisions",
+                                  "interface/lok_decisions.gfx", "GFX_decision_category_", False,
+                                  "decision_category_backgrounds", ""),
+}
+
+
+def icon_type(kind: str) -> IconType:
+    if kind not in ICON_TYPES:
+        raise ValueError(f"Unknown icon type {kind!r}")
+    return ICON_TYPES[kind]
 SETUP_VERSION = 1
 
 SS = 4                          # supersampling factor
@@ -124,7 +156,8 @@ class Composition:
     land_only: bool = False
     exclude: list = field(default_factory=list)
     include: list = field(default_factory=list)     # if set, only these tags (filters skipped)
-    output_folder: str = DEFAULT_FOLDER              # folder inside gfx/interface/goals
+    output_folder: str = DEFAULT_FOLDER              # folder inside the icon type's root ("" = root)
+    icon_type: str = "focus"                         # focus | idea | decision | decision_category
 
     def dynamic_layers(self, kind=None):
         return [l for l in self.layers if l.dynamic and l.kind != "image" and (kind is None or l.kind == kind)]
@@ -147,22 +180,52 @@ class Composition:
         return cls(layers=layers, **{k: v for k, v in data.items() if k in top})
 
 
-def default_composition() -> Composition:
-    """The invade_1 look: medallion background and one dynamic country shape."""
-    comp = Composition(background=str(ASSET_DIR / "BACKGROUND.png"),
+def default_composition(kind: str = "focus") -> Composition:
+    """Focus: the invade_1 look (medallion background, one dynamic country shape).
+    Other types: an empty background and one dynamic country shape."""
+    spec = icon_type(kind)
+    comp = Composition(background=str(ASSET_DIR / "BACKGROUND.png") if kind == "focus" else "",
                        grime_texture=str(ASSET_DIR / "GRIME MASK.png"),
-                       shading_texture=str(ASSET_DIR / "TOP LAYER SHADING.png"))
+                       shading_texture=str(ASSET_DIR / "TOP LAYER SHADING.png"),
+                       icon_type=kind, output_folder=spec.default_folder)
     shape = Layer("shape", dynamic=True)
-    bg = load_rgba(comp.background)
-    shape.x, shape.y, shape.radius = medallion_circle(bg)
+    w, h = spec.size
+    if comp.background:
+        shape.x, shape.y, shape.radius = medallion_circle(load_rgba(comp.background))
+    else:
+        shape.x, shape.y, shape.radius = w / 2, h / 2, min(w, h) * 0.38
     comp.layers.append(shape)
     return comp
 
 
+def convert_type(comp: Composition, kind: str) -> None:
+    """Switch icon type: layers are scaled to the new canvas; the background becomes Empty
+    unless it fits the new size; the output folder becomes the type's default."""
+    old, new = icon_type(comp.icon_type).size, icon_type(kind).size
+    sx, sy = new[0] / old[0], new[1] / old[1]
+    s = min(sx, sy)
+    for l in comp.layers:
+        if l.kind == "shape":
+            l.x, l.y, l.radius = round(l.x * sx, 1), round(l.y * sy, 1), round(l.radius * s, 1)
+        else:
+            l.x, l.y, l.scale = round(l.x * sx, 1), round(l.y * sy, 1), round(l.scale * s, 3)
+        l.outline_width = max(0.25, round(l.outline_width * max(s, 0.5) * 4) / 4)
+    if comp.background:
+        try:
+            if open_image(comp.background).size != new:
+                comp.background = ""
+        except (OSError, ValueError):
+            comp.background = ""
+    comp.icon_type = kind
+    comp.output_folder = icon_type(kind).default_folder
+
+
 def problems(comp: Composition) -> list[str]:
     out = []
-    if not comp.background or not Path(comp.background).is_file():
-        out.append("Import a background.")
+    if comp.icon_type not in ICON_TYPES:
+        out.append(f"Unknown icon type {comp.icon_type!r}.")
+    if comp.background and not Path(comp.background).is_file():
+        out.append("The background file is missing.")
     if len(comp.dynamic_layers("flag")) > 1:
         out.append("A batch can have only one dynamic flag layer.")
     if len(comp.dynamic_layers("shape")) > 1:
@@ -888,17 +951,39 @@ class FlagTemplate:
                         U[sub] = np.where(inside, w0 * T[0, 0] + w1 * T[1, 0] + w2 * T[2, 0], U[sub])
                         V[sub] = np.where(inside, w0 * T[0, 1] + w1 * T[1, 1] + w2 * T[2, 1], V[sub])
                         C[sub] = np.maximum(C[sub], inside)
+            bare = self._bare(W, H, scale, mirror)
+            C[bare] = 0
             if self.base is not None and self.spec.get("flag_blend") == "multiply":
-                self._close_cloth_gaps(U, V, C, scale, mirror)
+                self._close_cloth_gaps(U, V, C, scale, mirror, bare)
             self._uv[key] = (U, V, C)
         return self._uv[key]
 
-    def _close_cloth_gaps(self, U, V, C, scale, mirror, reach: int = 3):
+    def _bare(self, W, H, scale, mirror):
+        """Pixels the flag must never tint: the template's "bare" segments (the pole),
+        each {"from": [x, y], "to": [x, y], "width": px} in template pixels."""
+        bare = np.zeros((H, W), bool)
+        if not self.spec.get("bare"):
+            return bare
+        yy, xx = np.mgrid[0:H, 0:W] + 0.5
+        xx, yy = xx / (scale * SS), yy / (scale * SS)
+        if mirror:
+            xx = self.size[0] - xx
+        for seg in self.spec["bare"]:
+            a, b = np.array(seg["from"], float), np.array(seg["to"], float)
+            d = b - a
+            s = np.clip(((xx - a[0]) * d[0] + (yy - a[1]) * d[1]) / (d @ d), 0, 1)
+            bare |= np.hypot(xx - a[0] - s * d[0], yy - a[1] - s * d[1]) <= seg["width"] / 2
+        return bare
+
+    def _close_cloth_gaps(self, U, V, C, scale, mirror, bare=None, reach: int = 3):
         """Extend the flag a few pixels into base cloth it leaves uncovered (thin bright
-        slivers along the edges), never from the hoist edge, so the pole stays bare."""
+        slivers along the edges), never from the hoist edge or into bare pixels, so the
+        pole stays bare."""
         H, W = C.shape
         base = self.base[:, ::-1] if mirror else self.base
         cloth = resize_f(base[..., 3], (W, H), Image.BILINEAR) > 0.3
+        if bare is not None:
+            cloth &= ~bare
         for _ in range(reach * SS):
             todo = cloth & (C == 0)
             if not todo.any():
@@ -1023,9 +1108,15 @@ class Renderer:
 
     def render(self, comp: Composition, tag: str | None = None, dumps: bool = False):
         """Return (icon image, {layer index: north-up shape image}) for one tag."""
-        bg = self.image(comp.background)
-        canvas = bg.shape[:2]
-        out = bg.copy()
+        w, h = icon_type(comp.icon_type).size
+        canvas = (h, w)
+        out = np.zeros((h, w, 4), np.float32)
+        if comp.background:                         # centred; shrunk only if larger than the icon
+            bg = self.image(comp.background)
+            if bg.shape[0] > h or bg.shape[1] > w:
+                k = min(w / bg.shape[1], h / bg.shape[0])
+                bg = resize_rgba(bg, (max(1, round(bg.shape[1] * k)), max(1, round(bg.shape[0] * k))), Image.LANCZOS)
+            over(out, bg, (w - bg.shape[1]) // 2, (h - bg.shape[0]) // 2)
         shapes = {}
         for index, layer in enumerate(comp.layers):
             if not layer.visible:
@@ -1154,31 +1245,43 @@ def check_name(name: str) -> str:
     return name
 
 
-def output_dir(folder: str = DEFAULT_FOLDER) -> str:
-    """gfx/interface/goals/<folder> (one folder level, e.g. KUS or country_targets)."""
-    return f"{GOALS_DIR}/{check_name(folder or DEFAULT_FOLDER)}"
+def output_dir(folder: str = DEFAULT_FOLDER, kind: str = "focus") -> str:
+    """<type root>/<folder> (one folder level, e.g. KUS); an empty folder is the root itself."""
+    root = icon_type(kind).root
+    return f"{root}/{check_name(folder)}" if folder else root
 
 
-def goal_folders(world) -> list[str]:
-    """Folders inside gfx/interface/goals, existing on disk or created by drafts."""
-    root = world.root / GOALS_DIR
+def goal_folders(world, kind: str = "focus") -> list[str]:
+    """Folders inside the icon type's root, existing on disk or created by drafts."""
+    rel = icon_type(kind).root
+    root = world.root / rel
     found = {p.name for p in root.iterdir() if p.is_dir()} if root.is_dir() else set()
-    found |= {p[len(GOALS_DIR) + 1:].split("/")[0] for p in world.docs.drafts
-              if p.startswith(GOALS_DIR + "/") and p.count("/") > GOALS_DIR.count("/") + 1}
+    found |= {p[len(rel) + 1:].split("/")[0] for p in world.docs.drafts
+              if p.startswith(rel + "/") and p.count("/") > rel.count("/") + 1}
     return sorted(found, key=str.casefold)
 
 
-def batch_outputs(group: str, tags, folder: str = DEFAULT_FOLDER) -> list[tuple[str, str, str]]:
-    """(tag, sprite name, texture path) for a batch: <goals>/<folder>/<group>/LOK_<group>_<TAG>.tga."""
-    group = check_name(group)
-    base = output_dir(folder)
-    return [(t, f"LOK_{group}_{t}", f"{base}/{group}/LOK_{group}_{t}.tga") for t in tags]
-
-
-def bespoke_output(name: str, folder: str = DEFAULT_FOLDER) -> tuple[str, str]:
-    """(sprite name, texture path): <goals>/<folder>/<name>.tga."""
+def base_name(name: str, kind: str = "focus") -> str:
+    """The file name part of a sprite name (drops the type's prefix if it was typed too)."""
     name = check_name(name)
-    return name, f"{output_dir(folder)}/{name}.tga"
+    prefix = icon_type(kind).prefix
+    if prefix and name.lower().startswith(prefix.lower()):
+        name = check_name(name[len(prefix):])
+    return name
+
+
+def batch_outputs(group: str, tags, folder: str = DEFAULT_FOLDER, kind: str = "focus") -> list[tuple[str, str, str]]:
+    """(tag, sprite name, texture path) for a batch: <root>/<folder>/<group>/LOK_<group>_<TAG>.tga."""
+    group = check_name(group)
+    base = output_dir(folder, kind)
+    prefix = icon_type(kind).prefix
+    return [(t, f"{prefix}LOK_{group}_{t}", f"{base}/{group}/LOK_{group}_{t}.tga") for t in tags]
+
+
+def bespoke_output(name: str, folder: str = DEFAULT_FOLDER, kind: str = "focus") -> tuple[str, str]:
+    """(sprite name, texture path): <root>/<folder>/<name>.tga, sprite = type prefix + name."""
+    name = base_name(name, kind)
+    return icon_type(kind).prefix + name, f"{output_dir(folder, kind)}/{name}.tga"
 
 
 def tga_bytes(image: Image.Image) -> bytes:
@@ -1209,9 +1312,12 @@ SHINE_ANIMATION = (
 )
 
 
-def sprite_blocks(name: str, texture: str) -> str:
-    return (f"\tSpriteType = {{\n\t\tname = \"{name}\"\n\t\ttexturefile = \"{texture}\"\n\t}}\n"
-            f"\tSpriteType = {{\n\t\tname = \"{name}_shine\"\n\t\ttexturefile = \"{texture}\"\n"
+def sprite_blocks(name: str, texture: str, shine: bool = True) -> str:
+    plain = f"\tSpriteType = {{\n\t\tname = \"{name}\"\n\t\ttexturefile = \"{texture}\"\n\t}}\n"
+    if not shine:
+        return plain + "\n"
+    return (plain
+            + f"\tSpriteType = {{\n\t\tname = \"{name}_shine\"\n\t\ttexturefile = \"{texture}\"\n"
             "\t\teffectFile = \"gfx/FX/buttonstate.lua\"\n"
             + SHINE_ANIMATION.format(texture=texture, rotation="-90.0")
             + SHINE_ANIMATION.format(texture=texture, rotation="90.0")
@@ -1249,9 +1355,10 @@ def remove_sprites(text: str, names) -> tuple[str, list[tuple[str, str]]]:
     return body.replace("\n", newline), removed
 
 
-def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
-    """Replace (case-insensitive) or append plain + _shine sprites, keeping everything else."""
-    newline = "\r\n" if "\r\n" in text else "\n"
+def merge_sprites(text: str, sprites: list[tuple[str, str]], shine: bool = True) -> str:
+    """Replace (case-insensitive) or append plain (+ _shine) sprites, keeping everything else.
+    A new file gets CRLF line endings like the mod's other sprite files."""
+    newline = "\r\n" if "\r\n" in text or not text.strip() else "\n"
     body, _ = remove_sprites(text, [n for s, _ in sprites for n in (s, s + "_shine")])
     body = body.replace("\r\n", "\n")
     if not body.strip():
@@ -1260,7 +1367,7 @@ def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
     if root is None:
         raise ValueError("The sprite file has no spriteTypes block")
     close = body.rfind("}", 0, root.end)
-    insert = "".join(sprite_blocks(n, t) for n, t in sprites)
+    insert = "".join(sprite_blocks(n, t, shine) for n, t in sprites)
     before = body[:close]
     if not before.endswith("\n"):
         before += "\n"
@@ -1269,7 +1376,7 @@ def merge_sprites(text: str, sprites: list[tuple[str, str]]) -> str:
     return body.replace("\n", newline)
 
 
-def write_outside(items, name: str) -> Path:
+def write_outside(items, name: str, kind: str = "focus") -> Path:
     """Write (sprite, mod-relative texture path, image) items into
     generated_icons/<name>/ using the mod's folder layout (copy its contents into the
     mod as they are), plus a standalone interface/<name>.gfx with their sprites.
@@ -1281,9 +1388,10 @@ def write_outside(items, name: str) -> Path:
         target = folder / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(tga_bytes(image))
-    gfx = folder / "interface" / f"lok_national_focus_{name}_icons.gfx"
+    spec = icon_type(kind)
+    gfx = folder / "interface" / f"{Path(spec.gfx).stem}_{name}.gfx"
     gfx.parent.mkdir(parents=True, exist_ok=True)
-    gfx.write_bytes(merge_sprites("", [(s, p) for s, p, _ in items]).replace("\n", "\r\n").encode("utf-8"))
+    gfx.write_bytes(merge_sprites("", [(s, p) for s, p, _ in items], spec.shine).encode("utf-8"))
     return folder
 
 
@@ -1302,7 +1410,7 @@ def sprite_collisions(world, names, own_file: str = GFX_FILE) -> set[str]:
 
 
 def plan_replacement(world, sprites: list[tuple[str, str]], stale_prefix: str = "",
-                     own_file: str = GFX_FILE) -> dict:
+                     own_file: str = GFX_FILE, shine: bool = True) -> dict:
     """What writing `sprites` (name, texture) into the mod changes, without duplicates:
       own_text   - the sprite file with same-named sprites replaced (and, with stale_prefix,
                    every other sprite starting with it removed);
@@ -1317,7 +1425,7 @@ def plan_replacement(world, sprites: list[tuple[str, str]], stale_prefix: str = 
         stale = [n for n in sprite_names(own)
                  if n.lower().startswith(stale_prefix.lower()) and n.lower() not in keep_lower]
     stripped, removed = remove_sprites(own, names + stale)
-    own_text = merge_sprites(stripped, sprites)
+    own_text = merge_sprites(stripped, sprites, shine)
     other_text, elsewhere = {}, {}
     for path in gfx_files(world):
         if path == own_file:

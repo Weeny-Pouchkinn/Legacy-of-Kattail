@@ -37,6 +37,30 @@ class NamingTests(unittest.TestCase):
             fim.bespoke_output("LOK_x", "../escape")
         self.assertEqual(fim.GFX_FILE, "interface/lok_national_focus_icons.gfx")
 
+    def test_icon_types_name_size_and_place_icons(self):
+        self.assertEqual(fim.bespoke_output("KUS_spirit", "", "idea"),
+                         ("GFX_idea_KUS_spirit", "gfx/interface/ideas/KUS_spirit.tga"))
+        self.assertEqual(fim.bespoke_output("GFX_idea_KUS_spirit", "KUS", "idea"),       # prefix not doubled
+                         ("GFX_idea_KUS_spirit", "gfx/interface/ideas/KUS/KUS_spirit.tga"))
+        self.assertEqual(fim.batch_outputs("claims", ["AAA"], "", "decision")[0],
+                         ("AAA", "GFX_decision_LOK_claims_AAA", "gfx/interface/decisions/claims/LOK_claims_AAA.tga"))
+        self.assertEqual(fim.bespoke_output("cat", "", "decision_category")[0], "GFX_decision_category_cat")
+        self.assertEqual({k: v.size for k, v in fim.ICON_TYPES.items()},
+                         {"focus": (100, 88), "idea": (60, 68), "decision": (33, 32), "decision_category": (52, 40)})
+        self.assertEqual(fim.icon_type("decision").gfx, "interface/lok_decisions.gfx")
+        out = fim.merge_sprites("", [("GFX_idea_x", "gfx/interface/ideas/x.tga")], shine=False)
+        self.assertEqual(fim.sprite_names(out), ["GFX_idea_x"])
+        self.assertIn(chr(13) + chr(10), out)                          # new sprite files get CRLF
+
+    def test_type_switch_scales_layers_and_empties_mismatched_background(self):
+        comp = fim.default_composition("focus")
+        comp.layers.append(fim.Layer("flag", tag="AAA", x=20, y=10, scale=1.0))
+        fim.convert_type(comp, "idea")
+        self.assertEqual((comp.icon_type, comp.background, comp.output_folder), ("idea", "", ""))
+        self.assertAlmostEqual(comp.layers[1].x, 12.0)
+        self.assertLess(comp.layers[1].scale, 1.0)
+        self.assertEqual(fim.problems(comp), [])              # an empty background is fine
+
     def test_bad_names_are_refused(self):
         for bad in ("", "has space", "../x", "a-b"):
             with self.assertRaises(ValueError):
@@ -188,7 +212,7 @@ class TransformAndOutputTests(unittest.TestCase):
             items = [(s, p, Image.new("RGBA", (100, 88))) for _, s, p in fim.batch_outputs("diplo", ["AAA", "BBB"])]
             folder = fim.write_outside(items, "diplo")
             self.assertTrue((folder / "gfx/interface/goals/country_targets/diplo/LOK_diplo_BBB.tga").is_file())
-            gfx = (folder / "interface/lok_national_focus_diplo_icons.gfx").read_bytes().decode("utf-8")
+            gfx = (folder / "interface/lok_national_focus_icons_diplo.gfx").read_bytes().decode("utf-8")
             self.assertEqual(fim.sprite_names(gfx), ["LOK_diplo_AAA", "LOK_diplo_AAA_shine",
                                                      "LOK_diplo_BBB", "LOK_diplo_BBB_shine"])
             self.assertIn("\r\n", gfx)

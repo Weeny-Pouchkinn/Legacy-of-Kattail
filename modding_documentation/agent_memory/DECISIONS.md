@@ -1249,3 +1249,111 @@ Undo/backup guarantees.
 **Consequence:** `tools/generate_invasion_focus_icons.py` is a thin wrapper; tags whose
 only "cores" were comments (IOS, NGE, NRW, PRO) no longer get shape icons.
 
+## 2026-12-01: Kusnurk free market path design choices
+
+**Decision:** focus 1 sets the `free_trade` trade law, focus 2 `lok_free_market_economy`;
+both are locked by flags in the other laws' `available` (not via
+LOK_has_special_economy_lock, which would make Free Market Economy "incompatible").
+Wargoal justification is limited by `set_rule can_only_justify_war_on_threat_country`
+plus +1000% justify time in SFTZ until Eradicate Red Meddling. Market Appeal decisions
+live in one reusable category for both sides. Tussle tie goes to the target. Focus 13
+checks communist/socialist/social democratic governments among `is_solakean_tag` and
+SOB. `is_felinean_tag` (capital on the felinea continent) was added on request and is
+not used yet. ROQ keeps its claims on 514/512/191; only the loc changed.
+**Rationale:** user answers (2026-12-01).
+**Consequence:** Promise Peace blocks raising conscription until the tussle ends;
+the yearly advisor turnover removes every KUS political advisor role.
+
+
+## 2026-12-01: CKG estates, parliamentary permission and royal cabinet
+
+Earlier tuning below is superseded by the runtime follow-up decision at the end.
+
+Decision: Mewtail is Crown land. Two starting families receive estates only at
+coronation; every establishment grants at least two owned Crown states. The four
+regional settlements offer a demanding estate versus an ordinary autonomy_puppet
+subject. Demanding holdings expect initial land +3, min 6; 60% initial opinion,
+double shortage decay. State Actions grants/reclaims use one command and a local
+30-day flag; revocation costs 10 opinion points, not PP. Other-house dominance
+uses the same >50%/>75% penalties as Crown dominance. Pure power refresh and weekly
+opinion advancement are separate.
+
+The 50% inclusive permission predicate extends existing diplomacy/law checks and
+policy focuses without replacing their prior restrictions. Royal PM public IDs
+become cabinet-only representatives in head_of_gov, preserving all six bonus sets
+without taking existing generals/rulers out of other countries. Constitutional
+turnover is a visible annual mission.
+
+The experimental focus inlay reads the exact starting-owner unification set and
+actual territorial requirements. Routes are visual; the user's explicit answer
+forbids adding completion prerequisites. It uses native inlays instead of a global
+focus GUI override. Map data and the 67 substantive focuses are preserved.
+Rationale: user instructions/clarifications in this task. Consequences, exact paths,
+tuning and untested engine behaviour: plans/tai-ckg-estates-implementation.md.
+
+
+## 2026-12-01: CKG runtime follow-up supersedes initial estate tuning
+
+User decisions: initial regional grant about one third of available owned Crown
+states, minimum two. Ordinary ongoing demand is owned kingdom states/(N+1), rounded,
+minimum two; demanding settlements multiply share by 1.5, Purrsen by 2 (+100%).
+Revocation costs all established houses 5 opinion points; protect the final state
+with a live ownership count. Puppet releases also leave established noble land.
+Use one cached calculation for actual weekly opinion and concise reason tooltips.
+Remove SELECTED and keep the managing-house readout.
+
+User explicitly requested renaming the character ID to
+TAI_Maximilian_von_Pawlissier and making him Pawlissier's head. Existing portrait
+asset IDs/files stay stable. User then supplied Goridolf head Benoibot von Goridolf,
+male Macaquian, blank art: TAI_Benoibot_von_Goridolf uses GFX_leader_unknown.
+
+Observed engine failures require PM recruitment in country history, with chosen
+PM flags and character hiring checks instead of invalid spirit queries. Focus
+inlay art uses <=1024-axis tiles to avoid the logged texture-size limit while
+retaining canvas scale and route alignment. These are source fixes, not a claim of
+fresh engine validation. See plans/tai-ckg-estates-implementation.md for exact
+files, checks, log evidence and remaining map/model/history/external errors.
+
+
+## 2026-12-01: CKG count refresh, equal founding land and removal of inlay
+
+Supersedes earlier founding grant / free revocation / inlay decisions. Explicit
+user requests: split TAI's starting land equally between Pawlissier and Chameownix,
+except Tailsbaden; charge 50 PP (correcting the immediately preceding 100 PP request)
+for taking a noble state, retain the shared -5 opinion and last-state protections;
+remove row gaps and remove the experimental focus background entirely. At current
+history this is 6/6 states, capital 84 stays Crown land. Other houses retain one-third
+regional grants and the previously agreed scaling demands.
+
+New engine-log evidence exposed the shared temporary/regular noble_house_id loop
+counter collision. Use separate bounded native for_loop_effect indices for tally,
+drift and seats; a distinct weekly iterator and explicit state-ID copy for tally
+writes. This prevents inherited temporaries from blocking regular counter advances.
+No additional world pulse or ownership migration. Full source/validation report:
+plans/ckg-counting-fix.md. Game confirmation remains pending.
+
+
+## 2026-12-01: CKG agendas, actual PM characters and live substate colours
+
+User confirmed counting works; preserve the unconditional tally-cache rebuild.
+Use user-selected factory-weighted Crown power for Purrsen's strict 20%/40%
+thresholds. Catburg's -2 burst applies only to grants to other houses, excluding
+Crown returns (existing all-house tyranny remains separate). Weekly agendas add to
+the existing weekly drift calculation; grant/research/monthly-farm bursts run only
+at their respective callbacks. Monthly farms use per-state owner baselines and
+owned-state scans to exclude occupied or acquired existing farms. No new world pulse.
+
+Book icons and bullet-list rules use existing artwork; weekly hover reasons use
+Agenda Fulfilled/Agenda Unfulfilled. Other houses retain a No agenda placeholder.
+Pawlissier's farm criterion is kingdom-owned states, not only Pawlissier estate land.
+
+User requires actual PM people, no copies. Transfer nationality, record High Command
+location, add and activate the head_of_gov role on hire; remove only that role on
+dismissal. Keep original leader/general roles and original CKG PM trait bonuses.
+No runtime recruit_character or scripted-effect argument blocks; use six literal
+native effects/triggers. Dynamic advisors omit history-only allowed blocks. Old
+proxy history recruitment is removed; old saves have no migration.
+
+Force-update LOK_substates_map_mode after State Actions and house establishment.
+Source validation/model tests pass; fresh-game UI/engine checks remain pending.
+Full implementation and limitations: plans/ckg-house-agendas.md.

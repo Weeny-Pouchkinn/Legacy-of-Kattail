@@ -1,0 +1,341 @@
+# Kusnurk - Free Market (Solakatzen Enterprise Zone) path, and the Market Appeal tussle.
+
+###################################
+# Solakatzen Free Trade Zone (SFTZ)
+###################################
+
+# Country scope (KUS). Copy every SFTZ value to subjects that carry the modifier.
+# Call after any change to a KUS_sftz_* variable.
+KUS_sync_sftz = {
+	every_subject_country = {
+		limit = {
+			has_dynamic_modifier = { modifier = KUS_solakatzen_free_trade_zone }
+		}
+		set_variable = { KUS_sftz_ps_productivity = PREV.KUS_sftz_ps_productivity }
+		set_variable = { KUS_sftz_ps_share = PREV.KUS_sftz_ps_share }
+		set_variable = { KUS_sftz_ps_militarization = PREV.KUS_sftz_ps_militarization }
+		set_variable = { KUS_sftz_political_power = PREV.KUS_sftz_political_power }
+		set_variable = { KUS_sftz_trade_opinion = PREV.KUS_sftz_trade_opinion }
+		set_variable = { KUS_sftz_trade_resources = PREV.KUS_sftz_trade_resources }
+		set_variable = { KUS_sftz_resource_efficiency = PREV.KUS_sftz_resource_efficiency }
+		set_variable = { KUS_sftz_radar_speed = PREV.KUS_sftz_radar_speed }
+		set_variable = { KUS_sftz_advisor_cost = PREV.KUS_sftz_advisor_cost }
+		set_variable = { KUS_sftz_justify_time = PREV.KUS_sftz_justify_time }
+	}
+}
+
+# Country scope (the new puppet), PREV = overlord. Called when "Reshaping the World" releases a puppet.
+KUS_give_sftz_to_new_puppet = {
+	if = {
+		limit = {
+			PREV = { has_dynamic_modifier = { modifier = KUS_solakatzen_free_trade_zone } }
+		}
+		add_dynamic_modifier = { modifier = KUS_solakatzen_free_trade_zone }
+		PREV = { KUS_sync_sftz = yes }
+	}
+}
+
+###################################
+# Private sector hooks (called from LOK_private_sector.1, state scope, ROOT = builder)
+###################################
+
+KUS_on_private_sector_civ_built = {
+	if = {
+		limit = { ROOT = { has_country_flag = KUS_ps_food_on_civ } }
+		add_resource = { type = food amount = 5 }
+	}
+	if = {
+		limit = { ROOT = { has_country_flag = KUS_ps_infra_on_civ } }
+		add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+	}
+}
+
+KUS_on_private_sector_mil_built = {
+	if = {
+		limit = { ROOT = { has_country_flag = KUS_ps_defense_on_mil } }
+		add_building_construction = { type = air_base level = 1 instant_build = yes }
+		add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+	}
+}
+
+###################################
+# Let the Worthy Decide - yearly advisor turnover
+###################################
+
+# Country scope (KUS). Remove every political advisor role, then generate and hire a fresh cabinet
+# (one advisor per political advisor slot: 5 in common/idea_tags/00_idea.txt).
+KUS_regenerate_free_market_advisors = {
+	every_character = {
+		limit = { has_advisor_role = political_advisor }
+		remove_advisor_role = { slot = political_advisor }
+	}
+	for_loop_effect = {
+		end = 5
+		add_to_variable = { KUS_sftz_advisor_counter = 1 }
+		set_variable = { KUS_sftz_advisor_trait_roll = random }
+		multiply_variable = { KUS_sftz_advisor_trait_roll = 8 }
+		round_variable = KUS_sftz_advisor_trait_roll
+		clamp_variable = { var = KUS_sftz_advisor_trait_roll min = 1 max = 8 }
+		meta_effect = {
+			text = {
+				generate_character = {
+					token_base = KUS_sftz_advisor_[ID]
+					advisor = {
+						slot = political_advisor
+						idea_token = adv
+						cost = 150
+						traits = { [TRAIT] }
+					}
+				}
+				activate_advisor = KUS_sftz_advisor_[ID]_adv
+			}
+			ID = "[?KUS_sftz_advisor_counter|0]"
+			TRAIT = "[KUS_sftz_advisor_trait]"
+		}
+	}
+}
+
+###################################
+# Bassrepublik
+###################################
+
+# Country scope (BAS), PREV = the country it was released from.
+KUS_setup_bassrepublik = {
+	set_politics = {
+		ruling_party = social_liberal
+		elections_allowed = yes
+	}
+	if = {
+		limit = { PREV = { has_character = PRL_Kibbles } }
+		PRL_Kibbles = { set_nationality = BAS }
+		promote_character = PRL_Kibbles
+	}
+	every_owned_state = {
+		calculate_food_consumption_in_state = yes
+		calculate_food_production_in_state = yes
+		set_temp_variable = { KUS_bas_food_gap = state_food_consumption }
+		subtract_from_temp_variable = { KUS_bas_food_gap = state_food_production }
+		if = {
+			limit = { check_variable = { KUS_bas_food_gap > 0 } }
+			meta_effect = {
+				text = { add_resource = { type = food amount = [AMOUNT] } }
+				AMOUNT = "[?KUS_bas_food_gap|0]"
+			}
+		}
+	}
+	if = {
+		limit = { country_exists = ROQ }
+		ROQ = { give_guarantee = BAS }
+	}
+}
+
+###################################
+# Market Appeal (MA) tussle - reusable by any target country
+###################################
+
+# Country scope (either participant). Temp input: lok_ma_change.
+lok_ma_add_appeal = {
+	custom_effect_tooltip = lok_ma_add_appeal_tt
+	hidden_effect = {
+		if = {
+			limit = { has_country_flag = lok_ma_challenger }
+			add_to_variable = { global.lok_ma_challenger_appeal = lok_ma_change }
+		}
+		else = {
+			add_to_variable = { global.lok_ma_target_appeal = lok_ma_change }
+		}
+	}
+}
+
+# Country scope. Count radar levels; every level built since the last count adds 1 MA.
+lok_ma_count_radar = {
+	set_temp_variable = { lok_ma_radar_now = 0 }
+	every_owned_state = {
+		add_to_temp_variable = { lok_ma_radar_now = building_level@radar_station }
+	}
+	set_temp_variable = { lok_ma_change = lok_ma_radar_now }
+	subtract_from_temp_variable = { lok_ma_change = lok_ma_radar_levels }
+	if = {
+		limit = { check_variable = { lok_ma_change > 0 } }
+		lok_ma_add_appeal = yes
+	}
+	set_variable = { lok_ma_radar_levels = lok_ma_radar_now }
+}
+
+# Country scope. Lower the conscription law by one step (floor: Volunteer Only).
+lok_ma_downgrade_conscription = {
+	if = {
+		limit = { has_idea = scraping_the_barrel }
+		add_ideas = all_adults_serve
+	}
+	else_if = {
+		limit = { has_idea = gestalt_mobilization }
+		add_ideas = all_adults_serve
+	}
+	else_if = {
+		limit = { has_idea = all_adults_serve }
+		add_ideas = service_by_requirement
+	}
+	else_if = {
+		limit = { has_idea = service_by_requirement }
+		add_ideas = extensive_conscription
+	}
+	else_if = {
+		limit = { has_idea = extensive_conscription }
+		add_ideas = limited_conscription
+	}
+	else_if = {
+		limit = { has_idea = limited_conscription }
+		add_ideas = volunteer_only
+	}
+}
+
+# Country scope (KUS). Starts the tussle against PRL, or against the controller of Lionsburg.
+KUS_start_market_appeal_tussle = {
+	if = {
+		limit = { country_exists = PRL }
+		PRL = { save_global_event_target_as = lok_ma_target }
+	}
+	else = {
+		173 = { CONTROLLER = { save_global_event_target_as = lok_ma_target } }
+	}
+	save_global_event_target_as = lok_ma_challenger
+	set_global_flag = lok_ma_tussle_active
+	set_variable = { global.lok_ma_challenger_appeal = 0 }
+	set_variable = { global.lok_ma_target_appeal = 0 }
+	set_country_flag = lok_ma_participant
+	set_country_flag = lok_ma_challenger
+	event_target:lok_ma_target = {
+		set_country_flag = lok_ma_participant
+		country_event = { id = KUS_free_market.30 days = 1 }
+	}
+	activate_mission = KUS_tussle_with_the_twin_titans_mission
+	KUS_start_market_tick = yes
+}
+
+# Country scope. Starts the hidden weekly tick (KUS_free_market.40) unless it is already running.
+KUS_start_market_tick = {
+	if = {
+		limit = { NOT = { has_country_flag = KUS_market_tick_running } }
+		set_country_flag = KUS_market_tick_running
+		country_event = { id = KUS_free_market.40 days = 7 }
+	}
+}
+
+# Country scope (KUS). Called when the 2-year mission ends.
+KUS_resolve_market_appeal_tussle = {
+	KUS_end_market_appeal_tussle = yes
+	if = {
+		limit = { check_variable = { global.lok_ma_challenger_appeal > global.lok_ma_target_appeal } }
+		if = {
+			limit = { event_target:lok_ma_target = { tag = PRL } }
+			KUS_start_free_traders_civil_war = yes
+		}
+		else = {
+			event_target:lok_ma_target = {
+				every_owned_state = {
+					limit = { region = 31 }
+					transfer_state_to = ROOT
+				}
+			}
+		}
+		country_event = { id = KUS_free_market.31 }
+	}
+	else = {
+		every_core_state = {
+			add_core_of = event_target:lok_ma_target
+		}
+		event_target:lok_ma_target = {
+			annex_country = {
+				target = ROOT
+				transfer_troops = yes
+			}
+		}
+	}
+}
+
+# Country scope (KUS). Clears every tussle flag on both sides.
+KUS_end_market_appeal_tussle = {
+	clr_global_flag = lok_ma_tussle_active
+	event_target:lok_ma_challenger = { lok_ma_clear_participant = yes }
+	event_target:lok_ma_target = { lok_ma_clear_participant = yes }
+}
+
+lok_ma_clear_participant = {
+	clr_country_flag = lok_ma_participant
+	clr_country_flag = lok_ma_challenger
+	clr_country_flag = lok_ma_telecomms
+	clr_country_flag = lok_ma_peace_promised
+}
+
+# Country scope (KUS). Southern PRL states, one per 10 MA lead (2 to 10), become the Free Traders.
+KUS_start_free_traders_civil_war = {
+	set_temp_variable = { lok_ma_free_trader_states = global.lok_ma_challenger_appeal }
+	subtract_from_temp_variable = { lok_ma_free_trader_states = global.lok_ma_target_appeal }
+	divide_temp_variable = { lok_ma_free_trader_states = 10 }
+	round_temp_variable = lok_ma_free_trader_states
+	clamp_temp_variable = { var = lok_ma_free_trader_states min = 2 max = 10 }
+	PRL = {
+		for_loop_effect = {
+			end = lok_ma_free_trader_states
+			random_owned_state = {
+				prioritize = { 1401 514 512 191 510 515 513 518 156 1413 173 }
+				limit = {
+					OR = {
+						region = 31
+						state = 1401
+					}
+					is_capital = no
+					NOT = { has_state_flag = lok_ma_free_trader_state }
+				}
+				set_state_flag = lok_ma_free_trader_state
+			}
+		}
+		start_civil_war = {
+			ideology = democratic
+			size = 0.3
+			states = all
+			states_filter = { has_state_flag = lok_ma_free_trader_state }
+			set_cosmetic_tag = KUS_FREE_TRADERS
+			set_country_flag = KUS_free_traders_country
+			save_global_event_target_as = KUS_free_traders
+		}
+		every_owned_state = {
+			clr_state_flag = lok_ma_free_trader_state
+		}
+	}
+	event_target:KUS_free_traders = {
+		every_owned_state = {
+			clr_state_flag = lok_ma_free_trader_state
+		}
+	}
+	set_autonomy = {
+		target = event_target:KUS_free_traders
+		autonomy_state = autonomy_puppet
+	}
+}
+
+###################################
+# Eradicate Red Meddling
+###################################
+
+# Country scope (KUS). Weekly while the mission runs.
+KUS_check_red_meddling = {
+	if = {
+		limit = {
+			NOT = {
+				any_country = {
+					OR = {
+						has_communist_gov_group = yes
+						has_government = social_democratic
+					}
+					OR = {
+						is_solakean_tag = yes
+						original_tag = SOB
+					}
+				}
+			}
+		}
+		set_country_flag = KUS_red_meddling_eradicated
+	}
+}

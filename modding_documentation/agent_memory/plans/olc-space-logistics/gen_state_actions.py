@@ -120,6 +120,11 @@ ACTIONS = [
          visible='lok_ott_action_visible = yes',
          enabled='lok_ott_action_enabled = yes',
          click='lok_ott_action_click = yes'),
+    dict(id='estate', sprite='GFX_lok_state_actions_integration', frame='1',
+         tooltip='CKG_state_estate_action_tt',
+         visible='CKG_estate_action_visible = yes',
+         enabled='CKG_estate_action_enabled = yes',
+         click='CKG_state_estate_click = yes'),
 ]
 
 def indent(block, n):

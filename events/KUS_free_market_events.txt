@@ -1,0 +1,429 @@
+add_namespace = KUS_free_market
+
+# The Market Liberals hold a majority after Proclaim the New Kusnurk
+country_event = {
+	id = KUS_free_market.1
+	title = KUS_free_market.1.t
+	desc = KUS_free_market.1.d
+	picture = GFX_report_event_generic_stock_traders
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.1.a
+		set_politics = {
+			ruling_party = democratic
+		}
+		custom_effect_tooltip = KUS_free_market.1.a_tt
+		hidden_effect = {
+			set_country_flag = KUS_free_market_path
+		}
+		ai_chance = { base = 70 }
+	}
+
+	# Gemeetra keeps the Confederation: the Solkatzen strait rises as the Enterprise Zone
+	option = {
+		name = KUS_free_market.1.b
+		set_country_flag = KUS_free_market_civil_war_original
+		set_country_flag = KUS_confederal_path
+		set_temp_variable = {
+			ideology_temp = 4
+		}
+		add_ideology_to_coalition = yes
+		custom_effect_tooltip = KUS_free_market.1.b_tt
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = KUS
+				copy_tag = KUS
+				set_temp_variable = { KUS_free_market_rebels = this }
+				every_state = {
+					limit = { is_core_of = KUS }
+					add_core_of = var:KUS_free_market_rebels
+				}
+				every_state = {
+					limit = {
+						is_owned_by = KUS
+						OR = {
+							state = 213
+							state = 1564
+							state = 1402
+							state = 1403
+						}
+					}
+					transfer_state_to = var:KUS_free_market_rebels
+				}
+				KUS = {
+					transfer_units_fraction = {
+						target = var:KUS_free_market_rebels
+						stockpile_ratio = 0.45
+						army_ratio = 0.45
+						navy_ratio = 0.45
+						air_ratio = 0.45
+					}
+				}
+				var:KUS_free_market_rebels = {
+					save_global_event_target_as = KUS_free_market_country
+					set_country_flag = KUS_free_market_civil_war_rebel
+					set_cosmetic_tag = KUS_SOLAKATZEN_ENTERPRISE_ZONE
+					set_politics = {
+						ruling_party = democratic
+						elections_allowed = no
+					}
+					set_popularities = {
+						democratic = 75
+						social_liberal = 15
+						social_conservative = 5
+						communism = 5
+					}
+					create_country_leader = {
+						name = KUS_solakatzen_trade_conglomerate
+						picture = GFX_portrait_BDR_KPE_Congress
+						expire = "1965.1.1"
+						ideology = ultraliberalism
+					}
+					if = {
+						limit = { owns_state = 213 }
+						set_capital = { state = 213 }
+					}
+					else_if = {
+						limit = { owns_state = 1564 }
+						set_capital = { state = 1564 }
+					}
+					declare_war_on = {
+						target = KUS
+						type = annex_everything
+					}
+				}
+			}
+			add_civil_war_target = event_target:KUS_free_market_country
+		}
+		ai_chance = { base = 30 }
+	}
+}
+
+# Investors flee the fall of Purrlin-Lionsburg
+country_event = {
+	id = KUS_free_market.2
+	title = KUS_free_market.2.t
+	desc = KUS_free_market.2.d
+	picture = GFX_report_event_generic_stock_traders
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.2.a
+		add_popularity = {
+			ideology = democratic
+			popularity = 0.10
+		}
+	}
+}
+
+# Let the Worthy Decide: the yearly cabinet turnover
+country_event = {
+	id = KUS_free_market.10
+	title = KUS_free_market.10.t
+	desc = KUS_free_market.10.d
+	picture = GFX_report_event_generic_parliament
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.10.a
+		custom_effect_tooltip = KUS_free_market.10.a_tt
+		hidden_effect = {
+			KUS_regenerate_free_market_advisors = yes
+			activate_mission = KUS_worthy_decide_mission
+		}
+	}
+}
+
+# PRL/BAS: Kusnurk's terms for the northern bankers
+country_event = {
+	id = KUS_free_market.15
+	title = KUS_free_market.15.t
+	desc = KUS_free_market.15.d
+	picture = GFX_report_event_generic_sign_treaty2
+
+	is_triggered_only = yes
+
+	# Accept
+	option = {
+		name = KUS_free_market.15.a
+		diplomatic_relation = {
+			country = FROM
+			relation = military_access
+			active = yes
+		}
+		diplomatic_relation = {
+			country = FROM
+			relation = docking_rights
+			active = yes
+		}
+		diplomatic_relation = {
+			country = FROM
+			relation = non_aggression_pact
+			active = yes
+		}
+		FROM = {
+			diplomatic_relation = {
+				country = PREV
+				relation = military_access
+				active = yes
+			}
+			diplomatic_relation = {
+				country = PREV
+				relation = docking_rights
+				active = yes
+			}
+		}
+		hidden_effect = {
+			set_country_flag = KUS_northern_bankers_partner
+			FROM = { country_event = { id = KUS_free_market.16 hours = 6 } }
+			if = {
+				limit = { tag = BAS }
+				FROM = { country_event = { id = KUS_free_market.17 days = 7 } }
+			}
+		}
+		ai_chance = { base = 100 }
+	}
+
+	# Refuse
+	option = {
+		name = KUS_free_market.15.b
+		hidden_effect = {
+			FROM = { country_event = { id = KUS_free_market.18 hours = 6 } }
+		}
+		ai_chance = { base = 0 }
+	}
+}
+
+# KUS: the bankers accept
+country_event = {
+	id = KUS_free_market.16
+	title = KUS_free_market.16.t
+	desc = KUS_free_market.16.d
+	picture = GFX_report_event_generic_sign_treaty2
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.16.a
+		custom_effect_tooltip = KUS_sftz_ps_productivity_plus_20_tt
+		hidden_effect = {
+			add_to_variable = { KUS_sftz_ps_productivity = 0.20 }
+			KUS_sync_sftz = yes
+		}
+	}
+}
+
+# KUS: Wilmeor Kibbles petitions for annexation
+country_event = {
+	id = KUS_free_market.17
+	title = KUS_free_market.17.t
+	desc = KUS_free_market.17.d
+	picture = GFX_report_event_generic_peaceful_annexation
+
+	is_triggered_only = yes
+
+	trigger = {
+		FROM = { exists = yes }
+	}
+
+	# Annex
+	option = {
+		name = KUS_free_market.17.a
+		annex_country = {
+			target = FROM
+			transfer_troops = yes
+		}
+		ai_chance = { base = 100 }
+	}
+
+	# Decline
+	option = {
+		name = KUS_free_market.17.b
+		ai_chance = { base = 0 }
+	}
+}
+
+# KUS: the bankers refuse
+country_event = {
+	id = KUS_free_market.18
+	title = KUS_free_market.18.t
+	desc = KUS_free_market.18.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.18.a
+	}
+}
+
+# Owner of the northern Solkatzia bridge: Kusnurk offers to fortify it
+country_event = {
+	id = KUS_free_market.20
+	title = KUS_free_market.20.t
+	desc = KUS_free_market.20.d
+	picture = GFX_report_event_generic_defensive_preparations
+
+	is_triggered_only = yes
+
+	# Accept
+	option = {
+		name = KUS_free_market.20.a
+		1401 = {
+			add_building_construction = {
+				type = coastal_bunker
+				level = 3
+				province = {
+					all_provinces = yes
+					limit_to_coastal = yes
+				}
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = anti_air_building
+				level = 3
+				instant_build = yes
+			}
+		}
+		ai_chance = { base = 100 }
+	}
+
+	# Refuse
+	option = {
+		name = KUS_free_market.20.b
+		ai_chance = { base = 0 }
+	}
+}
+
+# Dealing with Persona Inc.
+country_event = {
+	id = KUS_free_market.25
+	title = KUS_free_market.25.t
+	desc = KUS_free_market.25.d
+	picture = GFX_report_event_generic_factory
+
+	is_triggered_only = yes
+
+	trigger = {
+		has_idea = KUS_growing_persona_inc
+	}
+
+	# Let Persona do as it pleases
+	option = {
+		name = KUS_free_market.25.a
+		swap_ideas = {
+			remove_idea = KUS_growing_persona_inc
+			add_idea = ROQ_persona_inc
+		}
+		ai_chance = { base = 50 }
+	}
+
+	# Prevent unfair competition
+	option = {
+		name = KUS_free_market.25.b
+		swap_ideas = {
+			remove_idea = KUS_growing_persona_inc
+			add_idea = KUS_curtailed_persona_inc
+		}
+		add_stability = -0.10
+		ai_chance = { base = 50 }
+	}
+}
+
+# Target: Kusnurk starts the Market Appeal contest
+country_event = {
+	id = KUS_free_market.30
+	title = KUS_free_market.30.t
+	desc = KUS_free_market.30.d
+	picture = GFX_report_event_generic_stock_traders
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.30.a
+		custom_effect_tooltip = KUS_free_market.30.a_tt
+	}
+}
+
+# KUS: the Market Appeal contest is won
+country_event = {
+	id = KUS_free_market.31
+	title = KUS_free_market.31.t
+	desc = KUS_free_market.31.d
+	picture = GFX_report_event_generic_stock_traders
+
+	is_triggered_only = yes
+
+	option = {
+		name = KUS_free_market.31.a
+	}
+}
+
+# KUS: the Free Traders won their civil war
+country_event = {
+	id = KUS_free_market.32
+	title = KUS_free_market.32.t
+	desc = KUS_free_market.32.d
+	picture = GFX_report_event_generic_peaceful_annexation
+
+	is_triggered_only = yes
+
+	trigger = {
+		FROM = { exists = yes }
+	}
+
+	option = {
+		name = KUS_free_market.32.a
+		annex_country = {
+			target = FROM
+			transfer_troops = yes
+		}
+	}
+}
+
+# Weekly market tick (hidden). Runs only while the Market Appeal contest or Eradicate Red Meddling is active.
+country_event = {
+	id = KUS_free_market.40
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { has_global_flag = lok_ma_tussle_active }
+				event_target:lok_ma_challenger = {
+					if = {
+						limit = { has_country_flag = lok_ma_telecomms }
+						lok_ma_count_radar = yes
+					}
+				}
+				event_target:lok_ma_target = {
+					if = {
+						limit = { has_country_flag = lok_ma_telecomms }
+						lok_ma_count_radar = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_active_mission = KUS_eradicate_red_meddling_mission }
+				KUS_check_red_meddling = yes
+			}
+			if = {
+				limit = {
+					OR = {
+						has_global_flag = lok_ma_tussle_active
+						has_active_mission = KUS_eradicate_red_meddling_mission
+					}
+				}
+				country_event = { id = KUS_free_market.40 days = 7 }
+			}
+			else = {
+				clr_country_flag = KUS_market_tick_running
+			}
+		}
+	}
+}

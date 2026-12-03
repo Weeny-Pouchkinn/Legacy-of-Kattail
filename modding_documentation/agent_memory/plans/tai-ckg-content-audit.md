@@ -1,5 +1,7 @@
 # TAI / CKG content audit — 2026-12-01
 
+> Historical source audit: the subsequent estate/Parliament/PM implementation is documented in `tai-ckg-estates-implementation.md`. Several findings below have now been addressed; this report describes the pre-implementation state.
+
 ## Scope and verdict
 
 Audited the current working tree on `new-muno-xenon`, HEAD `0208e1f83`. The instructions name `Legacy-of-Kattail-Main`; this audit did not switch branches or infer that both branches have identical content. Existing unrelated edits were preserved.

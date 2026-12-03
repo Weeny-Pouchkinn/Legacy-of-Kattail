@@ -1,11 +1,12 @@
 # Initialize the TAI Estates GUI Seats and calculate seat distribution (including Crown)
 TAI_estates_init = {	
-	TAI_migrate_legacy_noble_house_ids = yes
 	TAI_ensure_noble_house_arrays = yes
 	# Determine the last unlocked/active group ID (0 = Crown, 101-113 = Noble Houses)
 	set_variable = { last_active_group_id = 0 }
 	set_variable = { temp_id = 113 }
+	set_temp_variable = { tai_estates_init_loop_1_break = 0 }
 	while_loop_effect = {
+		break = tai_estates_init_loop_1_break
 		limit = {
 			check_variable = { temp_id > 100 }
 			check_variable = { last_active_group_id = 0 }
@@ -20,7 +21,9 @@ TAI_estates_init = {
 	# Count unlocked houses
 	set_variable = { unlocked_houses_count = 0 }
 	set_variable = { temp_counter = 101 }
+	set_temp_variable = { tai_estates_init_loop_2_break = 0 }
 	while_loop_effect = {
+		break = tai_estates_init_loop_2_break
 		limit = { check_variable = { temp_counter < 114 } }
 		if = {
 			limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = temp_counter } }
@@ -59,26 +62,29 @@ TAI_estates_init = {
 	}
 
 	# 2. Noble Houses allocation
-	set_variable = { noble_house_id = 101 }
-	while_loop_effect = {
-		limit = { check_variable = { noble_house_id < 114 } }
+	set_temp_variable = { tai_estates_init_loop_3_break = 0 }
+	for_loop_effect = {
+		break = tai_estates_init_loop_3_break
+		start = 101
+		end = 114
+		value = tai_seat_house
 		if = {
-			limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = noble_house_id } }
+			limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = tai_seat_house } }
 			if = {
-				limit = { check_variable = { noble_house_id = last_active_group_id } }
+				limit = { check_variable = { tai_seat_house = last_active_group_id } }
 				set_variable = { temp_seats = 300 }
 				subtract_from_variable = { temp_seats = allocated_seats }
-				set_variable = { TAI_estates_seats_array^noble_house_id = temp_seats }
+				set_variable = { TAI_estates_seats_array^tai_seat_house = temp_seats }
 			}
 			else = {
 				if = {
 					limit = { check_variable = { kingdom_total_power > 0 } }
-					set_variable = { temp_seats = noble_house_power_array^noble_house_id }
+					set_variable = { temp_seats = noble_house_power_array^tai_seat_house }
 					divide_variable = { temp_seats = kingdom_total_power }
 					multiply_variable = { temp_seats = 300 }
 					round_variable = temp_seats
 					add_to_variable = { allocated_seats = temp_seats }
-					set_variable = { TAI_estates_seats_array^noble_house_id = temp_seats }
+					set_variable = { TAI_estates_seats_array^tai_seat_house = temp_seats }
 				}
 				else = {
 					set_variable = { temp_seats = 300 }
@@ -87,14 +93,13 @@ TAI_estates_init = {
 					divide_variable = { temp_seats = total_active_groups }
 					round_variable = temp_seats
 					add_to_variable = { allocated_seats = temp_seats }
-					set_variable = { TAI_estates_seats_array^noble_house_id = temp_seats }
+					set_variable = { TAI_estates_seats_array^tai_seat_house = temp_seats }
 				}
 			}
 		}
 		else = {
-			set_variable = { TAI_estates_seats_array^noble_house_id = 0 }
+			set_variable = { TAI_estates_seats_array^tai_seat_house = 0 }
 		}
-		add_to_variable = { noble_house_id = 1 }
 	}
 
 	# Sum cumulative seats to build the seat frames array

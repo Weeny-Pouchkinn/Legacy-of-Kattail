@@ -1,0 +1,273 @@
+# Country scope. Exactly 50% passes; other countries are unaffected.
+CKG_has_parliamentary_support = {
+	if = {
+		limit = { has_country_flag = forming_cat_kingdom }
+		custom_trigger_tooltip = {
+			tooltip = CKG_parliamentary_support_required_tt
+			check_variable = { var = friendly_total_power_perc value = constant:ckg_estates.approval compare = greater_than_or_equals }
+		}
+	}
+}
+
+# Country scope; counts Crown states, not controlled foreign land.
+CKG_can_establish_house = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_two_crown_states_required_tt
+		any_owned_state = { count = 2 check_variable = { substate_id = 0 } }
+	}
+}
+
+# Selected-state scope. ROOT is the player, as in the other State Actions.
+CKG_estate_action_visible = {
+	is_owned_by = ROOT
+	is_space_state = no
+	ROOT = { has_country_flag = forming_cat_kingdom }
+	OR = {
+		check_variable = { substate_id = 0 }
+		AND = { check_variable = { substate_id > 100 } check_variable = { substate_id < 113 } }
+	}
+}
+
+CKG_estate_action_enabled = {
+	CKG_estate_action_visible = yes
+	custom_trigger_tooltip = {
+		tooltip = CKG_estate_cooldown_tt
+		NOT = { has_state_flag = CKG_estate_transfer_cooldown }
+	}
+	if = {
+		limit = { check_variable = { substate_id = 0 } }
+		ROOT = {
+			custom_trigger_tooltip = {
+				tooltip = CKG_select_estate_tt
+				is_in_array = { array = TAI_unlocked_noble_house_array value = currently_managing_noble_house }
+				check_variable = { currently_managing_noble_house > 100 }
+				check_variable = { currently_managing_noble_house < 113 }
+			}
+		}
+	}
+	else = {
+		ROOT = {
+			custom_trigger_tooltip = {
+				tooltip = CKG_estate_revocation_pp_tt
+				NOT = { has_political_power < constant:ckg_estates.revocation_pp_cost }
+			}
+		}
+		custom_trigger_tooltip = {
+			tooltip = CKG_estate_last_state_tt
+			ROOT = {
+				# Candidate state -> country -> clicked state; use the live ownership count.
+				any_owned_state = { count = 2 check_variable = { substate_id = PREV.PREV.substate_id } }
+			}
+		}
+	}
+}
+
+CKG_can_release_bayarn_puppet = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_bayarn_puppet_land_tt
+		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = STR state = 113 state = 558 state = 548 state = 614 state = 117 state = 615 state = 108 state = 616 state = 563 } }
+	}
+}
+
+CKG_can_release_ludenclaw_puppet = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_ludenclaw_puppet_land_tt
+		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = PTQ } }
+	}
+}
+
+CKG_can_release_highclaw_puppet = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_highclaw_puppet_land_tt
+		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = MEO state = 206 state = 532 } }
+	}
+}
+
+CKG_can_release_purrsen_puppet = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_purrsen_puppet_land_tt
+		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = NKB is_core_of = FRA state = 475 state = 649 } }
+	}
+}
+
+
+
+# TAI_Eliaw_Brawnner: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_eliaw_brawnner_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			TAI = {
+				has_character = TAI_Eliaw_Brawnner
+				TAI_Eliaw_Brawnner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = TAI_Eliaw_Brawnner
+				TAI_Eliaw_Brawnner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = TAI_Eliaw_Brawnner
+				TAI_Eliaw_Brawnner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}
+
+# FOD_Loris: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_loris_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			FOD = {
+				has_character = FOD_Loris
+				FOD_Loris = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = FOD_Loris
+				FOD_Loris = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = FOD_Loris
+				FOD_Loris = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}
+
+# CAT_Rex: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_rex_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			CAT = {
+				has_character = CAT_Rex
+				CAT_Rex = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = CAT_Rex
+				CAT_Rex = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = CAT_Rex
+				CAT_Rex = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}
+
+# MEO_Growlzi: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_growlzi_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			MEO = {
+				has_character = MEO_Growlzi
+				MEO_Growlzi = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = MEO_Growlzi
+				MEO_Growlzi = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = MEO_Growlzi
+				MEO_Growlzi = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}
+
+# FRA_Pawllas: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_pawllas_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			FRA = {
+				has_character = FRA_Pawllas
+				FRA_Pawllas = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = FRA_Pawllas
+				FRA_Pawllas = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = FRA_Pawllas
+				FRA_Pawllas = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}
+
+# LIO_Meorner: inspect the original owner, the kingdom, then active refuges.
+CKG_pm_meorner_available = {
+	custom_trigger_tooltip = {
+		tooltip = CKG_pm_candidate_available_tt
+		OR = {
+			LIO = {
+				has_character = LIO_Meorner
+				LIO_Meorner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			ROOT = {
+				has_character = LIO_Meorner
+				LIO_Meorner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			any_country = {
+				has_character = LIO_Meorner
+				LIO_Meorner = {
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+		}
+	}
+}

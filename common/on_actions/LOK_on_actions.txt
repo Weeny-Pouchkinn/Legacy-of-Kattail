@@ -374,9 +374,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			add_to_array = { array = global.substates_take_country_color_array value = 2 } #confederal
 			add_to_array = { array = global.substates_take_country_color_array value = 3 } #frontier mayorland
 
-			# Set debug substates on states
-			78 = { set_variable = { substate_id = 101 } }
-			538 = { set_variable = { substate_id = 102 } }
+			# Noble estates are granted when the Cat Kingdom is established.
 
 			# Watermaster's Domain
 			344 = { set_variable = { substate_id = 201 } }
@@ -1176,7 +1174,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			set_variable = { global.lok_global_radiation_deaths = 0 } #Sum of ALL radiation deaths for ALL countries
 			set_variable = { global.lok_global_misc_deaths = 0 } #Sum of ALL misc deaths for ALL countries
 
-			lok_refresh_global_death_display = yes
+			TAI = { lok_refresh_global_death_display = yes }
 
 			every_possible_country = {
 				set_variable = { lok_country_deaths = 0 } #total
@@ -5379,6 +5377,10 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 					set_variable = { substate_id = 0 }
 					set_variable = { substate_type = 0 }
 					set_variable = { previous_owner = owner }
+					if = {
+						limit = { owner = { has_country_flag = forming_cat_kingdom } }
+						CKG_snapshot_farm_agenda_state = yes
+					}
 				}
 			}
 			if = {
@@ -6267,6 +6269,19 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			}
 			if = {
 				limit = {
+					ROOT = { has_country_flag = KUS_free_market_civil_war_original }
+					event_target:KUS_free_market_country = { exists = yes }
+				}
+				event_target:KUS_free_market_country = {
+					set_country_flag = KUS_free_market_path
+					load_focus_tree = {
+						tree = KUS_TREE
+						copy_completed_from = ROOT
+					}
+				}
+			}
+			if = {
+				limit = {
 					OR = {
 						ROOT = { tag = NEK }
 						ROOT = { tag = KUS }
@@ -6326,7 +6341,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			# 	}
 			# 	ROOT = { every_core_state = { transfer_state_to = event_target:ussf_leader } }
 			# }
-			if = { #South flips to Roqualia
+			if = { #Solkatzia is released as the Bassrepublik, guaranteed by Roqualia
 				limit = {
 					has_idea = ROQ_south_looks_to_roqualia
 					country_exists = ROQ
@@ -6339,26 +6354,8 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 						controls_state = 512
 						controls_state = 191
 					}
-					514 = {
-						transfer_state_to = ROQ
-						add_core_of = ROQ
-						add_compliance = 20
-					}
-					512 = {
-						transfer_state_to = ROQ
-						add_core_of = ROQ
-						add_compliance = 20
-					}
-					191 = {
-						transfer_state_to = ROQ
-						add_core_of = ROQ
-						add_compliance = 20
-					}
-					1401 = {
-						transfer_state_to = ROQ
-						add_core_of = ROQ
-						add_compliance = 20
-					}
+					release = BAS
+					BAS = { KUS_setup_bassrepublik = yes }
 				}
 			}
 			# When ROQ surrenders, transfer splinter core states to surviving splinters before peace deal
@@ -6402,6 +6399,10 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 					country_exists = AUR
 				}
 				news_event = { id = LOK_news.17 }
+				if = {
+					limit = { country_exists = KUS }
+					KUS = { country_event = { id = KUS_free_market.2 days = 1 } }
+				}
 			}
 			# PRL forces AUR to capitulate
 			if = {
@@ -6501,9 +6502,7 @@ add_to_array = { array = global.culture_group_1_array value = 1 }
 			}
 			if = {
 				limit = { has_focus_tree = CAT_KINGDOM_TREE }
-				calculate_noble_house_power = yes
-				set_country_flag = open_TAI_estates_gui
-				add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
+				CKG_advance_estate_opinions = yes
 			}
 		}
 	}

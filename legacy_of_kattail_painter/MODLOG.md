@@ -1878,3 +1878,23 @@ sprites, CRLF kept) and that file was removed. Regenerating an icon into another
 folder moves it (old TGA staged for deletion). 28 focus-icon tests pass; Tk run:
 bespoke into KUS, batch into a new folder, move from country_targets to KUS, no
 callback errors.
+
+## 2026-12-03: Icon types (focus, national spirit, decision, decision category)
+
+An Icon type dropdown sets canvas size (100×88 / 60×68 / 33×32 / 52×40),
+background pool and output: ideas go under `gfx/interface/ideas` with
+`GFX_idea_<name>` sprites in `interface/lok_ideas.gfx`; decisions and
+categories go under `gfx/interface/decisions` with `GFX_decision_<name>` /
+`GFX_decision_category_<name>` sprites in the new `interface/lok_decisions.gfx`;
+no `_shine` for those three. Empty background is offered for every type; the
+output folder list starts with `(root)`. Images are shared; each type has its own
+background pool (idea_backgrounds seeded with the 32 National Spirit
+Backgrounds, decision_category_backgrounds with "Decision Category Icon",
+decision_backgrounds empty). Setups and the CLI keep the type.
+
+Validation: 297 painter tests pass (30 focus-icon). Tk run, nothing saved:
+bespoke spirit staged `gfx/interface/ideas/KUS_smoketest_spirit.tga` +
+`GFX_idea_KUS_smoketest_spirit` (no shine, CRLF); decision with Empty
+background created `interface/lok_decisions.gfx`; a 3-tag category batch staged
+`gfx/interface/decisions/smoketest_cats/`; switching back to Focus restored
+100×88 and country_targets; no callback errors. Not seen in game.

@@ -124,6 +124,7 @@ lok_create_blank_occupation_puppet = {
 					autonomy_state = autonomy_roqualian_puppet
 				}
 			}
+			var:lok_new_occupation_puppet = { KUS_give_sftz_to_new_puppet = yes }
 		}
 	}
 
@@ -1640,29 +1641,43 @@ destroy_random_building = {
 
 
 CKG_clear_pms = {
-	if = {
-		limit = { has_idea = CKG_Eliaw_Brawnner_PM }
-		remove_ideas = CKG_Eliaw_Brawnner_PM
-	}
-	if = {
-		limit = { has_idea = CKG_Loris_PM }
-		remove_ideas = CKG_Loris_PM
-	}
-	if = {
-		limit = { has_idea = CKG_Rex_PM }
-		remove_ideas = CKG_Rex_PM
-	}
-	if = {
-		limit = { has_idea = CKG_Growlzi_PM }
-		remove_ideas = CKG_Growlzi_PM
-	}
-	if = {
-		limit = { has_idea = CKG_Pawllas_PM }
-		remove_ideas = CKG_Pawllas_PM
-	}
-	if = {
-		limit = { has_idea = CKG_Meorner_PM }
-		remove_ideas = CKG_Meorner_PM
+	hidden_effect = {
+		if = {
+			limit = { has_country_flag = CKG_pm_eliaw_brawnner has_character = TAI_Eliaw_Brawnner TAI_Eliaw_Brawnner = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Eliaw_Brawnner_PM
+			remove_advisor_role = { character = TAI_Eliaw_Brawnner slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_eliaw_brawnner
+		if = {
+			limit = { has_country_flag = CKG_pm_loris has_character = FOD_Loris FOD_Loris = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Loris_PM
+			remove_advisor_role = { character = FOD_Loris slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_loris
+		if = {
+			limit = { has_country_flag = CKG_pm_rex has_character = CAT_Rex CAT_Rex = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Rex_PM
+			remove_advisor_role = { character = CAT_Rex slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_rex
+		if = {
+			limit = { has_country_flag = CKG_pm_growlzi has_character = MEO_Growlzi MEO_Growlzi = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Growlzi_PM
+			remove_advisor_role = { character = MEO_Growlzi slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_growlzi
+		if = {
+			limit = { has_country_flag = CKG_pm_pawllas has_character = FRA_Pawllas FRA_Pawllas = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Pawllas_PM
+			remove_advisor_role = { character = FRA_Pawllas slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_pawllas
+		if = {
+			limit = { has_country_flag = CKG_pm_meorner has_character = LIO_Meorner LIO_Meorner = { has_advisor_role = head_of_gov } }
+			deactivate_advisor = CKG_Meorner_PM
+			remove_advisor_role = { character = LIO_Meorner slot = head_of_gov }
+		}
+		clr_country_flag = CKG_pm_meorner
 	}
 }
 
@@ -3353,6 +3368,30 @@ TAI_ensure_noble_house_arrays = {
 		limit = { check_variable = { TAI_estates_seats_array^num < 114 } }
 		resize_array = { array = TAI_estates_seats_array value = 0 size = 114 }
 	}
+	if = {
+		limit = { check_variable = { CKG_estate_land_drift_array^num < 114 } }
+		resize_array = { array = CKG_estate_land_drift_array value = 0 size = 114 }
+	}
+	if = {
+		limit = { check_variable = { CKG_estate_balance_drift_array^num < 114 } }
+		resize_array = { array = CKG_estate_balance_drift_array value = 0 size = 114 }
+	}
+	if = {
+		limit = { check_variable = { CKG_estate_limit_drift_array^num < 114 } }
+		resize_array = { array = CKG_estate_limit_drift_array value = 0 size = 114 }
+	}
+	if = {
+		limit = { check_variable = { CKG_estate_drift_array^num < 114 } }
+		resize_array = { array = CKG_estate_drift_array value = 0 size = 114 }
+	}
+	if = {
+		limit = { check_variable = { CKG_estate_dominance_array^num < 114 } }
+		resize_array = { array = CKG_estate_dominance_array value = 0 size = 114 }
+	}
+	if = {
+		limit = { check_variable = { CKG_estate_share_array^num < 114 } }
+		resize_array = { array = CKG_estate_share_array value = 0 size = 114 }
+	}
 }
 
 TAI_migrate_legacy_noble_house_ids = {
@@ -3403,163 +3442,136 @@ TAI_migrate_legacy_noble_house_ids = {
 
 raise_noble_house = {
 	custom_effect_tooltip = raise_noble_house_tooltip
-	hidden_effect = {
-		TAI_migrate_legacy_noble_house_ids = yes
-		TAI_ensure_noble_house_arrays = yes
-		if = {
-			limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp } } }
-			add_to_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp }
-		}
-		set_variable = { noble_house_expected_states_array^substate_id_temp = noble_house_expected_states_temp }
-		set_variable = { noble_house_opinion_array^substate_id_temp = noble_house_opinion_temp }
-		set_variable = { noble_house_expected_states_array^substate_id_temp = noble_house_expected_states_temp }
-		calculate_noble_house_power = yes
-	}
+	hidden_effect = { CKG_establish_house = yes }
 }
 
 assign_state_to_noble_house_and_core = {
 	custom_effect_tooltip = assign_state_to_noble_house_tooltip
 	hidden_effect = {
-		add_core_of = TAI
-		set_variable = { substate_id = TAI.substate_id_temp }
+		if = {
+			limit = { is_owned_by = ROOT check_variable = { substate_id_temp > 100 } check_variable = { substate_id_temp < 113 } }
+			add_core_of = ROOT
+			set_variable = { substate_id = substate_id_temp }
+			CKG_on_agenda_estate_grant = yes
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = noble_house_substate_modifier } } }
+				add_dynamic_modifier = { modifier = noble_house_substate_modifier }
+			}
+		}
 	}
 }
 
 calculate_noble_house_power = {
-	TAI_migrate_legacy_noble_house_ids = yes
-	TAI_ensure_noble_house_arrays = yes
-	set_variable = { kingdom_total_power = 0 }
-	set_variable = { noble_house_total_power = 0 }
-	set_variable = { friendly_total_power = 0 }
-	set_variable = { friendly_noble_house_total_power = 0 }
-	set_variable = { unfriendly_noble_house_total_power = 0 }
-
-	clear_array = TAI_supportive_houses_array
-	clear_array = TAI_antagonistic_houses_array
-
-	#Mewtail's power
-	set_variable = { crown_land_states = 0 }
-	set_variable = { crown_land_power = 0 }
-	every_owned_state = {
-		limit = { check_variable = { substate_id = 0 } }
-		add_to_variable = { PREV.crown_land_states = 1 }
-		add_to_variable = { PREV.crown_land_power = building_level@arms_factory }
-		add_to_variable = { PREV.crown_land_power = building_level@industrial_complex }
-		add_to_variable = { PREV.crown_land_power = building_level@dockyard }
-	}
-	add_to_variable = { kingdom_total_power = crown_land_power }
-
-	#calc all the noble house powers and stuff (IDs 101 to 113)
-	set_variable = { noble_house_id = 101 }
-	while_loop_effect = {
-		limit = { check_variable = { noble_house_id < 114 } }
-		if = {
-			limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = noble_house_id } }
-
-			#happy states is 2x the states they want !
-			set_variable = { noble_house_happy_states_array^noble_house_id = noble_house_expected_states_array^noble_house_id }
-			multiply_variable = { noble_house_happy_states_array^noble_house_id = 2 }
-
-			#their power
-			set_variable = { noble_house_power_array^noble_house_id = 0 }
-			#their power that goes to us
-			set_variable = { noble_house_power_friendly_array^noble_house_id = 0 }
-
-			#count their states, and the power within those states
-			set_variable = { noble_house_states_array^noble_house_id = 0 }
-			every_owned_state = {
-				limit = { check_variable = { substate_id = PREV.noble_house_id } }
-				add_to_variable = { PREV.noble_house_states_array^substate_id = 1 }
-				add_to_variable = { PREV.noble_house_power_array^substate_id = building_level@arms_factory }
-				add_to_variable = { PREV.noble_house_power_array^substate_id = building_level@industrial_complex }
-				add_to_variable = { PREV.noble_house_power_array^substate_id = building_level@dockyard }
-			}
-
-			#opinion decays and fluctuations
-			if = { #twice as many states! yay!
-				limit = {
-					OR = {
-						check_variable = { noble_house_states_array^noble_house_id > noble_house_happy_states_array^noble_house_id }
-						check_variable = { noble_house_states_array^noble_house_id = noble_house_happy_states_array^noble_house_id }
-					}
-				}
-				add_to_variable = { noble_house_opinion_array^noble_house_id = 0.01 }
-			}
-			if = { #Not enough states!!!!! grrr!!!!
-				limit = { check_variable = { noble_house_states_array^noble_house_id < noble_house_expected_states_array^noble_house_id } }
-				subtract_from_variable = { noble_house_opinion_array^noble_house_id = 0.01 }
-			}
-			#opinion from big crown power
+	hidden_effect = {
+		TAI_ensure_noble_house_arrays = yes
+		clear_array = TAI_supportive_houses_array
+		clear_array = TAI_antagonistic_houses_array
+		set_variable = { kingdom_total_power = 0 }
+		set_variable = { CKG_kingdom_states = 0 }
+		set_variable = { crown_land_power = 0 }
+		set_variable = { crown_land_states = 0 }
+		set_variable = { noble_house_total_power = 0 }
+		set_variable = { friendly_noble_house_total_power = 0 }
+		set_variable = { CKG_largest_house_power_perc = 0 }
+		set_variable = { CKG_dominant_house_id = 0 }
+		# Rebuild caches from zero on every refresh; never retain old totals.
+		clear_array = noble_house_states_array
+		resize_array = { array = noble_house_states_array value = 0 size = 114 }
+		clear_array = noble_house_power_array
+		resize_array = { array = noble_house_power_array value = 0 size = 114 }
+		clear_array = noble_house_power_perc_array
+		resize_array = { array = noble_house_power_perc_array value = 0 size = 114 }
+		clear_array = noble_house_power_friendly_perc_array
+		resize_array = { array = noble_house_power_friendly_perc_array value = 0 size = 114 }
+		clear_array = noble_house_power_friendly_array
+		resize_array = { array = noble_house_power_friendly_array value = 0 size = 114 }
+		every_owned_state = {
+			add_to_variable = { PREV.CKG_kingdom_states = 1 }
 			if = {
-				limit = { check_variable = { crown_land_power_perc > 0.75 } }
-				subtract_from_variable = { noble_house_opinion_array^noble_house_id = 0.02 }
+				limit = {
+					check_variable = { substate_id > 100 }
+					check_variable = { substate_id < 113 }
+					is_in_array = { array = PREV.TAI_unlocked_noble_house_array value = substate_id }
+				}
+				set_temp_variable = { ckg_counted_estate = substate_id }
+				add_to_variable = { PREV.noble_house_states_array^ckg_counted_estate = 1 }
+				add_to_variable = { PREV.noble_house_power_array^ckg_counted_estate = building_level@arms_factory }
+				add_to_variable = { PREV.noble_house_power_array^ckg_counted_estate = building_level@industrial_complex }
+				add_to_variable = { PREV.noble_house_power_array^ckg_counted_estate = building_level@dockyard }
 			}
-			else_if = {
-				limit = { check_variable = { crown_land_power_perc > 0.50 } }
-				subtract_from_variable = { noble_house_opinion_array^noble_house_id = 0.01 }
+			else = {
+				add_to_variable = { PREV.crown_land_states = 1 }
+				add_to_variable = { PREV.crown_land_power = building_level@arms_factory }
+				add_to_variable = { PREV.crown_land_power = building_level@industrial_complex }
+				add_to_variable = { PREV.crown_land_power = building_level@dockyard }
 			}
-			else_if = {
-				limit = { check_variable = { crown_land_power_perc < 0.25 } }
-				add_to_variable = { noble_house_opinion_array^noble_house_id = 0.02 }
-			}
-			clamp_variable = { var = noble_house_opinion_array^noble_house_id min = 0 max = 1 }
-
-			#friendly power is power x opinion
-			set_variable = { noble_house_power_friendly_array^noble_house_id = noble_house_power_array^noble_house_id }
-			multiply_variable = { noble_house_power_friendly_array^noble_house_id = noble_house_opinion_array^noble_house_id }
-
-			#the TOTAL power of all noble houses in the kingdom
-			add_to_variable = { noble_house_total_power = noble_house_power_array^noble_house_id }
-			#the TOTAL power in the entire kingdom
-			add_to_variable = { kingdom_total_power = noble_house_power_array^noble_house_id }
-			#the TOTAL power of all FRIENDLY houses in the kingdom
-			add_to_variable = { friendly_noble_house_total_power = noble_house_power_friendly_array^noble_house_id }
-
-			add_to_array = { array = TAI_supportive_houses_array value = noble_house_id }
 		}
-		add_to_variable = { noble_house_id = 1 }
-	}
-
-	set_variable = { unfriendly_noble_house_total_power = noble_house_total_power }
-	subtract_from_variable = { unfriendly_noble_house_total_power = friendly_noble_house_total_power }
-
-	#All the percs
-	set_variable = { crown_land_power_perc = crown_land_power }
-	divide_variable = { crown_land_power_perc = kingdom_total_power }
-
-	set_variable = { noble_house_total_power_perc = 1 }
-	subtract_from_variable = { noble_house_total_power_perc = crown_land_power_perc }
-	
-	set_variable = { friendly_noble_house_total_power_perc = friendly_noble_house_total_power }
-	divide_variable = { friendly_noble_house_total_power_perc = kingdom_total_power }
-
-	set_variable = { unfriendly_noble_house_total_power_perc = unfriendly_noble_house_total_power }
-	divide_variable = { unfriendly_noble_house_total_power_perc = kingdom_total_power }
-
-
-	set_variable = { noble_house_id = 101 }
-	while_loop_effect = {
-		limit = { check_variable = { noble_house_id < 114 } }
+		set_variable = { kingdom_total_power = crown_land_power }
+		set_temp_variable = { ckg_power_loop_1_break = 0 }
+		for_loop_effect = {
+			break = ckg_power_loop_1_break
+			start = 101
+			end = 113
+			value = ckg_tally_house
+			if = {
+				limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = ckg_tally_house } }
+				clamp_variable = { var = noble_house_opinion_array^ckg_tally_house min = 0 max = 1 }
+				set_variable = { noble_house_power_friendly_array^ckg_tally_house = noble_house_power_array^ckg_tally_house }
+				multiply_variable = { noble_house_power_friendly_array^ckg_tally_house = noble_house_opinion_array^ckg_tally_house }
+				add_to_variable = { noble_house_total_power = noble_house_power_array^ckg_tally_house }
+				add_to_variable = { kingdom_total_power = noble_house_power_array^ckg_tally_house }
+				add_to_variable = { friendly_noble_house_total_power = noble_house_power_friendly_array^ckg_tally_house }
+				if = {
+					limit = { check_variable = { var = noble_house_opinion_array^ckg_tally_house value = constant:ckg_estates.approval compare = greater_than_or_equals } }
+					add_to_array = { array = TAI_supportive_houses_array value = ckg_tally_house }
+				}
+				else = { add_to_array = { array = TAI_antagonistic_houses_array value = ckg_tally_house } }
+			}
+		}
+		set_variable = { friendly_total_power = crown_land_power }
+		add_to_variable = { friendly_total_power = friendly_noble_house_total_power }
+		set_variable = { unfriendly_noble_house_total_power = noble_house_total_power }
+		subtract_from_variable = { unfriendly_noble_house_total_power = friendly_noble_house_total_power }
+		# No factories: the Crown retains authority. Never divide by zero.
+		set_variable = { crown_land_power_perc = 1 }
+		set_variable = { friendly_total_power_perc = 1 }
+		set_variable = { noble_house_total_power_perc = 0 }
+		set_variable = { friendly_noble_house_total_power_perc = 0 }
+		set_variable = { unfriendly_noble_house_total_power_perc = 0 }
 		if = {
-			limit = { is_in_array = { array = TAI_unlocked_noble_house_array value = noble_house_id } }
-			#what perc their power represents
-			set_variable = { noble_house_power_perc_array^noble_house_id = noble_house_power_array^noble_house_id }
-			divide_variable = { noble_house_power_perc_array^noble_house_id = kingdom_total_power }
-
-			#what perc of their power is friendly
-			set_variable = { noble_house_power_friendly_perc_array^noble_house_id = noble_house_power_friendly_array^noble_house_id }
-			divide_variable = { noble_house_power_friendly_perc_array^noble_house_id = kingdom_total_power }
+			limit = { check_variable = { kingdom_total_power > 0 } }
+			set_variable = { crown_land_power_perc = crown_land_power }
+			divide_variable = { crown_land_power_perc = kingdom_total_power }
+			set_variable = { friendly_total_power_perc = friendly_total_power }
+			divide_variable = { friendly_total_power_perc = kingdom_total_power }
+			set_variable = { noble_house_total_power_perc = noble_house_total_power }
+			divide_variable = { noble_house_total_power_perc = kingdom_total_power }
+			set_variable = { friendly_noble_house_total_power_perc = friendly_noble_house_total_power }
+			divide_variable = { friendly_noble_house_total_power_perc = kingdom_total_power }
+			set_variable = { unfriendly_noble_house_total_power_perc = unfriendly_noble_house_total_power }
+			divide_variable = { unfriendly_noble_house_total_power_perc = kingdom_total_power }
+			set_temp_variable = { ckg_power_loop_2_break = 0 }
+			for_loop_effect = {
+				break = ckg_power_loop_2_break
+				start = 101
+				end = 113
+				value = ckg_tally_house
+				set_variable = { noble_house_power_perc_array^ckg_tally_house = noble_house_power_array^ckg_tally_house }
+				divide_variable = { noble_house_power_perc_array^ckg_tally_house = kingdom_total_power }
+				set_variable = { noble_house_power_friendly_perc_array^ckg_tally_house = noble_house_power_friendly_array^ckg_tally_house }
+				divide_variable = { noble_house_power_friendly_perc_array^ckg_tally_house = kingdom_total_power }
+				if = {
+					limit = { check_variable = { noble_house_power_perc_array^ckg_tally_house > CKG_largest_house_power_perc } }
+					set_variable = { CKG_largest_house_power_perc = noble_house_power_perc_array^ckg_tally_house }
+					set_variable = { CKG_dominant_house_id = ckg_tally_house }
+				}
+			}
 		}
-		add_to_variable = { noble_house_id = 1 }
+		CKG_calculate_weekly_agendas = yes
+		CKG_update_estate_demands_and_drift = yes
+		TAI_estates_init = yes
+		add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
 	}
-	
-	#what % agrees with us
-	add_to_variable = { friendly_total_power = crown_land_power }
-	add_to_variable = { friendly_total_power = friendly_noble_house_total_power }
-	set_variable = { friendly_total_power_perc = friendly_total_power }
-	divide_variable = { friendly_total_power_perc = kingdom_total_power }
-	TAI_estates_init = yes
-	add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
 }
 
 generate_generic_advisors = {

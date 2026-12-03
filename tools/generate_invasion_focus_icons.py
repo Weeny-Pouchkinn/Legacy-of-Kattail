@@ -11,7 +11,9 @@ Usage (from the mod root):
 Batch icons go to gfx/interface/goals/<folder>/<group>/LOK_<group>_<TAG>.tga, bespoke
 icons to gfx/interface/goals/<folder>/<name>.tga (--folder, default: the setup's output
 folder, else country_targets); both get plain and _shine sprites in
-interface/lok_national_focus_icons.gfx. Shapes of a
+interface/lok_national_focus_icons.gfx. Setups made for national spirits or decisions
+write to gfx/interface/ideas or gfx/interface/decisions and interface/lok_ideas.gfx or
+interface/lok_decisions.gfx instead (sprites GFX_idea_ / GFX_decision_ / GFX_decision_category_). Shapes of a
 dynamic shape layer are dumped to legacy_of_kattail_painter/generated_shapes/<group>/.
 Listing TAGs limits a batch to those tags (the setup's filters still apply).
 """
@@ -55,7 +57,7 @@ def main():
     if args.name:
         if comp.is_batch:
             ap.error("this setup has a dynamic layer: use --group")
-        sprite, path = fim.bespoke_output(args.name, comp.output_folder)
+        sprite, path = fim.bespoke_output(args.name, comp.output_folder, comp.icon_type)
         img, shapes = renderer.render(comp, None, dumps=True)
         (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
         img.save(ROOT / path)
@@ -73,7 +75,7 @@ def main():
             tags = [t for t in tags if t in set(args.tags)]
         dynamic_shape = next((i for i, l in enumerate(comp.layers) if l.kind == "shape" and l.dynamic), None)
         failed = []
-        for tag, sprite, path in fim.batch_outputs(args.group, tags, comp.output_folder):
+        for tag, sprite, path in fim.batch_outputs(args.group, tags, comp.output_folder, comp.icon_type):
             try:
                 img, shapes = renderer.render(comp, tag, dumps=dynamic_shape is not None)
             except ValueError as exc:
@@ -87,19 +89,20 @@ def main():
                 shapes[dynamic_shape].save(folder / f"{tag}.png")
                 (folder / f"{tag}.dds").write_bytes(fim.dds_bytes(shapes[dynamic_shape]))
             sprites.append((sprite, path))
-        print(f"Wrote {len(sprites)} icons to {fim.output_dir(comp.output_folder)}/{args.group}/")
+        print(f"Wrote {len(sprites)} icons to {fim.output_dir(comp.output_folder, comp.icon_type)}/{args.group}/")
         if failed:
             print("Failed: " + ", ".join(failed))
         if skipped:
             print(f"Left out {len(skipped)} tags (filters).")
 
-    clash = fim.sprite_collisions(world, [s for s, _ in sprites])
+    spec = fim.icon_type(comp.icon_type)
+    clash = fim.sprite_collisions(world, [s for s, _ in sprites], spec.gfx)
     if clash:
         sys.exit("Sprite names used by another .gfx file: " + ", ".join(sorted(clash)))
-    gfx = ROOT / fim.GFX_FILE
+    gfx = ROOT / spec.gfx
     text = gfx.read_bytes().decode("utf-8-sig") if gfx.is_file() else ""
-    gfx.write_bytes(fim.merge_sprites(text, sprites).encode("utf-8"))
-    print(f"Updated {fim.GFX_FILE} ({len(sprites) * 2} sprites written)")
+    gfx.write_bytes(fim.merge_sprites(text, sprites, spec.shine).encode("utf-8"))
+    print(f"Updated {spec.gfx} ({len(sprites) * (2 if spec.shine else 1)} sprites written)")
 
 
 if __name__ == "__main__":

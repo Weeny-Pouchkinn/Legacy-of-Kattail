@@ -71,6 +71,26 @@ shape layer, and both follow the same tag.
   to rotate (Shift snaps to 15°); a shape's square handle sets its radius.
   Ctrl+wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
   have an Angle field.
+- **Icon type** (top of the panel): Focus (100×88), National spirit (60×68),
+  Decision (33×32) or Decision category (52×40). The type sets the canvas size,
+  the background pool and where icons are saved; images, flags, shapes, masks,
+  batches and setups work the same for all four. Switching type rescales the
+  layers and keeps the background only if it already fits the new size.
+
+  | Type | Folder root | Sprite file | Sprite name | Shine |
+  |---|---|---|---|---|
+  | Focus | `gfx/interface/goals` | `interface/lok_national_focus_icons.gfx` | `<name>` | yes |
+  | National spirit | `gfx/interface/ideas` | `interface/lok_ideas.gfx` | `GFX_idea_<name>` | no |
+  | Decision | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_<name>` | no |
+  | Decision category | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_category_<name>` | no |
+
+  Use the name without the prefix in script (`picture = <name>` in an idea,
+  `icon = <name>` in a decision or category); the status line says so after
+  Generate. Each type has its own background pool in the library
+  (`backgrounds`, `idea_backgrounds`, `decision_backgrounds`,
+  `decision_category_backgrounds`; spirit backgrounds were seeded from
+  `Icon Repo/National Spirit Backgrounds`), and **Choose background…** also
+  offers **Empty background**. Folder `(root)` saves straight into the root.
 - **Output folder** (top of the panel) picks the folder inside
   `gfx/interface/goals/` (every existing folder, or **New folder…**, created on
   Save); setups remember it. **Generate…** asks for a group (batch:

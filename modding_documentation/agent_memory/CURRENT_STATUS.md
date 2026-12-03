@@ -1,5 +1,93 @@
 # Current status
 
+## Katzenursk playtest log audit — proposals only (2026-12-03)
+
+Audited native 17:45–18:48 logs, gameplay 102.7.22–107.5.31, on current
+new-muno-xenon / 7f2a8e1cb dirty checkout. No gameplay changes. Catalogue covers
+all 12,078 timestamped error entries / 229 exact messages in 35 groups, including
+external-provider diagnostics, cosmetics and informational summaries.
+Report, precise source/log evidence, input hashes, complete counts and proposed
+acceptance checks: katzenursk_log_audit_20261203/{README.md,catalogue.csv,evidence.json}.
+Milestones: plans/katzenursk-playtest-log-audit.md.
+
+Confirmed KUS reward failures: Unification compliance on states without resistance
+(2), Strike Back missing local ballistic-submarine designs (2). Shared nuclear
+threat effects run in state scope (124). Occupation target localisation fails
+(874), but its cause and puppet-effect impact need reproduction. Other confirmed
+defects: character retirement in character scope plus nested accumulating loop
+(4,465); NEU coring helper called in country scope (80); MEW missing partisan
+template/spawn errors (192); generic Secret Weapons missing spirit (79); obsolete
+mobilisation idea (543); stability threshold 60 instead of 0.6 (4).
+
+Fresh log supersedes the earlier CKG “source complete; engine pending” assumption:
+all six scripted PM roles retain visible/available triggers and produce 24 startup
+diagnostics. Database-gated roles on the actual characters are the proposed repair.
+Do not treat these as fixed. Empty `_small` icon source (5,082) remains unresolved;
+PAW/UMR missing focus icons are candidates, not a proven attribution. High Command
+owner failure is also a candidate requiring tracing. Preserve those distinctions.
+
+Validation: python -B tools/validate_kusnurk.py passed earlier-fix checks; startup
+validator with installed --game failed on KRO foreign capital 1044, matching log.
+Catalogue count/link checks and git diff --check passed; source hashes recorded.
+No game launch/CWTools run, map edits, binary changes or fix implementation.
+Next: implement the prioritized proposals if requested, starting with submarine
+design initialization, launcher-scoped nuclear threat and compliance eligibility.
+Previously deferred Dominion F-2 remains deferred; ideology mapping is unchanged.
+
+## TAI / CKG agendas and actual PMs - source complete, engine check pending (2026-12-01)
+
+User confirmed house state counts now work. Preserve unconditional clear/resize of
+all tally caches, bounded lowercase iterators and private loop-break variables.
+Founders retain the 6/6 starting-TAI split excluding capital 84; other estates keep
+regional thirds. Revocation stays 50 PP, all-house -5 opinion, protected final state
+and 30-day state cooldown. Compact rows and removed focus background remain.
+
+Seven agendas implemented: Catburg regional +5/-2 grant bursts (no Crown-return
+penalty); Kibbles weekly trade law; Purrsen strict <20% / >40% FACTORY-weighted Crown
+power; Kattensbach no rival regional holdings; Pawlissier monthly owned-state farm
+growth with ownership baselines; Ludenclaw nine excavation research bursts;
+Chameownix regional +1 grants. Book icons expose bullet lists; weekly opinion
+reasons say Agenda Fulfilled / Agenda Unfulfilled. State grants preview burst gains.
+
+Six PM copies removed. Appointments transfer the actual TAI/FOD/CAT/MEO/FRA/LIO
+characters, create and activate hidden-until-appointed head_of_gov roles, and update
+High Command records. Dismissal removes only the PM role. Literal native effects
+avoid unsupported argument blocks; dynamic advisor roles omit allowed. Estate
+State Actions and establishment force-update LOK_substates_map_mode.
+
+Validation: nine agenda model tests, four count regression tests, validate_ckg.py,
+Python compile and diff --check pass. No fresh game/CWTools run; fresh campaign
+recommended for PM history changes. Exact paths, IDs, accepted rules and limitations:
+plans/ckg-house-agendas.md. Previous source audits/reports below are historical.
+
+## Kusnurk free market (ancap) path: implemented; engine checks pending (2026-12-01)
+
+Market Liberal (`democratic`) > 50% at Proclaim fires KUS_free_market.1 (flag
+`KUS_free_market_path`). 19 focuses at x-8..x-3 / y+1..y+10 from Proclaim. The 15
+democratic-only post-Proclaim focuses (Crown, Roqualian Alliance, Anti-Katzen,
+Operations, Union and Flusiobalkan economy chain, Appease) now exclude the path.
+New files: KUS_free_market_{effects,decisions,events,on_actions,scripted_loc},
+ideas/lok_market_appeal_ideas.txt, cosmetic flags KUS_SOLAKATZEN_ENTERPRISE_ZONE.
+SFTZ dynamic modifier `KUS_solakatzen_free_trade_zone` (vars `KUS_sftz_*`), synced
+to Reshaping-the-World puppets by `KUS_sync_sftz` (hook in LOK_scripted_effects.txt).
+Hooks: private-sector build loop in LOK_private_sector.1; trade/economy/conscription
+law `available` lock flags; on_capitulation now releases BAS (ROQ guarantee, Kibbles,
+food top-up) instead of the Roqualia flip, and PRL's fall to AUR sends KUS investors
+(+10% Market Liberal). PRL_event.4 keeps Kibbles as a USF advisor.
+Market Appeal: shared `lok_market_appeal_cat` (5 decisions) for KUS and the target;
+globals `lok_ma_challenger_appeal`/`lok_ma_target_appeal`; 730-day mission resolves.
+Persona event (.25) description is "PLACEHOLDER" for the user.
+Validation: validate_kusnurk.py passes, braces, duplicate focus IDs/loc keys,
+referenced loc keys, BOM/line endings, git diff --check. No game/CWTools run.
+Unverified engine behaviour: meta_effect generate_character with scripted-loc trait,
+start_civil_war states_filter, random_owned_state prioritize, release + immediate
+promote_character in on_capitulation_immediate.
+2026-12-01 follow-up: KUS_free_market.1 option B keeps Gemeetra (KUS_confederal_path) and
+spawns the Enterprise Zone as a dynamic rebel (213, 1564, 1402, 1403; 45% forces); if KUS
+capitulates, the rebel loads KUS_TREE with KUS_free_market_path. on_weekly_KUS was replaced by
+the hidden self-rescheduling KUS_free_market.40 so a dynamic winner still runs the radar and
+Red Meddling checks. Script advisor roles no longer carry `allowed` (engine error at PRL_events:121).
+
 ## TAI / CKG source audit (2026-12-01)
 
 Audited current working tree on new-muno-xenon, HEAD 0208e1f83 (not the branch
@@ -47,6 +135,16 @@ pass. Loc analyser current global snapshot: 2283 missing / 8049 unused; not a
 clean whole-repository result. No game/CWTools run; F-2 remains deferred.
 Next: fresh unitary/coup outcomes, decision/drift, cosmetic names/flags and later
 gestalt checks. Older Kusnurk ideology mapping notes are historical.
+
+## Painter icon generator: national spirits and decisions (2026-12-03)
+
+The GFX tab's Icon type dropdown now also makes national spirit (60x68,
+gfx/interface/ideas, GFX_idea_ in interface/lok_ideas.gfx), decision (33x32) and
+decision category (52x40) icons (gfx/interface/decisions, GFX_decision_ /
+GFX_decision_category_ in the new interface/lok_decisions.gfx, created on first
+Save), no shine sprites; separate background pools, Empty background, shared images.
+297 painter tests pass; Tk smoke run staged correct files, nothing saved. No icons
+generated into the mod yet; nothing in game.
 
 ## Focus icon sprites moved into lok_national_focus_icons.gfx (2026-12-01)
 

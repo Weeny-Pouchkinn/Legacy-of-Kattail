@@ -12,7 +12,7 @@ country_event = {
 		name = CKG_event.1.a
 		custom_effect_tooltip = CKG_event.1.a.tt
 		set_country_flag = ckg_constitutional
-		country_event = { id = CKG_event.2 days = 365 }
+		activate_mission = CKG_parliamentary_election
 		add_ideas = CKG_constitutional_monarchy
 	}
 
@@ -27,52 +27,57 @@ country_event = {
 #Elections
 country_event = {
 	id = CKG_event.2
-	immediate = { log = "[GetDateText]: [Root.GetName]: event CKG_event.2"}
+
 	title = CKG_event.2.t
 	desc = CKG_event.2.d
 	is_triggered_only = yes
 
 	immediate = {
 		hidden_effect = {
-			CKG_clear_pms = yes
 			random_list = {
 				1 = {
-					add_ideas = CKG_Eliaw_Brawnner_PM
+					CKG_appoint_eliaw_brawnner = yes
+					modifier = { factor = 0 NOT = { CKG_pm_eliaw_brawnner_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_house_of_chameownix }
 					}
 				}
 				1 = {
-					add_ideas = CKG_Loris_PM
+					CKG_appoint_loris = yes
+					modifier = { factor = 0 NOT = { CKG_pm_loris_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_reinstate_the_kattensbach }
 					}
 				}
 				1 = {
-					add_ideas = CKG_Rex_PM
+					CKG_appoint_rex = yes
+					modifier = { factor = 0 NOT = { CKG_pm_rex_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_southern_breadbasket }
 					}
 				}
 				1 = {
-					add_ideas = CKG_Growlzi_PM
+					CKG_appoint_growlzi = yes
+					modifier = { factor = 0 NOT = { CKG_pm_growlzi_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_southern_center_of_learning }
 					}
 				}
 				1 = {
-					add_ideas = CKG_Pawllas_PM
+					CKG_appoint_pawllas = yes
+					modifier = { factor = 0 NOT = { CKG_pm_pawllas_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_modern_institute }
 					}
 				}
 				1 = {
-					add_ideas = CKG_Meorner_PM
+					CKG_appoint_meorner = yes
+					modifier = { factor = 0 NOT = { CKG_pm_meorner_available = yes } }
 					modifier = {
 						factor = 0
 						NOT = { has_completed_focus = CKG_a_modern_knightly_order }
@@ -85,7 +90,8 @@ country_event = {
 
 	option = {
 		name = CKG_event.2.a
-		country_event = { id = CKG_event.2 days = 365 }
+		remove_mission = CKG_parliamentary_election
+		activate_mission = CKG_parliamentary_election
 	}
 }
 
@@ -275,6 +281,7 @@ country_event = {
 		annex_country = { target = OST transfer_troops = yes }
 		OST = { every_unit_leader = { set_nationality = ROOT } }
 		trigger = { has_country_flag = stronien_accepted_integration }
+		CKG_establish_goridolf = yes
 	}
 
 	option = {
@@ -364,6 +371,7 @@ country_event = {
 			limit = { has_country_leader = { character = TAI_King_Mewtail } }
 			ROOT = { country_event = { id = CKG_event.3 days = 60 } }
 		}
+		CKG_establish_clatz = yes
 	}
 
 	#Sorry she said no lol
@@ -415,7 +423,7 @@ country_event = {
 		add_political_power = 50
 		FROM = {
 			set_country_flag = nav_refused_integration
-			country_event = { id = CKG_demands.2 days = 1 }
+			country_event = { id = CKG_demands.6 days = 1 }
 		}
 	}
 }
@@ -975,15 +983,23 @@ country_event = {
 		add_to_faction = ZUS
 		if = {
 			limit = { country_exists = IMF }
-			declare_war_on = {
-				target = IMF
-				type = annex_everything
-			}
-			ZUS = {
+			if = {
+				limit = { ROOT = { CKG_has_parliamentary_support = yes } }
 				declare_war_on = {
 					target = IMF
 					type = annex_everything
 				}
+			}
+			else = { create_wargoal = { target = IMF type = annex_everything } }
+			ZUS = {
+				if = {
+					limit = { ROOT = { CKG_has_parliamentary_support = yes } }
+					declare_war_on = {
+						target = IMF
+						type = annex_everything
+					}
+				}
+				else = { create_wargoal = { target = IMF type = annex_everything } }
 			}
 		}
 		PTQ = {
@@ -1114,10 +1130,14 @@ country_event = {
 
 	option = {
 		name = CKG_demands.14.b
-		declare_war_on = {
-			target = HIM
-			type = annex_everything
+		if = {
+			limit = { ROOT = { CKG_has_parliamentary_support = yes } }
+			declare_war_on = {
+				target = HIM
+				type = annex_everything
+			}
 		}
+		else = { create_wargoal = { target = HIM type = annex_everything } }
 		trigger = { has_country_flag = him_refused }
 	}
 }

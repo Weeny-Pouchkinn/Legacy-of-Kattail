@@ -14,6 +14,7 @@ from select_ui import Choice, ChoiceBox
 
 PREVIEW_PAD = 16
 ZOOMS = (1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24)
+EMPTY = "@empty"
 IMAGE_FILES = [("Images", "*.png *.dds *.tga *.jpg *.jpeg *.bmp *.pdn"), ("All files", "*.*")]
 
 
@@ -87,6 +88,8 @@ class FocusIconGenerator(ttk.Frame):
         self.exclude_text = tk.StringVar(value=" ".join(self.comp.exclude))
         self.include_text = tk.StringVar(value=" ".join(self.comp.include))
         self.output_folder = tk.StringVar(value=self.comp.output_folder)
+        self.type_label = tk.StringVar(value=self.type_text(self.comp.icon_type))
+        self.output_hint = tk.StringVar()
         self._render_job = None
         self._filter_job = None
         self._photo = None
@@ -118,7 +121,15 @@ class FocusIconGenerator(ttk.Frame):
         right = ttk.Frame(split, padding=(10, 0, 0, 0))
         split.add(right, weight=1)
 
-        out = ttk.LabelFrame(left, text="Output folder (in gfx/interface/goals)", padding=6)
+        kind_box = ttk.Frame(left)
+        kind_box.pack(fill="x", pady=(0, 6))
+        ttk.Label(kind_box, text="Icon type:", font=("Segoe UI", 10, "bold")).pack(side="left")
+        self.type_box = ttk.Combobox(kind_box, textvariable=self.type_label, state="readonly", width=30,
+                                     values=[self.type_text(k) for k in fim.ICON_TYPES])
+        self.type_box.pack(side="left", padx=6)
+        self.type_box.bind("<<ComboboxSelected>>", lambda e: self.type_changed())
+
+        self.out_frame = out = ttk.LabelFrame(left, text="Output folder", padding=6)
         out.pack(fill="x", pady=(0, 6))
         r = ttk.Frame(out)
         r.pack(fill="x")
@@ -126,9 +137,7 @@ class FocusIconGenerator(ttk.Frame):
         self.folder_box.pack(side="left")
         self.folder_box.bind("<<ComboboxSelected>>", lambda e: self.folder_changed())
         ttk.Button(r, text="New folder…", command=self.new_folder).pack(side="left", padx=6)
-        ttk.Label(out, text="Bespoke icons go straight in it; a batch makes its group folder inside it. "
-                            "Sprites go to interface/lok_national_focus_icons.gfx.",
-                  foreground="#555", wraplength=330).pack(anchor="w", pady=(4, 0))
+        ttk.Label(out, textvariable=self.output_hint, foreground="#555", wraplength=330).pack(anchor="w", pady=(4, 0))
 
         bg = ttk.LabelFrame(left, text="Background", padding=6)
         bg.pack(fill="x", pady=(0, 6))
@@ -245,7 +254,8 @@ class FocusIconGenerator(ttk.Frame):
         self.sync_all()
 
     def sync_all(self):
-        self.bg_name.set(Path(self.comp.background).name if self.comp.background else "No background")
+        self.bg_name.set(Path(self.comp.background).name if self.comp.background else "Empty (no background)")
+        self.type_label.set(self.type_text(self.comp.icon_type))
         for kind in ("grime", "shading"):
             path = getattr(self.comp, f"{kind}_texture")
             self.texture_names[kind].set(Path(path).name if path else "none")
@@ -293,11 +303,32 @@ class FocusIconGenerator(ttk.Frame):
 
     # ------------------------------------------------------------ layers
     def canvas_size(self):
-        try:
-            bg = self.renderer.image(self.comp.background) if self.renderer else fim.load_rgba(self.comp.background)
-            return bg.shape[1], bg.shape[0]
-        except (OSError, ValueError):
-            return 100, 88
+        return fim.icon_type(self.comp.icon_type).size
+
+    @staticmethod
+    def type_text(kind):
+        spec = fim.icon_type(kind)
+        return f"{spec.label} ({spec.size[0]}×{spec.size[1]})"
+
+    def type_changed(self):
+        kind = next(k for k in fim.ICON_TYPES if self.type_text(k) == self.type_label.get())
+        if kind == self.comp.icon_type:
+            return
+        fim.convert_type(self.comp, kind)
+        self.sync_all()
+        self.fit_view()
+        spec = fim.icon_type(kind)
+        self._note(f"{spec.label}: {spec.size[0]}×{spec.size[1]} px, saved under {spec.root}, sprites in {spec.gfx}"
+                   + (f" named {spec.prefix}<name>." if spec.prefix else "."))
+
+    def background_circle(self):
+        w, h = self.canvas_size()
+        if self.comp.background:
+            try:
+                return fim.medallion_circle(self.renderer.image(self.comp.background))
+            except (OSError, ValueError, AttributeError):
+                pass
+        return w / 2, h / 2, min(w, h) * 0.38
 
     def insert_layer(self, layer):
         index = (self.selected + 1) if self.layer() is not None else len(self.comp.layers)
@@ -322,11 +353,7 @@ class FocusIconGenerator(ttk.Frame):
         self.insert_layer(fim.Layer("flag", template=t.name, x=(w - t.size[0]) // 2, y=(h - t.size[1]) // 2))
 
     def add_shape(self):
-        w, h = self.canvas_size()
-        try:
-            x, y, r = fim.medallion_circle(self.renderer.image(self.comp.background))
-        except (OSError, ValueError, AttributeError):
-            x, y, r = w / 2, h / 2, min(w, h) * 0.3
+        x, y, r = self.background_circle()
         self.insert_layer(fim.Layer("shape", x=x, y=y, radius=r))
 
     def _fit_dynamic_rule(self, layer):
@@ -664,7 +691,7 @@ class FocusIconGenerator(ttk.Frame):
 
     def circle_to_background(self):
         layer = self.layer()
-        layer.x, layer.y, layer.radius = fim.medallion_circle(self.renderer.image(self.comp.background))
+        layer.x, layer.y, layer.radius = self.background_circle()
         self.layer_changed(rebuild=True)
 
     # ------------------------------------------------------------ map picking
@@ -685,17 +712,23 @@ class FocusIconGenerator(ttk.Frame):
 
     # ------------------------------------------------------------ files and textures
     def refresh_folders(self, extra=()):
-        folders = fim.goal_folders(self.world) if self.world else []
-        folders = sorted(set(folders) | set(extra) | {self.comp.output_folder}, key=str.casefold)
-        self.folder_box.configure(values=folders)
-        self.output_folder.set(self.comp.output_folder)
+        kind = self.comp.icon_type
+        spec = fim.icon_type(kind)
+        folders = set(fim.goal_folders(self.world, kind)) if self.world else set()
+        folders |= set(extra) | ({self.comp.output_folder} if self.comp.output_folder else set())
+        self.folder_box.configure(values=["(root)"] + sorted(folders, key=str.casefold))
+        self.output_folder.set(self.comp.output_folder or "(root)")
+        self.out_frame.configure(text=f"Output folder (in {spec.root})")
+        self.output_hint.set("Bespoke icons go straight in it; a batch makes its group folder inside it. "
+                             f"Sprites go to {spec.gfx}" + (f", named {spec.prefix}<name>." if spec.prefix else "."))
 
     def folder_changed(self):
-        self.comp.output_folder = self.output_folder.get() or fim.DEFAULT_FOLDER
-        self._note(f"Icons will go to {fim.output_dir(self.comp.output_folder)}/")
+        value = self.output_folder.get()
+        self.comp.output_folder = "" if value == "(root)" else value
+        self._note(f"Icons will go to {fim.output_dir(self.comp.output_folder, self.comp.icon_type)}/")
 
     def new_folder(self):
-        name = simpledialog.askstring("New folder", "Folder name inside gfx/interface/goals "
+        name = simpledialog.askstring("New folder", f"Folder name inside {fim.icon_type(self.comp.icon_type).root} "
                                       "(letters, digits, underscores; e.g. a country tag):", parent=self)
         if not name:
             return
@@ -706,14 +739,15 @@ class FocusIconGenerator(ttk.Frame):
             return
         self.comp.output_folder = name
         self.refresh_folders(extra=[name])
-        self._note(f"Icons will go to {fim.output_dir(name)}/ (the folder is created when you Save).")
+        self._note(f"Icons will go to {fim.output_dir(name, self.comp.icon_type)}/ "
+                   "(the folder is created when you Save).")
 
     def choose_background(self):
         def use(path):
-            self.comp.background = path
+            self.comp.background = "" if path == EMPTY else path
             self.sync_all()
             self.fit_view()
-        self.choose_asset("backgrounds", use)
+        self.choose_asset(fim.icon_type(self.comp.icon_type).pool, use, allow_empty=True)
 
     def import_to_library(self, kind, path):
         """Reuse a library copy of the same picture, or offer to save it. Returns the path to use."""
@@ -744,7 +778,7 @@ class FocusIconGenerator(ttk.Frame):
             messagebox.showerror("Save to library", str(exc), parent=self)
             return None
 
-    def choose_asset(self, kind, callback):
+    def choose_asset(self, kind, callback, allow_empty=False):
         """Pick a library picture (thumbnails) or import a file; callback(path)."""
         win = tk.Toplevel(self)
         win.title("Choose " + ("a background" if kind == "backgrounds" else "an image"))
@@ -822,6 +856,8 @@ class FocusIconGenerator(ttk.Frame):
         shown.trace_add("write", fill)
         query.trace_add("write", fill)
         ttk.Button(bottom, text="Import file…", command=import_file).pack(side="left")
+        if allow_empty:
+            ttk.Button(bottom, text="Empty background", command=lambda: finish(EMPTY)).pack(side="left", padx=6)
         ttk.Button(bottom, text="Cancel", command=win.destroy).pack(side="right")
         ttk.Button(bottom, text="Use selected", command=lambda: finish(str(state["chosen"]) if state["chosen"] else None)).pack(side="right", padx=6)
         fill()
@@ -836,7 +872,7 @@ class FocusIconGenerator(ttk.Frame):
 
     def new(self):
         if messagebox.askyesno("New composition", "Start over from the default composition?", parent=self):
-            self.comp = fim.default_composition()
+            self.comp = fim.default_composition(self.comp.icon_type)
             self.selected = 0
             self.setup_name = ""
             self.sync_all()
@@ -952,9 +988,9 @@ class FocusIconGenerator(ttk.Frame):
         self._render_job = None
         if self.renderer is None or not self.winfo_viewable():
             return
-        if not self.comp.background or not Path(self.comp.background).is_file():
+        if self.comp.background and not Path(self.comp.background).is_file():
             self.canvas.delete("all")
-            self.status.set("Import a background.")
+            self.status.set("The background file is missing; choose another (or Empty).")
             return
         if self.comp.is_batch and not self.current_tag():
             self.status.set("No tag passes the batch filters.")
@@ -1321,7 +1357,8 @@ class FocusIconGenerator(ttk.Frame):
     def _confirm_outside(self, sprites):
         docs = self.world.docs
         used = fim.sprite_collisions(self.world, sprites)
-        used |= {n for n in sprites if n.lower() in {m.lower() for m in fim.sprite_names(docs.text(fim.GFX_FILE))}}
+        gfx = fim.icon_type(self.comp.icon_type).gfx
+        used |= {n for n in sprites if n.lower() in {m.lower() for m in fim.sprite_names(docs.text(gfx))}}
         return not used or messagebox.askyesno(
             "Generate outside the mod", f"{len(used)} of these sprite names already exist in the mod; copying the "
             "result in would replace them. Continue?", parent=self)
@@ -1330,7 +1367,8 @@ class FocusIconGenerator(ttk.Frame):
         """Ask before replacing existing sprites/icons. Returns None (cancel) or whether to
         also remove the group's sprites for tags not in this batch."""
         sprites = [(s, p) for s, p in items]
-        plan = fim.plan_replacement(self.world, sprites, stale_prefix)
+        spec = fim.icon_type(self.comp.icon_type)
+        plan = fim.plan_replacement(self.world, sprites, stale_prefix, spec.gfx, spec.shine)
         drop_stale = False
         if plan["stale"]:
             shown = ", ".join(plan["stale"][:12]) + (" …" if len(plan["stale"]) > 12 else "")
@@ -1338,7 +1376,7 @@ class FocusIconGenerator(ttk.Frame):
                 "Generate", f"This group already has {len(plan['stale'])} icons for tags that are not in this batch:\n"
                 f"{shown}\n\nRemove them too (sprites and icon files)?", parent=self)
             if not drop_stale:
-                plan = fim.plan_replacement(self.world, sprites)
+                plan = fim.plan_replacement(self.world, sprites, "", spec.gfx, spec.shine)
         lines = []
         if plan["replaced"]:
             names = ", ".join(plan["replaced"][:12]) + (" …" if len(plan["replaced"]) > 12 else "")
@@ -1357,16 +1395,17 @@ class FocusIconGenerator(ttk.Frame):
     def _deliver(self, items, outside, name, stale_prefix=""):
         """items: (sprite, texture path, image). Returns a short description of where they went."""
         if outside:
-            folder = fim.write_outside(items, name)
+            folder = fim.write_outside(items, name, self.comp.icon_type)
             return f"Wrote {len(items)} icons and their .gfx to {folder.relative_to(fim.HERE.parent)}"
         docs = self.world.docs
-        plan = fim.plan_replacement(self.world, [(s, p) for s, p, _ in items], stale_prefix)
+        spec = fim.icon_type(self.comp.icon_type)
+        plan = fim.plan_replacement(self.world, [(s, p) for s, p, _ in items], stale_prefix, spec.gfx, spec.shine)
         with docs.grouped():                        # one undo step; written by Save
             for _, path, image in items:
                 docs.stage_bytes(path, fim.tga_bytes(image))
             for path, text in plan["other_text"].items():
                 docs.replace(path, text)
-            docs.replace(fim.GFX_FILE, plan["own_text"])
+            docs.replace(spec.gfx, plan["own_text"])
             for path in plan["deletes"]:
                 docs.stage_bytes(path, None)
         extra = []
@@ -1385,12 +1424,15 @@ class FocusIconGenerator(ttk.Frame):
         (folder / f"{name}.dds").write_bytes(fim.dds_bytes(image))
 
     def generate_bespoke(self, outside=False):
-        title = "Bespoke focus icon" + (" (outside the mod)" if outside else "")
-        name = simpledialog.askstring(title, "Sprite name (e.g. LOK_develop_chalsace):", initialvalue="LOK_", parent=self)
+        spec = fim.icon_type(self.comp.icon_type)
+        title = f"Bespoke {spec.label.lower()} icon" + (" (outside the mod)" if outside else "")
+        prompt = ("Sprite name (e.g. LOK_develop_chalsace):" if not spec.prefix else
+                  f"Name (e.g. KUS_new_spirit); the sprite becomes {spec.prefix}<name>:")
+        name = simpledialog.askstring(title, prompt, initialvalue="LOK_" if not spec.prefix else "", parent=self)
         if not name:
             return
         try:
-            sprite, path = fim.bespoke_output(name, self.comp.output_folder)
+            sprite, path = fim.bespoke_output(name, self.comp.output_folder, self.comp.icon_type)
             if outside:
                 if not self._confirm_outside([sprite]):
                     return
@@ -1404,16 +1446,25 @@ class FocusIconGenerator(ttk.Frame):
         for index, shape in shapes.items():
             suffix = "" if len(shapes) == 1 else f"_layer{index + 1}"
             self._dump(fim.SHAPE_DUMP_DIR / sprite, sprite + suffix, shape)
-        self.status.set(where)
+        self.status.set(where + ". " + self.usage_hint(sprite))
+
+    def usage_hint(self, sprite):
+        """How the game refers to the sprite for this icon type."""
+        kind = self.comp.icon_type
+        base = sprite[len(fim.icon_type(kind).prefix):]
+        return {"focus": f"In the focus: icon = {sprite}",
+                "idea": f"In the idea: picture = {base}",
+                "decision": f"In the decision: icon = {base}",
+                "decision_category": f"In the category: icon = {base}"}[kind]
 
     def generate_batch(self, outside=False):
-        title = "Batch focus icons" + (" (outside the mod)" if outside else "")
+        title = f"Batch {fim.icon_type(self.comp.icon_type).label.lower()} icons" + (" (outside the mod)" if outside else "")
         group = simpledialog.askstring(title, "Group name (folder and sprite prefix, e.g. invade_1, attack_2, diplo):",
                                        initialvalue="attack_1", parent=self)
         if not group:
             return
         try:
-            outputs = fim.batch_outputs(group, self._batch_tags, self.comp.output_folder)
+            outputs = fim.batch_outputs(group, self._batch_tags, self.comp.output_folder, self.comp.icon_type)
         except ValueError as exc:
             messagebox.showerror("Generate", str(exc), parent=self)
             return
@@ -1425,10 +1476,11 @@ class FocusIconGenerator(ttk.Frame):
             if not self._confirm_outside([s for _, s, _ in outputs]):
                 return
         else:
-            drop = self._confirm_replacement([(s, p) for _, s, p in outputs], f"LOK_{group}_")
+            prefix = fim.icon_type(self.comp.icon_type).prefix + f"LOK_{group}_"
+            drop = self._confirm_replacement([(s, p) for _, s, p in outputs], prefix)
             if drop is None:
                 return
-            stale_prefix = f"LOK_{group}_" if drop else ""
+            stale_prefix = prefix if drop else ""
         dynamic_shape = next((i for i, l in enumerate(self.comp.layers) if l.kind == "shape" and l.dynamic), None)
         win = tk.Toplevel(self)
         win.title(f"Generating {group}")

@@ -1,0 +1,961 @@
+# Country scope unless explicitly marked otherwise. ROOT is the acting kingdom.
+# Temporary inputs: substate_id_temp (101..112). Candidate states live in the
+# country array CKG_estate_candidates. Ordinary houses get at least two states.
+CKG_unlock_initial_houses = {
+	TAI_ensure_noble_house_arrays = yes
+	# Starting TAI territory excluding Tailsbaden; validated against history.
+	clear_array = CKG_starting_estate_states
+	add_to_array = { array = CKG_starting_estate_states value = 69 }
+	add_to_array = { array = CKG_starting_estate_states value = 78 }
+	add_to_array = { array = CKG_starting_estate_states value = 535 }
+	add_to_array = { array = CKG_starting_estate_states value = 536 }
+	add_to_array = { array = CKG_starting_estate_states value = 537 }
+	add_to_array = { array = CKG_starting_estate_states value = 538 }
+	add_to_array = { array = CKG_starting_estate_states value = 1452 }
+	add_to_array = { array = CKG_starting_estate_states value = 1453 }
+	add_to_array = { array = CKG_starting_estate_states value = 1454 }
+	add_to_array = { array = CKG_starting_estate_states value = 1455 }
+	add_to_array = { array = CKG_starting_estate_states value = 1456 }
+	add_to_array = { array = CKG_starting_estate_states value = 1457 }
+	if = {
+		limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 101 } } }
+		add_to_array = { array = TAI_unlocked_noble_house_array value = 101 }
+		set_variable = { noble_house_opinion_array^101 = constant:ckg_estates.initial_opinion }
+		set_variable = { noble_house_expected_states_array^101 = constant:ckg_estates.ordinary_expectation }
+	}
+	if = {
+		limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 103 } } }
+		add_to_array = { array = TAI_unlocked_noble_house_array value = 103 }
+		set_variable = { noble_house_opinion_array^103 = constant:ckg_estates.initial_opinion }
+		set_variable = { noble_house_expected_states_array^103 = constant:ckg_estates.ordinary_expectation }
+	}
+}
+
+CKG_establish_house = {
+	hidden_effect = {
+		if = {
+			limit = {
+				check_variable = { substate_id_temp > 100 }
+				check_variable = { substate_id_temp < 113 }
+				CKG_can_establish_house = yes
+				NOT = { is_in_array = { array = CKG_established_noble_house_array value = substate_id_temp } }
+			}
+			TAI_ensure_noble_house_arrays = yes
+			if = {
+				limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp } } }
+				add_to_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp }
+			}
+			add_to_array = { array = CKG_established_noble_house_array value = substate_id_temp }
+			set_variable = { noble_house_opinion_array^substate_id_temp = constant:ckg_estates.initial_opinion }
+			set_variable = { noble_house_expected_states_array^substate_id_temp = constant:ckg_estates.ordinary_expectation }
+			set_variable = { CKG_initial_grant = 0 }
+			# Grant roughly one third of the owned regional Crown states, at least two.
+			set_variable = { CKG_initial_grant_target = CKG_estate_candidates^num }
+			if = {
+				limit = { NOT = { has_country_flag = CKG_founding_grants_active } }
+				multiply_variable = { CKG_initial_grant_target = constant:ckg_estates.initial_grant_share }
+			}
+			round_variable = CKG_initial_grant_target
+			clamp_variable = { var = CKG_initial_grant_target min = constant:ckg_estates.minimum_grant }
+			set_temp_variable = { ckg_establish_house_loop_1_break = 0 }
+			while_loop_effect = {
+				break = ckg_establish_house_loop_1_break
+				limit = {
+					check_variable = { CKG_initial_grant < CKG_initial_grant_target }
+					any_owned_state = { check_variable = { substate_id = 0 } }
+				}
+				if = {
+					limit = { any_owned_state = { check_variable = { substate_id = 0 } is_in_array = { array = PREV.CKG_estate_candidates value = THIS } } }
+					random_owned_state = {
+						limit = { check_variable = { substate_id = 0 } is_in_array = { array = PREV.CKG_estate_candidates value = THIS } }
+						assign_state_to_noble_house_and_core = yes
+						add_to_variable = { PREV.CKG_initial_grant = 1 }
+					}
+				}
+				else = {
+					# Small or lost regions still receive the two-state founding minimum.
+					random_owned_state = {
+						limit = { check_variable = { substate_id = 0 } }
+						assign_state_to_noble_house_and_core = yes
+						add_to_variable = { PREV.CKG_initial_grant = 1 }
+					}
+				}
+			}
+			clear_array = CKG_estate_candidates
+			calculate_noble_house_power = yes
+			force_update_map_mode = { mapmode = LOK_substates_map_mode }
+		}
+	}
+}
+
+# Called immediately after an ordinary establishment by a demanding-house option.
+CKG_make_house_demanding = {
+	if = {
+		limit = { is_in_array = { array = CKG_established_noble_house_array value = substate_id_temp } }
+		if = {
+			limit = { NOT = { is_in_array = { array = CKG_demanding_houses_array value = substate_id_temp } } }
+			add_to_array = { array = CKG_demanding_houses_array value = substate_id_temp }
+		}
+		set_variable = { noble_house_opinion_array^substate_id_temp = constant:ckg_estates.demanding_opinion }
+		calculate_noble_house_power = yes
+	}
+}
+
+CKG_found_estates = {
+	custom_effect_tooltip = CKG_founding_grants_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_country_flag = CKG_estates_established } }
+			CKG_unlock_initial_houses = yes
+			set_country_flag = CKG_estates_established
+			set_country_flag = open_TAI_estates_gui
+			# Mewtail is the Crown; land outside the founding split stays Crown land.
+			every_owned_state = {
+				set_variable = { substate_id = 0 }
+				CKG_snapshot_farm_agenda_state = yes
+				if = {
+					limit = { has_dynamic_modifier = { modifier = noble_house_substate_modifier } }
+					remove_dynamic_modifier = { modifier = noble_house_substate_modifier }
+				}
+			}
+			clear_array = CKG_founding_candidates
+			set_temp_variable = { ckg_found_estates_loop_1_break = 0 }
+			for_each_scope_loop = {
+				break = ckg_found_estates_loop_1_break
+				array = CKG_starting_estate_states
+				if = {
+					limit = { is_owned_by = ROOT }
+					add_to_array = { array = ROOT.CKG_founding_candidates value = THIS }
+				}
+			}
+			# If starting territory was lost, preserve two states per house using
+			# other owned land. Tailsbaden itself always remains Crown land.
+			set_temp_variable = { ckg_found_estates_loop_2_break = 0 }
+			while_loop_effect = {
+				break = ckg_found_estates_loop_2_break
+				limit = {
+					check_variable = { CKG_founding_candidates^num < 4 }
+					any_owned_state = { NOT = { state = 84 } NOT = { is_in_array = { array = PREV.CKG_founding_candidates value = THIS } } }
+				}
+				random_owned_state = {
+					limit = { NOT = { state = 84 } NOT = { is_in_array = { array = PREV.CKG_founding_candidates value = THIS } } }
+					add_to_array = { array = ROOT.CKG_founding_candidates value = THIS }
+				}
+			}
+			set_variable = { CKG_founder_half = CKG_founding_candidates^num }
+			divide_variable = { CKG_founder_half = 2 }
+			round_variable = CKG_founder_half
+			set_temp_variable = { CKG_founding_cursor = 0 }
+			clear_array = CKG_estate_candidates
+			clear_array = CKG_second_founder_candidates
+			set_temp_variable = { ckg_found_estates_loop_3_break = 0 }
+			for_each_scope_loop = {
+				break = ckg_found_estates_loop_3_break
+				array = CKG_founding_candidates
+				if = {
+					limit = { check_variable = { CKG_founding_cursor < ROOT.CKG_founder_half } }
+					add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+				}
+				else = { add_to_array = { array = ROOT.CKG_second_founder_candidates value = THIS } }
+				add_to_temp_variable = { CKG_founding_cursor = 1 }
+			}
+			# Founders receive their complete halves. Later houses get one third.
+			set_country_flag = CKG_founding_grants_active
+			set_temp_variable = { substate_id_temp = 101 }
+			CKG_establish_house = yes
+			set_temp_variable = { ckg_found_estates_loop_4_break = 0 }
+			for_each_scope_loop = {
+				break = ckg_found_estates_loop_4_break
+				array = CKG_second_founder_candidates
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+			set_temp_variable = { substate_id_temp = 103 }
+			CKG_establish_house = yes
+			clr_country_flag = CKG_founding_grants_active
+			clear_array = CKG_founding_candidates
+			clear_array = CKG_second_founder_candidates
+			set_variable = { currently_managing_noble_house = 103 }
+			calculate_noble_house_power = yes
+		}
+	}
+}
+
+# Pure power refreshes never advance opinion. Only the existing TAI weekly pulse does.
+CKG_advance_estate_opinions = {
+	calculate_noble_house_power = yes
+	set_temp_variable = { ckg_advance_estate_opinions_loop_1_break = 0 }
+	for_each_loop = {
+		break = ckg_advance_estate_opinions_loop_1_break
+		array = CKG_established_noble_house_array
+		value = ckg_weekly_opinion_house
+		add_to_variable = { noble_house_opinion_array^ckg_weekly_opinion_house = CKG_estate_drift_array^ckg_weekly_opinion_house }
+		clamp_variable = { var = noble_house_opinion_array^ckg_weekly_opinion_house min = 0 max = 1 }
+	}
+	calculate_noble_house_power = yes
+}
+
+# Selected-state scope. Reclaiming works regardless of which house is selected.
+CKG_state_estate_click = {
+	if = {
+		limit = { CKG_estate_action_enabled = yes }
+		if = {
+			limit = { check_variable = { substate_id > 100 } check_variable = { substate_id < 113 } }
+			ROOT = {
+				set_temp_variable = { CKG_revocation_pp_delta = constant:ckg_estates.revocation_pp_cost }
+				multiply_temp_variable = { CKG_revocation_pp_delta = -1 }
+				add_political_power = CKG_revocation_pp_delta
+				set_temp_variable = { ckg_state_estate_click_loop_1_break = 0 }
+				for_each_loop = {
+					break = ckg_state_estate_click_loop_1_break
+					array = CKG_established_noble_house_array
+					value = ckg_revocation_house
+					subtract_from_variable = { noble_house_opinion_array^ckg_revocation_house = constant:ckg_estates.revocation_opinion_loss }
+					clamp_variable = { var = noble_house_opinion_array^ckg_revocation_house min = 0 max = 1 }
+				}
+			}
+			set_variable = { substate_id = 0 }
+			if = {
+				limit = { has_dynamic_modifier = { modifier = noble_house_substate_modifier } }
+				remove_dynamic_modifier = { modifier = noble_house_substate_modifier }
+			}
+		}
+		else = {
+			set_variable = { substate_id = ROOT.currently_managing_noble_house }
+			CKG_on_agenda_estate_grant = yes
+			add_dynamic_modifier = { modifier = noble_house_substate_modifier }
+		}
+		set_temp_variable = { CKG_transfer_cooldown = constant:ckg_estates.transfer_cooldown_days }
+		set_state_flag = { flag = CKG_estate_transfer_cooldown days = CKG_transfer_cooldown }
+		ROOT = { calculate_noble_house_power = yes force_update_map_mode = { mapmode = LOK_substates_map_mode } }
+	}
+}
+
+CKG_establish_catburg = {
+	custom_effect_tooltip = CKG_establish_catburg_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		CAT = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 102 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_establish_kibbles = {
+	custom_effect_tooltip = CKG_establish_kibbles_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		PRL = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 104 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_establish_kattensbach = {
+	custom_effect_tooltip = CKG_establish_kattensbach_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		SIL = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 105 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_establish_purrsen = {
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		NKB = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		FRA = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		475 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		649 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 106 }
+		CKG_establish_house = yes
+		CKG_make_house_demanding = yes
+	}
+}
+
+CKG_establish_bayarn = {
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		STR = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		113 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		558 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		548 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		614 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		117 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		615 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		108 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		616 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		563 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 107 }
+		CKG_establish_house = yes
+		CKG_make_house_demanding = yes
+	}
+}
+
+CKG_establish_ludenclaw = {
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		PTQ = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 108 }
+		CKG_establish_house = yes
+		CKG_make_house_demanding = yes
+	}
+}
+
+CKG_establish_goridolf = {
+	custom_effect_tooltip = CKG_establish_goridolf_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		OST = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 109 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_establish_highclaw = {
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		MEO = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		206 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		532 = {
+			if = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 110 }
+		CKG_establish_house = yes
+		CKG_make_house_demanding = yes
+	}
+}
+
+CKG_establish_clatz = {
+	custom_effect_tooltip = CKG_establish_clatz_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		KVK = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 111 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_establish_meorner = {
+	custom_effect_tooltip = CKG_establish_meorner_tt
+	hidden_effect = {
+		clear_array = CKG_estate_candidates
+		LIO = {
+			every_core_state = {
+				limit = { is_owned_by = ROOT check_variable = { substate_id = 0 } NOT = { is_in_array = { array = ROOT.CKG_estate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.CKG_estate_candidates value = THIS }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 112 }
+		CKG_establish_house = yes
+	}
+}
+
+CKG_release_bayarn_puppet = {
+	custom_effect_tooltip = CKG_release_bayarn_puppet_tt
+	hidden_effect = {
+		create_dynamic_country = {
+			original_tag = STR
+
+			save_global_event_target_as = cat_kingdom_struken
+			set_country_flag = unique_puppet_country
+			set_variable = { unique_puppet_former_overlord = ROOT }
+
+			113 = { add_core_of = event_target:cat_kingdom_struken }
+			558 = { add_core_of = event_target:cat_kingdom_struken }
+			548 = { add_core_of = event_target:cat_kingdom_struken }
+
+			614 = { add_core_of = event_target:cat_kingdom_struken }
+			117 = { add_core_of = event_target:cat_kingdom_struken }
+			615 = { add_core_of = event_target:cat_kingdom_struken }
+			108 = { add_core_of = event_target:cat_kingdom_struken }
+			616 = { add_core_of = event_target:cat_kingdom_struken }
+			563 = { add_core_of = event_target:cat_kingdom_struken }
+
+			STR = {
+				every_core_state = { add_core_of = event_target:cat_kingdom_struken }
+			}
+
+			if = {
+				limit = { ROOT = { has_completed_focus = CKG_an_alliance_with_the_zuspri } }
+				PTQ = {
+					every_core_state = {
+						limit = { NOT = { check_variable = { minority = 4 } } }
+						add_core_of = event_target:cat_kingdom_struken
+					}
+				}
+			}
+			set_capital = { state = 121 }
+
+			ROOT = {
+				every_owned_state = {
+					limit = { check_variable = { substate_id = 0 } is_core_of = event_target:cat_kingdom_struken }
+
+					event_target:cat_kingdom_struken = {
+						transfer_state = PREV
+					}
+				}
+
+				puppet = event_target:cat_kingdom_struken
+
+				set_autonomy = {
+					target = event_target:cat_kingdom_struken
+					autonomy_state = autonomy_puppet
+					freedom_level = 0.5
+				}
+			}
+		}
+		calculate_noble_house_power = yes
+	}
+}
+
+CKG_release_ludenclaw_puppet = {
+	custom_effect_tooltip = CKG_release_ludenclaw_puppet_tt
+	hidden_effect = {
+		create_dynamic_country = {
+			original_tag = PTQ
+
+			save_global_event_target_as = cat_kingdom_quarries
+			set_country_flag = unique_puppet_country
+			set_variable = { unique_puppet_former_overlord = ROOT }
+
+			PTQ = {
+				every_core_state = { add_core_of = event_target:cat_kingdom_quarries }
+			}
+
+			set_capital = { state = 481 }
+
+			set_cosmetic_tag = PTQ_ZUSPRI
+
+			ROOT = {
+				every_owned_state = {
+					limit = { check_variable = { substate_id = 0 } is_core_of = event_target:cat_kingdom_quarries }
+
+					event_target:cat_kingdom_quarries = {
+						transfer_state = PREV
+					}
+				}
+
+				puppet = event_target:cat_kingdom_quarries
+
+				set_autonomy = {
+					target = event_target:cat_kingdom_quarries
+					autonomy_state = autonomy_puppet
+					freedom_level = 0.5
+				}
+			}
+		}
+		calculate_noble_house_power = yes
+	}
+}
+
+CKG_release_highclaw_puppet = {
+	custom_effect_tooltip = CKG_release_highclaw_puppet_tt
+	hidden_effect = {
+		create_dynamic_country = {
+			original_tag = MEO
+
+			save_global_event_target_as = cat_kingdom_meon
+			set_country_flag = unique_puppet_country
+			set_variable = { unique_puppet_former_overlord = ROOT }
+
+			206 = { add_core_of = event_target:cat_kingdom_meon }
+			532 = { add_core_of = event_target:cat_kingdom_meon }
+
+			MEO = {
+				every_core_state = { add_core_of = event_target:cat_kingdom_meon }
+			}
+
+			set_capital = { state = 593 }
+
+			ROOT = {
+				every_owned_state = {
+					limit = { check_variable = { substate_id = 0 } is_core_of = event_target:cat_kingdom_meon }
+
+					event_target:cat_kingdom_meon = {
+						transfer_state = PREV
+					}
+				}
+
+				puppet = event_target:cat_kingdom_meon
+
+				set_autonomy = {
+					target = event_target:cat_kingdom_meon
+					autonomy_state = autonomy_puppet
+					freedom_level = 0.5
+				}
+			}
+		}
+		calculate_noble_house_power = yes
+	}
+}
+
+CKG_release_purrsen_puppet = {
+	custom_effect_tooltip = CKG_release_purrsen_puppet_tt
+	hidden_effect = {
+		create_dynamic_country = {
+			original_tag = NKB
+			save_global_event_target_as = cat_kingdom_purrsia
+			set_country_flag = unique_puppet_country
+			set_variable = { unique_puppet_former_overlord = ROOT }
+			set_cosmetic_tag = PURRSIA
+			475 = { add_core_of = event_target:cat_kingdom_purrsia }
+			649 = { add_core_of = event_target:cat_kingdom_purrsia }
+			NKB = { every_core_state = { add_core_of = event_target:cat_kingdom_purrsia } }
+			FRA = { every_core_state = { add_core_of = event_target:cat_kingdom_purrsia } }
+			set_capital = { state = 477 }
+			ROOT = {
+				every_owned_state = {
+					limit = { check_variable = { substate_id = 0 } is_core_of = event_target:cat_kingdom_purrsia }
+					event_target:cat_kingdom_purrsia = { transfer_state = PREV }
+				}
+				puppet = event_target:cat_kingdom_purrsia
+				set_autonomy = { target = event_target:cat_kingdom_purrsia autonomy_state = autonomy_puppet freedom_level = 0.5 }
+			}
+			PUR = { PUR_Frederick_Pawlliam = { set_nationality = event_target:cat_kingdom_purrsia } }
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			add_country_leader_role = {
+				character = PUR_Frederick_Pawlliam
+				country_leader = { expire = "1965.1.1" ideology = absolutism }
+				promote_leader = yes
+			}
+		}
+		calculate_noble_house_power = yes
+	}
+}
+
+CKG_offer_constitution = {
+	if = {
+		limit = { NOT = { has_country_flag = ckg_picked_abs_const } }
+		set_country_flag = ckg_picked_abs_const
+		country_event = { id = CKG_event.1 }
+	}
+}
+
+CKG_appoint_eliaw_brawnner = {
+	custom_effect_tooltip = CKG_appoint_eliaw_brawnner_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_eliaw_brawnner_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = TAI_Eliaw_Brawnner } }
+				every_possible_country = {
+					limit = { has_character = TAI_Eliaw_Brawnner NOT = { tag = ROOT } }
+					TAI_Eliaw_Brawnner = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = TAI_Eliaw_Brawnner }
+				set_country_flag = CKG_pm_eliaw_brawnner
+				add_advisor_role = {
+					character = TAI_Eliaw_Brawnner
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Eliaw_Brawnner_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_eliaw_brawnner }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Eliaw_Brawnner_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+CKG_appoint_loris = {
+	custom_effect_tooltip = CKG_appoint_loris_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_loris_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = FOD_Loris } }
+				every_possible_country = {
+					limit = { has_character = FOD_Loris NOT = { tag = ROOT } }
+					FOD_Loris = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = FOD_Loris }
+				set_country_flag = CKG_pm_loris
+				add_advisor_role = {
+					character = FOD_Loris
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Loris_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_loris }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Loris_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+CKG_appoint_rex = {
+	custom_effect_tooltip = CKG_appoint_rex_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_rex_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = CAT_Rex } }
+				every_possible_country = {
+					limit = { has_character = CAT_Rex NOT = { tag = ROOT } }
+					CAT_Rex = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = CAT_Rex }
+				set_country_flag = CKG_pm_rex
+				add_advisor_role = {
+					character = CAT_Rex
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Rex_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_rex }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Rex_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+CKG_appoint_growlzi = {
+	custom_effect_tooltip = CKG_appoint_growlzi_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_growlzi_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = MEO_Growlzi } }
+				every_possible_country = {
+					limit = { has_character = MEO_Growlzi NOT = { tag = ROOT } }
+					MEO_Growlzi = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = MEO_Growlzi }
+				set_country_flag = CKG_pm_growlzi
+				add_advisor_role = {
+					character = MEO_Growlzi
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Growlzi_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_growlzi }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Growlzi_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+CKG_appoint_pawllas = {
+	custom_effect_tooltip = CKG_appoint_pawllas_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_pawllas_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = FRA_Pawllas } }
+				every_possible_country = {
+					limit = { has_character = FRA_Pawllas NOT = { tag = ROOT } }
+					FRA_Pawllas = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = FRA_Pawllas }
+				set_country_flag = CKG_pm_pawllas
+				add_advisor_role = {
+					character = FRA_Pawllas
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Pawllas_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_pawllas }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Pawllas_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+CKG_appoint_meorner = {
+	custom_effect_tooltip = CKG_appoint_meorner_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pm_meorner_available = yes }
+			CKG_clear_pms = yes
+			if = {
+				limit = { NOT = { has_character = LIO_Meorner } }
+				every_possible_country = {
+					limit = { has_character = LIO_Meorner NOT = { tag = ROOT } }
+					LIO_Meorner = {
+						set_nationality = ROOT
+						lok_khc_record_current_member = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_character = LIO_Meorner }
+				set_country_flag = CKG_pm_meorner
+				add_advisor_role = {
+					character = LIO_Meorner
+					advisor = {
+						slot = head_of_gov
+						idea_token = CKG_Meorner_PM
+						cost = 0
+						visible = { has_country_flag = CKG_pm_meorner }
+						available = { always = no }
+						can_be_fired = no
+						traits = { CKG_Meorner_PM_trait }
+					}
+					activate = yes
+				}
+				lok_khc_notify = yes
+			}
+		}
+	}
+}
+
+# Country scope. Pure refresh: cache demands and the exact next weekly change.
+# Called after state/factory shares are counted. No additional state scan.
+CKG_update_estate_demands_and_drift = {
+	set_temp_variable = { CKG_estate_divisor = CKG_established_noble_house_array^num }
+	add_to_temp_variable = { CKG_estate_divisor = 1 }
+	set_variable = { CKG_ordinary_estate_share = 1 }
+	divide_variable = { CKG_ordinary_estate_share = CKG_estate_divisor }
+	set_temp_variable = { ckg_update_estate_demands_and_drift_loop_1_break = 0 }
+	for_loop_effect = {
+		break = ckg_update_estate_demands_and_drift_loop_1_break
+		start = 101
+		end = 113
+		value = ckg_drift_house
+		set_variable = { CKG_estate_land_drift_array^ckg_drift_house = 0 }
+		set_variable = { CKG_estate_balance_drift_array^ckg_drift_house = 0 }
+		set_variable = { CKG_estate_limit_drift_array^ckg_drift_house = 0 }
+		set_variable = { CKG_estate_drift_array^ckg_drift_house = 0 }
+		set_variable = { CKG_estate_dominance_array^ckg_drift_house = 0 }
+		set_variable = { noble_house_expected_states_array^ckg_drift_house = constant:ckg_estates.ordinary_expectation }
+		set_variable = { CKG_estate_share_array^ckg_drift_house = CKG_ordinary_estate_share }
+		if = {
+			limit = { is_in_array = { array = CKG_established_noble_house_array value = ckg_drift_house } }
+			if = {
+				limit = { check_variable = { ckg_drift_house = 106 } }
+				multiply_variable = { CKG_estate_share_array^ckg_drift_house = constant:ckg_estates.purrsen_share_multiplier }
+			}
+			else_if = {
+				limit = { is_in_array = { array = CKG_demanding_houses_array value = ckg_drift_house } }
+				multiply_variable = { CKG_estate_share_array^ckg_drift_house = constant:ckg_estates.demanding_share_multiplier }
+			}
+			set_variable = { noble_house_expected_states_array^ckg_drift_house = CKG_kingdom_states }
+			multiply_variable = { noble_house_expected_states_array^ckg_drift_house = CKG_estate_share_array^ckg_drift_house }
+			round_variable = noble_house_expected_states_array^ckg_drift_house
+			clamp_variable = { var = noble_house_expected_states_array^ckg_drift_house min = constant:ckg_estates.minimum_grant }
+			set_variable = { noble_house_happy_states_array^ckg_drift_house = noble_house_expected_states_array^ckg_drift_house }
+			multiply_variable = { noble_house_happy_states_array^ckg_drift_house = 2 }
+			if = {
+				limit = { check_variable = { noble_house_states_array^ckg_drift_house < noble_house_expected_states_array^ckg_drift_house } }
+				if = {
+					limit = { is_in_array = { array = CKG_demanding_houses_array value = ckg_drift_house } }
+					subtract_from_variable = { CKG_estate_land_drift_array^ckg_drift_house = constant:ckg_estates.demanding_shortage_loss }
+				}
+				else = { subtract_from_variable = { CKG_estate_land_drift_array^ckg_drift_house = constant:ckg_estates.shortage_loss } }
+			}
+			else_if = {
+				limit = { check_variable = { var = noble_house_states_array^ckg_drift_house value = noble_house_happy_states_array^ckg_drift_house compare = greater_than_or_equals } }
+				add_to_variable = { CKG_estate_land_drift_array^ckg_drift_house = constant:ckg_estates.satisfied_gain }
+			}
+			# The strongest OTHER estate or the Crown can cause dominance resentment.
+			set_temp_variable = { CKG_other_power_share = crown_land_power_perc }
+			if = {
+				limit = {
+					NOT = { check_variable = { ckg_drift_house = CKG_dominant_house_id } }
+					check_variable = { CKG_largest_house_power_perc > CKG_other_power_share }
+				}
+				set_temp_variable = { CKG_other_power_share = CKG_largest_house_power_perc }
+				set_variable = { CKG_estate_dominance_array^ckg_drift_house = CKG_dominant_house_id }
+			}
+			if = {
+				limit = { check_variable = { CKG_other_power_share > constant:ckg_estates.strong_dominance_threshold } }
+				subtract_from_variable = { CKG_estate_balance_drift_array^ckg_drift_house = constant:ckg_estates.strong_dominance_loss }
+			}
+			else_if = {
+				limit = { check_variable = { CKG_other_power_share > constant:ckg_estates.approval } }
+				subtract_from_variable = { CKG_estate_balance_drift_array^ckg_drift_house = constant:ckg_estates.dominance_loss }
+			}
+			else_if = {
+				limit = { check_variable = { crown_land_power_perc < constant:ckg_estates.low_crown_threshold } }
+				add_to_variable = { CKG_estate_balance_drift_array^ckg_drift_house = constant:ckg_estates.low_crown_gain }
+			}
+			set_variable = { CKG_estate_drift_array^ckg_drift_house = CKG_estate_land_drift_array^ckg_drift_house }
+			add_to_variable = { CKG_estate_drift_array^ckg_drift_house = ckg_estate_agenda_drift_array^ckg_drift_house }
+			add_to_variable = { CKG_estate_drift_array^ckg_drift_house = CKG_estate_balance_drift_array^ckg_drift_house }
+			# Include the 0/100% limit in the displayed and applied change.
+			set_temp_variable = { CKG_next_estate_opinion = noble_house_opinion_array^ckg_drift_house }
+			add_to_temp_variable = { CKG_next_estate_opinion = CKG_estate_drift_array^ckg_drift_house }
+			clamp_temp_variable = { var = CKG_next_estate_opinion min = 0 max = 1 }
+			subtract_from_temp_variable = { CKG_next_estate_opinion = noble_house_opinion_array^ckg_drift_house }
+			set_variable = { CKG_estate_limit_drift_array^ckg_drift_house = CKG_next_estate_opinion }
+			subtract_from_variable = { CKG_estate_limit_drift_array^ckg_drift_house = CKG_estate_drift_array^ckg_drift_house }
+			set_variable = { CKG_estate_drift_array^ckg_drift_house = CKG_next_estate_opinion }
+		}
+	}
+}
+
+
