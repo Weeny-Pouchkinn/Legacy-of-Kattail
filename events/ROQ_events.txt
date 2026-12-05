@@ -278,9 +278,19 @@ country_event = {
 				}
 			}
 			event_target:roq_revolt = {
-				declare_war_on = {
-					target = ROQ
-					type = take_claimed_state
+				if = {
+					limit = {
+						country_exists = ROQ
+						NOT = { tag = ROQ }
+						NOT = { has_war_with = ROQ }
+						NOT = { is_in_faction_with = ROQ }
+						NOT = { is_subject_of = ROQ }
+						ROQ = { NOT = { is_subject_of = PREV } }
+					}
+					declare_war_on = {
+						target = ROQ
+						type = take_claimed_state
+					}
 				}
 			}
 			# Notify all nations at war with ROQ about the splinter
@@ -324,9 +334,19 @@ country_event = {
 	# Declare war on the splinter
 	option = {
 		name = ROQ_event.6.a
-		declare_war_on = {
-			target = event_target:roq_revolt
-			type = take_claimed_state
+		if = {
+			limit = {
+				country_exists = event_target:roq_revolt
+				NOT = { tag = event_target:roq_revolt }
+				NOT = { has_war_with = event_target:roq_revolt }
+				NOT = { is_in_faction_with = event_target:roq_revolt }
+				NOT = { is_subject_of = event_target:roq_revolt }
+				event_target:roq_revolt = { NOT = { is_subject_of = PREV } }
+			}
+			declare_war_on = {
+				target = event_target:roq_revolt
+				type = take_claimed_state
+			}
 		}
 		ai_chance = {
 			base = 0

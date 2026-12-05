@@ -39,7 +39,7 @@ binding: add the registry record and refresh generated outputs as described.
 | `lok_khc_register_initial_members` | Explicit startup `ZZZ` country scope, after recruitment | Calls registry-generated country/member registration bindings in list order |
 | `lok_khc_register_<id>` | Country currently owning that recruited character | Saves its original named global character target, registers dossier and notifies open panels |
 | `lok_khc_register_member = yes` | Character; generated binding has set `lok_khc_dossier_id` | Sets `katzen_high_command_member`, `lok_khc_dossier_id`; appends ID once; updates legacy living counters once; snapshots location/death |
-| `lok_khc_remember_member = yes` | Registered character; reads `lok_khc_dossier_id` | Saves non-ZZZ owner as `lok_khc_location_<id>` global country target; records `lok_khc_dead_<id>` global flag on confirmed death; never clears confirmed death |
+| `lok_khc_remember_member = yes` | Registered character; reads `lok_khc_dossier_id` | Checks `country_exists = OWNER` before entering owner scope; saves non-ZZZ owner as `lok_khc_location_<id>` global country target; records `lok_khc_dead_<id>` even when no owner remains; never clears confirmed death |
 | `lok_khc_record_current_member` | Registered character | Calls the guarded snapshot effect; its native `meta_effect` constructs the per-ID target/flag names; no-op when ID absent |
 | `lok_khc_sync_roster` | Any context | Syncs only registered, available named character targets; does not remove dossiers |
 | `lok_khc_recount` | Viewer country | Sets `lok_khc_total`, `lok_khc_surviving`, `lok_khc_here`; uses a local `lok_khc_viewer` target rather than assuming event ROOT is this viewer |
@@ -62,9 +62,14 @@ from dossiers. Unknown fate counts as surviving until death is confirmed.
 
 ## Presentation and persistence
 
-Both toggle and panel use `lok_khc_is_eligible`: membership category flag present,
-`nation_content_ended` absent. The original category uses the same trigger and is
-hidden while empty. The custom icon is the user's original 46 x 46 DDS; it sits
+Both toggle and panel use `lok_khc_is_eligible`: the country is a Herzlands nation
+(`is_herzlands_warlord`, including releasable Herzlands tags) OR currently owns at
+least one living character flagged `katzen_high_command_member`. Jailed/retired
+members still qualify while present. Dead members alone do not. This checks live
+characters, not potentially stale counters or the old startup eligibility flag;
+`nation_content_ended` no longer overrides either condition (user request,
+2026-12-05). The original category uses the same trigger and is hidden while empty.
+The custom icon is the user's original 46 x 46 DDS; it sits
 above Space Program at the screen edge, independently of the movable panel.
 
 Names/current countries read the live named targets. Missing targets, missing

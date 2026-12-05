@@ -649,7 +649,13 @@ add_namespace = lok_peace
 country_event = {
 	id = lok_peace.1
 	immediate = {
-		log = "[GetDateText]: [Root.GetName]: event LOK_peace.1"
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event LOK_peace.1"
+			if = {
+				limit = { has_variable = lok_pending_release_country }
+				var:lok_pending_release_country = { save_event_target_as = country_pending_release }
+			}
+		}
 	}
 	title = "lok_peace.1.t"
 	desc = "lok_peace.1.desc"
@@ -660,12 +666,13 @@ country_event = {
 	option = {
 		name = "lok_peace.1.a"
 		trigger = {
-			event_target:country_pending_release = {
+			has_variable = lok_pending_release_country
+			var:lok_pending_release_country = {
 				is_dynamic_country = no
 				NOT = { tag = ROOT }
 			}
 			any_owned_state = {
-				is_core_of = event_target:country_pending_release
+				is_core_of = var:lok_pending_release_country
 				lok_is_releasable_conquest = yes
 			}
 		}
@@ -683,6 +690,7 @@ country_event = {
 		hidden_effect = {
 			lok_create_blank_occupation_puppet = yes
 			clr_country_flag = deciding_nation_fate
+			clear_variable = lok_pending_release_country
 		}
 		ai_chance = {
 			base = 100
@@ -698,6 +706,7 @@ country_event = {
 		hidden_effect = {
 			clear_array = lok_pending_occupation_puppet_states
 			clr_country_flag = deciding_nation_fate
+			clear_variable = lok_pending_release_country
 		}
 	}
 }

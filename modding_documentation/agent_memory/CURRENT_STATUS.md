@@ -1,5 +1,131 @@
 # Current status
 
+## Country-load crash - source repaired; engine retest blocked (2026-12-05)
+
+Three native crashes today (_095813, _095913, _100043) have identical stacks and
+error.log lines 130-131 warning that coastal provinces 21519/21520 have no nudger
+port positions and may crash. Both were added by the December 3 filler subdivision
+in impassable Jublio state 1902 / region 413. The bitmap scan confirms they were
+the only coastal land provinces without naval-base placements. Prior map-validator
+success did not cover unbuilt ports and must not be treated as proof of safety.
+
+Added naval_base and paired naval_base_spawn positions in map/buildings.txt at
+1916/2335 and 2427/2335 (world X/Z), height 9.70, pointing to bitmap-verified
+adjacent sea provinces 21514 and 21510. State ownership/impassability and physical
+map assets were not changed. tools/validate_map.py now requires naval-base model
+positions for ALL coastal land, including impassable states with no built port.
+
+Negative control: new validator failed on precisely 21519 and 21520 before the
+map fix; repaired map passes. Also passed 12 existing map helper tests, Python
+compilation, installed-game startup validator and git diff --check. No fresh-game
+claim: Windows game launch was rejected with "Computer Use was not approved to use
+hoi4". Next concrete action: restart HOI4, start a country and inspect the new log;
+confirm the missing-port warnings disappear and campaign initialization succeeds.
+Full evidence, commands and scope: plans/country-load-crash-20261205.md.
+
+
+## Katzenursk playtest repairs - source applied; addon installation pending (2026-12-03)
+
+User authorized all 35 catalogue groups after the audit. Applied KUS submarine
+prototype/compliance repairs, launcher-scoped nuclear threat, one-pass native
+retirement, persistent occupation country pointer, database PM roles on actual
+characters, real MEW garrison spawns, NEU/PAW state coring, war/treaty guards,
+generic reward and stability scale. High Command owner guards preserve dossiers;
+generator inputs preserve authored labels/layout and restore functional scrolling.
+Missing sprites/icons, Loxian material paths, event DDS mip metadata and 44.1 kHz
+attack sound repaired. KRO capital is owned highest-VP Magnitokronsk (1045).
+Six impassable filler subdivisions add provinces 21516-21521 within the same state
+1902/region 413 footprint; definitions/coasts/adjacency/stacks synchronized. Thirty-
+eight river pixels corrected, recorded with before/after hashes in map_repairs.json.
+
+All 35 outcomes, exact files/IDs, decisions and command results:
+katzenursk_log_audit_20261203/FIXES.md and repair_status.json. Earlier audit remains
+historical. V-01 empty-icon producer still unproven: actual missing PAW/UMR icons
+supplied; only a fresh engine log can establish whether all 5082 entries disappear.
+
+Installed Toolpack+ and TFR music are outside writable roots. Prepared 39 source/
+GUI/descriptor fixes and ten audio conversions, review.patch/manifest.json under
+the audit's addon_fixes directory. tools/apply_playtest_addon_fixes.py defaults to
+preview; --apply is the local installation step. Application to temporary copies
+passes (49 repairs), repeat is a no-op (49 already repaired), ten converted audio
+rates verified, 48 original installed input hashes unchanged. Do not claim the
+installed addons were patched. No speculative engine-AI/front-summary changes.
+
+Validation passed: validate_playtest_repairs, validate_kusnurk, validate_ckg,
+15 High Command tests, nine agendas tests, four counting tests, 12 map helper tests,
+generator --check, validate_map (max ID 21521; 20932 assigned; 413 regions; no X),
+validate_startup (129 modern/83 basic equipment contexts), Python compilation,
+30 changed HOI4 block/brace checks, BOM/header/duplicates, git diff --check.
+Global localisation heuristic still reports 2286 missing candidates/8053 unused;
+not a localisation-clean claim. No game/CWTools run. Next concrete actions: apply
+the external installer locally and verify affected paths with fresh game logs.
+Latest ideology mapping preserved; earlier F-2 Dominion design remains deferred.
+
+## Bare English localisation audit - report only (2026-12-03)
+
+Scanned 4,221 script/UI files and 106 English localisation files on the current
+new-muno-xenon dirty checkout. 482 distinct missing-key candidates at 502 references;
+these include dormant content and are not 482 confirmed runtime exposures. Main
+repairs: TAI new-monarchy title/reward and heir requirement, DRO journal names and
+requirements, called AUR/CKG/journal event text, PAW/FRA names, custom UI hovers and
+research-bonus labels. No gameplay or localisation was changed by this audit.
+
+Complete source-linked findings, repair order, uncertainty and excluded cases:
+bare_localisation_audit_20261203/{README.md,candidates.csv,evidence.json}.
+Read-only rerunnable tool: tools/audit_bare_localisation.py. Milestones:
+plans/bare-localisation-audit.md. Generated lookup branches, GUI templates, debug
+content, hidden references, data tokens, optional descriptions and normal vanilla
+fallbacks are separate statuses. Do not equate every absent definition with bare UI.
+
+Additional risks: called CKG text uses [FROM]; five faction strings call removed
+vanilla GetCountryContinent; two authored localisation lines have malformed syntax.
+The TAI house-entry stubs, old food/IPF spirits and several KUS opinion definitions
+lack proven direct callers. No speculative text, deletion or renaming was performed.
+Installed game is 1.20.1.0 versus descriptor supported 1.17.* / version 1.15.*;
+vanilla fallback on the declared target and dynamic engine presentation are untested.
+
+Validation: full scan parsed all files without exceptions; Python compile and CLI
+help passed; CSV counts, source paths/line ranges, report links and source hashes
+were checked. Concurrent High Command edits caused the first hash check to fail;
+refreshed evidence retains the same findings. Task-owned whitespace checks passed.
+Whole-worktree git diff --check reports unrelated trailing whitespace in
+tools/templates/lok_khc.gui.in:133; it was left untouched. No game/CWTools run.
+Next: implement the report's small mechanical/UI batch using approved visible text,
+then playtest the exact hovers, decisions and event chains against a fresh log.
+
+
+## Custom focus bypass audit - proposal only (2026-12-03)
+
+Screened 780 custom authored focus definitions plus the 56-focus modified generic
+tree on new-muno-xenon / e788fa5e2. Quote/comment-aware inventory includes mixed-case
+UMR definitions; counts and balanced braces do not prove engine load/reachability.
+23 straightforward candidates, 1 conditional candidate, 63 excluded/already-covered
+near misses and 10 existing bypasses requiring review. No gameplay changes by this
+audit. Full source links, exact IDs, per-focus inventory, source hashes and acceptance
+matrix: focus_bypass_audit_20261203/{README.md,inventory.csv,candidates.csv,evidence.json}.
+Milestones: plans/custom-focus-bypass-audit.md.
+
+KUS A Lesson Well-Taught must require ownership of 293 plus every LMB/RQA core AND
+peace with ROQ: normal completion also makes white peace. Do not bypass mixed
+war/compliance, claim, research, sanity, estate or scripted-choice rewards. PAW's
+three-state transfer is pure ownership; CKG has 13 pure declaration candidates.
+FRA's NAV integration stages can use absence-only tests. TAK's exact civilian law
+is a candidate; AUR's total-mobilisation law has a Herald sanity on_add callback.
+
+Existing reward-loss risks include naval/landing research, FRA core 543, KUS core
+claims, AUR sanity, TAK dam rewards, KUS forts and Quepler's untested PLA target.
+Do not treat these as repaired. AUR's pure five-target declaration needs all five
+targets resolved, not just one absent target. All 18 focus source files pass the
+final independent brace scan; no structural defect is alleged by this audit.
+
+Validation: full text/reference scan, source/core lookup, independent brace scan,
+inventory/count/link/hash checks and documentation diff review. No game/CWTools or
+gameplay-validator run for this proposal. Other work edited sources concurrently;
+check evidence hashes before implementing. Audit-only diff checks pass; whole-tree
+diff --check flags concurrent whitespace in tools/templates/lok_khc.gui.in:133.
+Next: apply the reviewed narrow bypass
+batch, then address reward-losing existing bypasses in a separate patch and playtest.
+
 ## Katzenursk playtest log audit — proposals only (2026-12-03)
 
 Audited native 17:45–18:48 logs, gameplay 102.7.22–107.5.31, on current
@@ -135,6 +261,34 @@ pass. Loc analyser current global snapshot: 2283 missing / 8049 unused; not a
 clean whole-repository result. No game/CWTools run; F-2 remains deferred.
 Next: fresh unitary/coup outcomes, decision/drift, cosmetic names/flags and later
 gestalt checks. Older Kusnurk ideology mapping notes are historical.
+
+## Custom tooltip line breaks: convention applied; verified in game (2026-12-05)
+
+In-game test (lok_debug.99, now removed) showed custom_effect_tooltip lines get indent + text but
+NO line break. Convention: custom tooltip loc ENDS with \n and never STARTS with one.
+tools/fix_custom_tooltip_newlines.py --write fixed 508 entries in 30 English loc files and removed
+the LOK_change_state_manpower_tooltip spacer (call + loc). Left alone: 26 tech advice tooltips and
+state_core_threshold_set_100 (embedded in journal loc). Backup
+legacy_of_kattail_painter/backups/tooltip_newlines_20261205_215347. Run
+`python tools/fix_custom_tooltip_newlines.py --check` after adding tooltips (exit 1 = breaks rule).
+Plan: plans/tooltip-line-breaks.md. Verified in game on the KUS Isle of Nyan decision (user screenshot).
+
+## Localized state names: painter-owned name lists; migrated, no game run (2026-12-05)
+
+LOK_rename_state_effects.txt is now GENERATED by the painter (state_names_model.py) from
+localisation/english/localized_state_names/names_<KTZ|ROQ|KUS|BASILISK>_l_english.yml and
+legacy_of_kattail_painter/state_name_lists.json; do not hand-edit those effects (non-generated
+definitions such as create_petite_charles are kept). Rename effects only touch states that have
+differing names in the list; missing names reset to default. Old state_names_/victory_points_
+files for those 4 lists were removed (backup save_20261205_204857_769713). TAK and Petite Charles
+untouched. Plan: plans/state-localized-names.md. Needs an in-game check with lok_debug.15-18.
+
+## Painter icon generator: assign to existing things (2026-12-05)
+
+Bespoke Generate can also point an existing focus / idea / decision / decision
+category at the new sprite (opt-in box + searchable list); only that icon =/picture =
+line changes, old sprites stay. 303 painter tests pass; Tk smoke run for all four
+types, nothing saved. Nothing generated or assigned in the mod yet.
 
 ## Painter icon generator: national spirits and decisions (2026-12-03)
 

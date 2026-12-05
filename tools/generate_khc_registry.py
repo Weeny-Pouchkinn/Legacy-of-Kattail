@@ -120,7 +120,7 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
         number, character = m['id'], m['character']
         effects.extend(['\tif = {', f'\t\tlimit = {{ is_in_array = {{ array = global.lok_khc_members value = {number} }} NOT = {{ has_global_flag = lok_khc_dead_{number} }} }}',
                         '\t\tadd_to_variable = { lok_khc_surviving = 1 }', '\t\tif = {',
-                        f'\t\t\tlimit = {{ has_event_target = {character} event_target:{character} = {{ owner = {{ tag = event_target:lok_khc_viewer }} }} }}',
+                        f'\t\t\tlimit = {{ has_event_target = {character} event_target:{character} = {{ country_exists = OWNER owner = {{ tag = event_target:lok_khc_viewer }} }} }}',
                         '\t\t\tadd_to_variable = { lok_khc_here = 1 }', '\t\t}', '\t}'])
     effects.extend(['}', ''])
     for m in members:
@@ -137,7 +137,7 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
     triggers = [MARKER, '']
     predicates = {
         'lok_khc_entry_is_dead': lambda n, c: f'OR = {{ has_global_flag = lok_khc_dead_{n} AND = {{ has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_dead }} }} }}',
-        'lok_khc_entry_is_missing': lambda n, c: f'NOT = {{ AND = {{ has_event_target = {c} event_target:{c} = {{ owner = {{ NOT = {{ tag = ZZZ }} }} }} }} }}',
+        'lok_khc_entry_is_missing': lambda n, c: f'NOT = {{ AND = {{ has_event_target = {c} event_target:{c} = {{ country_exists = OWNER owner = {{ NOT = {{ tag = ZZZ }} }} }} }} }}',
         'lok_khc_entry_is_jailed': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_jailed }}',
         'lok_khc_entry_is_retired': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_retired }}',
         'lok_khc_entry_is_pending': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = katzen_high_command_member_not_dealt_with }}',
@@ -160,8 +160,8 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
         n, c = m['id'], m['character']
         selected = f'check_variable = {{ lok_khc_member_id = {n} }}'
         loc.extend([f' lok_khc_name_{n}:0 "[{c}.GetName]"', f' lok_khc_name_fallback_{n}:0 "${m["name_key"]}$"',
-                    f' lok_khc_role_{n}:0 "{m["role"]}"', f' lok_khc_location_{n}:0 "Location: [{c}.owner.GetName]"',
-                    f' lok_khc_last_location_{n}:0 "Last known: [lok_khc_location_{n}.GetName]"'])
+                    f' lok_khc_role_{n}:0 "{m["role"]}"', f' lok_khc_location_{n}:0 "[{c}.owner.GetName]"',
+                    f' lok_khc_last_location_{n}:0 "\u00a7R[lok_khc_location_{n}.GetName]\u00a7!"'])
         mappings['GetKHCMemberName'].extend([(f'{selected} has_event_target = {c}', f'lok_khc_name_{n}'), (selected, f'lok_khc_name_fallback_{n}')])
         mappings['GetKHCMemberRole'].append((selected, f'lok_khc_role_{n}'))
         mappings['GetKHCMemberPortrait'].append((selected, m['portrait']))
@@ -195,7 +195,12 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
     row_step = int(scalar(template, slots.children, 'height'))
     if columns < 1 or row_step < 1:
         raise ValueError('GUI grid columns and row step must be positive')
-    content_height = max(1, (len(members) + columns - 1) // columns) * row_step
+    entries = [node for _, node in walk(parse(template)) if node.children and scalar(template, node.children, 'name') == 'lok_khc_member_entry']
+    if len(entries) != 1:
+        raise ValueError('GUI template needs exactly one member entry')
+    card_height = int(scalar(template, child(entries[0].children, 'size').children, 'height'))
+    rows = max(1, (len(members) + columns - 1) // columns)
+    content_height = (rows - 1) * row_step + max(row_step, card_height)
     gui = template.replace('@KHC_CONTENT_HEIGHT@', str(content_height))
     result['interface/lok_khc.gui'] = native(MARKER + '\n' + gui)
     return result

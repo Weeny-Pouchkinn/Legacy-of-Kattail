@@ -159,7 +159,8 @@ def check_history(world: World, baseline: dict) -> None:
         sid = int(message['message'].split(' - ')[0])
         source, nodes, history = histories[sid]
         buildings = child(history.children, 'buildings')
-        total = sum(int(scalar(source, buildings.children, kind, '0')) for kind in ['industrial_complex', 'arms_factory', 'dockyard'])
+        building_nodes = buildings.children if buildings else []
+        total = sum(int(scalar(source, building_nodes, kind, '0')) for kind in ['industrial_complex', 'arms_factory', 'dockyard'])
         extra = sum(int(source[n.value_start:n.end]) for n in history.children if n.key == 'add_extra_state_shared_building_slots')
         assert total <= categories[scalar(source, nodes, 'state_category')]+extra, ('overfilled state', sid)
 

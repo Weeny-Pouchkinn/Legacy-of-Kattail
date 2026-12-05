@@ -1,0 +1,1788 @@
+--- a/user_mods/ugc_2735339350.mod
++++ b/user_mods/ugc_2735339350.mod
+@@ -5,6 +5,6 @@
+ }
+ name="Toolpack+"
+ picture="Thumbnail.png"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/2735339350"
+ remote_file_id="2735339350"--- a/2735339350/descriptor.mod
++++ b/2735339350/descriptor.mod
+@@ -5,5 +5,5 @@
+ }
+ name="Toolpack+"
+ picture="Thumbnail.png"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ remote_file_id="2735339350"--- a/user_mods/ugc_3305141798.mod
++++ b/user_mods/ugc_3305141798.mod
+@@ -5,6 +5,6 @@
+ 	"Utilities"
+ }
+ name="Better Mechanics : Extended Units"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/3305141798"
+ remote_file_id="3305141798"--- a/3305141798/descriptor.mod
++++ b/3305141798/descriptor.mod
+@@ -5,5 +5,5 @@
+ 	"Utilities"
+ }
+ name="Better Mechanics : Extended Units"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ remote_file_id="3305141798"--- a/user_mods/ugc_3368690477.mod
++++ b/user_mods/ugc_3368690477.mod
+@@ -4,6 +4,6 @@
+ }
+ picture="thumbnail.png"
+ name="Always Color Puppets"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/3368690477"
+ remote_file_id="3368690477"--- a/3368690477/descriptor.mod
++++ b/3368690477/descriptor.mod
+@@ -4,5 +4,5 @@
+ }
+ picture="thumbnail.png"
+ name="Always Color Puppets"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ remote_file_id="3368690477"--- a/user_mods/ugc_3446246309.mod
++++ b/user_mods/ugc_3446246309.mod
+@@ -6,6 +6,6 @@
+ 	"Technologies"
+ }
+ name="Better Mechanics : Extended Projects"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/3446246309"
+ remote_file_id="3446246309"--- a/3446246309/descriptor.mod
++++ b/3446246309/descriptor.mod
+@@ -6,5 +6,5 @@
+ 	"Technologies"
+ }
+ name="Better Mechanics : Extended Projects"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ remote_file_id="3446246309"--- a/user_mods/ugc_3679587713.mod
++++ b/user_mods/ugc_3679587713.mod
+@@ -3,6 +3,6 @@
+ 	"Balance"
+ }
+ name="Division Templates Cost Less XP"
+-supported_version="1.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/3679587713"
+ remote_file_id="3679587713"--- a/3679587713/descriptor.mod
++++ b/3679587713/descriptor.mod
+@@ -3,5 +3,5 @@
+ 	"Balance"
+ }
+ name="Division Templates Cost Less XP"
+-supported_version="1.*"
++supported_version="1.17.*"
+ remote_file_id="3679587713"--- a/user_mods/ugc_3718330259.mod
++++ b/user_mods/ugc_3718330259.mod
+@@ -3,6 +3,6 @@
+ 	"Gameplay"
+ }
+ name="Better Mechanics : Weather"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ path="C:/Program Files (x86)/Steam/steamapps/workshop/content/394360/3718330259"
+ remote_file_id="3718330259"--- a/3718330259/descriptor.mod
++++ b/3718330259/descriptor.mod
+@@ -3,5 +3,5 @@
+ 	"Gameplay"
+ }
+ name="Better Mechanics : Weather"
+-supported_version="1.*.*"
++supported_version="1.17.*"
+ remote_file_id="3718330259"--- a/2735339350/common/scripted_effects/toolpack_scripted_effects.txt
++++ b/2735339350/common/scripted_effects/toolpack_scripted_effects.txt
+@@ -4469,7 +4469,7 @@
+ 			has_global_flag = sst_lc_enabled
+ 		}
+ 		destroy_ships = {
+-			type = ship_hull_cruiser
++			type = ship_hull_light_cruiser
+ 			count = all
+ 		}
+ 	}
+@@ -4478,7 +4478,7 @@
+ 			has_global_flag = sst_hc_enabled
+ 		}
+ 		destroy_ships = {
+-			type = ship_hull_heavy
++			type = ship_hull_heavy_cruiser
+ 			count = all
+ 		}
+ 	}
+@@ -4487,7 +4487,7 @@
+ 			has_global_flag = sst_bc_enabled
+ 		}
+ 		destroy_ships = {
+-			type = ship_hull_heavy
++			type = battle_cruiser_hull
+ 			count = all
+ 		}
+ 	}
+@@ -4496,7 +4496,7 @@
+ 			has_global_flag = sst_bs_enabled
+ 		}
+ 		destroy_ships = {
+-			type = ship_hull_heavy
++			type = battleship_hull
+ 			count = all
+ 		}
+ 	}
+--- a/2735339350/common/scripted_guis/cat.txt
++++ b/2735339350/common/scripted_guis/cat.txt
+@@ -129,14 +129,11 @@
+ 							type = ship_hull_light
+ 							count = all
+ 						}
+-						destroy_ships = {
+-							type = ship_hull_cruiser
+-							count = all
+-						}
+-						destroy_ships = {
+-							type = ship_hull_heavy
+-							count = all
+-						}
++						destroy_ships = { type = ship_hull_light_cruiser count = all }
++						destroy_ships = { type = ship_hull_heavy_cruiser count = all }
++						destroy_ships = { type = battleship_hull count = all }
++						destroy_ships = { type = battle_cruiser_hull count = all }
++						destroy_ships = { type = super_heavy_battleship_hull count = all }
+ 						destroy_ships = {
+ 							type = ship_hull_carrier
+ 							count = all
+--- a/2735339350/common/scripted_guis/cpt.txt
++++ b/2735339350/common/scripted_guis/cpt.txt
+@@ -643,7 +643,7 @@
+ 					NOT = {
+ 						OR = {
+ 							tag = JAP
+-							tag = MAN
++							always = no
+ 						}
+ 					}
+ 				}
+@@ -668,7 +668,7 @@
+ 					NOT = {
+ 						OR = {
+ 							tag = JAP
+-							tag = MAN
++							always = no
+ 						}
+ 					}
+ 				}
+@@ -691,7 +691,7 @@
+ 					NOT = {
+ 						OR = {
+ 							tag = JAP
+-							tag = MAN
++							always = no
+ 						}
+ 					}
+ 				}
+@@ -714,7 +714,7 @@
+ 					NOT = {
+ 						OR = {
+ 							tag = JAP
+-							tag = MAN
++							always = no
+ 						}
+ 					}
+ 				}
+@@ -746,7 +746,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -770,7 +770,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -794,7 +794,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -818,7 +818,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -842,7 +842,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -866,7 +866,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -890,7 +890,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -914,7 +914,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -938,7 +938,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -962,7 +962,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -986,7 +986,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -1010,7 +1010,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -1034,7 +1034,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -1058,7 +1058,7 @@
+ 					}
+ 					NOT = {
+ 						tag = JAP
+-						tag = MAN
++						always = no
+ 					}
+ 				}
+ 			}
+@@ -1082,7 +1082,7 @@
+ 				# 	}
+ 				# 	NOT = {
+ 				# 		tag = JAP
+-				# 		tag = MAN
++				# 		always = no
+ 				# 	}
+ 				# }
+ 			}
+@@ -1106,7 +1106,7 @@
+ 				# 	}
+ 				# 	NOT = {
+ 				# 		tag = JAP
+-				# 		tag = MAN
++				# 		always = no
+ 				# 	}
+ 				# }
+ 			}
+@@ -1118,7 +1118,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1134,7 +1134,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1150,7 +1150,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1166,7 +1166,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1182,7 +1182,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1198,7 +1198,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1214,7 +1214,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1230,7 +1230,7 @@
+ 				if = {
+ 					limit = { has_dlc = "Waking the Tiger" }
+ 					NOT = { original_tag = JAP }
+-					NOT = { original_tag = MAN }
++					NOT = { always = no }
+ 				}
+ 				any_country = {
+ 					has_country_flag = cpt_puppetee
+@@ -1259,15 +1259,15 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
++						always = no
+ 					}
+ 				}
+ 				OR = {
+ 					NOT = { original_tag = JAP }
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++					NOT = { always = no }
+ 					any_other_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1291,15 +1291,15 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
++						always = no
+ 					}
+ 				}
+ 				OR = {
+ 					NOT = { original_tag = JAP }
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++					NOT = { always = no }
+ 					any_other_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1323,15 +1323,15 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
++						always = no
+ 					}
+ 				}
+ 				OR = {
+ 					NOT = { original_tag = JAP }
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++					NOT = { always = no }
+ 					any_other_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1355,15 +1355,15 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
++						always = no
+ 					}
+ 				}
+ 				OR = {
+ 					NOT = { original_tag = JAP }
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++					NOT = { always = no }
+ 					any_other_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1387,15 +1387,15 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
++						always = no
+ 					}
+ 				}
+ 				OR = {
+ 					NOT = { original_tag = JAP }
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++					NOT = { always = no }
+ 					any_other_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1419,14 +1419,14 @@
+ 							has_government = fascism
+ 							has_government = neutrality
+ 						}
+-						original_tag = MAN
+-					}
+-				}
+-				OR = {
+-					NOT = { MAN = { has_country_flag = cpt_puppetee } }
++						always = no
++					}
++				}
++				OR = {
++					NOT = { always = no }
+ 					any_country = {
+ 						NOT = { tag = JAP }
+-						NOT = { tag = MAN }
++						NOT = { always = no }
+ 						has_country_flag = cpt_puppetee
+ 					}
+ 				}
+@@ -1443,14 +1443,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_wtt_imperial_protectorate_text_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1463,14 +1456,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_autonomy_wtt_imperial_associate_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1483,14 +1469,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_wtt_imperial_associate_text_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1503,14 +1482,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_autonomy_wtt_imperial_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1523,14 +1495,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_wtt_imperial_subject_text_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1543,14 +1508,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_autonomy_free_imperial_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1563,14 +1521,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ 			cpt_free_text_imperial_subject_visible = {
+ 				has_global_flag = cpt_window_a
+@@ -1583,14 +1534,7 @@
+ 					has_government = fascism
+ 					has_government = neutrality
+ 				}
+-				MAN = {
+-					has_country_flag = cpt_puppetee
+-					NOT = {
+-						any_other_country = {
+-							has_country_flag = cpt_puppetee
+-						}
+-					}
+-				}
++				always = no
+ 			}
+ ###########################################################################################
+ 			cpt_autonomy_integrated_puppet_click_enabled = {
+--- a/2735339350/common/scripted_guis/rmt.txt
++++ b/2735339350/common/scripted_guis/rmt.txt
+@@ -96,12 +96,8 @@
+ 			rmt_chromium_off_click = {
+ 				clr_global_flag = rmt_chromium_enabled
+ 			}
+-			rmt_coal_on_click = {
+-				set_global_flag = rmt_coal_enabled
+-			}
+-			rmt_coal_off_click = {
+-				clr_global_flag = rmt_coal_enabled
+-			}
++			rmt_coal_on_click = { clr_global_flag = rmt_coal_enabled }
++			rmt_coal_off_click = { clr_global_flag = rmt_coal_enabled }
+ 			rmt_state_modifier_on_click = {
+ 				set_global_flag = rmt_state_modifier_enabled
+ 			}
+@@ -180,13 +176,7 @@
+ 							amount = 1
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = 1
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = { has_global_flag = rmt_state_modifier_enabled }
+ 						add_state_modifier = {
+@@ -243,13 +233,7 @@
+ 								amount = 1
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = 1
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = { has_global_flag = rmt_state_modifier_enabled }
+ 							add_state_modifier = {
+@@ -320,13 +304,7 @@
+ 							amount = 5
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = 5
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = { has_global_flag = rmt_state_modifier_enabled }
+ 						add_state_modifier = {
+@@ -383,13 +361,7 @@
+ 								amount = 5
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = 5
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = { has_global_flag = rmt_state_modifier_enabled }
+ 							add_state_modifier = {
+@@ -460,13 +432,7 @@
+ 							amount = 25
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = 25
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = { has_global_flag = rmt_state_modifier_enabled }
+ 						add_state_modifier = {
+@@ -523,13 +489,7 @@
+ 								amount = 25
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = 25
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = { has_global_flag = rmt_state_modifier_enabled }
+ 							add_state_modifier = {
+@@ -600,13 +560,7 @@
+ 							amount = 200
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = 200
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = { has_global_flag = rmt_state_modifier_enabled }
+ 						add_state_modifier = {
+@@ -663,13 +617,7 @@
+ 								amount = 200
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = 200
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = { has_global_flag = rmt_state_modifier_enabled }
+ 							add_state_modifier = {
+@@ -740,13 +688,7 @@
+ 							amount = -1
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = -1
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = {
+ 							has_global_flag = rmt_state_modifier_enabled
+@@ -807,13 +749,7 @@
+ 								amount = -1
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = -1
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = {
+ 								has_global_flag = rmt_state_modifier_enabled
+@@ -888,13 +824,7 @@
+ 							amount = -5
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = -5
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = {
+ 							has_global_flag = rmt_state_modifier_enabled
+@@ -955,13 +885,7 @@
+ 								amount = -5
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = -5
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = {
+ 								has_global_flag = rmt_state_modifier_enabled
+@@ -1036,13 +960,7 @@
+ 							amount = -25
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = -25
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = {
+ 							has_global_flag = rmt_state_modifier_enabled
+@@ -1103,13 +1021,7 @@
+ 								amount = -25
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = -25
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = {
+ 								has_global_flag = rmt_state_modifier_enabled
+@@ -1184,13 +1096,7 @@
+ 							amount = -200
+ 						}
+ 					}
+-					if = {
+-						limit = { has_global_flag = rmt_coal_enabled }
+-						add_resource = {
+-							type = coal
+-							amount = -200
+-						}
+-					}
++					# Coal is not a resource in this total conversion.
+ 					if = {
+ 						limit = {
+ 							has_global_flag = rmt_state_modifier_enabled
+@@ -1251,13 +1157,7 @@
+ 								amount = -200
+ 							}
+ 						}
+-						if = {
+-							limit = { has_global_flag = rmt_coal_enabled }
+-							add_resource = {
+-								type = coal
+-								amount = -200
+-							}
+-						}
++						# Coal is not a resource in this total conversion.
+ 						if = {
+ 							limit = {
+ 								has_global_flag = rmt_state_modifier_enabled
+@@ -1472,12 +1372,8 @@
+ 			rmt_chromium_off_visible = {
+ 				has_global_flag = rmt_chromium_enabled
+ 			}
+-			rmt_coal_on_visible = {
+-				NOT = { has_global_flag = rmt_coal_enabled }
+-			}
+-			rmt_coal_off_visible = {
+-				has_global_flag = rmt_coal_enabled
+-			}
++			rmt_coal_on_visible = { always = no }
++			rmt_coal_off_visible = { always = no }
+ 			rmt_state_modifier_on_visible = {
+ 				NOT = { has_global_flag = rmt_state_modifier_enabled }
+ 			}
+--- a/2735339350/common/scripted_guis/bst.txt
++++ b/2735339350/common/scripted_guis/bst.txt
+@@ -1565,13 +1565,7 @@
+ 						}
+ 					}
+ 					OWNER = {
+-						set_technology = {
+-							radio_detection = 1
+-							cavity_magnatron = 1
+-							centimetric_radar = 1
+-							phased_array = 1
+-							monopulse_radar = 1
+-						}
++						set_technology = { radio_detection = 1 decimetric_radar = 1 improved_decimetric_radar = 1 centimetric_radar = 1 improved_centimetric_radar = 1 advanced_centimetric_radar = 1 advanced_centimetric_radar2 = 1 advanced_centimetric_radar3 = 1 }
+ 					}
+ 				}
+ 				if = {
+@@ -1585,13 +1579,7 @@
+ 							has_state_flag = bst_marked
+ 						}
+ 						OWNER = {
+-							set_technology = {
+-								radio_detection = 1
+-								cavity_magnatron = 1
+-								centimetric_radar = 1
+-								phased_array = 1
+-								monopulse_radar = 1
+-							}
++							set_technology = { radio_detection = 1 decimetric_radar = 1 improved_decimetric_radar = 1 centimetric_radar = 1 improved_centimetric_radar = 1 advanced_centimetric_radar = 1 advanced_centimetric_radar2 = 1 advanced_centimetric_radar3 = 1 }
+ 						}
+ 					}
+ 				}
+@@ -1917,44 +1905,8 @@
+ 				}
+ 				bst_count_buildings = yes
+ 			}
+-			bst_add_technology_button_9_click = {
+-				if = {
+-					limit = {
+-						all_state = {
+-							NOT = { has_state_flag = bst_marked }
+-						}
+-					}
+-					OWNER = {
+-						set_technology = {
+-							experimental_rockets = 1
+-							rocket_engines = 1
+-							improved_rocket_engines = 1
+-							advanced_rocket_engines = 1
+-						}
+-					}
+-				}
+-				if = {
+-					limit = {
+-						any_state = {
+-							has_state_flag = bst_marked
+-						}
+-					}
+-					every_state = {
+-						limit = {
+-							has_state_flag = bst_marked
+-						}
+-						OWNER = {
+-							set_technology = {
+-								experimental_rockets = 1
+-								rocket_engines = 1
+-								improved_rocket_engines = 1
+-								advanced_rocket_engines = 1
+-							}
+-						}
+-					}
+-				}
+-				bst_count_buildings = yes
+-			}
++			bst_add_technology_button_9_click = { # Rocket-site progression uses special projects.
++ }
+ 			bst_min_button_10_click = {
+ 				if = {
+ 					limit = {
+@@ -2101,7 +2053,7 @@
+ 					OWNER = {
+ 						set_technology = {
+ 							nukes = 1
+-							nuclear_reactor = 1
++							nuclear_power_plant_tech = 1
+ 						}
+ 					}
+ 				}
+@@ -2118,7 +2070,7 @@
+ 						OWNER = {
+ 							set_technology = {
+ 								nukes = 1
+-								nuclear_reactor = 1
++								nuclear_power_plant_tech = 1
+ 							}
+ 						}
+ 					}
+@@ -3707,25 +3659,13 @@
+ 							NOT = { has_state_flag = bst_marked }
+ 						}
+ 						OWNER = {
+-							NOT = {
+-								has_tech = radio_detection
+-								has_tech = cavity_magnatron
+-								has_tech = centimetric_radar
+-								has_tech = phased_array
+-								has_tech = monopulse_radar
+-							}
++							NOT = { has_tech = radio_detection has_tech = decimetric_radar has_tech = improved_decimetric_radar has_tech = centimetric_radar has_tech = improved_centimetric_radar has_tech = advanced_centimetric_radar has_tech = advanced_centimetric_radar2 has_tech = advanced_centimetric_radar3 }
+ 						}
+ 					}
+ 					any_state = {
+ 						has_state_flag = bst_marked
+ 						OWNER = {
+-							NOT = {
+-								has_tech = radio_detection
+-								has_tech = cavity_magnatron
+-								has_tech = centimetric_radar
+-								has_tech = phased_array
+-								has_tech = monopulse_radar
+-							}
++							NOT = { has_tech = radio_detection has_tech = decimetric_radar has_tech = improved_decimetric_radar has_tech = centimetric_radar has_tech = improved_centimetric_radar has_tech = advanced_centimetric_radar has_tech = advanced_centimetric_radar2 has_tech = advanced_centimetric_radar3 }
+ 						}
+ 					}
+ 				}
+@@ -3904,34 +3844,7 @@
+ 					has_global_flag = bst_suspend_limits
+ 				}
+ 			}
+-			bst_add_technology_button_9_visible = {
+-				OR = {
+-					AND = {
+-						all_state = {
+-							NOT = { has_state_flag = bst_marked }
+-						}
+-						OWNER = {
+-							NOT = {
+-								has_tech = experimental_rockets
+-								has_tech = rocket_engines
+-								has_tech = improved_rocket_engines
+-								has_tech = advanced_rocket_engines
+-							}
+-						}
+-					}
+-					any_state = {
+-						has_state_flag = bst_marked
+-						OWNER = {
+-							NOT = {
+-								has_tech = experimental_rockets
+-								has_tech = rocket_engines
+-								has_tech = improved_rocket_engines
+-								has_tech = advanced_rocket_engines
+-							}
+-						}
+-					}
+-				}
+-			}
++			bst_add_technology_button_9_visible = { always = no }
+ 			bst_min_button_10_click_enabled = {
+ 				OR = {
+ 					AND = {
+@@ -4001,7 +3914,7 @@
+ 						OWNER = {
+ 							NOT = {
+ 								has_tech = nukes
+-								has_tech = nuclear_reactor
++								has_tech = nuclear_power_plant_tech
+ 							}
+ 						}
+ 					}
+@@ -4010,7 +3923,7 @@
+ 						OWNER = {
+ 							NOT = {
+ 								has_tech = nukes
+-								has_tech = nuclear_reactor
++								has_tech = nuclear_power_plant_tech
+ 							}
+ 						}
+ 					}
+--- a/3350892196/interface/musicplayer.gfx
++++ b/3350892196/interface/musicplayer.gfx
+@@ -102,7 +102,7 @@
+ 	}
+ 	spriteType = {
+ 		name = "GFX_musicplayer_head"
+-		texturefile = "gfx//interface//topbar//musicplayer//musicplayer_head.dds"
++		texturefile = "gfx/interface/musicplayer/musicplayer_head.dds"
+ 	}	
+ 	
+ }
+--- a/3350892196/interface/musicplayer.gui
++++ b/3350892196/interface/musicplayer.gui
+@@ -35,7 +35,7 @@
+ 				name = "cake"
+ 				position = { x = 52 y = 84 }
+ 				textureFile = ""
+-				font = "VCR02_16"
++				font = "hoi_16mbs"
+ 				borderSize = {x = 0 y = 0}
+ 				text = "RADIO_TITLE"
+ 				maxWidth = 240
+@@ -100,7 +100,7 @@
+ 			name = "close_button"
+ 			position = { x = -40 y = 10 }
+ 			quadTextureSprite ="GFX_closebutton_small"
+-			buttonFont = "VCR02_12"
++			buttonFont = "hoi_16mbs"
+ 			shortcut = "ESCAPE"
+ 			Orientation = "UPPER_RIGHT"
+ 			clicksound = click_close
+@@ -154,7 +154,7 @@
+ 		instantTextboxType = {
+ 			name = "track_label"
+ 			position = { x = 60 y = 8 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			maxWidth = 400
+ 			maxHeight = 20
+ 			format = left
+@@ -165,7 +165,7 @@
+ 		instantTextboxType = {
+ 			name = "track_length"
+ 			position = { x = -100 y = 8 }
+-			font = "VCR02_16"
++			font = "hoi_16mbs"
+ 			text = "9:33"
+ 			maxWidth = 60
+ 			maxHeight = 20
+--- a/3350892196/interface/music_station_base.gui
++++ b/3350892196/interface/music_station_base.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radioayden.gui
++++ b/3350892196/interface/music_station_radioayden.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiochi.gui
++++ b/3350892196/interface/music_station_radiochi.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiocomplete.gui
++++ b/3350892196/interface/music_station_radiocomplete.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radioeuro.gui
++++ b/3350892196/interface/music_station_radioeuro.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiojap.gui
++++ b/3350892196/interface/music_station_radiojap.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiokiss.gui
++++ b/3350892196/interface/music_station_radiokiss.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiopop.gui
++++ b/3350892196/interface/music_station_radiopop.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radiorus.gui
++++ b/3350892196/interface/music_station_radiorus.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_radioruspop.gui
++++ b/3350892196/interface/music_station_radioruspop.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/interface/music_station_tfr_music.gui
++++ b/3350892196/interface/music_station_tfr_music.gui
+@@ -13,7 +13,7 @@
+ 		instantTextboxType = {
+ 			name = "track_name"
+ 			position = { x = 72 y = 15 }
+-			font = "VCR02_14"
++			font = "hoi_16mbs"
+ 			text = "Roger Pontare - Nar vindarna viskar mitt namn"
+ 			maxWidth = 450
+ 			maxHeight = 25
+@@ -30,7 +30,7 @@
+ 		instantTextboxType = {
+ 			name = "track_elapsed"
+ 			position = { x = 255 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "00:00"
+ 			maxWidth = 50
+ 			maxHeight = 25
+@@ -40,7 +40,7 @@
+ 		instantTextboxType = {
+ 			name = "track_duration"
+ 			position = { x = 322 y = 39 }
+-			font = "VCR02_12"
++			font = "hoi_16mbs"
+ 			text = "02:58"
+ 			maxWidth = 50
+ 			maxHeight = 25
+--- a/3350892196/music/00_tfr_music/tfr_music.asset
++++ b/3350892196/music/00_tfr_music/tfr_music.asset
+@@ -1,6 +1,6 @@
+ # MAIN THEME
+ music = {
+-	name = "maintheme"
++	name = "tfr_lok_main_theme"
+ 	file = "hoi4mainthemeallies.ogg"
+ 	volume = 0.65
+ }
+--- a/3350892196/music/00_tfr_music/tfr_songs.txt
++++ b/3350892196/music/00_tfr_music/tfr_songs.txt
+@@ -1,6 +1,6 @@
+ music_station = "tfr_music"
+ music = {
+-	song = "maintheme"
++	song = "tfr_lok_main_theme"
+ 	chance = {
+ 		factor = 10
+ 	}
+@@ -12,7 +12,7 @@
+ 		factor = 10
+ 		modifier = {
+ 			factor = 2
+-			has_stabilty < 0.65
++			has_stability < 0.65
+ 		}
+ 	}
+ }
+@@ -190,7 +190,7 @@
+ 		modifier = {
+ 			factor = 2
+ 			tag = USB
+-			has_government = authoritarian_democrat
++			has_government = authoritarian_democratic
+ 		}
+ 	}
+ }
+@@ -203,7 +203,7 @@
+ 			factor = 0
+ 			NOT = {
+ 				tag = USB
+-				#has_government = authoritarian_democrat
++				#has_government = authoritarian_democratic
+ 			}
+ 		}
+ 	}
+@@ -231,10 +231,10 @@
+ 		modifier = {
+ 			factor = 2
+ 			OR = {
+-				has_government = totalitarian_socialist
+-				has_government = communist
+-				has_government = libertarian_socialist
+-				has_government = social_democrat
++				has_government = communism
++				has_government = communism
++				has_government = socialism
++				has_government = social_democratic
+ 			}
+ 		}
+ 	}
+@@ -316,7 +316,7 @@
+ 		modifier = {
+ 			factor = 2
+ 			OR = {
+-				has_government = authoritarian_democrat
++				has_government = authoritarian_democratic
+ 				has_government = conservative
+ 			}
+ 		}
+@@ -334,9 +334,9 @@
+ 		modifier = {
+ 			factor = 2
+ 			OR = {
+-				has_government = totalitarian_socialist
+-				has_government = communist
+-				has_government = libertarian_socialist
++				has_government = communism
++				has_government = communism
++				has_government = socialism
+ 			}
+ 		}
+ 		modifier = {
+@@ -353,8 +353,8 @@
+ 		modifier = {
+ 			factor = 2
+ 			OR = {
+-				has_government = fascist
+-				has_government = nationalist
++				has_government = fascism
++				has_government = fascism
+ 			}
+ 		}
+ 		modifier = {
+@@ -508,10 +508,10 @@
+ 			factor = 0
+ 			has_war = yes
+ 			NOT = {
+-				has_government = totalitarian_socialist
+-				has_government = communist
+-				has_government = fascist
+-				has_government = national_socialist
++				has_government = communism
++				has_government = communism
++				has_government = fascism
++				has_government = fascism
+ 			}
+ 		}
+ 	}
+--- a/3350892196/localisation/tfr_music_l_english.yml
++++ b/3350892196/localisation/tfr_music_l_english.yml
+@@ -13,7 +13,7 @@
+  radio_complete_TITLE:0 "Radio Complete"
+ 
+  # TFR Soundtrack
+- maintheme: "The Fire Rises - Main Theme\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "The Fire Rises - Main Theme\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec  - We'll Have Our Home Again\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/localisation/tfr_music_l_german.yml
++++ b/3350892196/localisation/tfr_music_l_german.yml
+@@ -13,7 +13,7 @@
+  radio_complete_TITLE:0 "Radio Komplett"
+ 
+  # TFR Soundtrack
+- maintheme: "The Fire Rises - Hauptthema\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "The Fire Rises - Hauptthema\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec  - We'll Have Our Home Again\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/localisation/tfr_music_l_russian.yml
++++ b/3350892196/localisation/tfr_music_l_russian.yml
+@@ -13,7 +13,7 @@
+  radio_complete_TITLE:0 "Радио Комплит"
+ 
+  # TFR Soundtrack
+- maintheme: "The Fire Rises - Главная Тема\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "The Fire Rises - Главная Тема\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec  - We'll Have Our Home Again\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/localisation/tfr_music_l_simp_chinese.yml
++++ b/3350892196/localisation/tfr_music_l_simp_chinese.yml
+@@ -9,7 +9,7 @@
+  radio_jap_TITLE:0 "“嗨，日本”电台"
+  radio_chi_TITLE:0 "“东方之星”电台"
+  radio_complete_TITLE:0 "完整电台"
+- maintheme: "烈焰升腾 - 主题曲(The Fire Rises - Main Theme)\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "烈焰升腾 - 主题曲(The Fire Rises - Main Theme)\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec - 我们将再次拥有故土(0hhtec - We'll Have Our Home Again)\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/localisation/tfr_music_l_spanish.yml
++++ b/3350892196/localisation/tfr_music_l_spanish.yml
+@@ -13,7 +13,7 @@
+  radio_complete_TITLE:0 "Radio Complete"
+ 
+  # TFR Soundtrack
+- maintheme: "The Fire Rises - Main Theme\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "The Fire Rises - Main Theme\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec  - We'll Have Our Home Again\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/localisation/zzz_tfr_melodia_music_l_russian.yml
++++ b/3350892196/localisation/zzz_tfr_melodia_music_l_russian.yml
+@@ -2,7 +2,7 @@
+  # SHOULD NOT BE TRANSLATED FROM ENGLISH
+ 
+  # TFR Soundtrack
+- maintheme: "The Fire Rises - Главная Тема\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
++ tfr_lok_main_theme: "The Fire Rises - Главная Тема\n\n\n\n\n\n£GFX_TFR_tfr\n\n\n\n\n\n\n"
+  TFR_mu_tfr_the_flames_get_higher: "Gesaffelstein - Pursuit (Yazid Le Voyageur Edit)\n\n\n\n\n\n£GFX_TFR_yazid_le_voyageur\n\n\n\n\n\n\n"
+  TFR_mu_tfr_our_home: "0hhtec  - We'll Have Our Home Again\n\n\n\n\n\n£GFX_TFR_0hhtec\n\n\n\n\n\n\n"
+  TFR_mu_tfr_hell_march: "Pontus Hultgren - Hell March Orchestral\n\n\n\n\n\n£GFX_TFR_hell_march\n\n\n\n\n\n\n"
+--- a/3350892196/interface/music_station_tfrsecret.gui
++++ b/3350892196/interface/music_station_tfrsecret.gui
+@@ -0,0 +1,130 @@
++guiTypes = {
++	containerWindowType = {
++		name = "tfrsecret_faceplate"
++		position = { x =0 y=0 }
++		size = { width = 590 height = 46 }
++
++		iconType ={
++			name ="musicplayer_header_bg"
++			spriteType = "GFX_musicplayer_header_bg"
++			position = { x= 0 y = 0 }
++			alwaystransparent = yes
++		}
++		instantTextboxType = {
++			name = "track_name"
++			position = { x = 72 y = 15 }
++			font = "hoi_16mbs"
++			text = "Roger Pontare - Nar vindarna viskar mitt namn"
++			maxWidth = 450
++			maxHeight = 25
++			format = center
++		}
++		
++		iconType ={
++			name ="musicplayer_head"
++			spriteType = "GFX_musicplayer_head"
++			position = { x= 180 y = 0 }
++			alwaystransparent = no
++		}
++		
++		instantTextboxType = {
++			name = "track_elapsed"
++			position = { x = 255 y = 39 }
++			font = "hoi_16mbs"
++			text = "00:00"
++			maxWidth = 50
++			maxHeight = 25
++			format = center
++		}
++
++		instantTextboxType = {
++			name = "track_duration"
++			position = { x = 322 y = 39 }
++			font = "hoi_16mbs"
++			text = "02:58"
++			maxWidth = 50
++			maxHeight = 25
++			format = center
++		}
++
++		buttonType = {
++			name = "prev_button"
++			position = { x = 220 y = 12 }
++			quadTextureSprite ="GFX_musicplayer_previous_button"
++			buttonFont = "Main_14_black"
++			Orientation = "LOWER_LEFT"
++			clicksound = click_close
++			pdx_tooltip = "MUSICPLAYER_PREV"
++		}
++
++		buttonType = {
++			name = "play_button"
++			position = { x = 263 y = 10 }
++			quadTextureSprite ="GFX_musicplayer_play_pause_button"
++			buttonFont = "Main_14_black"
++			Orientation = "LOWER_LEFT"
++			clicksound = click_close
++		}
++
++		buttonType = {
++			name = "next_button"
++			position = { x = 336 y = 10 }
++			quadTextureSprite ="GFX_musicplayer_next_button"
++			buttonFont = "Main_14_black"
++			Orientation = "LOWER_LEFT"
++			clicksound = click_close
++			pdx_tooltip = "MUSICPLAYER_NEXT"
++		}
++		extendedScrollbarType = {
++			name = "volume_slider"
++			position = { x = 306 y = 65 }
++			size = { width = 75 height = 18 }
++			tileSize = { width = 12 height = 12}
++			maxValue =100
++			minValue =0
++			stepSize =1
++			startValue = 50
++			horizontal = yes
++			orientation = lower_left
++			origo = lower_left
++			setTrackFrameOnChange = yes
++
++			slider = {
++				name = "Slider"	
++				quadTextureSprite = "GFX_scroll_drager"
++				position = { x=0 y = 1 }
++				pdx_tooltip = "MUSICPLAYER_ADJUST_VOL"
++			}
++
++			track = {
++				name = "Track"
++				quadTextureSprite = "GFX_volume_track"
++				position = { x=0 y = 3 }
++				alwaystransparent = yes
++				pdx_tooltip = "MUSICPLAYER_ADJUST_VOL"
++			}
++		}
++
++		buttonType = {
++			name = "shuffle_button"
++			position = { x = 370 y = 10 }
++			quadTextureSprite ="GFX_toggle_shuffle_buttons"
++			buttonFont = "Main_14_black"
++			Orientation = "LOWER_LEFT"
++			clicksound = click_close
++		}
++	}
++
++
++	containerWindowType={
++		name = "tfrsecret_stations_entry"
++		size = { width = 162 height = 130 }
++		
++		checkBoxType = {
++			name = "select_station_button"
++			position = { x = 0 y = 0 }
++			quadTextureSprite = "GFX_tfr_music_album_art"
++			clicksound = decisions_ui_button
++		}
++	}
++}

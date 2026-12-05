@@ -50,18 +50,18 @@ calculate_private_sector_factory_allocation = {
 }
 
 # Creates and finishes the contentless occupation puppet in one atomic effect.
-# In lok_peace.1, ROOT and FROM are both the occupier: the source country is
-# event_target:country_pending_release.
+# In lok_peace.1, ROOT and FROM are both the occupier. The decision persists the
+# source in lok_pending_release_country; either resolving option clears it.
 lok_create_blank_occupation_puppet = {
 	set_temp_variable = { lok_new_occupation_puppet = 0 }
 	create_dynamic_country = {
-		original_tag = event_target:country_pending_release
+		original_tag = var:lok_pending_release_country
 		copy_tag = BPT
 		set_temp_variable = { lok_new_occupation_puppet = THIS }
 
 		set_country_flag = nation_content_ended
 		set_country_flag = dynamic_puppet_country
-		set_variable = { dynamic_puppet_original_country = event_target:country_pending_release }
+		set_variable = { dynamic_puppet_original_country = ROOT.lok_pending_release_country }
 		drop_cosmetic_tag = yes
 		remove_ideas = {
 			LOK_base_modifier_definitions
@@ -785,7 +785,6 @@ LOK_NEK_war_update_opinion = {
 
 
 LOK_change_state_manpower = {
-	custom_effect_tooltip = LOK_change_state_manpower_tooltip
 	# Copy the input (a temp or state variable named manpower_change) so the caller's value is
 	# not modified and the death count can be passed to other scopes.
 	set_temp_variable = { lok_manpower_change_amount = manpower_change }
@@ -1645,37 +1644,31 @@ CKG_clear_pms = {
 		if = {
 			limit = { has_country_flag = CKG_pm_eliaw_brawnner has_character = TAI_Eliaw_Brawnner TAI_Eliaw_Brawnner = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Eliaw_Brawnner_PM
-			remove_advisor_role = { character = TAI_Eliaw_Brawnner slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_eliaw_brawnner
 		if = {
 			limit = { has_country_flag = CKG_pm_loris has_character = FOD_Loris FOD_Loris = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Loris_PM
-			remove_advisor_role = { character = FOD_Loris slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_loris
 		if = {
 			limit = { has_country_flag = CKG_pm_rex has_character = CAT_Rex CAT_Rex = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Rex_PM
-			remove_advisor_role = { character = CAT_Rex slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_rex
 		if = {
 			limit = { has_country_flag = CKG_pm_growlzi has_character = MEO_Growlzi MEO_Growlzi = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Growlzi_PM
-			remove_advisor_role = { character = MEO_Growlzi slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_growlzi
 		if = {
 			limit = { has_country_flag = CKG_pm_pawllas has_character = FRA_Pawllas FRA_Pawllas = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Pawllas_PM
-			remove_advisor_role = { character = FRA_Pawllas slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_pawllas
 		if = {
 			limit = { has_country_flag = CKG_pm_meorner has_character = LIO_Meorner LIO_Meorner = { has_advisor_role = head_of_gov } }
 			deactivate_advisor = CKG_Meorner_PM
-			remove_advisor_role = { character = LIO_Meorner slot = head_of_gov }
 		}
 		clr_country_flag = CKG_pm_meorner
 	}
@@ -2561,37 +2554,34 @@ fire_thermonuclear_salvo = {
 				if = { #Fission
 					limit = { ROOT = { check_variable = { current_nuke_type = 1 } } }
 					damage_units = { state = THIS limit = { always = yes } org_damage = 0.025 str_damage = 0.025 ratio = yes army = yes }
-					add_threat = 0.05
+					ROOT = { add_threat = 0.05 }
 				}
 				else_if = { #Fusion
 					limit = { ROOT = { check_variable = { current_nuke_type = 2 } } }
 					damage_units = { state = THIS limit = { always = yes } org_damage = 0.05 str_damage = 0.05 ratio = yes army = yes }
-					add_threat = 0.1
+					ROOT = { add_threat = 0.1 }
 				}
 				else_if = { #Cobalt
 					limit = { ROOT = { check_variable = { current_nuke_type = 3 } } }
 					damage_units = { state = THIS limit = { always = yes } org_damage = 0.035 str_damage = 0.035 ratio = yes army = yes }
-					add_threat = 0.15
+					ROOT = { add_threat = 0.15 }
 				}
 				else_if = { #Mondkanone
 					limit = { ROOT = { check_variable = { current_nuke_type = 4 } } }
 					damage_units = { state = THIS limit = { always = yes } org_damage = 0.1 str_damage = 0.1 ratio = yes army = yes }
-					add_threat = 0.1
+					ROOT = { add_threat = 0.1 }
 				}
 				else_if = { #Sturmer
 					limit = { ROOT = { check_variable = { current_nuke_type = 5 } } }
 					damage_units = { state = THIS limit = { always = yes } org_damage = 0.15 str_damage = 0.15 ratio = yes army = yes }
-					add_threat = 0.1
+					ROOT = { add_threat = 0.1 }
 				}
 			}
 		}
 
 		#Effects that scale with the number of hits, applied once per salvo
 		event_target:lok_thermonuclear_salvo_state = {
-			if = {
-				limit = { ROOT = { original_tag = KUS has_completed_focus = KUS_mandate_bilingualism } }
-				set_state_flag = KUS_nuked_state
-			}
+			set_state_flag = LOK_state_nuked_at_least_once
 
 			#Soot. FIRESTORMS!!! Cities multiply soot
 			set_temp_variable = { lok_salvo_soot = lok_wh_soot }
@@ -3140,20 +3130,8 @@ generate_generic_small_katzen_portrait = {
 
 #Country Scope
 retire_all_characters = {
-	every_character = {
-		add_to_temp_array = { temp_character_list = token:this }
-		for_each_loop = {
-			array = temp_character_list
-			index = i
-			value = v
-			break = break
-			set_variable = { character_token_var = v }
-			meta_effect = {
-				TEXT = { retire_character = [CHARACTER_TOKEN] }
-				CHARACTER_TOKEN = "[?character_token_var]"
-			}
-		}
-	}
+	# Native character retirement; no nested roster traversal or token interpolation.
+	every_character = { retire = yes }
 }
 
 change_herald_sanity = {

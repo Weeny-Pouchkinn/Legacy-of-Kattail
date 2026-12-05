@@ -207,14 +207,19 @@ def check_settlements_and_cabinet():
     for short,token,character in PM_CHARACTERS:
         appoint=child(en,'CKG_appoint_'+short)
         body=et[appoint.start:appoint.end]
-        role=next(n for _,n in walk(appoint.children) if n.key=='add_advisor_role')
-        assert scalar(et,role.children,'character')==character
-        assert scalar(et,role.children,'activate')=='yes'
-        advisor=child(role.children,'advisor')
-        assert child(advisor.children,'allowed') is None, 'runtime advisor roles reject history-only allowed blocks'
-        assert scalar(et,advisor.children,'slot')=='head_of_gov'
-        assert scalar(et,advisor.children,'idea_token')=='CKG_'+token+'_PM'
-        assert scalar(et,child(advisor.children,'visible').children,'has_country_flag')=='CKG_pm_'+short
+        assert not any(n.key=='add_advisor_role' for _,n in walk(appoint.children)), 'PM gates belong in database roles'
+        assert values(et,appoint.children,'activate_advisor')==['CKG_'+token+'_PM']
+        character_files=list((ROOT/'common/characters').glob(character.split('_',1)[0]+' - *.txt'))
+        assert len(character_files)==1
+        ct,cn=load(character_files[0].relative_to(ROOT))
+        character_root=next(n for n in cn if n.key.lower()=='characters')
+        person=child(character_root.children,character)
+        roles=[n for n in person.children if n.key=='advisor' and scalar(ct,n.children,'slot')=='head_of_gov']
+        assert len(roles)==1
+        advisor=roles[0]
+        assert scalar(ct,advisor.children,'idea_token')=='CKG_'+token+'_PM'
+        assert scalar(ct,child(advisor.children,'visible').children,'has_country_flag')=='CKG_pm_'+short
+        assert scalar(ct,child(advisor.children,'available').children,'always')=='no'
         assert 'set_nationality = ROOT' in body
         assert 'CKG_pm_'+short+'_available = yes' in body
         assert '$CHARACTER$' not in body and 'CKG_appoint_actual_pm' not in body
@@ -225,7 +230,7 @@ def check_settlements_and_cabinet():
     clear_source,clear_nodes=load('common/scripted_effects/LOK_scripted_effects.txt')
     clear=child(clear_nodes,'CKG_clear_pms')
     assert len(values(clear_source,clear.children,'deactivate_advisor'))==6
-    assert len([n for _,n in walk(clear.children) if n.key=='remove_advisor_role'])==6
+    assert not any(n.key=='remove_advisor_role' for _,n in walk(clear.children)), 'dismissal must preserve reusable database roles'
     t,ns=load('common/ideas/lok_CKG_ideas.txt')
     assert not any(n.key.endswith('_PM') for n in child(child(ns,'ideas').children,'country').children)
     t,ns=load('common/decisions/CKG_decisions.txt');cat=child(ns,'CKG_politics_cat')
@@ -236,7 +241,7 @@ def check_settlements_and_cabinet():
     assert len([n for n in election.children if n.key=='immediate'])==1
     assert 'id = CKG_event.2 days = 365' not in et
     assert len(values(et,election.children,'activate_mission'))==1
-    print('PASS Politics: four settlements, six actual PM characters, hidden dynamic roles, annual election mission')
+    print('PASS Politics: four settlements, six actual PM characters, hidden database roles, reusable appointments, annual election mission')
 
 
 def check_references_and_assets():

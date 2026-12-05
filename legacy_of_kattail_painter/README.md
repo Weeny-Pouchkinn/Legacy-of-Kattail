@@ -91,6 +91,16 @@ shape layer, and both follow the same tag.
   `decision_category_backgrounds`; spirit backgrounds were seeded from
   `Icon Repo/National Spirit Backgrounds`), and **Choose background…** also
   offers **Empty background**. Folder `(root)` saves straight into the root.
+- **Assign to an existing focus / spirit / decision / category:** the bespoke
+  Generate dialog has **Also assign it to an existing …** (off by default) and a
+  searchable list of every focus (`common/national_focus`), idea
+  (`common/ideas`), decision (`common/decisions`) or category
+  (`common/decisions/categories`) of the current icon type, shown by loc name and
+  code. The thing's `icon =` (`picture =` for ideas) is rewritten in place (a
+  missing one is added after `id =` / at the top of the block; extra or dynamic
+  `icon = { }` assignments are folded into one); the old sprite and icon file are
+  kept. It is staged with the icon (one Undo step, Save writes it). Not offered for
+  batches or Generate outside mod.
 - **Output folder** (top of the panel) picks the folder inside
   `gfx/interface/goals/` (every existing folder, or **New folder…**, created on
   Save); setups remember it. **Generate…** asks for a group (batch:
@@ -122,6 +132,33 @@ shape layer, and both follow the same tag.
 - Flag templates live in `flag_templates/`; `psd_import.py` re-imports them
   from the icon repo (PSD smart-object corner transforms, custom warp mesh and
   Puppet Warp are reproduced).
+
+## Localized state and VP names
+
+Tick **Localized names** in the **State setup** sidebar. While it is ticked a plain map
+click selects a state (no painting). The panel shows the state's **default names**
+(state + every VP, editable) and then one box per **name list** (Katzen, Roqualian,
+Estalai, Basilisk, …) with the same rows. An empty field shows, in grey, what the game
+shows instead: the default name or the list's pattern. **Apply names** stages the loc
+and the regenerated rename effects as one Undo step; Save writes them.
+
+- Names: `localisation/english/localized_state_names/names_<SUFFIX>_l_english.yml`, one
+  file per list, by state ID (`# <id> - <default>` then the state and its VPs). Only names
+  that differ from the default are written; VP names of provinces that are no longer
+  VPs are kept under `# Unused`.
+- Lists: `legacy_of_kattail_painter/state_name_lists.json` (name, suffix, effect, flag,
+  VPs yes/no, optional patterns). **Name lists…** creates, edits, reorders and deletes
+  lists (it warns when an effect is still called somewhere).
+- Effects: `common/scripted_effects/LOK_rename_state_effects.txt` is generated: a list's
+  effect has a branch only for states with at least one differing name; on such a state
+  it sets the list's names, resets the others to default and sets the list's flag; on
+  any other state it does nothing. `clear_state_rename_flags` and `reset_state_names`
+  (restores everything; used by debug event lok_debug.18) are generated too. Other
+  definitions in the file (e.g. `create_petite_charles`) are kept as they are.
+- Patterns (`{id}`, `{hex3}`, `{hex4}`, `{name}`, `{name:SUFFIX}`) fill every state/VP
+  without a name of its own, including new ones: every Save re-syncs the lists and
+  effects. Basilisk uses `Sector #{hex3}` / `Torment Nexus #{hex4}` (space states too).
+- Takicardien (`state_names_TAK`) and Petite Charles names are not part of this yet.
 
 ## Land OOB
 

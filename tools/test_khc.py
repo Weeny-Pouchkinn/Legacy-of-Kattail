@@ -39,6 +39,9 @@ class NativeSubset:
         self.characters = {m['character']: Scope(m['character'], self.countries[m['country']]) for m in members}
         self.effects.update(self.load((ROOT / 'common/scripted_effects/lok_khc_effects.txt').read_text()))
         self.triggers.update(self.load((ROOT / 'common/scripted_triggers/lok_khc_triggers.txt').read_text()))
+        national_triggers = self.load((ROOT / 'common/scripted_triggers/lok_scripted_triggers.txt').read_text())
+        for name in ('is_herzlands_warlord', 'is_releasable_herzlands_warlord'):
+            self.triggers[name] = national_triggers[name]
         generated = outputs(members)
         self.effects.update(self.load(generated['common/scripted_effects/lok_khc_registry_generated.txt'].decode()))
         self.triggers.update(self.load(generated['common/scripted_triggers/lok_khc_registry_generated.txt'].decode()))
@@ -95,6 +98,12 @@ class NativeSubset:
             return token in scope.flags
         if key == 'has_variable':
             return token in scope.variables
+        if key == 'any_character':
+            return any(self.condition(items, character, params)
+                       for character in self.characters.values() if character.owner is scope)
+        if key == 'country_exists':
+            assert token == 'OWNER', token
+            return scope.owner is not None
         if key == 'is_in_array':
             return self.value(self.token(leaf(items, 'value'), params), scope) in self.arrays.get(self.token(leaf(items, 'array'), params), [])
         if key == 'check_variable':
@@ -103,7 +112,8 @@ class NativeSubset:
             assert comparison.op == '='
             return self.value(self.expand(comparison.key, params), scope) == self.value(self.token(comparison, params), scope)
         if key == 'owner':
-            return scope.owner is not None and self.condition(items, scope.owner, params)
+            assert scope.owner is not None, 'Owner scopes require an existence guard'
+            return self.condition(items, scope.owner, params)
         if key.startswith('event_target:'):
             target = self.targets.get(key.split(':', 1)[1])
             return target is not None and self.condition(items, target, params)
@@ -263,6 +273,8 @@ class HighCommandTests(unittest.TestCase):
         del game.targets['FOD_Loris']
         self.assertTrue(game.predicate('lok_khc_entry_is_missing', 11))
         game.characters['AUR_Pawtton'].owner = None
+        game.run('lok_khc_notify', game.countries['AUR'])
+        self.assertEqual('AUR', game.targets['lok_khc_location_1'].name)
         self.assertTrue(game.predicate('lok_khc_entry_is_missing', 1))
 
     def test_live_statuses_and_death_precedence(self):
@@ -302,13 +314,37 @@ class HighCommandTests(unittest.TestCase):
         game = self.new_game()
         aur = game.countries['AUR']
         game.run('lok_khc_open_panel', aur)
-        self.assertNotIn('lok_khc_panel_open', aur.flags)
-        aur.flags.add('katzen_high_command_decision_active')
-        game.run('lok_khc_open_panel', aur)
         game.run('lok_khc_open_panel', aur)
         self.assertEqual([aur], game.arrays['global.lok_khc_viewers'])
         aur.flags.add('nation_content_ended')
-        self.assertFalse(game.condition(game.triggers['lok_khc_is_eligible'].children, aur, {}))
+        self.assertTrue(game.condition(game.triggers['lok_khc_is_eligible'].children, aur, {}))
+
+    def test_visibility_uses_current_member_or_herzlands_membership(self):
+        game = self.new_game()
+        country = game.countries['NEK'] = Scope('NEK')
+        eligible = lambda target: game.condition(game.triggers['lok_khc_is_eligible'].children, target, {})
+        country.flags.add('katzen_high_command_decision_active')
+        country.variables['katzen_high_command_member_count'] = 99
+        self.assertFalse(eligible(country), 'Obsolete flags/counters must not grant visibility')
+        member = game.characters['AUR_Pawtton']
+        member.owner = country
+        self.assertTrue(eligible(country), 'A foreign holder qualifies immediately after transfer')
+        country.flags.add('nation_content_ended')
+        self.assertTrue(eligible(country), 'The requested OR rule also applies after content ends')
+        member.flags.add('leader_is_jailed')
+        self.assertTrue(eligible(country))
+        member.flags.add('leader_is_dead')
+        self.assertFalse(eligible(country), 'A dead dossier alone is not a present member')
+        member.flags.discard('leader_is_dead')
+        member.flags.add('leader_is_retired')
+        self.assertTrue(eligible(country))
+        member.owner = game.countries['AUR']
+        self.assertFalse(eligible(country), 'Losing the last member removes foreign eligibility')
+        for tag in ('SIL', 'KKH', 'AKR'):
+            with self.subTest(herzlands_tag=tag):
+                herzlands = Scope(tag)
+                herzlands.flags.add('nation_content_ended')
+                self.assertTrue(eligible(herzlands), 'Herzlands nations need neither a member nor the old flag')
 
     def test_zero_and_large_registries_and_late_registration(self):
         for count in (0, 1, 11, 12, 13, 30):
@@ -370,13 +406,14 @@ class HighCommandTests(unittest.TestCase):
                 self.assertTrue(parse(data.decode('utf-8-sig')), name)
 
     def test_scroll_extent_grows_with_registry_rows(self):
-        viewport_height, row_step, columns = 526, 150, 3
+        viewport_height, row_step, columns, card_height = 526, 133, 3, 140
         for count in (0, 1, 11, 12, 13, 30):
             fixtures = [self.members[0] | {'id': i + 1, 'character': f'test_khc_member_{i + 1}'} for i in range(count)]
             source = outputs(fixtures)['interface/lok_khc.gui'].decode()
             grid = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
             height = int(scalar(source, child(grid.children, 'size').children, 'height'))
-            self.assertEqual(max(1, (count + columns - 1) // columns) * row_step, height)
+            rows = max(1, (count + columns - 1) // columns)
+            self.assertEqual((rows - 1) * row_step + max(row_step, card_height), height)
             if count > 9:
                 self.assertGreater(height, viewport_height)
                 # At maximum scroll, the final card's bottom lies in the viewport.

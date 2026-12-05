@@ -1,9 +1,12 @@
 """Regression checks for state-history validation without loading map assets."""
+import io
 import unittest
 
 import numpy as np
+from PIL import Image
 
 from validate_map import province_boxes, state_history_count, x_crossing_coordinates
+from repair_katzenursk_playtest_map import component, patch_bmp, river_repairs
 
 
 class ProvinceBoxTests(unittest.TestCase):
@@ -33,6 +36,35 @@ class ProvinceCrossingTests(unittest.TestCase):
     def test_no_vertical_wrap(self):
         pixels = np.array([[1, 1, 2], [1, 1, 1], [3, 3, 4]], dtype=np.uint32)
         self.assertEqual(x_crossing_coordinates(pixels), [])
+
+
+class RiverRepairTests(unittest.TestCase):
+    def test_loop_is_thinned_without_losing_source_or_connectivity(self):
+        river = np.full((6, 6), 255, dtype=np.uint8)
+        river[1, 1] = 0
+        river[1, 2:4] = 4
+        river[2, 2:4] = 4
+        repaired, changes = river_repairs(river)
+        self.assertEqual(1, len(changes))
+        self.assertEqual(0, repaired[1, 1])
+        self.assertEqual(int((river < 12).sum())-1, len(component(repaired, (1, 1))))
+        self.assertEqual(1, int((repaired == 0).sum()))
+
+    def test_bitmap_headers_palettes_and_padding_are_retained(self):
+        for mode, shape in [('P', (3, 5)), ('RGB', (3, 5, 3))]:
+            image = Image.new(mode, (5, 3))
+            if mode == 'P':
+                image.putpalette([channel for value in range(256) for channel in (value, value, value)])
+            stream = io.BytesIO()
+            image.save(stream, format='BMP')
+            before = stream.getvalue()
+            pixels = np.zeros(shape, dtype=np.uint8)
+            pixels[1, 2] = 5
+            data = patch_bmp(before, pixels)
+            decoded = np.array(Image.open(io.BytesIO(data)))
+            self.assertTrue(np.array_equal(pixels, decoded))
+            self.assertEqual(len(before), len(data))
+            self.assertEqual(before[:54], data[:54])
 
 
 class StateHistoryTests(unittest.TestCase):

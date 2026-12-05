@@ -31,6 +31,8 @@ from diplomacy_model import DiplomacyStore
 from land_oob_model import LandOobStore,LAYER as LAND_OOB
 from land_oob_ui import LandOobControls
 from focus_icon_ui import GfxWorkspace
+from state_names_model import StateNames
+from state_names_ui import LocalizedNamesPanel
 
 
 class Painter(ttk.Frame):
@@ -43,6 +45,7 @@ class Painter(ttk.Frame):
         self.diplomacy_store=DiplomacyStore(world,self.character_store)
         self.land_oob_store=LandOobStore(world,self.character_store,self.diplomacy_store)
         self.geography_store = GeographyStore(world,self.character_store,self.catalog_store)
+        self.state_names = StateNames(world,self.character_store,self.geography_store)
         self.imperium_store=ImperiumStore(world,self.character_store,self.catalog_store)
         self.railway_store=RailwayStore(world,self.geography_store,self.character_store)
         self.state_boundary_store=StateBoundaryStore(world,self.geography_store,self.catalog_store)
@@ -659,6 +662,11 @@ class Painter(ttk.Frame):
         self.state_details = tk.StringVar(value='')
         ttk.Label(inspector, textvariable=self.state_title, font=('Segoe UI', 12, 'bold'), wraplength=380).pack(anchor='w')
         ttk.Label(inspector, textvariable=self.state_details, wraplength=380).pack(anchor='w', pady=8)
+        self.localized_names = tk.BooleanVar(value=False)
+        self.localized_check = ttk.Checkbutton(inspector, text='Localized names (a map click selects a state)',
+                                               variable=self.localized_names, command=self.toggle_localized_names)
+        self.localized_check.pack(anchor='w', pady=(0, 6))
+        self.state_names_panel = LocalizedNamesPanel(inspector, self, self.state_names)
         ttk.Button(inspector,text='Edit state',command=lambda:self.geography_panel.open_state(self.current_state)).pack(fill='x',pady=3)
         ttk.Button(inspector,text='Edit strategic region',command=self.edit_current_region).pack(fill='x',pady=3)
         ttk.Separator(inspector).pack(fill='x', pady=8)
@@ -1029,6 +1037,12 @@ class Painter(ttk.Frame):
             return
         pid = int(ids[y, x])
         sid = self.world.province_states.get(pid)
+        if (getattr(self,'localized_names',None) is not None and self.localized_names.get()
+                and getattr(self,'states_picker',None) is None and not self.geography_picker
+                and getattr(self,'capital_picker',None) is None):
+            if sid is None:self._status(f'Province {pid}: no state assignment');return
+            if sid!=getattr(self,'current_state',None) or not self.state_names_panel.fields:self.inspect_state(sid)
+            return
         if getattr(self,'states_picker',None) is not None:
             picked=self.states_picker['states']
             if self.states_pick_mode.get()=='regions':
@@ -1290,6 +1304,16 @@ class Painter(ttk.Frame):
         self.minority.set(str(d.get('minority', 1000)))
         self.owner_draft.set(owner)
         self.flag_target.set(owner or 'Unassigned draft')
+        if getattr(self, 'localized_names', None) is not None and self.localized_names.get():
+            self.state_names_panel.show(sid)
+
+    def toggle_localized_names(self):
+        if self.localized_names.get():
+            self.state_names_panel.pack(fill='x', pady=(0, 8), after=self.localized_check)
+            self.state_names_panel.show(getattr(self, 'current_state', None))
+            self._status('Localized names: click a state on the map to see and edit its names in every list.')
+        else:
+            self.state_names_panel.pack_forget()
 
     def update_states_pick_label(self):
         if self.states_picker is None:return
@@ -1515,6 +1539,7 @@ class Painter(ttk.Frame):
         self.catalog_store.sync_world()
         self.geography_store.sync_world()
         self.oob_controls.refresh_sources()
+        if getattr(self,'state_names_panel',None) is not None:self.state_names_panel.refresh()
         self.refresh_palette()
         self.definitions_panel.refresh()
         self.geography_panel.refresh()
@@ -1563,6 +1588,8 @@ class Painter(ttk.Frame):
             if setup.selected and self.world.docs.changed:
                 raise ValueError('Move startup demographics into state histories before saving. '
                                  'Run migrate_state_setup.py to stage and apply the migration.')
+            if self.world.docs.changed:
+                self.state_names.sync()   # pattern names for new states/VPs; effects follow VP changes
             count, backup = self.world.docs.save()
             self._sync()
             self._status(f'Saved {count} files' + (f'; backups: {backup.name}' if backup else ''))

@@ -290,8 +290,14 @@ def main() -> int:
             y = max(0, min(height - 1, height - 1 - round(float(fields[4]))))
             placed_ports.add(reverse_colors[int(packed[y, x])])
 
-    for province_id in sorted(expected_ports - placed_ports):
-        error(f"province {province_id} has a naval base but no map placement")
+    # The engine needs a nudger port position on every coastal land province,
+    # even with no built naval base or in an impassable state.
+    coastal_land = {
+        province_id for province_id in declared_coastal
+        if province_types[province_id] == "land"
+    }
+    for province_id in sorted((expected_ports | coastal_land) - placed_ports):
+        error(f"province {province_id} requires a naval-base map placement")
 
     if ERRORS:
         print(f"Map validation failed with {len(ERRORS)} issue(s):")

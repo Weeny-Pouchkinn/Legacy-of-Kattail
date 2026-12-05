@@ -63,6 +63,79 @@ class ScrollFrame(ttk.Frame):
         self.canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
 
 
+class BespokeDialog(tk.Toplevel):
+    """Sprite name plus an optional existing focus / idea / decision / category to assign
+    the icon to (off by default). result: (name, code or None), or None on Cancel."""
+
+    def __init__(self, master, title, prompt, initial, kind, targets):
+        super().__init__(master)
+        self.title(title)
+        self.transient(master.winfo_toplevel())
+        self.resizable(False, False)
+        self.result = None
+        self.targets = {t.code: t for t in targets}
+        thing = fim.ASSIGN_THING[kind]
+        self.name = tk.StringVar(value=initial)
+        self.apply = tk.BooleanVar(value=False)
+        self.code = tk.StringVar()
+        self.current = tk.StringVar()
+        body = ttk.Frame(self, padding=10)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=prompt).pack(anchor="w")
+        entry = ttk.Entry(body, textvariable=self.name, width=48)
+        entry.pack(fill="x", pady=(2, 10))
+        ttk.Checkbutton(body, text=f"Also assign it to an existing {thing}", variable=self.apply,
+                        command=self.toggled).pack(anchor="w")
+        choices = [Choice(t.code, master.world.localisation.get(t.code, "")) for t in targets]
+        self.box = ChoiceBox(body, values=choices, textvariable=self.code, width=46, state="disabled")
+        self.box.pack(fill="x", pady=(2, 2))
+        ttk.Label(body, textvariable=self.current, foreground="#555", wraplength=380).pack(anchor="w")
+        self.code.trace_add("write", lambda *_: self.show_current())
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x", pady=(10, 0))
+        ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(buttons, text="OK", command=self.ok).pack(side="right", padx=6)
+        self.bind("<Escape>", lambda e: self.destroy())
+        entry.bind("<Return>", lambda e: self.ok())
+        self.show_current()
+        entry.focus_set()
+        entry.icursor("end")
+
+    def toggled(self):
+        self.box.configure(state="normal" if self.apply.get() else "disabled")
+        if self.apply.get():
+            self.box.focus_set()
+        self.show_current()
+
+    def show_current(self):
+        target = self.targets.get(self.code.get())
+        if not self.apply.get():
+            self.current.set("Off: only the sprite and its icon file are made.")
+        elif target is None:
+            self.current.set("Pick one from the list (type to search by name or code).")
+        else:
+            self.current.set(f"In {target.path}; its icon now: {target.current or '(none)'}. "
+                             "The old sprite and icon file are kept.")
+
+    def ok(self):
+        if not self.name.get().strip():
+            return
+        code = None
+        if self.apply.get():
+            code = self.code.get()
+            if code not in self.targets:
+                messagebox.showerror("Assign icon", "Pick an existing entry from the list, or untick the box.",
+                                     parent=self)
+                return
+        self.result = (self.name.get().strip(), code)
+        self.destroy()
+
+    def ask(self):
+        self.grab_set()
+        self.wait_window()
+        return self.result
+
+
 class FocusIconGenerator(ttk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, padding=8)
@@ -96,6 +169,7 @@ class FocusIconGenerator(ttk.Frame):
         self._drag = None
         self._batch_tags, self._skipped = [], {}
         self._tag_choices = []
+        self._assigned_note = ""
         self._building_props = False
         self._build()
         self.bind("<Map>", lambda e: self.after_idle(self.refresh))
@@ -1392,14 +1466,16 @@ class FocusIconGenerator(ttk.Frame):
             return None
         return drop_stale
 
-    def _deliver(self, items, outside, name, stale_prefix=""):
-        """items: (sprite, texture path, image). Returns a short description of where they went."""
+    def _deliver(self, items, outside, name, stale_prefix="", assign=None):
+        """items: (sprite, texture path, image); assign: code of an existing focus / idea /
+        decision / category to point at the (single) sprite. Returns where they went."""
         if outside:
             folder = fim.write_outside(items, name, self.comp.icon_type)
             return f"Wrote {len(items)} icons and their .gfx to {folder.relative_to(fim.HERE.parent)}"
         docs = self.world.docs
         spec = fim.icon_type(self.comp.icon_type)
         plan = fim.plan_replacement(self.world, [(s, p) for s, p, _ in items], stale_prefix, spec.gfx, spec.shine)
+        script = fim.assign_icon(self.world, self.comp.icon_type, assign, items[0][0]) if assign else None
         with docs.grouped():                        # one undo step; written by Save
             for _, path, image in items:
                 docs.stage_bytes(path, fim.tga_bytes(image))
@@ -1408,7 +1484,14 @@ class FocusIconGenerator(ttk.Frame):
             docs.replace(spec.gfx, plan["own_text"])
             for path in plan["deletes"]:
                 docs.stage_bytes(path, None)
+            if script:
+                docs.replace(script[0], script[1])
         extra = []
+        if script:
+            thing = fim.ASSIGN_THING[self.comp.icon_type]
+            self._assigned_note = (f"Assigned to {thing} {assign} in {script[0]} "
+                                   f"(was {script[2] or 'none'}; the old sprite is kept)")
+            extra.append(f"assigned to {assign}")
         if plan["replaced"]:
             extra.append(f"{len(plan['replaced'])} replaced")
         if plan["deletes"]:
@@ -1428,7 +1511,13 @@ class FocusIconGenerator(ttk.Frame):
         title = f"Bespoke {spec.label.lower()} icon" + (" (outside the mod)" if outside else "")
         prompt = ("Sprite name (e.g. LOK_develop_chalsace):" if not spec.prefix else
                   f"Name (e.g. KUS_new_spirit); the sprite becomes {spec.prefix}<name>:")
-        name = simpledialog.askstring(title, prompt, initialvalue="LOK_" if not spec.prefix else "", parent=self)
+        initial = "LOK_" if not spec.prefix else ""
+        assign = None
+        if outside:
+            name = simpledialog.askstring(title, prompt, initialvalue=initial, parent=self)
+        else:
+            answer = self.ask_bespoke(title, prompt, initial)
+            name, assign = answer if answer else (None, None)
         if not name:
             return
         try:
@@ -1439,14 +1528,19 @@ class FocusIconGenerator(ttk.Frame):
             elif self._confirm_replacement([(sprite, path)]) is None:
                 return
             img, shapes = self.renderer.render(self.comp, None, dumps=True)
-            where = self._deliver([(sprite, path, img)], outside, sprite)
+            where = self._deliver([(sprite, path, img)], outside, sprite, assign=assign)
         except (ValueError, OSError) as exc:
             messagebox.showerror("Generate", str(exc), parent=self)
             return
         for index, shape in shapes.items():
             suffix = "" if len(shapes) == 1 else f"_layer{index + 1}"
             self._dump(fim.SHAPE_DUMP_DIR / sprite, sprite + suffix, shape)
-        self.status.set(where + ". " + self.usage_hint(sprite))
+        self.status.set(where + ". " + (self._assigned_note if assign else self.usage_hint(sprite)))
+
+    def ask_bespoke(self, title, prompt, initial):
+        """(name, code of the thing to assign it to or None), or None on Cancel."""
+        kind = self.comp.icon_type
+        return BespokeDialog(self, title, prompt, initial, kind, fim.assignment_targets(self.world, kind)).ask()
 
     def usage_hint(self, sprite):
         """How the game refers to the sprite for this icon type."""

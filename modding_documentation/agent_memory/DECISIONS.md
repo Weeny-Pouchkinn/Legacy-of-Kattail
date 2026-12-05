@@ -1,5 +1,48 @@
 # Decisions
 
+## 2026-12-05: Require nudger naval-base placements on every coastal land province
+
+Fresh country-load crash logs explicitly warn for 21519/21520, introduced by the
+December 3 Jublio filler split without corresponding building positions. A province
+need not have a built naval base or be passable to require its nudger position.
+Validate all coastal land, retaining the existing built-port check as well. Add
+bitmap-verified positions and paired naval_base_spawn rows using the nearby map
+pattern. Do not mask the error by falsifying coastal flags or reverting the valid
+province split. Consequence: map validation now catches this pre-game defect;
+engine confirmation still requires a successful country load. See
+plans/country-load-crash-20261205.md for evidence and untested behavior.
+
+
+## 2026-12-03: Playtest repairs retain authored mechanics and country-local state
+
+Katzenursk gets a fixed-stat ballistic-submarine prototype via
+create_equipment_variant/allow_without_tech before both existing production lines;
+do not gate/delay its branch on the naval project. Preserve per-hit threat values
+and apply them in launcher ROOT. Native character retirement replaces the nested
+token loop. Reuse MEW's authored six-infantry garrison for failed partisan spawns.
+Generic Secret Weapons restores its commented authored research bonus.
+
+Occupation interactions persist lok_pending_release_country on the occupier and
+clear it on either outcome; keep the existing serialization flag and avoid a
+global pending-country pointer. Actual CKG PM characters carry gated database
+roles, activated on appointment and deactivated (not deleted) on dismissal.
+High Command retains last-known/death data for unavailable owners. Generator
+inputs adopt the existing human labels/layout so regeneration does not overwrite
+them; scrolling extent includes the actual last card height.
+
+KRO uses owned Magnitokronsk (1045), the highest individual authored VP (20),
+without territorial transfer. Split six Jublio fillers inside the existing state
+and strategic region; keep their footprint/owner/impassability and use appended
+province IDs 21516-21521. Record exact river pixel and map hashes.
+
+Installed addons cannot be written in this workspace. Supply hash-locked,
+reviewable source patches and a backup-preserving installer, tested on copies;
+do not vendor complete addons or claim installation. Seven external catalogue
+groups remain pending that local installation. V-01 attribution still requires
+an engine run; missing focus icons are repaired without masking arbitrary names.
+Prior ideology mapping and deferred F-2 remain unchanged. Full implementation and
+validation: katzenursk_log_audit_20261203/FIXES.md.
+
 ## 2026-12-01: Kusnurk unitary social conservative; technocrat authdem
 
 Latest user instruction replaces both earlier mapping choices. Unitary/nationalist
@@ -1357,3 +1400,20 @@ proxy history recruitment is removed; old saves have no migration.
 Force-update LOK_substates_map_mode after State Actions and house establishment.
 Source validation/model tests pass; fresh-game UI/engine checks remain pending.
 Full implementation and limitations: plans/ckg-house-agendas.md.
+
+
+## 2026-12-03: Classify localisation audit evidence by exposure mechanism
+
+Use parsed script contexts and English mod/vanilla key indexes for raw-key audits.
+Keep missing object labels/explicit text separate from optional descriptions,
+hidden/debug references, engine-populated GUI templates, scripted sprite/data
+returns, parameter substitutions and generated lookup branches. Definition absence
+proves a source gap; runtime exposure additionally needs a reachable calling path.
+Do not bulk-add thousands of generated keys, empty visible labels or invented lore.
+
+The read-only tools/audit_bare_localisation.py writes evidence only when explicitly
+passed --output-dir. Preserve existing loc_analyzer.py and diagnostic snapshots;
+its broad extraction functions remain usable without calling its file-writing main.
+Installed vanilla 1.20.1 is comparison evidence, not proof of supported 1.17 syntax
+or fallback availability. Exact findings and repair acceptance checks are in
+bare_localisation_audit_20261203/README.md. No gameplay identifiers were changed.

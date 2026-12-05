@@ -341,5 +341,57 @@ class SpanTests(unittest.TestCase):
         self.assertGreaterEqual(d.span({0, 1}), fim.ELONGATED_SPAN)
 
 
+class SidewaysPoleTests(unittest.TestCase):
+    def test_flag_never_tints_the_pole(self):
+        template = fim.flag_template("Flag Sideways")
+        seg = template.spec["bare"][0]
+        for mirror in (False, True):
+            out = template.render(Image.new("RGB", (3, 2), (255, 0, 0)), 1.0, mirror=mirror)
+            for s in np.linspace(0.05, 0.95, 40):
+                x, y = np.add(seg["from"], s * np.subtract(seg["to"], seg["from"]))
+                if mirror:
+                    x = template.size[0] - x
+                r, g, b, a = out[int(y), int(x)]
+                if a > 0.5:
+                    self.assertLess(r - (g + b) / 2, 0.08, (mirror, x, y))
+
+
+class AssignIconTests(unittest.TestCase):
+    def assign(self, text, kind, code, sprite):
+        nodes = dict(fim._target_nodes(text, kind))
+        out = fim.set_assignment(text, nodes[code], fim.ASSIGN_KEY[kind], fim.assigned_value(sprite, kind))
+        parse(out)
+        return out
+
+    def test_focus_icon_is_replaced_in_place(self):
+        text = "focus_tree = {\r\n\tfocus = {\r\n\t\tid = A\r\n\t\ticon = OLD # keep\r\n\t\tx = 1\r\n\t}\r\n}\r\n"
+        self.assertEqual(self.assign(text, "focus", "A", "LOK_new"), text.replace("OLD", "LOK_new"))
+
+    def test_missing_assignment_goes_after_id_with_the_block_indent(self):
+        text = "focus_tree = {\n\tfocus = {\n\t\tid = A # c\n\t\tx = 1\n\t}\n}\n"
+        out = self.assign(text, "focus", "A", "LOK_new")
+        self.assertIn("\t\tid = A # c\n\t\ticon = LOK_new\n\t\tx = 1", out)
+
+    def test_extra_and_dynamic_assignments_collapse_to_one(self):
+        text = ("cat = {\r\n\tdec = {\r\n\t\ticon = { key = a trigger = { always = yes } }\r\n"
+                "\t\tcost = 5\r\n\t\ticon = b\r\n\t}\r\n}\r\n")
+        out = self.assign(text, "decision", "dec", "GFX_decision_KUS_new")
+        self.assertEqual(out, "cat = {\r\n\tdec = {\r\n\t\ticon = KUS_new\r\n\t\tcost = 5\r\n\t}\r\n}\r\n")
+
+    def test_idea_picture_and_category_icon(self):
+        ideas = "ideas = {\n\tcountry = {\n\t\tKUS_x = {\n\t\t\tmodifier = { a = 1 }\n\t\t}\n\t}\n}\n"
+        out = self.assign(ideas, "idea", "KUS_x", "GFX_idea_KUS_spirit")
+        self.assertIn("KUS_x = {\n\t\t\tpicture = KUS_spirit\n\t\t\tmodifier", out)
+        cats = "my_cat = { priority = 5 }\n"
+        self.assertEqual(self.assign(cats, "decision_category", "my_cat", "GFX_decision_category_c"),
+                         "my_cat = { icon = c priority = 5 }\n")
+
+    def test_other_things_are_untouched(self):
+        text = "a_cat = {\n\ticon = keep\n\tdec = {\n\t\ticon = old\n\t}\n}\n"
+        out = self.assign(text, "decision", "dec", "GFX_decision_n")
+        self.assertIn("\ticon = keep\n", out)
+        self.assertIn("\t\ticon = n\n", out)
+
+
 if __name__ == "__main__":
     unittest.main()

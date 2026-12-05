@@ -6060,20 +6060,6 @@ focus_tree = {
 		}
 		completion_reward = {
 			custom_effect_tooltip = KUS_mandate_bilingualism_tt
-			hidden_effect = {
-				every_core_state = {
-					limit = {
-						any_of = {
-							array = state_cultures
-							value = v
-							check_variable = {
-								v = 20
-							}
-						}
-					}
-					set_state_flag = KUS_chalsacian_bilingualism
-				}
-			}
 		}
 	}
 	focus = {
@@ -6265,8 +6251,12 @@ focus_tree = {
 			}
 			NEK = {
 				every_core_state = {
-					add_compliance = 20
-					add_resistance = -20
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					if = {
+						limit = { has_resistance = yes }
+						add_compliance = 20
+						add_resistance = -20
+					}
 					set_temp_variable = {
 						state_prod_change = 0.05
 					}
@@ -6326,6 +6316,8 @@ focus_tree = {
 						if = {
 							limit = {
 								is_controlled_by = ROOT
+								is_owned_by = ROOT
+								has_resistance = yes
 							}
 							add_compliance = 20
 						}
@@ -6607,9 +6599,15 @@ focus_tree = {
 			has_civil_war = no
 		}
 		completion_reward = {
+			# Fixed-stat prototype; this focus must also work before the naval project.
+			create_equipment_variant = {
+				type = ballistic_submarine_1
+				allow_without_tech = yes
+			}
 			add_equipment_production = {
 				equipment = {
 					type = ballistic_submarine_1
+					creator = ROOT
 				}
 				requested_factories = 5
 				progress = 0.50
@@ -6618,6 +6616,7 @@ focus_tree = {
 			add_equipment_production = {
 				equipment = {
 					type = ballistic_submarine_1
+					creator = ROOT
 				}
 				requested_factories = 5
 				progress = 0.50
@@ -6674,20 +6673,6 @@ focus_tree = {
 		}
 		completion_reward = {
 			custom_effect_tooltip = KUS_our_pioneers_advance_tt
-			hidden_effect = {
-				every_state = {
-					limit = {
-						OR = {
-							is_core_of = LMB
-							is_core_of = RQA
-						}
-					}
-					set_state_flag = compliance_60_@ROOT
-					add_to_array = {
-						array = ROOT.potential_cores_array
-					}
-				}
-			}
 		}
 	}
 	focus = {
@@ -6780,17 +6765,36 @@ focus_tree = {
 		relative_position_id = KUS_ward_against_revanchism
 		x = 0
 		y = 1
-		cost = 10
+		cost = 20
 		prerequisite = {
 			focus = KUS_ward_against_revanchism
 		}
 		available = {
 			has_country_flag = KUS_katzenursk_path
 			has_civil_war = no
+			NOT = {
+				any_owned_state = {
+					NOT = { is_core_of = ROOT }
+				}
+			}
 		}
 		completion_reward = {
 			set_cosmetic_tag = KUS_GROSSKATZENURK
-			custom_effect_tooltip = KUS_two_species_united_as_one_tt
+			add_stability = 0.25
+			add_war_support = 0.25
+			add_political_power = 500
+			every_core_state = {
+				set_temp_variable = { culture_temp = 102 }
+				set_state_culture = yes
+				set_temp_variable = { state_prod_change = 0.20 }
+				increase_state_productivity = yes
+				set_state_flag = KUS_katzenurkisch_culture
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+				}
+			}
 		}
 	}
 	###################################

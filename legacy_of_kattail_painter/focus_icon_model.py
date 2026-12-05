@@ -1449,6 +1449,152 @@ def plan_replacement(world, sprites: list[tuple[str, str]], stale_prefix: str = 
             "elsewhere": elsewhere, "stale": sorted({n for n in stale if not n.lower().endswith("_shine")})}
 
 
+# ================================================================ assigning icons
+ASSIGN_KEY = {"focus": "icon", "idea": "picture", "decision": "icon", "decision_category": "icon"}
+ASSIGN_FILES = {"focus": "common/national_focus", "idea": "common/ideas", "decision": "common/decisions",
+                "decision_category": "common/decisions/categories"}
+ASSIGN_THING = {"focus": "focus", "idea": "national spirit", "decision": "decision",
+                "decision_category": "decision category"}
+
+
+@dataclass(frozen=True)
+class Target:
+    """A focus / idea / decision / decision category the icon can be assigned to."""
+    code: str
+    path: str               # script file, relative to the mod root
+    current: str            # its present icon/picture value ("" if none)
+
+
+def _target_nodes(text: str, kind: str):
+    """(code, block node) of every thing of the kind in one script file."""
+    nodes = parse(text)
+    if kind == "focus":
+        for top in nodes:
+            if top.children is None:
+                continue
+            inner = top.children if top.key == "focus_tree" else [top]
+            for n in inner:
+                if n.key in ("focus", "shared_focus", "joint_focus") and n.children is not None:
+                    code = scalar(text, n.children, "id")
+                    if code:
+                        yield code, n
+    elif kind == "idea":
+        for top in nodes:
+            if top.key != "ideas" or top.children is None:
+                continue
+            for category in top.children:
+                for n in category.children or []:
+                    if n.children is not None:
+                        yield n.key, n
+    elif kind == "decision":
+        for category in nodes:
+            for n in category.children or []:
+                if n.children is not None:
+                    yield n.key, n
+    else:
+        for n in nodes:
+            if n.children is not None:
+                yield n.key, n
+
+
+def target_files(world, kind: str) -> list[str]:
+    folder = ASSIGN_FILES[kind]
+    found = {f"{folder}/{p.name}" for p in (world.root / folder).glob("*.txt")}
+    found |= {p for p in world.docs.drafts if p.startswith(folder + "/") and p.count("/") == folder.count("/") + 1
+              and p.endswith(".txt") and world.docs.drafts[p] is not None}
+    return sorted(found, key=str.casefold)
+
+
+def assignment_targets(world, kind: str) -> list[Target]:
+    """Every thing of the kind in the mod's script (drafts included), in file order."""
+    key = ASSIGN_KEY[kind]
+    out = []
+    for path in target_files(world, kind):
+        text = world.docs.text(path)
+        try:
+            found = list(_target_nodes(text, kind))
+        except ValueError:
+            continue                                 # a file the parser cannot read is skipped
+        for code, node in found:
+            current = [c for c in node.children if c.key == key]
+            out.append(Target(code, path, value(text, current[0]).strip('"') if current
+                              and current[0].children is None else ("(dynamic)" if current else "")))
+    return out
+
+
+def assigned_value(sprite: str, kind: str) -> str:
+    """What the script writes: focuses name the sprite; ideas and decisions drop GFX_idea_ etc."""
+    prefix = icon_type(kind).prefix
+    return sprite[len(prefix):] if prefix and sprite.startswith(prefix) else sprite
+
+
+def _line_bounds(text: str, start: int, end: int):
+    """Span to delete for a node: its whole line(s) when nothing else is on them."""
+    ls = text.rfind("\n", 0, start) + 1
+    le = text.find("\n", end)
+    le = len(text) if le < 0 else le
+    rest = text[end:le]
+    if not text[ls:start].strip() and (not rest.strip() or rest.strip().startswith("#")):
+        return ls, (le + 1 if le < len(text) else le)
+    stop = end
+    while stop < len(text) and text[stop] in " \t":
+        stop += 1
+    return start, stop
+
+
+def set_assignment(text: str, node, key: str, new_value: str) -> str:
+    """Point one block's key (icon / picture) at new_value: the first existing assignment is
+    rewritten (a dynamic { } form becomes a plain one), any further ones are removed, and a
+    missing one is added (after id = for focuses, else at the top of the block)."""
+    existing = [c for c in node.children if c.key == key]
+    if existing:
+        first, rest = existing[0], existing[1:]
+        for c in reversed(rest):
+            a, b = _line_bounds(text, c.start, c.end)
+            text = text[:a] + text[b:]
+        if first.children is None:
+            return text[:first.value_start] + new_value + text[first.end:]
+        return text[:first.start] + f"{key} = {new_value}" + text[first.end:]
+    nl = "\r\n" if "\r\n" in text else "\n"
+    open_brace = node.value_start
+    if "\n" not in text[open_brace:node.end]:                # one-line block: key = { a = b }
+        return text[:open_brace + 1] + f" {key} = {new_value}" + text[open_brace + 1:]
+    anchor = next((c for c in node.children if c.key == "id"), None)
+    if node.children:
+        first = node.children[0]
+        ls = text.rfind("\n", 0, first.start) + 1
+        indent = text[ls:first.start] if not text[ls:first.start].strip() else "\t"
+    else:
+        ls = text.rfind("\n", 0, node.start) + 1
+        indent = re.match(r"[ \t]*", text[ls:]).group() + "\t"
+    pos = anchor.end if anchor else open_brace + 1
+    le = text.find("\n", pos)
+    le = len(text) if le < 0 else le
+    if le > 0 and text[le - 1] == "\r":
+        le -= 1
+    return text[:le] + nl + indent + f"{key} = {new_value}" + text[le:]
+
+
+def assign_icon(world, kind: str, code: str, sprite: str) -> tuple[str, str, str]:
+    """(script path, new text, old value) assigning the sprite to the thing with this code.
+    Only the assignment changes; old sprites and icon files are left alone."""
+    key = ASSIGN_KEY[kind]
+    for path in target_files(world, kind):
+        text = world.docs.text(path)
+        try:
+            found = dict(_target_nodes(text, kind))
+        except ValueError:
+            continue
+        if code in found:
+            node = found[code]
+            current = [c for c in node.children if c.key == key]
+            old = (value(text, current[0]).strip('"') if current[0].children is None else "(dynamic)") if current else ""
+            new = set_assignment(text, node, key, assigned_value(sprite, kind))
+            parse(new)
+            return path, new, old
+    raise ValueError(f"No {ASSIGN_THING[kind]} named {code} in {ASSIGN_FILES[kind]}/")
+
+
 # ================================================================ setups
 def _copy_asset(path: str, folder: Path, cache: dict) -> str:
     if not path:

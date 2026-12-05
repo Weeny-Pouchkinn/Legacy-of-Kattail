@@ -8,7 +8,7 @@ lok_khc_register_member = {
 		limit = { NOT = { is_in_array = { array = global.lok_khc_members value = lok_khc_dossier_id } } }
 		add_to_array = { array = global.lok_khc_members value = lok_khc_dossier_id }
 		if = {
-			limit = { NOT = { has_character_flag = leader_is_dead } }
+			limit = { NOT = { has_character_flag = leader_is_dead } country_exists = OWNER }
 			add_to_variable = { global.katzen_high_command_member_count_total = 1 }
 			owner = { add_to_variable = { katzen_high_command_member_count = 1 } }
 		}
@@ -26,8 +26,13 @@ lok_khc_remember_member = {
 		meta_effect = {
 			text = {
 				if = {
-					limit = { owner = { NOT = { tag = ZZZ } } }
-					owner = { save_global_event_target_as = lok_khc_location_[ID] }
+					limit = { country_exists = OWNER }
+					owner = {
+						if = {
+							limit = { NOT = { tag = ZZZ } }
+							save_global_event_target_as = lok_khc_location_[ID]
+						}
+					}
 				}
 				if = {
 					limit = { has_character_flag = leader_is_dead }

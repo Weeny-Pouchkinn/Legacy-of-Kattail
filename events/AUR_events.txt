@@ -276,7 +276,13 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = aur_signed_uneasy_deal
 		}
-		diplomatic_relation = { country = event_target:regency_partner relation = non_aggression_pact }
+		if = {
+			limit = {
+				country_exists = event_target:regency_partner
+				NOT = { has_non_aggression_pact_with = event_target:regency_partner }
+			}
+			diplomatic_relation = { country = event_target:regency_partner relation = non_aggression_pact }
+		}
 		trigger = { event_target:regency_partner = { has_country_flag = signed_regency_pakt } }
 	}
 
@@ -1087,7 +1093,13 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = aur_signed_uneasy_deal
 		}
-		diplomatic_relation = { country = NMI relation = non_aggression_pact }
+		if = {
+			limit = {
+				country_exists = NMI
+				NOT = { has_non_aggression_pact_with = NMI }
+			}
+			diplomatic_relation = { country = NMI relation = non_aggression_pact }
+		}
 	}
 }
 

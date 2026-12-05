@@ -1898,3 +1898,56 @@ bespoke spirit staged `gfx/interface/ideas/KUS_smoketest_spirit.tga` +
 background created `interface/lok_decisions.gfx`; a 3-tag category batch staged
 `gfx/interface/decisions/smoketest_cats/`; switching back to Focus restored
 100×88 and country_targets; no callback errors. Not seen in game.
+
+## 2026-12-03: Flag Sideways pole stays bare
+
+The flag tinted the pole where the hoist meets it (mesh coverage plus the cloth
+gap filler grew onto it). Templates can now list "bare" segments
+(`{"from", "to", "width"}` in template pixels) the flag never covers; Flag Sideways
+has one along its pole (width 2.6). Works mirrored. New regression test; 31
+focus-icon tests pass (without the fix the pole got a 0.34 red cast).
+
+## 2026-12-05: Assign a generated icon to an existing focus / idea / decision / category
+
+Bespoke Generate now opens a dialog: sprite name, an "Also assign it to an existing
+<thing>" box (off by default) and a searchable ChoiceBox of every focus, idea,
+decision or decision category in the mod (loc name + code; it shows the file and
+current icon). On OK the thing's `icon =` / `picture =` is rewritten in place
+(missing: added after `id =` or at the block top; extra or dynamic assignments
+folded into one), staged with the icon as one Undo step. Old sprites/icon files
+are never removed by this. Ideas/decisions/categories get the name without
+GFX_idea_ / GFX_decision_ / GFX_decision_category_.
+
+Validation: 303 painter tests pass (5 new assignment tests). Tk run, nothing saved,
+all four types: dialog off by default, picker shows "Proclaim the New Kusnurk
+(KUS_proclaim_new_kusnurk)" etc.; each script diff was exactly the one icon/picture
+line (KUS.txt, lok_KUS_ideas.txt, KUS_decisions.txt,
+lok_general_decision_categories.txt); no deletions; Undo restored everything;
+no callback errors. Not seen in game.
+
+## 2026-12-05: Localized state and VP names (name lists)
+
+New `state_names_model.py` / `state_names_ui.py`: State setup > **Localized names**
+checkbox (a plain click selects a state), default names plus one box per list, Apply
+names (one Undo step), **Name lists…** dialog (new / edit / reorder / delete). Every
+Save re-syncs pattern names and the effects.
+
+Migration (`tools/migrate_localized_state_names.py --write`, backup
+`backups/save_20261205_204857_769713`): the 8 `state_names_<S>` / `victory_points_<S>`
+files of KTZ/ROQ/KUS/BASILISK became 4 `names_<S>_l_english.yml` (only differing names:
+Katzen 1041 states + 598 VPs, Roqualian 1212 + 885, Estalai 39 + 9, Basilisk 1902 + 1476
+from its pattern, space states included; 12 orphan VP names per list kept as Unused).
+`LOK_rename_state_effects.txt` regenerated (branches only for states with names;
+missing names reset to default; new `reset_state_names`), lok_debug.18 now calls
+`reset_state_names`. TAK and Petite Charles untouched by request. User decisions:
+reset to default, Basilisk on space states, Unused kept, one file per list.
+
+Left as found (to review): 9 KTZ / 9 ROQ / 8 KUS VP names that are placeholders
+("VP 6094", "17003"), and state names equal to another state's default (KTZ 17, ROQ 4,
+KUS 21, e.g. 242/244 and 299/301 look swapped).
+
+Validation: 310 painter tests pass (7 new); re-sync after Save is a no-op (generated
+layout survives the script formatter); every key the effects use is defined; no
+duplicate list keys. Tk run (nothing saved): click selects state 5, Estalai name and a
+cleared Katzen VP name rewrote both branches (set_state_name / reset_province_name),
+Undo restored, a new list "Old Kattish" got its file and effect. Not run in game.
