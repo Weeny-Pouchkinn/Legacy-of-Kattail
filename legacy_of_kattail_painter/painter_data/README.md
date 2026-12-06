@@ -72,6 +72,12 @@ shape layer, and both follow the same tag.
   and under which name. Paint.NET `.pdn` files import as their flattened image.
   The library ships with the 23 frames from the icon repo's "Frames for
   Paint.NET" plus every picture earlier setups used.
+  Each library is a folder in `focus_icon_library/`, read when the picker opens:
+  add, rename or fill folders by hand (PNG, DDS, TGA, JPG, BMP or PDN files), or
+  use **New library…** (e.g. `characters`, `focus pieces`) and **Open folder** in
+  the picker; **Refresh** rereads it. Any library can be browsed from any button;
+  the picker reopens on the library you last took a picture from for that button
+  (+ Image… remembers `characters`, Choose background… its own).
 - **Masks:** every layer can hide parts of itself without erasing anything:
   tick "Paint mask in the preview" (left hides, right reveals, brush size in
   pixels), Clear / Invert mask. "Outline the cut edge" traces the cut with the
@@ -90,10 +96,11 @@ shape layer, and both follow the same tag.
   Ctrl+wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
   have an Angle field.
 - **Icon type** (top of the panel): Focus (100×88), National spirit (60×68),
-  Decision (33×32), Decision category (52×40) or Portrait (156×210). The type
+  Decision (33×32), Decision category (52×40), Portrait (156×210) or
+  Technology (64×64). The type
   sets the canvas size, the background pool and where icons are saved; images,
   flags, shapes, masks, batches and setups work the same for all of them
-  (portraits have no batches). Switching type rescales the layers and keeps the
+  (portraits and technologies have no batches yet). Switching type rescales the layers and keeps the
   background only if it already fits the new size; otherwise it becomes the
   type's default (Focus: the medallion, Portrait: the grey gradient, others:
   empty).
@@ -104,12 +111,13 @@ shape layer, and both follow the same tag.
   | National spirit | `gfx/interface/ideas` | `interface/lok_ideas.gfx` | `GFX_idea_<name>` | no |
   | Decision | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_<name>` | no |
   | Decision category | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_category_<name>` | no |
+  | Technology | `gfx/interface/technologies` | `interface/zz_lok_tech_icons.gfx` | `GFX_<name>_medium` | no |
 
   Use the name without the prefix in script (`picture = <name>` in an idea,
   `icon = <name>` in a decision or category); the status line says so after
   Generate. Each type has its own background pool in the library
   (`backgrounds`, `idea_backgrounds`, `decision_backgrounds`,
-  `decision_category_backgrounds`; spirit backgrounds were seeded from
+  `decision_category_backgrounds`, `tech_backgrounds`; spirit backgrounds were seeded from
   `Icon Repo/National Spirit Backgrounds`), and **Choose background…** also
   offers **Empty background**. Folder `(root)` saves straight into the root.
 - **Portraits:** the Portrait type starts on the grey gradient background
@@ -131,6 +139,16 @@ shape layer, and both follow the same tag.
   `icon = { }` assignments are folded into one); the old sprite and icon file are
   kept. It is staged with the icon (one Undo step, Save writes it). Not offered for
   batches or Generate outside mod.
+- **Technology icons:** the game finds a technology's icon by name
+  (`GFX_<technology>_medium`), so the Technology type has **Use it as the icon of
+  an existing technology**: pick one from the list (every technology in
+  `common/technologies`, with its current icon file) and the icon is named after
+  it; no script line changes. A same-named sprite in another sprite file
+  (`Technologies.gfx`, `lok_misc_icons.gfx`, ...) is replaced, and its old icon
+  file is deleted only if nothing else uses it; you are asked first. Without
+  ticking it, type a name (a new technology's id). Technology icons start with
+  an empty background and no layers; the output folder works as for the other
+  types (`(root)` or a sub-folder such as `nukes`).
 - **Output folder** (top of the panel) picks the folder inside
   `gfx/interface/goals/` (every existing folder, or **New folder…**, created on
   Save); setups remember it. **Generate…** asks for a group (batch:

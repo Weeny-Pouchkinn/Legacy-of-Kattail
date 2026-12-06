@@ -69,29 +69,35 @@ lok_is_root_upgradable_colony = {
 	check_variable = { space_colony_level < ROOT.lok_olc_colony_max_level }
 }
 
-# COUNTRY: satellite upgrades can be started.
+# COUNTRY: satellite upgrades can be started (only up to the tiers unlocked by research).
 lok_can_start_spy_satellite = {
 	lok_has_olc_program = yes
 	NOT = { has_country_flag = lok_sat_active_spy }
-	check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level }
+	check_variable = { lok_sat_level_spy < lok_sat_unlocked_spy }
 }
 
 lok_can_start_gps_satellite = {
 	lok_has_olc_program = yes
 	NOT = { has_country_flag = lok_sat_active_gps }
-	check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level }
+	check_variable = { lok_sat_level_gps < lok_sat_unlocked_gps }
 }
 
 lok_can_start_relay_satellite = {
 	lok_has_olc_program = yes
 	NOT = { has_country_flag = lok_sat_active_relay }
-	check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
+	check_variable = { lok_sat_level_relay < lok_sat_unlocked_relay }
 }
 
 lok_can_start_interceptor_satellite = {
 	lok_has_olc_program = yes
 	NOT = { has_country_flag = lok_sat_active_interceptor }
-	check_variable = { lok_sat_level_interceptor < lok_olc_satellite_max_level }
+	check_variable = { lok_sat_level_interceptor < lok_sat_unlocked_interceptor }
+}
+
+lok_can_start_solar_satellite = {
+	lok_has_olc_program = yes
+	NOT = { has_country_flag = lok_sat_active_solar }
+	check_variable = { lok_sat_level_solar < lok_sat_unlocked_solar }
 }
 
 # COUNTRY: has at least one satellite tier or receives resources from space colonies.
@@ -101,6 +107,7 @@ lok_has_space_gains = {
 		check_variable = { lok_sat_level_gps > 0 }
 		check_variable = { lok_sat_level_relay > 0 }
 		check_variable = { lok_sat_level_interceptor > 0 }
+		check_variable = { lok_sat_level_solar > 0 }
 		check_variable = { lok_space_res_oil > 0 }
 		check_variable = { lok_space_res_aluminium > 0 }
 		check_variable = { lok_space_res_tungsten > 0 }

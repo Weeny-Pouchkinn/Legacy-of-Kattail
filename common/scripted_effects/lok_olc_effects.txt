@@ -1,7 +1,9 @@
 # Orbital Logistics Capacity (OLC)
 # Plan, values and decisions: modding_documentation/agent_memory/plans/olc-space-logistics.md
 # Tuning: common/script_constants/lok_olc_constants.txt
-# The four satellite types share the OLC lifecycle; interceptors cost twice as much.
+# The five satellite types (spy, gps, relay, interceptor, solar) share the OLC lifecycle;
+# interceptors cost twice as much. Tiers are unlocked by base constants plus technologies
+# (plans/solar-constellation.md).
 #
 # Calling convention: every country effect here expects the country in scope AND as ROOT,
 # because per-country data on states uses ROOT-targeted names (lok_colony_progress_@ROOT).
@@ -14,7 +16,10 @@
 #               lok_olc_rate_<category>, lok_olc_civs_in_use, lok_olc_mils_in_use,
 #               lok_olc_mil_output_cut (negative), lok_olc_colony_cost_normal/_adjacent
 #   satellites: lok_sat_level_<t>, lok_sat_progress_<t>, lok_sat_cost_<t>, lok_sat_rate_<t>,
-#               lok_sat_eta_<t>, lok_sat_frame_<t>; flag lok_sat_active_<t>
+#               lok_sat_eta_<t>, lok_sat_frame_<t>; flag lok_sat_active_<t>;
+#               lok_sat_unlocked_<t> (tiers allowed), lok_sat_eff_<t> / lok_sat_cost_mod_<t>
+#               (total efficiency / cost modifiers), lok_sat_<t>_<effect>_per_tier
+#   flat OLC  : lok_olc_flat_total (included in lok_olc_theoretical, draws no factories)
 #   arrays    : lok_colony_targets (states being colonised), lok_colony_upgrades (colonies
 #               being upgraded), lok_colonies (owned colonies, rebuilt every update),
 #               lok_olc_work_a / lok_olc_work_b (scratch, cleared before each use)
@@ -57,6 +62,8 @@ lok_olc_load_constants = {
 	set_temp_variable = { c_gps_speed = constant:lok_olc.gps_speed_per_level }
 	set_temp_variable = { c_relay_coordination = constant:lok_olc.relay_coordination_per_level }
 	set_temp_variable = { c_relay_initiative = constant:lok_olc.relay_initiative_per_level }
+	set_temp_variable = { c_solar_energy = constant:lok_olc.solar_energy_reduction_per_level }
+	multiply_temp_variable = { c_solar_energy = -1 }
 	set_temp_variable = { c_interceptor_cost_multiplier = constant:lok_olc.interceptor_cost_multiplier }
 	set_temp_variable = { c_interceptor_defense = constant:lok_olc.interceptor_defense_per_level }
 	set_temp_variable = { c_allocation_categories = constant:lok_olc.allocation_categories }
@@ -80,6 +87,7 @@ lok_olc_init_country = {
 		set_variable = { lok_olc_w_gps = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_relay = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_interceptor = constant:lok_olc.weight_default }
+		set_variable = { lok_olc_w_solar = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_colony = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_upgrade = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_transport = constant:lok_olc.weight_default }
@@ -87,18 +95,28 @@ lok_olc_init_country = {
 		set_variable = { lok_sat_level_gps = 0 }
 		set_variable = { lok_sat_level_relay = 0 }
 		set_variable = { lok_sat_level_interceptor = 0 }
+		set_variable = { lok_sat_level_solar = 0 }
 		set_variable = { lok_olc_last_day = global.num_days }
 		add_dynamic_modifier = { modifier = lok_olc_factory_draw }
 	}
-	set_variable = { lok_olc_interceptor_defense_per_level = constant:lok_olc.interceptor_defense_per_level }
 	if = {
 		limit = { NOT = { has_variable = lok_olc_w_transport } }
 		set_variable = { lok_olc_w_transport = constant:lok_olc.weight_default }
+	}
+	# Solar Constellation, added after countries were first initialised.
+	if = {
+		limit = { NOT = { has_variable = lok_olc_w_solar } }
+		set_variable = { lok_olc_w_solar = constant:lok_olc.weight_default }
+	}
+	if = {
+		limit = { NOT = { has_variable = lok_sat_level_solar } }
+		set_variable = { lok_sat_level_solar = 0 }
 	}
 	# Limits mirrored into variables so triggers and the GUI can read them.
 	set_variable = { lok_olc_max_parallel_colonies = constant:lok_olc.max_parallel_colonies }
 	set_variable = { lok_olc_colony_max_level = constant:lok_olc.colony_max_level }
 	set_variable = { lok_olc_satellite_max_level = constant:lok_olc.satellite_max_level }
+	lok_olc_refresh_satellite_limits = yes
 	set_variable = { lok_olc_weight_max = constant:lok_olc.weight_max }
 	set_variable = { lok_olc_share_max = constant:lok_olc.share_max }
 	set_variable = { lok_olc_share_step = constant:lok_olc.share_step }
@@ -107,6 +125,11 @@ lok_olc_init_country = {
 	set_variable = { lok_olc_upgrade_manpower = constant:lok_olc.upgrade_manpower }
 	set_variable = { lok_olc_adjacent_discount = constant:lok_olc.adjacent_colony_discount }
 	set_variable = { lok_ott_olc_per_battalion = constant:lok_olc.transport_olc_per_battalion }
+	# Shown in the transport tooltip: OLC per battalion after the transport cost modifier.
+	set_temp_variable = { t_ott_factor = modifier@lok_ott_cost_factor }
+	add_to_temp_variable = { t_ott_factor = 1 }
+	clamp_temp_variable = { var = t_ott_factor min = 0 }
+	multiply_variable = { lok_ott_olc_per_battalion = t_ott_factor }
 	lok_olc_refresh_bonuses = yes
 }
 
@@ -186,6 +209,12 @@ lok_olc_accrue = {
 			multiply_temp_variable = { t_gain = t_weeks }
 			add_to_variable = { lok_sat_progress_interceptor = t_gain }
 		}
+		if = {
+			limit = { has_country_flag = lok_sat_active_solar }
+			set_temp_variable = { t_gain = lok_sat_rate_solar }
+			multiply_temp_variable = { t_gain = t_weeks }
+			add_to_variable = { lok_sat_progress_solar = t_gain }
+		}
 		for_each_scope_loop = {
 			array = lok_colony_targets
 			break = t_break_accrue_colony
@@ -213,6 +242,12 @@ lok_olc_accrue = {
 lok_olc_resolve = {
 	# Orbital troop transport (common/scripted_effects/lok_ott_effects.txt).
 	lok_ott_update = yes
+	# Tier costs follow the current cost modifiers, also for the tier in progress (progress is kept).
+	lok_olc_refresh_satellite_cost_spy = yes
+	lok_olc_refresh_satellite_cost_gps = yes
+	lok_olc_refresh_satellite_cost_relay = yes
+	lok_olc_refresh_satellite_cost_interceptor = yes
+	lok_olc_refresh_satellite_cost_solar = yes
 	if = {
 		limit = { has_country_flag = lok_sat_active_spy }
 		set_temp_variable = { t_have = lok_sat_progress_spy }
@@ -247,6 +282,15 @@ lok_olc_resolve = {
 		if = {
 			limit = { check_variable = { var = t_have value = lok_sat_cost_interceptor compare = greater_than_or_equals } }
 			lok_olc_complete_satellite_interceptor = yes
+		}
+	}
+	if = {
+		limit = { has_country_flag = lok_sat_active_solar }
+		set_temp_variable = { t_have = lok_sat_progress_solar }
+		add_to_temp_variable = { t_have = c_completion_tolerance }
+		if = {
+			limit = { check_variable = { var = t_have value = lok_sat_cost_solar compare = greater_than_or_equals } }
+			lok_olc_complete_satellite_solar = yes
 		}
 	}
 
@@ -378,8 +422,10 @@ lok_olc_compute_colony_cost = {
 	clamp_temp_variable = { var = t_cost min = 1 }
 }
 
-# COUNTRY. Output t_cost: cost of the next level of satellite type t_level (current level).
-# Cost of level n = base + linear * (n - 1) + quadratic * (n - 1) * (n - 2).
+# COUNTRY. Inputs t_level (completed tiers), t_cost_mult (type multiplier), t_cost_mod (type cost
+# modifier). Output t_cost: cost of the next tier; t_cost_mod gains the all-constellation modifier.
+# Cost of tier n = (base + linear * (n - 1) + quadratic * (n - 1) * (n - 2)) * multiplier
+#                  * (1 + type cost modifier + all-constellation cost modifier), at least 1.
 lok_olc_compute_satellite_cost = {
 	set_temp_variable = { t_level_minus = t_level }
 	subtract_from_temp_variable = { t_level_minus = 1 }
@@ -390,6 +436,89 @@ lok_olc_compute_satellite_cost = {
 	multiply_temp_variable = { t_quad = c_sat_cost_quadratic }
 	add_to_temp_variable = { t_cost = t_quad }
 	add_to_temp_variable = { t_cost = c_sat_cost_base }
+	multiply_temp_variable = { t_cost = t_cost_mult }
+	add_to_temp_variable = { t_cost_mod = modifier@lok_sat_cost_factor }
+	set_temp_variable = { t_cost_factor = t_cost_mod }
+	add_to_temp_variable = { t_cost_factor = 1 }
+	clamp_temp_variable = { var = t_cost_factor min = 0 }
+	multiply_temp_variable = { t_cost = t_cost_factor }
+	round_temp_variable = t_cost
+	clamp_temp_variable = { var = t_cost min = 1 }
+}
+
+# COUNTRY. Tiers each constellation may reach: base constant + lok_<type>_sat_max_tier (from
+# technologies), clamped to 0 .. satellite_max_level. Outputs lok_sat_unlocked_<type>.
+lok_olc_refresh_satellite_limits = {
+	set_variable = { lok_sat_unlocked_spy = constant:lok_olc.spy_base_tiers }
+	add_to_variable = { lok_sat_unlocked_spy = modifier@lok_spy_sat_max_tier }
+	clamp_variable = { var = lok_sat_unlocked_spy min = 0 max = lok_olc_satellite_max_level }
+	set_variable = { lok_sat_unlocked_gps = constant:lok_olc.gps_base_tiers }
+	add_to_variable = { lok_sat_unlocked_gps = modifier@lok_gps_sat_max_tier }
+	clamp_variable = { var = lok_sat_unlocked_gps min = 0 max = lok_olc_satellite_max_level }
+	set_variable = { lok_sat_unlocked_relay = constant:lok_olc.relay_base_tiers }
+	add_to_variable = { lok_sat_unlocked_relay = modifier@lok_relay_sat_max_tier }
+	clamp_variable = { var = lok_sat_unlocked_relay min = 0 max = lok_olc_satellite_max_level }
+	set_variable = { lok_sat_unlocked_interceptor = constant:lok_olc.interceptor_base_tiers }
+	add_to_variable = { lok_sat_unlocked_interceptor = modifier@lok_interceptor_sat_max_tier }
+	clamp_variable = { var = lok_sat_unlocked_interceptor min = 0 max = lok_olc_satellite_max_level }
+	set_variable = { lok_sat_unlocked_solar = constant:lok_olc.solar_base_tiers }
+	add_to_variable = { lok_sat_unlocked_solar = modifier@lok_solar_sat_max_tier }
+	clamp_variable = { var = lok_sat_unlocked_solar min = 0 max = lok_olc_satellite_max_level }
+}
+
+# COUNTRY. Sets lok_sat_cost_spy, the cost of the spy tier in progress or next, and
+# lok_sat_cost_mod_spy, its total cost modifier.
+lok_olc_refresh_satellite_cost_spy = {
+	set_temp_variable = { t_level = lok_sat_level_spy }
+	set_temp_variable = { t_cost_mult = 1 }
+	set_temp_variable = { t_cost_mod = modifier@lok_spy_sat_cost_factor }
+	lok_olc_compute_satellite_cost = yes
+	set_variable = { lok_sat_cost_mod_spy = t_cost_mod }
+	set_variable = { lok_sat_cost_spy = t_cost }
+}
+
+# COUNTRY. Sets lok_sat_cost_gps, the cost of the gps tier in progress or next, and
+# lok_sat_cost_mod_gps, its total cost modifier.
+lok_olc_refresh_satellite_cost_gps = {
+	set_temp_variable = { t_level = lok_sat_level_gps }
+	set_temp_variable = { t_cost_mult = 1 }
+	set_temp_variable = { t_cost_mod = modifier@lok_gps_sat_cost_factor }
+	lok_olc_compute_satellite_cost = yes
+	set_variable = { lok_sat_cost_mod_gps = t_cost_mod }
+	set_variable = { lok_sat_cost_gps = t_cost }
+}
+
+# COUNTRY. Sets lok_sat_cost_relay, the cost of the relay tier in progress or next, and
+# lok_sat_cost_mod_relay, its total cost modifier.
+lok_olc_refresh_satellite_cost_relay = {
+	set_temp_variable = { t_level = lok_sat_level_relay }
+	set_temp_variable = { t_cost_mult = 1 }
+	set_temp_variable = { t_cost_mod = modifier@lok_relay_sat_cost_factor }
+	lok_olc_compute_satellite_cost = yes
+	set_variable = { lok_sat_cost_mod_relay = t_cost_mod }
+	set_variable = { lok_sat_cost_relay = t_cost }
+}
+
+# COUNTRY. Sets lok_sat_cost_interceptor, the cost of the interceptor tier in progress or next, and
+# lok_sat_cost_mod_interceptor, its total cost modifier.
+lok_olc_refresh_satellite_cost_interceptor = {
+	set_temp_variable = { t_level = lok_sat_level_interceptor }
+	set_temp_variable = { t_cost_mult = c_interceptor_cost_multiplier }
+	set_temp_variable = { t_cost_mod = modifier@lok_interceptor_sat_cost_factor }
+	lok_olc_compute_satellite_cost = yes
+	set_variable = { lok_sat_cost_mod_interceptor = t_cost_mod }
+	set_variable = { lok_sat_cost_interceptor = t_cost }
+}
+
+# COUNTRY. Sets lok_sat_cost_solar, the cost of the solar tier in progress or next, and
+# lok_sat_cost_mod_solar, its total cost modifier.
+lok_olc_refresh_satellite_cost_solar = {
+	set_temp_variable = { t_level = lok_sat_level_solar }
+	set_temp_variable = { t_cost_mult = 1 }
+	set_temp_variable = { t_cost_mod = modifier@lok_solar_sat_cost_factor }
+	lok_olc_compute_satellite_cost = yes
+	set_variable = { lok_sat_cost_mod_solar = t_cost_mod }
+	set_variable = { lok_sat_cost_solar = t_cost }
 }
 
 # COUNTRY. Starts (or resumes) the next spy satellite level. Progress from a paused level is kept.
@@ -397,9 +526,7 @@ lok_olc_start_satellite_spy = {
 	if = {
 		limit = { lok_can_start_spy_satellite = yes }
 		lok_olc_load_constants = yes
-		set_temp_variable = { t_level = lok_sat_level_spy }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_spy = t_cost }
+		lok_olc_refresh_satellite_cost_spy = yes
 		set_variable = { lok_sat_rate_spy = 0 }
 		set_country_flag = lok_sat_active_spy
 	}
@@ -427,9 +554,7 @@ lok_olc_start_satellite_gps = {
 	if = {
 		limit = { lok_can_start_gps_satellite = yes }
 		lok_olc_load_constants = yes
-		set_temp_variable = { t_level = lok_sat_level_gps }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_gps = t_cost }
+		lok_olc_refresh_satellite_cost_gps = yes
 		set_variable = { lok_sat_rate_gps = 0 }
 		set_country_flag = lok_sat_active_gps
 	}
@@ -457,9 +582,7 @@ lok_olc_start_satellite_relay = {
 	if = {
 		limit = { lok_can_start_relay_satellite = yes }
 		lok_olc_load_constants = yes
-		set_temp_variable = { t_level = lok_sat_level_relay }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_relay = t_cost }
+		lok_olc_refresh_satellite_cost_relay = yes
 		set_variable = { lok_sat_rate_relay = 0 }
 		set_country_flag = lok_sat_active_relay
 	}
@@ -469,10 +592,7 @@ lok_olc_start_satellite_interceptor = {
 	if = {
 		limit = { lok_can_start_interceptor_satellite = yes }
 		lok_olc_load_constants = yes
-		set_temp_variable = { t_level = lok_sat_level_interceptor }
-		lok_olc_compute_satellite_cost = yes
-		multiply_temp_variable = { t_cost = c_interceptor_cost_multiplier }
-		set_variable = { lok_sat_cost_interceptor = t_cost }
+		lok_olc_refresh_satellite_cost_interceptor = yes
 		set_variable = { lok_sat_rate_interceptor = 0 }
 		set_country_flag = lok_sat_active_interceptor
 	}
@@ -508,6 +628,34 @@ lok_olc_complete_satellite_interceptor = {
 	if = {
 		limit = { is_ai = no }
 		country_event = { id = lok_olc.6 }
+	}
+}
+
+# COUNTRY. Starts (or resumes) the next solar satellite tier. Progress from a paused tier is kept.
+lok_olc_start_satellite_solar = {
+	if = {
+		limit = { lok_can_start_solar_satellite = yes }
+		lok_olc_load_constants = yes
+		lok_olc_refresh_satellite_cost_solar = yes
+		set_variable = { lok_sat_rate_solar = 0 }
+		set_country_flag = lok_sat_active_solar
+	}
+}
+
+# COUNTRY. Pauses the solar satellite tier in progress; its progress is kept.
+lok_olc_cancel_satellite_solar = {
+	clr_country_flag = lok_sat_active_solar
+	set_variable = { lok_sat_rate_solar = 0 }
+}
+
+lok_olc_complete_satellite_solar = {
+	clr_country_flag = lok_sat_active_solar
+	add_to_variable = { lok_sat_level_solar = 1 }
+	set_variable = { lok_sat_progress_solar = 0 }
+	set_variable = { lok_sat_rate_solar = 0 }
+	if = {
+		limit = { is_ai = no }
+		country_event = { id = lok_olc.10 }
 	}
 }
 
@@ -667,10 +815,11 @@ lok_olc_plan = {
 	divide_variable = { lok_olc_mil_alloc = c_share_max }
 	round_variable = lok_olc_mil_alloc
 
-	# OLC per allocated factory: (base + flat modifier) * (1 + % modifier).
+	# OLC per allocated factory: (base + per-factory modifier) * (1 + source % modifier + OLC % modifier).
 	set_variable = { lok_olc_per_civ_total = c_civ_rate }
 	add_to_variable = { lok_olc_per_civ_total = modifier@lok_olc_per_civ }
 	set_temp_variable = { t_factor = modifier@lok_olc_from_civs_factor }
+	add_to_temp_variable = { t_factor = modifier@lok_olc_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
 	multiply_variable = { lok_olc_per_civ_total = t_factor }
@@ -678,6 +827,7 @@ lok_olc_plan = {
 	set_variable = { lok_olc_per_mil_total = c_mil_rate }
 	add_to_variable = { lok_olc_per_mil_total = modifier@lok_olc_per_mil }
 	set_temp_variable = { t_factor = modifier@lok_olc_from_mils_factor }
+	add_to_temp_variable = { t_factor = modifier@lok_olc_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
 	multiply_variable = { lok_olc_per_mil_total = t_factor }
@@ -689,6 +839,10 @@ lok_olc_plan = {
 	set_temp_variable = { t_mil_olc = lok_olc_mil_alloc }
 	multiply_temp_variable = { t_mil_olc = lok_olc_per_mil_total }
 	add_to_variable = { lok_olc_theoretical = t_mil_olc }
+	# Flat OLC (wonders and similar) needs no factories and is used before factory OLC.
+	set_variable = { lok_olc_flat_total = modifier@lok_olc_flat }
+	clamp_variable = { var = lok_olc_flat_total min = 0 }
+	add_to_variable = { lok_olc_theoretical = lok_olc_flat_total }
 
 	set_temp_variable = { t_offer = lok_olc_theoretical }
 
@@ -709,6 +863,12 @@ lok_olc_plan = {
 
 	# Demand per category (OLC/week). A project takes at most cost / minimum weeks, and
 	# never more than it needs to finish within the finish window.
+	# Tier costs (also shown before a tier is started), after any tier completed this update.
+	lok_olc_refresh_satellite_cost_spy = yes
+	lok_olc_refresh_satellite_cost_gps = yes
+	lok_olc_refresh_satellite_cost_relay = yes
+	lok_olc_refresh_satellite_cost_interceptor = yes
+	lok_olc_refresh_satellite_cost_solar = yes
 	set_temp_variable = { d_spy = 0 }
 	if = {
 		limit = { has_country_flag = lok_sat_active_spy }
@@ -721,12 +881,6 @@ lok_olc_plan = {
 		multiply_temp_variable = { d_spy = c_days_per_week }
 		divide_temp_variable = { d_spy = c_finish_window }
 		clamp_temp_variable = { var = d_spy max = t_cap }
-	}
-	else = {
-		# Cost of the next level, shown before it is started.
-		set_temp_variable = { t_level = lok_sat_level_spy }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_spy = t_cost }
 	}
 	set_temp_variable = { d_gps = 0 }
 	if = {
@@ -741,12 +895,6 @@ lok_olc_plan = {
 		divide_temp_variable = { d_gps = c_finish_window }
 		clamp_temp_variable = { var = d_gps max = t_cap }
 	}
-	else = {
-		# Cost of the next level, shown before it is started.
-		set_temp_variable = { t_level = lok_sat_level_gps }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_gps = t_cost }
-	}
 	set_temp_variable = { d_relay = 0 }
 	if = {
 		limit = { has_country_flag = lok_sat_active_relay }
@@ -759,12 +907,6 @@ lok_olc_plan = {
 		multiply_temp_variable = { d_relay = c_days_per_week }
 		divide_temp_variable = { d_relay = c_finish_window }
 		clamp_temp_variable = { var = d_relay max = t_cap }
-	}
-	else = {
-		# Cost of the next level, shown before it is started.
-		set_temp_variable = { t_level = lok_sat_level_relay }
-		lok_olc_compute_satellite_cost = yes
-		set_variable = { lok_sat_cost_relay = t_cost }
 	}
 	set_temp_variable = { d_interceptor = 0 }
 	if = {
@@ -779,12 +921,18 @@ lok_olc_plan = {
 		divide_temp_variable = { d_interceptor = c_finish_window }
 		clamp_temp_variable = { var = d_interceptor max = t_cap }
 	}
-	else = {
-		# Cost of the next level, shown before it is started.
-		set_temp_variable = { t_level = lok_sat_level_interceptor }
-		lok_olc_compute_satellite_cost = yes
-		multiply_temp_variable = { t_cost = c_interceptor_cost_multiplier }
-		set_variable = { lok_sat_cost_interceptor = t_cost }
+	set_temp_variable = { d_solar = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_solar }
+		set_temp_variable = { t_left = lok_sat_cost_solar }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_solar }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_solar }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_solar = t_left }
+		multiply_temp_variable = { d_solar = c_days_per_week }
+		divide_temp_variable = { d_solar = c_finish_window }
+		clamp_temp_variable = { var = d_solar max = t_cap }
 	}
 	set_temp_variable = { d_colony = 0 }
 	for_each_scope_loop = {
@@ -844,6 +992,7 @@ lok_olc_plan = {
 	set_temp_variable = { g_gps = 0 }
 	set_temp_variable = { g_relay = 0 }
 	set_temp_variable = { g_interceptor = 0 }
+	set_temp_variable = { g_solar = 0 }
 	set_temp_variable = { g_colony = 0 }
 	set_temp_variable = { g_upgrade = 0 }
 	set_temp_variable = { g_transport = 0 }
@@ -881,6 +1030,13 @@ lok_olc_plan = {
 				check_variable = { g_interceptor < d_interceptor }
 			}
 			add_to_temp_variable = { t_weight_sum = lok_olc_w_interceptor }
+		}
+		if = {
+			limit = {
+				check_variable = { lok_olc_w_solar > 0 }
+				check_variable = { g_solar < d_solar }
+			}
+			add_to_temp_variable = { t_weight_sum = lok_olc_w_solar }
 		}
 		if = {
 			limit = {
@@ -972,6 +1128,20 @@ lok_olc_plan = {
 			}
 			if = {
 				limit = {
+					check_variable = { lok_olc_w_solar > 0 }
+					check_variable = { g_solar < d_solar }
+				}
+				set_temp_variable = { t_share = t_pass_pool }
+				multiply_temp_variable = { t_share = lok_olc_w_solar }
+				divide_temp_variable = { t_share = t_weight_sum }
+				set_temp_variable = { t_room = d_solar }
+				subtract_from_temp_variable = { t_room = g_solar }
+				clamp_temp_variable = { var = t_share max = t_room }
+				add_to_temp_variable = { g_solar = t_share }
+				subtract_from_temp_variable = { t_pool_left = t_share }
+			}
+			if = {
+				limit = {
 					check_variable = { lok_olc_w_colony > 0 }
 					check_variable = { g_colony < d_colony }
 				}
@@ -1025,6 +1195,8 @@ lok_olc_plan = {
 	add_to_variable = { lok_olc_used = g_relay }
 	set_variable = { lok_olc_rate_interceptor = g_interceptor }
 	add_to_variable = { lok_olc_used = g_interceptor }
+	set_variable = { lok_olc_rate_solar = g_solar }
+	add_to_variable = { lok_olc_used = g_solar }
 	set_variable = { lok_olc_rate_colony = g_colony }
 	add_to_variable = { lok_olc_used = g_colony }
 	set_variable = { lok_olc_rate_upgrade = g_upgrade }
@@ -1046,6 +1218,7 @@ lok_olc_plan = {
 	set_variable = { lok_olc_pct_gps = 0 }
 	set_variable = { lok_olc_pct_relay = 0 }
 	set_variable = { lok_olc_pct_interceptor = 0 }
+	set_variable = { lok_olc_pct_solar = 0 }
 	set_variable = { lok_olc_pct_colony = 0 }
 	set_variable = { lok_olc_pct_upgrade = 0 }
 	set_variable = { lok_olc_pct_transport = 0 }
@@ -1067,6 +1240,10 @@ lok_olc_plan = {
 		divide_variable = { lok_olc_pct_interceptor = lok_olc_theoretical }
 		multiply_variable = { lok_olc_pct_interceptor = 100 }
 		add_to_temp_variable = { t_pct_used = lok_olc_pct_interceptor }
+		set_variable = { lok_olc_pct_solar = g_solar }
+		divide_variable = { lok_olc_pct_solar = lok_olc_theoretical }
+		multiply_variable = { lok_olc_pct_solar = 100 }
+		add_to_temp_variable = { t_pct_used = lok_olc_pct_solar }
 		set_variable = { lok_olc_pct_colony = g_colony }
 		divide_variable = { lok_olc_pct_colony = lok_olc_theoretical }
 		multiply_variable = { lok_olc_pct_colony = 100 }
@@ -1092,7 +1269,8 @@ lok_olc_plan = {
 		limit = { check_variable = { lok_olc_theoretical = 0 } }
 		set_variable = { lok_olc_pct_unused = 0 }
 	}
-	# Cumulative wedge frames, drawn from the top clockwise: spy, GPS, relay, interceptor, colony, upgrade.
+	# Cumulative wedge frames, drawn from the top clockwise: spy, GPS, relay, interceptor, solar,
+	# colony, upgrade, transport.
 	set_temp_variable = { t_cum = 0 }
 	add_to_temp_variable = { t_cum = lok_olc_pct_spy }
 	set_variable = { lok_olc_pie_frame_spy = t_cum }
@@ -1122,6 +1300,13 @@ lok_olc_plan = {
 	round_variable = lok_olc_pie_frame_interceptor
 	clamp_variable = { var = lok_olc_pie_frame_interceptor min = 0 max = c_pie_frames }
 	add_to_variable = { lok_olc_pie_frame_interceptor = 1 }
+	add_to_temp_variable = { t_cum = lok_olc_pct_solar }
+	set_variable = { lok_olc_pie_frame_solar = t_cum }
+	multiply_variable = { lok_olc_pie_frame_solar = c_pie_frames }
+	divide_variable = { lok_olc_pie_frame_solar = 100 }
+	round_variable = lok_olc_pie_frame_solar
+	clamp_variable = { var = lok_olc_pie_frame_solar min = 0 max = c_pie_frames }
+	add_to_variable = { lok_olc_pie_frame_solar = 1 }
 	add_to_temp_variable = { t_cum = lok_olc_pct_colony }
 	set_variable = { lok_olc_pie_frame_colony = t_cum }
 	multiply_variable = { lok_olc_pie_frame_colony = c_pie_frames }
@@ -1173,6 +1358,13 @@ lok_olc_plan = {
 	lok_olc_eta_and_frame = yes
 	set_variable = { lok_sat_eta_interceptor = t_eta }
 	set_variable = { lok_sat_frame_interceptor = t_frame }
+	set_variable = { lok_sat_rate_solar = g_solar }
+	set_temp_variable = { t_progress = lok_sat_progress_solar }
+	set_temp_variable = { t_cost = lok_sat_cost_solar }
+	set_temp_variable = { t_rate = lok_sat_rate_solar }
+	lok_olc_eta_and_frame = yes
+	set_variable = { lok_sat_eta_solar = t_eta }
+	set_variable = { lok_sat_frame_solar = t_frame }
 	for_each_scope_loop = {
 		array = lok_colony_targets
 		break = t_break_rate_colony
@@ -1238,13 +1430,16 @@ lok_olc_plan = {
 		set_variable = { lok_ott_frame = t_frame }
 	}
 
-	# Factories drawn: the allocated factories scaled by the share of theoretical OLC used,
-	# rounded up so OLC is never produced for free.
+	# Factories drawn: the allocated factories scaled by the share of factory OLC used (usage above
+	# the flat OLC), rounded up so OLC is never produced for free.
 	set_temp_variable = { t_ratio = 0 }
+	set_temp_variable = { t_factory_olc = lok_olc_theoretical }
+	subtract_from_temp_variable = { t_factory_olc = lok_olc_flat_total }
 	if = {
-		limit = { check_variable = { lok_olc_theoretical > 0 } }
+		limit = { check_variable = { t_factory_olc > 0 } }
 		set_temp_variable = { t_ratio = lok_olc_used }
-		divide_temp_variable = { t_ratio = lok_olc_theoretical }
+		subtract_from_temp_variable = { t_ratio = lok_olc_flat_total }
+		divide_temp_variable = { t_ratio = t_factory_olc }
 		clamp_temp_variable = { var = t_ratio min = 0 max = 1 }
 	}
 	set_variable = { lok_olc_civs_in_use = lok_olc_civ_alloc }
@@ -1301,38 +1496,73 @@ lok_olc_eta_and_frame = {
 	add_to_temp_variable = { t_frame = 1 }
 }
 
-# COUNTRY. Satellite modifier values: level * per-level value * (1 + efficiency).
+# COUNTRY. Satellite modifier values: tiers * per-tier value, where the per-tier value is
+# base * (1 + type efficiency + all-constellation efficiency). Per-tier values and total
+# efficiencies (lok_sat_eff_<type>) are kept for the tooltips.
 lok_olc_apply = {
 	set_temp_variable = { t_eff = modifier@lok_spy_sat_efficiency }
+	add_to_temp_variable = { t_eff = modifier@lok_sat_efficiency }
+	set_variable = { lok_sat_eff_spy = t_eff }
 	add_to_temp_variable = { t_eff = 1 }
 	clamp_temp_variable = { var = t_eff min = 0 }
-	multiply_temp_variable = { t_eff = lok_sat_level_spy }
-	set_variable = { lok_sat_spy_intel = c_spy_intel }
-	multiply_variable = { lok_sat_spy_intel = t_eff }
-	set_variable = { lok_sat_spy_network = c_spy_network }
-	multiply_variable = { lok_sat_spy_network = t_eff }
-	set_variable = { lok_sat_spy_operation = c_spy_operation }
-	multiply_variable = { lok_sat_spy_operation = t_eff }
+	set_variable = { lok_sat_spy_intel_per_tier = c_spy_intel }
+	multiply_variable = { lok_sat_spy_intel_per_tier = t_eff }
+	set_variable = { lok_sat_spy_intel = lok_sat_spy_intel_per_tier }
+	multiply_variable = { lok_sat_spy_intel = lok_sat_level_spy }
+	set_variable = { lok_sat_spy_network_per_tier = c_spy_network }
+	multiply_variable = { lok_sat_spy_network_per_tier = t_eff }
+	set_variable = { lok_sat_spy_network = lok_sat_spy_network_per_tier }
+	multiply_variable = { lok_sat_spy_network = lok_sat_level_spy }
+	set_variable = { lok_sat_spy_operation_per_tier = c_spy_operation }
+	multiply_variable = { lok_sat_spy_operation_per_tier = t_eff }
+	set_variable = { lok_sat_spy_operation = lok_sat_spy_operation_per_tier }
+	multiply_variable = { lok_sat_spy_operation = lok_sat_level_spy }
 	set_temp_variable = { t_eff = modifier@lok_gps_sat_efficiency }
+	add_to_temp_variable = { t_eff = modifier@lok_sat_efficiency }
+	set_variable = { lok_sat_eff_gps = t_eff }
 	add_to_temp_variable = { t_eff = 1 }
 	clamp_temp_variable = { var = t_eff min = 0 }
-	multiply_temp_variable = { t_eff = lok_sat_level_gps }
-	set_variable = { lok_sat_gps_planning = c_gps_planning }
-	multiply_variable = { lok_sat_gps_planning = t_eff }
-	set_variable = { lok_sat_gps_speed = c_gps_speed }
-	multiply_variable = { lok_sat_gps_speed = t_eff }
+	set_variable = { lok_sat_gps_planning_per_tier = c_gps_planning }
+	multiply_variable = { lok_sat_gps_planning_per_tier = t_eff }
+	set_variable = { lok_sat_gps_planning = lok_sat_gps_planning_per_tier }
+	multiply_variable = { lok_sat_gps_planning = lok_sat_level_gps }
+	set_variable = { lok_sat_gps_speed_per_tier = c_gps_speed }
+	multiply_variable = { lok_sat_gps_speed_per_tier = t_eff }
+	set_variable = { lok_sat_gps_speed = lok_sat_gps_speed_per_tier }
+	multiply_variable = { lok_sat_gps_speed = lok_sat_level_gps }
 	set_temp_variable = { t_eff = modifier@lok_relay_sat_efficiency }
+	add_to_temp_variable = { t_eff = modifier@lok_sat_efficiency }
+	set_variable = { lok_sat_eff_relay = t_eff }
 	add_to_temp_variable = { t_eff = 1 }
 	clamp_temp_variable = { var = t_eff min = 0 }
-	multiply_temp_variable = { t_eff = lok_sat_level_relay }
-	set_variable = { lok_sat_relay_coordination = c_relay_coordination }
-	multiply_variable = { lok_sat_relay_coordination = t_eff }
-	set_variable = { lok_sat_relay_initiative = c_relay_initiative }
-	multiply_variable = { lok_sat_relay_initiative = t_eff }
+	set_variable = { lok_sat_relay_coordination_per_tier = c_relay_coordination }
+	multiply_variable = { lok_sat_relay_coordination_per_tier = t_eff }
+	set_variable = { lok_sat_relay_coordination = lok_sat_relay_coordination_per_tier }
+	multiply_variable = { lok_sat_relay_coordination = lok_sat_level_relay }
+	set_variable = { lok_sat_relay_initiative_per_tier = c_relay_initiative }
+	multiply_variable = { lok_sat_relay_initiative_per_tier = t_eff }
+	set_variable = { lok_sat_relay_initiative = lok_sat_relay_initiative_per_tier }
+	multiply_variable = { lok_sat_relay_initiative = lok_sat_level_relay }
+	set_temp_variable = { t_eff = modifier@lok_interceptor_sat_efficiency }
+	add_to_temp_variable = { t_eff = modifier@lok_sat_efficiency }
+	set_variable = { lok_sat_eff_interceptor = t_eff }
+	add_to_temp_variable = { t_eff = 1 }
+	clamp_temp_variable = { var = t_eff min = 0 }
 	# Refresh only this country's controlled states when the completed tier changes.
 	set_temp_variable = { t_interceptor_previous = lok_sat_interceptor_defense }
-	set_variable = { lok_sat_interceptor_defense = lok_sat_level_interceptor }
-	multiply_variable = { lok_sat_interceptor_defense = c_interceptor_defense }
+	set_variable = { lok_sat_interceptor_defense_per_tier = c_interceptor_defense }
+	multiply_variable = { lok_sat_interceptor_defense_per_tier = t_eff }
+	set_variable = { lok_sat_interceptor_defense = lok_sat_interceptor_defense_per_tier }
+	multiply_variable = { lok_sat_interceptor_defense = lok_sat_level_interceptor }
+	set_temp_variable = { t_eff = modifier@lok_solar_sat_efficiency }
+	add_to_temp_variable = { t_eff = modifier@lok_sat_efficiency }
+	set_variable = { lok_sat_eff_solar = t_eff }
+	add_to_temp_variable = { t_eff = 1 }
+	clamp_temp_variable = { var = t_eff min = 0 }
+	set_variable = { lok_sat_solar_energy_per_tier = c_solar_energy }
+	multiply_variable = { lok_sat_solar_energy_per_tier = t_eff }
+	set_variable = { lok_sat_solar_energy = lok_sat_solar_energy_per_tier }
+	multiply_variable = { lok_sat_solar_energy = lok_sat_level_solar }
 	# The visible space modifier is only attached while there is something to show.
 	if = {
 		limit = { lok_has_space_gains = yes }
@@ -1414,6 +1644,13 @@ lok_olc_gui_weight_change_interceptor = {
 	lok_olc_tick = yes
 }
 
+# COUNTRY (player GUI). Input t_dir: change of the solar priority weight (clamped to 0..max).
+lok_olc_gui_weight_change_solar = {
+	add_to_variable = { lok_olc_w_solar = t_dir }
+	clamp_variable = { var = lok_olc_w_solar min = 0 max = lok_olc_weight_max }
+	lok_olc_tick = yes
+}
+
 # COUNTRY (player GUI). Input t_dir: change of the colony priority weight (clamped to 0..max).
 lok_olc_gui_weight_change_colony = {
 	add_to_variable = { lok_olc_w_colony = t_dir }
@@ -1449,13 +1686,14 @@ lok_olc_ai = {
 	# Nothing to spend on without OLC.
 	if = {
 		limit = { check_variable = { lok_olc_theoretical > 0 } }
-		# One tier at a time: first interceptor tier, relay/GPS/spy, then remaining interceptors.
+		# One tier at a time: first interceptor tier, relay/GPS/spy, solar, then remaining interceptors.
 		if = {
 			limit = {
 				NOT = { has_country_flag = lok_sat_active_spy }
 				NOT = { has_country_flag = lok_sat_active_gps }
 				NOT = { has_country_flag = lok_sat_active_relay }
 				NOT = { has_country_flag = lok_sat_active_interceptor }
+				NOT = { has_country_flag = lok_sat_active_solar }
 			}
 			if = {
 				limit = {
@@ -1475,6 +1713,10 @@ lok_olc_ai = {
 			else_if = {
 				limit = { lok_can_start_spy_satellite = yes }
 				lok_olc_start_satellite_spy = yes
+			}
+			else_if = {
+				limit = { lok_can_start_solar_satellite = yes }
+				lok_olc_start_satellite_solar = yes
 			}
 			else_if = {
 				limit = { lok_can_start_interceptor_satellite = yes }

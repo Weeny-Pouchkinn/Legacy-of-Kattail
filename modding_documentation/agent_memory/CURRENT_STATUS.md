@@ -2,6 +2,20 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## Solar Constellation, 10 tiers, constellation modifiers - Claude Code (2026-12-06)
+
+Fifth constellation `solar` (tan, `§L`; -5% factory_energy_consumption per tier, shared cost
+curve, event lok_olc.10). All constellations go to tier 10 (per-tier values unchanged). Tiers are
+unlocked by base constants plus new modifier `lok_<type>_sat_max_tier` on techs (Solar base 0:
+solar_power_generation_tech +4, _tech_2 +3, _tech_3 +3; others base 10). New modifiers: per-type
+efficiency/cost/max tier, all-constellation efficiency and cost, `lok_olc_factor`, `lok_olc_flat`
+(free OLC, used before factory OLC), `lok_ott_cost_factor`; all OLC modifiers have vanilla-style
+names and `_desc`. Solar construction techs -25% tier cost, output techs +10% efficiency. Tier costs
+recompute every update, also mid-tier. Panel 900x756 with a Solar row, legend entry, pie wedge and
+"Requires Research" state. Static checks: validate_interceptor_constellation.py (extended) PASS,
+olc validate.py baseline only, check.py only the pre-existing lok_culture tooltip newline. Not run
+in game; unverified: custom modifiers inside technology blocks. Plan: plans/solar-constellation.md.
+
 ## KUS focus tooltip crash fix - Claude Code (2026-12-06)
 
 Four crashes (2026-12-05/06) shared one stack; crash data log gave LastScript KUS.txt in
@@ -12,6 +26,14 @@ Four crashes (2026-12-05/06) shared one stack; crash data log gave LastScript KU
 check.py: only pre-existing failures (validate_kusnurk.py KUS_nuked_state marker, one tooltip
 newline). Not run in game. Open: KUS.txt `KUS_proclaim_new_kusnurk` has an `else_if` with no
 `if` (~line 4106), so its follow-up events never fire.
+
+## Painter: technology icons and folder libraries - Claude Code (2026-12-06)
+
+GFX maker has a Technology type (64x64, sprites GFX_<name>_medium in
+interface/zz_lok_tech_icons.gfx, no batches). "Use it as the icon of an existing technology"
+names the icon after the picked tech and replaces its old sprite elsewhere. Image libraries
+are the folders of painter_data/focus_icon_library (New library / Open folder / Refresh in the
+picker). 328 painter tests pass; hidden-window smoke run; not run in game.
 
 ## KUS idea icons and white culture map colours - Claude Code (2026-12-06)
 

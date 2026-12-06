@@ -46,14 +46,22 @@ lok_olc = {
 	start_colony_level = 3
 
 	# Satellites: cost of level n = base + linear * (n - 1) + quadratic * (n - 1) * (n - 2)
-	# gives 200 / 350 / 550 / 800 / 1100
-	satellite_max_level = 5
+	# gives 200 / 350 / 550 / 800 / 1100 / 1450 / 1850 / 2300 / 2800 / 3350
+	# Cost and efficiency modifiers add up: (1 + type modifier + all-constellation modifier).
+	satellite_max_level = 10
 	satellite_cost_base = 200
 	satellite_cost_linear = 150
 	satellite_cost_quadratic = 25
 	interceptor_cost_multiplier = 2
 	interceptor_defense_per_level = 2
-	allocation_categories = 7
+	# Tiers unlocked without research. Unlocked tiers = base + modifier lok_<type>_sat_max_tier
+	# (granted by technologies), at most satellite_max_level. A base of 0 gates every tier behind techs.
+	spy_base_tiers = 10
+	gps_base_tiers = 10
+	relay_base_tiers = 10
+	interceptor_base_tiers = 10
+	solar_base_tiers = 0
+	allocation_categories = 8
 	spy_intel_per_level = 0.05
 	spy_network_per_level = 0.04
 	spy_operation_per_level = 0.02
@@ -61,6 +69,8 @@ lok_olc = {
 	gps_speed_per_level = 0.02
 	relay_coordination_per_level = 0.02
 	relay_initiative_per_level = 0.03
+	# Reduction of factory energy consumption per Solar tier (applied as a negative modifier).
+	solar_energy_reduction_per_level = 0.05
 
 	# GUI bar sprites: frame count minus one
 	progress_frames = 40

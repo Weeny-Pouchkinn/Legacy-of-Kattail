@@ -2036,3 +2036,23 @@ file the fallback was moved back to the end, below cultures 104-113 (colour valu
 
 Validation: 324 painter tests pass; the new test evaluates the saved arithmetic (alone, mixed,
 no culture) and fails without the fix. Not run in game.
+
+## 2026-12-06: Technology icons (64x64) and folder-driven image libraries
+
+New icon type Technology (64x64, `gfx/interface/technologies`, sprites in
+`interface/zz_lok_tech_icons.gfx`, named GFX_<name>_medium; IconType gained `suffix`). No
+batches yet. The game looks tech icons up by name, so "apply to an existing technology" names
+the sprite after it (fim.NAMED_TARGETS): BespokeDialog lists every technology with its current
+icon file (`sprite_textures`) and fills the name; plan_replacement then removes the same-named
+sprite from other .gfx files (old file deleted only if unused, after confirmation). The zz_ file
+name sorts after Technologies.gfx and the z1960 files, which already rely on later files winning.
+
+Libraries are now the sub-folders of focus_icon_library (`library_kinds`), read each time the
+picker opens; the built-in ones are created if missing. Entries can be any readable image type.
+The picker gained New library…, Open folder and Refresh, and reopens on the library last used
+for the same button.
+
+Validation: 328 painter tests pass (tech naming/defaults, tech targets with current icons,
+replacing a tech's old sprite, folder libraries). Hidden-window smoke run: type switch, the
+apply-to-tech dialog, Generate naming, New library and remembered library. Replacement plans
+previewed read-only on the real mod. Not run in game.

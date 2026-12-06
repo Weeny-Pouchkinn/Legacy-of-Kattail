@@ -47,7 +47,7 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(fim.bespoke_output("cat", "", "decision_category")[0], "GFX_decision_category_cat")
         self.assertEqual({k: v.size for k, v in fim.ICON_TYPES.items()},
                          {"focus": (100, 88), "idea": (60, 68), "decision": (33, 32), "decision_category": (52, 40),
-                          "portrait": (156, 210)})
+                          "portrait": (156, 210), "tech": (64, 64)})
         self.assertEqual(fim.icon_type("decision").gfx, "interface/lok_decisions.gfx")
         out = fim.merge_sprites("", [("GFX_idea_x", "gfx/interface/ideas/x.tga")], shine=False)
         self.assertEqual(fim.sprite_names(out), ["GFX_idea_x"])
@@ -543,6 +543,94 @@ class AssignIconTests(unittest.TestCase):
         out = self.assign(text, "decision", "dec", "GFX_decision_n")
         self.assertIn("\ticon = keep\n", out)
         self.assertIn("\t\ticon = n\n", out)
+
+
+class FakeDocs:
+    """Just enough of the draft store for sprite/target lookups: files on disk."""
+    def __init__(self, root):
+        self.root, self.drafts = root, {}
+
+    def text(self, path):
+        p = self.root / path
+        return p.read_text(encoding="utf-8") if p.is_file() else ""
+
+    def binary(self, path):
+        p = self.root / path
+        return p.read_bytes() if p.is_file() else None
+
+
+class TechIconTests(unittest.TestCase):
+    def world(self, tmp):
+        root = Path(tmp)
+        (root / "interface").mkdir()
+        (root / "common/technologies").mkdir(parents=True)
+        (root / "gfx/interface/technologies").mkdir(parents=True)
+        (root / "gfx/interface/technologies/old_reactor.dds").write_bytes(b"x")
+        (root / "interface/Technologies.gfx").write_text(
+            'spriteTypes = {\n\tspriteType = { name = "GFX_lok_reactor_medium" '
+            'texturefile = "gfx/interface/technologies/old_reactor.dds" }\n'
+            '\tspriteType = { name = "GFX_keep_medium" texturefile = "gfx/k.dds" }\n}\n', encoding="utf-8")
+        (root / "common/technologies/lok.txt").write_text(
+            "@cost = 2\ntechnologies = {\n\t@inner = 1\n\tlok_reactor = { research_cost = 1 }\n"
+            "\tlok_new_thing = { folder = { name = x } }\n}\n", encoding="utf-8")
+        from types import SimpleNamespace
+        return SimpleNamespace(root=root, docs=FakeDocs(root))
+
+    def test_tech_type_names_and_defaults(self):
+        spec = fim.icon_type("tech")
+        self.assertEqual(spec.size, (64, 64))
+        self.assertFalse(spec.batch)
+        self.assertEqual(fim.bespoke_output("lok_reactor", "", "tech"),
+                         ("GFX_lok_reactor_medium", "gfx/interface/technologies/lok_reactor.tga"))
+        self.assertEqual(fim.bespoke_output("GFX_lok_reactor_medium", "nuclear", "tech"),
+                         ("GFX_lok_reactor_medium", "gfx/interface/technologies/nuclear/lok_reactor.tga"))
+        comp = fim.default_composition("tech")
+        self.assertEqual((comp.layers, comp.background, comp.output_folder), ([], "", ""))
+        comp.layers.append(fim.Layer("shape", dynamic=True))
+        self.assertTrue(any("one at a time" in p for p in fim.problems(comp)))
+        self.assertIn("tech", fim.NAMED_TARGETS)
+
+    def test_tech_targets_show_the_current_icon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            targets = {t.code: t for t in fim.assignment_targets(self.world(tmp), "tech")}
+            self.assertEqual(set(targets), {"lok_reactor", "lok_new_thing"})
+            self.assertEqual(targets["lok_reactor"].current, "gfx/interface/technologies/old_reactor.dds")
+            self.assertEqual(targets["lok_new_thing"].current, "")
+
+    def test_applying_to_a_tech_replaces_its_old_sprite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            world = self.world(tmp)
+            sprite, path = fim.bespoke_output("lok_reactor", "", "tech")
+            plan = fim.plan_replacement(world, [(sprite, path)], "", fim.icon_type("tech").gfx, False)
+            self.assertEqual(plan["replaced"], ["GFX_lok_reactor_medium"])
+            self.assertEqual(plan["elsewhere"], {"interface/Technologies.gfx": ["GFX_lok_reactor_medium"]})
+            self.assertNotIn("lok_reactor", plan["other_text"]["interface/Technologies.gfx"])
+            self.assertIn("GFX_keep_medium", plan["other_text"]["interface/Technologies.gfx"])
+            self.assertEqual(plan["deletes"], ["gfx/interface/technologies/old_reactor.dds"])
+            self.assertIn('name = "GFX_lok_reactor_medium"', plan["own_text"])
+            self.assertNotIn("_shine", plan["own_text"])
+
+
+class LibraryFolderTests(unittest.TestCase):
+    def test_libraries_are_folders_and_read_any_image_type(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fim, "LIBRARY_DIR", Path(tmp) / "lib"):
+            kinds = fim.library_kinds()
+            self.assertTrue(set(fim.LIBRARY_KINDS) <= set(kinds))
+            (fim.LIBRARY_DIR / "focus pieces").mkdir()                     # made by hand
+            Image.new("RGBA", (4, 4)).save(fim.LIBRARY_DIR / "focus pieces" / "gear.tga")
+            (fim.LIBRARY_DIR / "focus pieces" / "notes.txt").write_text("x")
+            self.assertIn("focus pieces", fim.library_kinds())
+            self.assertEqual([n for n, _ in fim.library_entries("focus pieces")], ["gear"])
+            self.assertEqual(fim.new_library(" characters "), "characters")
+            with self.assertRaises(FileExistsError):
+                fim.new_library("Characters")
+            saved = fim.library_add("characters", fim.LIBRARY_DIR / "focus pieces" / "gear.tga", "Gear copy")
+            self.assertEqual(saved.parent.name, "characters")
+            self.assertEqual(fim.library_duplicate(fim.LIBRARY_DIR / "focus pieces" / "gear.tga").parent.name,
+                             "characters")
+            with self.assertRaises(ValueError):
+                fim.library_add("no such library", saved, "x")
+            self.assertEqual(fim.library_entries("no such library"), [])
 
 
 if __name__ == "__main__":

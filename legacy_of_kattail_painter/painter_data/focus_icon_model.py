@@ -33,8 +33,9 @@ SHAPE_DUMP_DIR = HERE / "generated_shapes"
 OUTSIDE_DIR = HERE / "generated_icons"
 SAVED_SHAPE_DIR = HERE / "saved_shapes"
 LIBRARY_DIR = HERE / "focus_icon_library"
+# Libraries are the sub-folders of LIBRARY_DIR (see library_kinds); these always exist.
 LIBRARY_KINDS = ("backgrounds", "idea_backgrounds", "decision_backgrounds", "decision_category_backgrounds",
-                 "portrait_backgrounds", "images")
+                 "portrait_backgrounds", "tech_backgrounds", "images")
 PORTRAIT_CREDIT = "Elowiny Kitbash"     # default image credit of portraits made here
 IMAGE_TYPES = (".png", ".dds", ".tga", ".jpg", ".jpeg", ".bmp", ".pdn")
 BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
@@ -57,6 +58,7 @@ class IconType:
     default_folder: str          # "" = the root itself
     background: str = ""         # default background (an ASSET_DIR file name; "" = empty)
     batch: bool = True           # dynamic layers allowed (one icon per tag)
+    suffix: str = ""             # sprite name = prefix + file name + suffix
 
 
 ICON_TYPES = {
@@ -73,6 +75,10 @@ ICON_TYPES = {
     # store, not plain sprites: root, gfx and prefix only describe where they end up.
     "portrait": IconType("Portrait", (156, 210), "gfx/leaders/large_portraits", "interface/lok_leader_portraits.gfx",
                          "GFX_portrait_", False, "portrait_backgrounds", "", "PORTRAIT BACKGROUND.png", False),
+    # The game finds a technology's icon by name: GFX_<technology>_medium. Naming the icon
+    # after an existing technology is how it is applied to it (there is no picture key).
+    "tech": IconType("Technology", (64, 64), "gfx/interface/technologies", "interface/zz_lok_tech_icons.gfx",
+                     "GFX_", False, "tech_backgrounds", "", "", False, "_medium"),
 }
 
 
@@ -1440,26 +1446,33 @@ def goal_folders(world, kind: str = "focus") -> list[str]:
 
 
 def base_name(name: str, kind: str = "focus") -> str:
-    """The file name part of a sprite name (drops the type's prefix if it was typed too)."""
+    """The file name part of a sprite name (drops the type's prefix/suffix if typed too)."""
     name = check_name(name)
-    prefix = icon_type(kind).prefix
-    if prefix and name.lower().startswith(prefix.lower()):
-        name = check_name(name[len(prefix):])
+    spec = icon_type(kind)
+    if spec.prefix and name.lower().startswith(spec.prefix.lower()):
+        name = check_name(name[len(spec.prefix):])
+    if spec.suffix and name.lower().endswith(spec.suffix.lower()):
+        name = check_name(name[:-len(spec.suffix)])
     return name
+
+
+def sprite_name(name: str, kind: str = "focus") -> str:
+    """The sprite the game looks up for a file name: prefix + name + suffix."""
+    spec = icon_type(kind)
+    return spec.prefix + base_name(name, kind) + spec.suffix
 
 
 def batch_outputs(group: str, tags, folder: str = DEFAULT_FOLDER, kind: str = "focus") -> list[tuple[str, str, str]]:
     """(tag, sprite name, texture path) for a batch: <root>/<folder>/<group>/LOK_<group>_<TAG>.tga."""
     group = check_name(group)
     base = output_dir(folder, kind)
-    prefix = icon_type(kind).prefix
-    return [(t, f"{prefix}LOK_{group}_{t}", f"{base}/{group}/LOK_{group}_{t}.tga") for t in tags]
+    return [(t, sprite_name(f"LOK_{group}_{t}", kind), f"{base}/{group}/LOK_{group}_{t}.tga") for t in tags]
 
 
 def bespoke_output(name: str, folder: str = DEFAULT_FOLDER, kind: str = "focus") -> tuple[str, str]:
-    """(sprite name, texture path): <root>/<folder>/<name>.tga, sprite = type prefix + name."""
+    """(sprite name, texture path): <root>/<folder>/<name>.tga, sprite = prefix + name + suffix."""
     name = base_name(name, kind)
-    return icon_type(kind).prefix + name, f"{output_dir(folder, kind)}/{name}.tga"
+    return sprite_name(name, kind), f"{output_dir(folder, kind)}/{name}.tga"
 
 
 def portrait_outputs(name: str) -> list[tuple[str, str]]:
@@ -1584,6 +1597,20 @@ def write_outside(items, name: str, kind: str = "focus") -> Path:
     return folder
 
 
+def sprite_textures(world) -> dict[str, tuple[str, str]]:
+    """{lower-case sprite name: (.gfx file, texture)} for every simple sprite in the mod."""
+    out = {}
+    block = re.compile(r'spriteType\s*=\s*\{([^{}]*)\}', re.I)
+    for path in gfx_files(world):
+        text = re.sub(r"#[^\n]*", "", world.docs.text(path))
+        for m in block.finditer(text):
+            name = re.search(r'\bname\s*=\s*"?([^"\s}]+)', m.group(1))
+            tex = re.search(r'\btexturefile\s*=\s*"?([^"\s}]+)', m.group(1), re.I)
+            if name:
+                out[name.group(1).lower()] = (path, tex.group(1) if tex else "")
+    return out
+
+
 def gfx_files(world) -> list[str]:
     paths = {p.relative_to(world.root).as_posix() for p in (world.root / "interface").glob("*.gfx")}
     paths |= {p for p in world.docs.drafts if p.startswith("interface/") and p.endswith(".gfx")}
@@ -1641,9 +1668,11 @@ def plan_replacement(world, sprites: list[tuple[str, str]], stale_prefix: str = 
 # ================================================================ assigning icons
 ASSIGN_KEY = {"focus": "icon", "idea": "picture", "decision": "icon", "decision_category": "icon"}
 ASSIGN_FILES = {"focus": "common/national_focus", "idea": "common/ideas", "decision": "common/decisions",
-                "decision_category": "common/decisions/categories"}
+                "decision_category": "common/decisions/categories", "tech": "common/technologies"}
 ASSIGN_THING = {"focus": "focus", "idea": "national spirit", "decision": "decision",
-                "decision_category": "decision category"}
+                "decision_category": "decision category", "tech": "technology"}
+# Types applied to a thing by naming the sprite after it (no script key is rewritten).
+NAMED_TARGETS = {"tech"}
 
 
 @dataclass(frozen=True)
@@ -1675,6 +1704,13 @@ def _target_nodes(text: str, kind: str):
                 for n in category.children or []:
                     if n.children is not None:
                         yield n.key, n
+    elif kind == "tech":
+        for top in nodes:
+            if top.key != "technologies" or top.children is None:
+                continue
+            for n in top.children:
+                if n.children is not None and not n.key.startswith("@"):
+                    yield n.key, n
     elif kind == "decision":
         for category in nodes:
             for n in category.children or []:
@@ -1695,7 +1731,20 @@ def target_files(world, kind: str) -> list[str]:
 
 
 def assignment_targets(world, kind: str) -> list[Target]:
-    """Every thing of the kind in the mod's script (drafts included), in file order."""
+    """Every thing of the kind in the mod's script (drafts included), in file order.
+    For technologies `current` is the texture of its GFX_<tech>_medium sprite in the mod."""
+    if kind in NAMED_TARGETS:
+        sprites = sprite_textures(world)
+        out = []
+        for path in target_files(world, kind):
+            try:
+                found = list(_target_nodes(world.docs.text(path), kind))
+            except ValueError:
+                continue
+            for code, _ in found:
+                hit = sprites.get(sprite_name(code, kind).lower()) if NAME_PATTERN.fullmatch(code) else None
+                out.append(Target(code, path, hit[1] if hit else ""))
+        return out
     key = ASSIGN_KEY[kind]
     out = []
     for path in target_files(world, kind):
@@ -1883,15 +1932,37 @@ def pixel_digest(path) -> str:
     return _digests[key]
 
 
+def library_kinds() -> list[str]:
+    """Every library: the sub-folders of LIBRARY_DIR (add, rename or fill them by hand);
+    the built-in ones are created if missing."""
+    for kind in LIBRARY_KINDS:
+        (LIBRARY_DIR / kind).mkdir(parents=True, exist_ok=True)
+    return sorted((p.name for p in LIBRARY_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")),
+                  key=str.casefold)
+
+
+def new_library(name: str) -> str:
+    """Create a library folder; returns its name."""
+    kind = library_name(name)
+    if kind.casefold() in {k.casefold() for k in library_kinds()}:
+        raise FileExistsError(f"There already is a library called '{kind}'.")
+    (LIBRARY_DIR / kind).mkdir(parents=True)
+    return kind
+
+
 def library_entries(kind: str) -> list[tuple[str, Path]]:
+    """(name, file) of every picture in a library folder (any readable image type)."""
     folder = LIBRARY_DIR / kind
-    return sorted(((p.stem, p) for p in folder.glob("*.png")), key=lambda e: e[0].casefold())
+    if not folder.is_dir():
+        return []
+    return sorted(((p.stem, p) for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_TYPES),
+                  key=lambda e: e[0].casefold())
 
 
 def library_duplicate(path) -> Path | None:
     """The library file (any kind) showing the same pixels as `path`, if there is one."""
     wanted = pixel_digest(path)
-    for kind in LIBRARY_KINDS:
+    for kind in library_kinds():
         for _, entry in library_entries(kind):
             try:
                 if pixel_digest(entry) == wanted:
@@ -1909,8 +1980,8 @@ def library_name(name: str) -> str:
 
 
 def library_add(kind: str, source, name: str, replace: bool = False) -> Path:
-    if kind not in LIBRARY_KINDS:
-        raise ValueError(f"Unknown library kind {kind}")
+    if kind not in library_kinds():
+        raise ValueError(f"There is no library called '{kind}'.")
     target = LIBRARY_DIR / kind / f"{library_name(name)}.png"
     if target.exists() and not replace:
         raise FileExistsError(f"'{target.stem}' already exists in the {kind} library.")

@@ -62,10 +62,12 @@ scripted_gui = {
 			lok_olc_sat_gps_bar = { frame = lok_sat_frame_gps }
 			lok_olc_sat_relay_bar = { frame = lok_sat_frame_relay }
 			lok_olc_sat_interceptor_bar = { frame = lok_sat_frame_interceptor }
+			lok_olc_sat_solar_bar = { frame = lok_sat_frame_solar }
 			lok_olc_pie_spy = { frame = lok_olc_pie_frame_spy }
 			lok_olc_pie_gps = { frame = lok_olc_pie_frame_gps }
 			lok_olc_pie_relay = { frame = lok_olc_pie_frame_relay }
 			lok_olc_pie_interceptor = { frame = lok_olc_pie_frame_interceptor }
+			lok_olc_pie_solar = { frame = lok_olc_pie_frame_solar }
 			lok_olc_pie_colony = { frame = lok_olc_pie_frame_colony }
 			lok_olc_pie_upgrade = { frame = lok_olc_pie_frame_upgrade }
 			lok_olc_pie_transport = { frame = lok_olc_pie_frame_transport }
@@ -187,6 +189,23 @@ scripted_gui = {
 				set_temp_variable = { t_dir = lok_olc_weight_max }
 				lok_olc_gui_weight_change_interceptor = yes
 			}
+			lok_olc_w_solar_minus_click = {
+				set_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_solar = yes
+			}
+			lok_olc_w_solar_minus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				multiply_temp_variable = { t_dir = -1 }
+				lok_olc_gui_weight_change_solar = yes
+			}
+			lok_olc_w_solar_plus_click = {
+				set_temp_variable = { t_dir = 1 }
+				lok_olc_gui_weight_change_solar = yes
+			}
+			lok_olc_w_solar_plus_shift_click = {
+				set_temp_variable = { t_dir = lok_olc_weight_max }
+				lok_olc_gui_weight_change_solar = yes
+			}
 			lok_olc_w_colony_minus_click = {
 				set_temp_variable = { t_dir = -1 }
 				lok_olc_gui_weight_change_colony = yes
@@ -274,6 +293,14 @@ scripted_gui = {
 				lok_olc_cancel_satellite_interceptor = yes
 				lok_olc_tick = yes
 			}
+			lok_olc_sat_solar_start_click = {
+				lok_olc_start_satellite_solar = yes
+				lok_olc_tick = yes
+			}
+			lok_olc_sat_solar_cancel_click = {
+				lok_olc_cancel_satellite_solar = yes
+				lok_olc_tick = yes
+			}
 			# Dynamic list entries: scope is the state, ROOT is the player.
 			lok_olc_colony_entry_abandon_click = {
 				lok_olc_abandon_colony = yes
@@ -343,7 +370,7 @@ scripted_gui = {
 			}
 			lok_olc_sat_spy_text_next_visible = {
 				NOT = { has_country_flag = lok_sat_active_spy }
-				check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level }
+				check_variable = { lok_sat_level_spy < lok_sat_unlocked_spy }
 				NOT = { check_variable = { lok_sat_progress_spy > 0 } }
 			}
 			lok_olc_sat_spy_text_paused_visible = {
@@ -379,7 +406,7 @@ scripted_gui = {
 			}
 			lok_olc_sat_gps_text_next_visible = {
 				NOT = { has_country_flag = lok_sat_active_gps }
-				check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level }
+				check_variable = { lok_sat_level_gps < lok_sat_unlocked_gps }
 				NOT = { check_variable = { lok_sat_progress_gps > 0 } }
 			}
 			lok_olc_sat_gps_text_paused_visible = {
@@ -430,12 +457,12 @@ scripted_gui = {
 			}
 			lok_olc_sat_relay_text_next_visible = {
 				NOT = { has_country_flag = lok_sat_active_relay }
-				check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
+				check_variable = { lok_sat_level_relay < lok_sat_unlocked_relay }
 				NOT = { check_variable = { lok_sat_progress_relay > 0 } }
 			}
 			lok_olc_sat_interceptor_text_next_visible = {
 				NOT = { has_country_flag = lok_sat_active_interceptor }
-				check_variable = { lok_sat_level_interceptor < lok_olc_satellite_max_level }
+				check_variable = { lok_sat_level_interceptor < lok_sat_unlocked_interceptor }
 				NOT = { check_variable = { lok_sat_progress_interceptor > 0 } }
 			}
 			lok_olc_sat_relay_text_paused_visible = {
@@ -469,6 +496,73 @@ scripted_gui = {
 			lok_olc_sat_interceptor_text_waiting_visible = {
 				has_country_flag = lok_sat_active_interceptor
 				NOT = { check_variable = { lok_sat_rate_interceptor > 0 } }
+			}
+			lok_olc_sat_solar_start_visible = {
+				NOT = { has_country_flag = lok_sat_active_solar }
+			}
+			lok_olc_sat_solar_start_click_enabled = {
+				lok_can_start_solar_satellite = yes
+			}
+			lok_olc_sat_solar_cancel_visible = {
+				has_country_flag = lok_sat_active_solar
+			}
+			lok_olc_sat_solar_bar_visible = {
+				OR = {
+					has_country_flag = lok_sat_active_solar
+					check_variable = { lok_sat_progress_solar > 0 }
+				}
+			}
+			lok_olc_sat_solar_text_next_visible = {
+				NOT = { has_country_flag = lok_sat_active_solar }
+				check_variable = { lok_sat_level_solar < lok_sat_unlocked_solar }
+				NOT = { check_variable = { lok_sat_progress_solar > 0 } }
+			}
+			lok_olc_sat_solar_text_paused_visible = {
+				NOT = { has_country_flag = lok_sat_active_solar }
+				check_variable = { lok_sat_progress_solar > 0 }
+			}
+			lok_olc_sat_solar_text_max_visible = {
+				NOT = { has_country_flag = lok_sat_active_solar }
+				NOT = { check_variable = { lok_sat_level_solar < lok_olc_satellite_max_level } }
+			}
+			lok_olc_sat_solar_text_active_visible = {
+				has_country_flag = lok_sat_active_solar
+				check_variable = { lok_sat_rate_solar > 0 }
+			}
+			lok_olc_sat_solar_text_waiting_visible = {
+				has_country_flag = lok_sat_active_solar
+				NOT = { check_variable = { lok_sat_rate_solar > 0 } }
+			}
+			# Next tier needs research (tiers unlocked < maximum).
+			lok_olc_sat_spy_text_locked_visible = {
+				NOT = { has_country_flag = lok_sat_active_spy }
+				check_variable = { lok_sat_level_spy < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_level_spy < lok_sat_unlocked_spy } }
+				NOT = { check_variable = { lok_sat_progress_spy > 0 } }
+			}
+			lok_olc_sat_gps_text_locked_visible = {
+				NOT = { has_country_flag = lok_sat_active_gps }
+				check_variable = { lok_sat_level_gps < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_level_gps < lok_sat_unlocked_gps } }
+				NOT = { check_variable = { lok_sat_progress_gps > 0 } }
+			}
+			lok_olc_sat_relay_text_locked_visible = {
+				NOT = { has_country_flag = lok_sat_active_relay }
+				check_variable = { lok_sat_level_relay < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_level_relay < lok_sat_unlocked_relay } }
+				NOT = { check_variable = { lok_sat_progress_relay > 0 } }
+			}
+			lok_olc_sat_interceptor_text_locked_visible = {
+				NOT = { has_country_flag = lok_sat_active_interceptor }
+				check_variable = { lok_sat_level_interceptor < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_level_interceptor < lok_sat_unlocked_interceptor } }
+				NOT = { check_variable = { lok_sat_progress_interceptor > 0 } }
+			}
+			lok_olc_sat_solar_text_locked_visible = {
+				NOT = { has_country_flag = lok_sat_active_solar }
+				check_variable = { lok_sat_level_solar < lok_olc_satellite_max_level }
+				NOT = { check_variable = { lok_sat_level_solar < lok_sat_unlocked_solar } }
+				NOT = { check_variable = { lok_sat_progress_solar > 0 } }
 			}
 			# Dynamic list entries: scope is the state, ROOT is the player.
 			lok_olc_colony_entry_text_active_visible = {

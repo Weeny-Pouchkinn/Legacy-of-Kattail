@@ -5,6 +5,7 @@ import copy
 import functools
 import io
 import math
+import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog, colorchooser
@@ -76,7 +77,8 @@ class ScrollFrame(ttk.Frame):
 
 class BespokeDialog(tk.Toplevel):
     """Sprite name plus an optional existing focus / idea / decision / category to assign
-    the icon to (off by default). result: (name, code or None), or None on Cancel."""
+    the icon to (off by default). result: (name, code or None), or None on Cancel.
+    For technologies (fim.NAMED_TARGETS) picking one names the icon after it instead."""
 
     def __init__(self, master, title, prompt, initial, kind, targets):
         super().__init__(master)
@@ -86,6 +88,9 @@ class BespokeDialog(tk.Toplevel):
         self.result = None
         self.targets = {t.code: t for t in targets}
         thing = fim.ASSIGN_THING[kind]
+        self.named = kind in fim.NAMED_TARGETS
+        self.spec = fim.icon_type(kind)
+        self.typed = initial
         self.name = tk.StringVar(value=initial)
         self.apply = tk.BooleanVar(value=False)
         self.code = tk.StringVar()
@@ -93,9 +98,10 @@ class BespokeDialog(tk.Toplevel):
         body = ttk.Frame(self, padding=10)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text=prompt).pack(anchor="w")
-        entry = ttk.Entry(body, textvariable=self.name, width=48)
+        entry = self.entry = ttk.Entry(body, textvariable=self.name, width=48)
         entry.pack(fill="x", pady=(2, 10))
-        ttk.Checkbutton(body, text=f"Also assign it to an existing {thing}", variable=self.apply,
+        ttk.Checkbutton(body, text=(f"Use it as the icon of an existing {thing}" if self.named else
+                                    f"Also assign it to an existing {thing}"), variable=self.apply,
                         command=self.toggled).pack(anchor="w")
         choices = [Choice(t.code, master.world.localisation.get(t.code, "")) for t in targets]
         self.box = ChoiceBox(body, values=choices, textvariable=self.code, width=46, state="disabled")
@@ -114,16 +120,28 @@ class BespokeDialog(tk.Toplevel):
 
     def toggled(self):
         self.box.configure(state="normal" if self.apply.get() else "disabled")
+        if self.named:                                  # the name follows the picked technology
+            if self.apply.get():
+                self.typed = self.name.get()
+            else:
+                self.name.set(self.typed)
+            self.entry.configure(state="disabled" if self.apply.get() else "normal")
         if self.apply.get():
             self.box.focus_set()
         self.show_current()
 
     def show_current(self):
         target = self.targets.get(self.code.get())
+        if self.named and self.apply.get() and target is not None:
+            self.name.set(target.code)
         if not self.apply.get():
             self.current.set("Off: only the sprite and its icon file are made.")
         elif target is None:
             self.current.set("Pick one from the list (type to search by name or code).")
+        elif self.named:
+            sprite = self.spec.prefix + target.code + self.spec.suffix
+            self.current.set(f"In {target.path}. The icon becomes {sprite}; its icon now: "
+                             f"{target.current or '(none in the mod: the game default)'}.")
         else:
             self.current.set(f"In {target.path}; its icon now: {target.current or '(none)'}. "
                              "The old sprite and icon file are kept.")
@@ -137,6 +155,10 @@ class BespokeDialog(tk.Toplevel):
             if code not in self.targets:
                 messagebox.showerror("Assign icon", "Pick an existing entry from the list, or untick the box.",
                                      parent=self)
+                return
+            if self.named and not fim.NAME_PATTERN.fullmatch(code):
+                messagebox.showerror("Assign icon", f"{code} cannot be a sprite name (letters, digits and "
+                                     "underscores only).", parent=self)
                 return
         self.result = (self.name.get().strip(), code)
         self.destroy()
@@ -216,6 +238,7 @@ class FocusIconGenerator(ttk.Frame):
         self.pack(fill="both", expand=True)
         self.app, self.world = app, app.world
         self.data = self.renderer = None
+        self._last_library = {}          # library last chosen per purpose (images, a background pool)
         self.comp = fim.default_composition()
         self.selected = 0 if self.comp.layers else None
         self.setup_name = ""
@@ -422,12 +445,15 @@ class FocusIconGenerator(ttk.Frame):
         return fim.icon_type(self.comp.icon_type).batch
 
     def show_type_frames(self):
-        """Portraits have no output folder (the portrait pair decides) and no batches."""
-        if self.batch_type():
+        """Portraits have no output folder (the portrait pair decides); unbatched types
+        (portraits, technologies) have no batch settings."""
+        if self.comp.icon_type != "portrait":
             self.out_frame.pack(fill="x", pady=(0, 6), before=self.bg_frame)
-            self.batch_frame.pack(fill="x", pady=(0, 6), after=self.tex_frame)
         else:
             self.out_frame.pack_forget()
+        if self.batch_type():
+            self.batch_frame.pack(fill="x", pady=(0, 6), after=self.tex_frame)
+        else:
             self.batch_frame.pack_forget()
 
     def layer(self):
@@ -480,7 +506,7 @@ class FocusIconGenerator(ttk.Frame):
         self.fit_view()
         spec = fim.icon_type(kind)
         self._note(f"{spec.label}: {spec.size[0]}×{spec.size[1]} px, saved under {spec.root}, sprites in {spec.gfx}"
-                   + (f" named {spec.prefix}<name>." if spec.prefix else "."))
+                   + (f" named {spec.prefix}<name>{spec.suffix}." if spec.prefix or spec.suffix else "."))
 
     def background_circle(self):
         w, h = self.canvas_size()
@@ -961,8 +987,10 @@ class FocusIconGenerator(ttk.Frame):
         self.folder_box.configure(values=["(root)"] + sorted(folders, key=str.casefold))
         self.output_folder.set(self.comp.output_folder or "(root)")
         self.out_frame.configure(text=f"Output folder (in {spec.root})")
-        self.output_hint.set("Bespoke icons go straight in it; a batch makes its group folder inside it. "
-                             f"Sprites go to {spec.gfx}" + (f", named {spec.prefix}<name>." if spec.prefix else "."))
+        self.output_hint.set(("Icons go straight in it. " if not spec.batch else
+                              "Bespoke icons go straight in it; a batch makes its group folder inside it. ")
+                             + f"Sprites go to {spec.gfx}"
+                             + (f", named {spec.prefix}<name>{spec.suffix}." if spec.prefix or spec.suffix else "."))
 
     def folder_changed(self):
         value = self.output_folder.get()
@@ -1021,17 +1049,45 @@ class FocusIconGenerator(ttk.Frame):
             return None
 
     def choose_asset(self, kind, callback, allow_empty=False):
-        """Pick a library picture (thumbnails) or import a file; callback(path)."""
+        """Pick a library picture (thumbnails) or import a file; callback(path). Libraries are
+        the folders in focus_icon_library; the window reopens on the library last used for
+        this purpose (e.g. + Image remembers "characters")."""
+        purpose = kind
+        kinds = fim.library_kinds()
+        last = self._last_library.get(purpose)
         win = tk.Toplevel(self)
         win.title("Choose " + ("a background" if kind.endswith("backgrounds") else "an image"))
         win.transient(self.winfo_toplevel())
-        win.geometry("760x560")
+        win.geometry("880x560")
         top = ttk.Frame(win, padding=8)
         top.pack(fill="x")
-        shown = tk.StringVar(value=kind)
+        shown = tk.StringVar(value=last if last in kinds else kind)
         query = tk.StringVar()
         ttk.Label(top, text="Library:").pack(side="left")
-        ttk.Combobox(top, values=fim.LIBRARY_KINDS, textvariable=shown, state="readonly", width=26).pack(side="left", padx=4)
+        libraries = ttk.Combobox(top, values=kinds, textvariable=shown, state="readonly", width=26,
+                                 postcommand=lambda: libraries.configure(values=fim.library_kinds()))
+        libraries.pack(side="left", padx=4)
+
+        def new_library():
+            name = simpledialog.askstring("New library", "Name of the new library (a folder in "
+                                          "focus_icon_library), e.g. characters:", parent=win)
+            if not name:
+                return
+            try:
+                made = fim.new_library(name)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("New library", str(exc), parent=win)
+                return
+            libraries.configure(values=fim.library_kinds())
+            shown.set(made)
+
+        def open_folder():
+            folder = fim.LIBRARY_DIR / shown.get()
+            folder.mkdir(parents=True, exist_ok=True)
+            os.startfile(folder)
+
+        ttk.Button(top, text="New library…", command=new_library).pack(side="left", padx=(0, 4))
+        ttk.Button(top, text="Open folder", command=open_folder).pack(side="left")
         ttk.Label(top, text="Search:").pack(side="left", padx=(12, 4))
         search = ttk.Entry(top, textvariable=query)
         search.pack(side="left", fill="x", expand=True)
@@ -1046,6 +1102,8 @@ class FocusIconGenerator(ttk.Frame):
         state = {"chosen": None, "photos": [], "paths": {}}
 
         def finish(path):
+            if path and path != EMPTY:
+                self._last_library[purpose] = shown.get()
             win.destroy()
             if path:
                 callback(path)
@@ -1098,6 +1156,7 @@ class FocusIconGenerator(ttk.Frame):
         shown.trace_add("write", fill)
         query.trace_add("write", fill)
         ttk.Button(bottom, text="Import file…", command=import_file).pack(side="left")
+        ttk.Button(bottom, text="Refresh", command=fill).pack(side="left", padx=(6, 0))
         if allow_empty:
             ttk.Button(bottom, text="Empty background", command=lambda: finish(EMPTY)).pack(side="left", padx=6)
         ttk.Button(bottom, text="Cancel", command=win.destroy).pack(side="right")
@@ -1703,7 +1762,9 @@ class FocusIconGenerator(ttk.Frame):
         spec = fim.icon_type(self.comp.icon_type)
         title = f"Bespoke {spec.label.lower()} icon" + (" (outside the mod)" if outside else "")
         prompt = ("Sprite name (e.g. LOK_develop_chalsace):" if not spec.prefix else
-                  f"Name (e.g. KUS_new_spirit); the sprite becomes {spec.prefix}<name>:")
+                  f"Technology name (e.g. lok_fusion_reactor); the sprite becomes {spec.prefix}<name>{spec.suffix}:"
+                  if self.comp.icon_type == "tech" else
+                  f"Name (e.g. KUS_new_spirit); the sprite becomes {spec.prefix}<name>{spec.suffix}:")
         initial = "LOK_" if not spec.prefix else ""
         assign = None
         if outside:
@@ -1713,6 +1774,9 @@ class FocusIconGenerator(ttk.Frame):
             name, assign = answer if answer else (None, None)
         if not name:
             return
+        named = assign if self.comp.icon_type in fim.NAMED_TARGETS else None
+        if named:                                   # the sprite name already applies it
+            name, assign = named, None
         try:
             sprite, path = fim.bespoke_output(name, self.comp.output_folder, self.comp.icon_type)
             if outside:
@@ -1728,7 +1792,9 @@ class FocusIconGenerator(ttk.Frame):
         for index, shape in shapes.items():
             suffix = "" if len(shapes) == 1 else f"_layer{index + 1}"
             self._dump(fim.SHAPE_DUMP_DIR / sprite, sprite + suffix, shape)
-        self.status.set(where + ". " + (self._assigned_note if assign else self.usage_hint(sprite)))
+        note = (f"Now the icon of {fim.ASSIGN_THING[self.comp.icon_type]} {named}" if named else
+                self._assigned_note if assign else self.usage_hint(sprite))
+        self.status.set(where + ". " + note)
 
     def generate_portrait(self, outside=False):
         """A portrait pair (large icon + generated small one) through the character store, or,
@@ -1774,8 +1840,10 @@ class FocusIconGenerator(ttk.Frame):
     def usage_hint(self, sprite):
         """How the game refers to the sprite for this icon type."""
         kind = self.comp.icon_type
-        base = sprite[len(fim.icon_type(kind).prefix):]
-        return {"focus": f"In the focus: icon = {sprite}",
+        spec = fim.icon_type(kind)
+        base = sprite[len(spec.prefix):len(sprite) - len(spec.suffix)]
+        return {"tech": f"The game uses it for the technology {base} (any one with that name)",
+                "focus": f"In the focus: icon = {sprite}",
                 "idea": f"In the idea: picture = {base}",
                 "decision": f"In the decision: icon = {base}",
                 "decision_category": f"In the category: icon = {base}"}[kind]

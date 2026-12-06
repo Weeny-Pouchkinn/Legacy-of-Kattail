@@ -18,6 +18,7 @@ COLOURS = {
     'gps': (64, 186, 96),       # green
     'relay': (247, 206, 54),    # yellow
     'interceptor': (226, 64, 52),  # red
+    'solar': (195, 176, 145),   # tan (text colour code L)
     'colony': (160, 90, 210),   # purple
     'upgrade': (247, 140, 32),  # orange
     'transport': (40, 190, 190),  # teal
@@ -93,8 +94,8 @@ def rim():
 
 def swatches():
     n = 16
-    # transport is appended after unused so existing swatch frames keep their numbers
-    order = ['spy', 'gps', 'relay', 'interceptor', 'colony', 'upgrade', 'unused', 'transport']
+    # transport and solar are appended after unused so existing swatch frames keep their numbers
+    order = ['spy', 'gps', 'relay', 'interceptor', 'colony', 'upgrade', 'unused', 'transport', 'solar']
     s = Image.new('RGBA', (n * len(order), n), (0, 0, 0, 0))
     d = ImageDraw.Draw(s)
     for i, k in enumerate(order):
@@ -104,7 +105,7 @@ def swatches():
     s.save(OUT + 'lok_olc_pie_swatches.png')
 
 if __name__ == '__main__':
-    for k in ['spy', 'gps', 'relay', 'interceptor', 'colony', 'upgrade', 'transport']:
+    for k in ['spy', 'gps', 'relay', 'interceptor', 'solar', 'colony', 'upgrade', 'transport']:
         strip(k, COLOURS[k])
     base()
     rim()

@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-06: Constellation tiers, unlocks and modifier stacking
+
+User decisions (plans/solar-constellation.md): every constellation has 10 tiers with today's
+per-tier values (tier 10 doubles the old maximum). Tiers unlock through a per-type base constant
+plus the `lok_<type>_sat_max_tier` modifier granted by techs, so gating a constellation later
+needs only constants and tech lines. Type and all-constellation modifiers add together
+(vanilla-like); efficiency scales the base per-tier value. Tier cost follows the current
+modifiers every update, also for the tier in progress. Flat OLC (`lok_olc_flat`) is free and is
+used before factory OLC. Solar is tan; Colony Upgrades keep orange.
+
 ## 2026-12-05: Require nudger naval-base placements on every coastal land province
 
 Fresh country-load crash logs explicitly warn for 21519/21520, introduced by the

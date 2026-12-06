@@ -56,13 +56,28 @@ lok_ott_count_battalions = {
 	set_temp_variable = { t_ott_count = t_ott_lo }
 }
 
-# COUNTRY. Recounts the battalions in the source and sets the cost (battalions x OLC each).
+# COUNTRY. Recounts the battalions in the source and sets the cost.
 lok_ott_recount = {
 	var:lok_ott_source = { lok_ott_count_battalions = yes }
 	set_variable = { lok_ott_battalions = t_ott_count }
+	lok_ott_compute_cost = yes
+}
+
+# COUNTRY. Input t_ott_count (battalions). Sets lok_ott_cost = battalions x OLC per battalion
+# x (1 + transport cost modifier), rounded, at least 1 while any battalion is sent.
+lok_ott_compute_cost = {
 	set_temp_variable = { t_ott_per = constant:lok_olc.transport_olc_per_battalion }
 	set_variable = { lok_ott_cost = t_ott_count }
 	multiply_variable = { lok_ott_cost = t_ott_per }
+	set_temp_variable = { t_ott_factor = modifier@lok_ott_cost_factor }
+	add_to_temp_variable = { t_ott_factor = 1 }
+	clamp_temp_variable = { var = t_ott_factor min = 0 }
+	multiply_variable = { lok_ott_cost = t_ott_factor }
+	round_variable = lok_ott_cost
+	if = {
+		limit = { check_variable = { t_ott_count > 0 } }
+		clamp_variable = { var = lok_ott_cost min = 1 }
+	}
 }
 
 # STATE (ROOT = country). First click: this state becomes the source.
@@ -84,9 +99,7 @@ lok_ott_select_source = {
 				set_country_flag = lok_ott_selecting
 				set_variable = { lok_ott_source = PREV }
 				set_variable = { lok_ott_battalions = t_ott_count }
-				set_temp_variable = { t_ott_per = constant:lok_olc.transport_olc_per_battalion }
-				set_variable = { lok_ott_cost = t_ott_count }
-				multiply_variable = { lok_ott_cost = t_ott_per }
+				lok_ott_compute_cost = yes
 			}
 		}
 	}
