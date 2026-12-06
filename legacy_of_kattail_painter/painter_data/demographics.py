@@ -517,7 +517,12 @@ class MapCatalogStore:
             for target in reversed(targets):
                 raw=recolor(text[target.start:target.end]);text=text[:target.start]+raw+text[target.end:]
             self.docs.replace(CATALOG_PATHS[file],text)
-        else:self.insert(file,section,'\t\t\t\t'+recolor(raw))
+        else:
+            # A new branch goes right after the last id branch: anything later
+            # (the culture mapmode's "no culture -> grey" fallback) must still
+            # run last, or the grey is added on top of the new colour.
+            last=[n for n in branches if self.checked_ids(text,n,field)]
+            self.insert(file,section,'\t\t\t\t'+recolor(raw),last[-1].end if last else None)
 
     def ensure_text_case(self, file, function, ident, variable, loc_key):
         from character_model import atom, block, patch_field

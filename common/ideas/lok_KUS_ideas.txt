@@ -271,7 +271,7 @@ ideas = {
 		KUS_rampant_extremism = {
 			allowed = { always = no }
 			removal_cost = -1
-			picture = gre_political_instability_metaxism
+			picture = KUS_rampant_extremism
 			modifier = {
 				political_power_cost = 0.50
 				stability_factor = -0.10
@@ -281,7 +281,7 @@ ideas = {
 		KUS_suppressed_extremism = {
 			allowed = { always = no }
 			removal_cost = -1
-			picture = gre_political_instability_metaxism
+			picture = KUS_suppressed_extremism
 			modifier = {
 				political_power_cost = 0.25
 				stability_factor = -0.10
@@ -300,7 +300,7 @@ ideas = {
 		KUS_uhkus = {
 			allowed = { always = no }
 			removal_cost = -1
-			picture = generic_morale_bonus
+			picture = KUS_uhkus
 			modifier = {
 				weekly_casualties_war_support = 0.0025
 			}
@@ -1092,6 +1092,179 @@ ideas = {
 				political_power_factor = 0.05
 			}
 		}
+
+		KUS_linguistic_centralization = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_intel_bonus
+			modifier = {
+				production_factory_max_efficiency_factor = 0.05
+				political_power_factor = 0.05
+				production_speed_buildings_factor = 0.05
+				stability_factor = -0.05
+			}
+		}
+
+		KUS_felinea_solakean_crossroads = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_economic_growth
+			modifier = {
+				trade_opinion_factor = 0.50
+				lok_ps_productivity_factor = 0.10
+				min_export = 0.05
+			}
+		}
+
+		KUS_autonomous_urban_communes_doubled = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_goods_red_bonus
+			modifier = {
+				drift_defence_factor = -0.30
+				production_factory_max_efficiency_factor = -0.20
+				lok_ps_productivity_factor = 0.20
+				communism_acceptance = 40
+			}
+		}
+
+		KUS_exhausted_industry = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_economic_recovery
+			modifier = {
+				industrial_capacity_factory = -0.20
+				production_speed_buildings_factor = -0.20
+			}
+		}
+
+		KUS_radiation_treatment_infrastructure = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = LOK_protect_rad
+			modifier = {
+				lok_country_radiation_casualties_factor = -0.25
+			}
+		}
+
+		KUS_ubiquitous_safehouses = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = LOK_nuke_bunker
+			modifier = {
+				lok_country_nuclear_blast_casualties_factor = -0.25
+			}
+		}
+
+		KUS_reintroducing_democratic_principles = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_democratic_drift_bonus
+
+			modifier = {
+				political_power_factor = -0.25
+				industrial_capacity_factory = -0.25
+				stability_factor = -0.25
+				drift_defence_factor = 0.50
+			}
+
+			on_remove = {
+				set_country_flag = KUS_democratic_reform_completed
+				KUS = {
+					if = {
+						limit = {
+							exists = yes
+							NOT = {
+								has_global_flag = KUS_reformed_neighbors_independence_event_fired
+							}
+							event_target:KUS_chalsace_mewraine_country = {
+								exists = yes
+								has_country_flag = KUS_democratic_reform_completed
+							}
+							event_target:KUS_solakatzen_maritime_country = {
+								exists = yes
+								has_country_flag = KUS_democratic_reform_completed
+							}
+						}
+						set_global_flag = KUS_reformed_neighbors_independence_event_fired
+						country_event = {
+							id = KUS_event.104
+							hours = 1
+						}
+					}
+				}
+			}
+		}
+
+		KUS_eyes_towards_roqualian_sphere = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = KUS_eyes_towards_roqualian_sphere
+
+			research_bonus = {
+				computing_tech = 0.10
+			}
+
+			modifier = {
+				industrial_factory_donations = 5
+				political_power_factor = -0.10
+			}
+		}
+
+		KUS_flusiobalkan_associate_idea = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = generic_democratic_drift_bonus
+			modifier = {
+				stability_factor = 0.05
+				industrial_capacity_factory = 0.05
+			}
+		}
+
+		KUS_fall_zocker = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = LOK_target_ROQ
+			targeted_modifier = {
+				tag = ROQ
+				attack_bonus_against = 0.20
+				breakthrough_bonus_against = 0.20
+			}
+			targeted_modifier = {
+				tag = LMB
+				attack_bonus_against = 0.20
+				breakthrough_bonus_against = 0.20
+			}
+		}
+		# Free Market path - Persona Inc. (Massive = ROQ_persona_inc)
+		KUS_growing_persona_inc = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = ROQ_persona_inc
+			modifier = {
+				political_power_factor = -0.10
+				industrial_capacity_factory = 0.05
+				production_factory_max_efficiency_factor = 0.05
+				stability_factor = 0.05
+			}
+			research_bonus = {
+				industry = 0.05
+			}
+		}
+		KUS_curtailed_persona_inc = {
+			allowed = { always = no }
+			removal_cost = -1
+			picture = ROQ_persona_inc
+			modifier = {
+				political_power_factor = -0.05
+				industrial_capacity_factory = 0.025
+				production_factory_max_efficiency_factor = 0.025
+				stability_factor = 0.025
+			}
+			research_bonus = {
+				industry = 0.025
+			}
+		}
 	}
 	industrial_concern = {
 		KUS_elrong = {
@@ -1202,193 +1375,6 @@ ideas = {
 				production_speed_arms_factory_factor = 0.20
 			}
 			traits = { industrial_concern }
-		}
-
-		KUS_linguistic_centralization = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_intel_bonus
-			modifier = {
-				production_factory_max_efficiency_factor = 0.05
-				political_power_factor = 0.05
-				production_speed_buildings_factor = 0.05
-				stability_factor = -0.05
-			}
-		}
-
-		KUS_felinea_solakean_crossroads = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_economic_growth
-			modifier = {
-				trade_opinion_factor = 0.50
-				lok_ps_productivity_factor = 0.10
-				min_export = 0.05
-			}
-		}
-
-		KUS_autonomous_urban_communes_doubled = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_goods_red_bonus
-			modifier = {
-				drift_defence_factor = -0.30
-				production_factory_max_efficiency_factor = -0.20
-				lok_ps_productivity_factor = 0.20
-				communism_acceptance = 40
-			}
-		}
-
-		KUS_exhausted_industry = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_economic_recovery
-			modifier = {
-				industrial_capacity_factory = -0.20
-				production_speed_buildings_factor = -0.20
-			}
-		}
-
-		KUS_radiation_treatment_infrastructure = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_army_bonus
-			modifier = {
-				lok_country_radiation_casualties_factor = -0.25
-			}
-		}
-
-		KUS_ubiquitous_safehouses = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_army_bonus
-			modifier = {
-				lok_country_nuclear_blast_casualties_factor = -0.25
-			}
-		}
-
-		KUS_reintroducing_democratic_principles = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_democratic_drift_bonus
-
-			modifier = {
-				political_power_factor = -0.25
-				industrial_capacity_factory = -0.25
-				stability_factor = -0.25
-				drift_defence_factor = 0.50
-			}
-
-			on_remove = {
-				set_country_flag = KUS_democratic_reform_completed
-				KUS = {
-					if = {
-						limit = {
-							exists = yes
-							NOT = {
-								has_global_flag = KUS_reformed_neighbors_independence_event_fired
-							}
-							event_target:KUS_chalsace_mewraine_country = {
-								exists = yes
-								has_country_flag = KUS_democratic_reform_completed
-							}
-							event_target:KUS_solakatzen_maritime_country = {
-								exists = yes
-								has_country_flag = KUS_democratic_reform_completed
-							}
-						}
-						set_global_flag = KUS_reformed_neighbors_independence_event_fired
-						country_event = {
-							id = KUS_event.104
-							hours = 1
-						}
-					}
-				}
-			}
-		}
-
-		KUS_eyes_towards_roqualian_sphere = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_research_bonus
-
-			on_add = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = 5
-				}
-			}
-
-			on_remove = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = -5
-				}
-			}
-
-			research_bonus = {
-				computing_tech = 0.10
-			}
-
-			modifier = {
-				political_power_factor = -0.10
-				custom_modifier_tooltip = KUS_eyes_towards_roqualian_sphere_offmap_tt
-			}
-		}
-
-		KUS_flusiobalkan_associate_idea = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_democratic_drift_bonus
-			modifier = {
-				stability_factor = 0.05
-				industrial_capacity_factory = 0.05
-			}
-		}
-
-		KUS_fall_zocker = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = generic_army_bonus
-			targeted_modifier = {
-				tag = ROQ
-				attack_bonus_against = 0.20
-				breakthrough_bonus_against = 0.20
-			}
-			targeted_modifier = {
-				tag = LMB
-				attack_bonus_against = 0.20
-				breakthrough_bonus_against = 0.20
-			}
-		}
-		# Free Market path - Persona Inc. (Massive = ROQ_persona_inc)
-		KUS_growing_persona_inc = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = ROQ_persona_inc
-			modifier = {
-				political_power_factor = -0.10
-				industrial_capacity_factory = 0.05
-				production_factory_max_efficiency_factor = 0.05
-				stability_factor = 0.05
-			}
-			research_bonus = {
-				industry = 0.05
-			}
-		}
-		KUS_curtailed_persona_inc = {
-			allowed = { always = no }
-			removal_cost = -1
-			picture = ROQ_persona_inc
-			modifier = {
-				political_power_factor = -0.05
-				industrial_capacity_factory = 0.025
-				production_factory_max_efficiency_factor = 0.025
-				stability_factor = 0.025
-			}
-			research_bonus = {
-				industry = 0.025
-			}
 		}
 	}
 }

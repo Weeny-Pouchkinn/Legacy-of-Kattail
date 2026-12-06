@@ -13,6 +13,12 @@ Things that broke before. Add to this list when you find a new one.
 - **The Save formatter rewrites generated text.** If a generator emits a layout the formatter changes,
   for example a one-line `set_province_name = { id = 1 name = X }`, the next Save changes the file again.
   Emit the formatter's layout and test it for identity (RECIPES.md).
+- **A store that lays out a whole file itself** (column alignment, grouping) must add the file to
+  `script_format.OWN_LAYOUT`, or Save re-formats every changed line and collapses the padding
+  (`interface/lok_leader_portraits.gfx` is the example).
+- **Layer masks have two frames.** A relative mask (`Layer.mask_relative`, the default) is not
+  canvas-sized: read it with `canvas_mask(layer, canvas, renderer.geometry(layer))`, never
+  `mask_array`, which only handles fixed masks.
 - **A no-op sync must not create drafts.** Compare before calling `replace`. `Documents.replace`
   ignores identical text, but building a slightly different string, such as one with different
   newlines, still counts as an edit.
@@ -53,6 +59,10 @@ Things that broke before. Add to this list when you find a new one.
 
 ## Performance
 
+- **`focus_icon_model.blur` is approximate for wide blurs** (half resolution, mean error ~0.02%).
+  Use `_blur_exact` where exact values matter. The GFX preview redraw is throttled
+  (`schedule_render`), not debounced: do not reintroduce `after_cancel` there or drags stop updating.
+
 - `World` loads every state at startup. Avoid per-click full rescans: use the store caches keyed on
   `docs.revision`, and `characters.files()` inventories.
 - Map rendering is limited to the visible box. Use `schedule_map()`, not repeated `draw_map()`, while
@@ -67,3 +77,5 @@ Things that broke before. Add to this list when you find a new one.
   absolute paths.
 - Only one painter should edit the mod at a time. Two instances would each refuse the other's
   changes at Save.
+- The culture mapmode's colour block ends with a "no culture -> grey" fallback that must stay
+  last. `set_map_color` inserts new id branches after the last id branch, not at the block end.

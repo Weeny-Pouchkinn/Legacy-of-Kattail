@@ -1,6 +1,7 @@
 """Character/portrait persistence and lossless migration fixtures."""
 import json
 import hashlib
+import io
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -154,6 +155,21 @@ class CharacterTests(unittest.TestCase):
         self.world.docs.replace(PORTRAIT_GFX, text)
         self.store.organise_gfx()
         self.assertIn('noOfFrames = 1', self.world.docs.text(PORTRAIT_GFX))
+
+    def test_gfx_sprites_line_up_and_survive_save_formatting(self):
+        self.store.edit_portrait('GFX_portrait_XYZ_Much_Longer_Name', 'XYZ', 'Elowiny Kitbash', '',
+                                 io.BytesIO(self.world.docs.binary('gfx/leaders/AAA/AAA_Zed.tga')),
+                                 create=True, generate_small=True)
+        self.world.docs.save()
+        text = (self.root / PORTRAIT_GFX).read_text(encoding='utf-8')
+        rows = [line for line in text.splitlines() if line.startswith('\tspriteType')]
+        self.assertEqual(len(rows), 4)
+        for column in ('texturefile', '}'):
+            self.assertEqual(len({row.index(column) if column != '}' else row.rindex('}') for row in rows}), 1, rows)
+        self.assertIn('noOfFrames = 2', text)                            # animated sprites keep their own line
+        self.store.organise_gfx()                                          # stable: nothing left to change
+        self.assertEqual(self.world.docs.text(PORTRAIT_GFX).replace('\r\n', '\n'), text.replace('\r\n', '\n'))
+        self.assertEqual(self.store.portraits()['GFX_portrait_XYZ_Much_Longer_Name'].art_source, 'Elowiny Kitbash')
 
     def test_refactor_moves_exact_asset_bytes_preserves_roles_strings_and_animation(self):
         originals = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}

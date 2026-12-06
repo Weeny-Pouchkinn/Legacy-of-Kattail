@@ -21,6 +21,7 @@ METADATA = 'legacy_of_kattail_painter/painter_data/characters_painter_data.json'
 ROLES = ('country_leader', 'advisor', 'corps_commander', 'field_marshal', 'navy_leader', 'scientist')
 PORTRAIT_SLOTS = ('civilian', 'army', 'navy')
 LARGE_SIZE, SMALL_SIZE = (156, 210), (65, 67)
+GFX_COLUMN_GAP = 4      # spaces between the longest sprite name and the texturefile column
 LOC = re.compile(r'^\s*([^\s:#]+):(\d*)\s*"((?:\\.|[^"\\])*)"(.*)$')
 TAG = re.compile(r'^[A-Z]{3}$')
 MISSING = object()
@@ -759,15 +760,21 @@ class CharacterStore:
             if node.key.casefold() == 'spritetype':
                 extras = ' '.join(n.key + ' ' + n.op + ' ' + value(text, n) for n in node.children
                                   if n.key.casefold() not in {'name', 'texturefile'})
-                raw = f'\tspriteType = {{ name = {quote(name)}\t\t\ttexturefile = {quote(texture)}\t\t' + extras + ' }'
+                row = (f'spriteType = {{ name = {quote(name)}', f'texturefile = {quote(texture)}' + (' ' + extras if extras else ''))
             else:
-                raw = '\t' + text[node.start:node.end]
-            groups.setdefault(tag, []).append((base.casefold(), name.lower().endswith('_small'), name, raw))
+                row = '\t' + text[node.start:node.end]
+            groups.setdefault(tag, []).append((base.casefold(), name.lower().endswith('_small'), name, row))
+        # Plain sprites line up in columns over the whole file: name, texturefile, closing brace.
+        # Spaces, not tabs, so every editor shows the same columns. The Save formatter leaves
+        # this file alone (script_format.OWN_LAYOUT), or it would collapse the padding.
+        rows = [r for entries in groups.values() for *_, r in entries if isinstance(r, tuple)]
+        first = max((len(a) for a, _ in rows), default=0) + GFX_COLUMN_GAP
+        second = max((len(b) for _, b in rows), default=0) + 1
         loc, lines = self.localisations(), ['spriteTypes = {']
         for tag in sorted(groups):
             lines.extend(['', f'\t#{tag} - {self.neutral_name(tag, loc)}'])
-            for _, _, _, raw in sorted(groups[tag]):
-                lines.append(raw)
+            for *_, row in sorted(groups[tag], key=lambda e: e[:3]):
+                lines.append('\t' + row[0].ljust(first) + row[1].ljust(second) + '}' if isinstance(row, tuple) else row)
         lines.append('}')
         self.docs.replace(PORTRAIT_GFX, '\n'.join(lines) + '\n')
 

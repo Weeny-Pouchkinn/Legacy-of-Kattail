@@ -46,7 +46,8 @@ class NamingTests(unittest.TestCase):
                          ("AAA", "GFX_decision_LOK_claims_AAA", "gfx/interface/decisions/claims/LOK_claims_AAA.tga"))
         self.assertEqual(fim.bespoke_output("cat", "", "decision_category")[0], "GFX_decision_category_cat")
         self.assertEqual({k: v.size for k, v in fim.ICON_TYPES.items()},
-                         {"focus": (100, 88), "idea": (60, 68), "decision": (33, 32), "decision_category": (52, 40)})
+                         {"focus": (100, 88), "idea": (60, 68), "decision": (33, 32), "decision_category": (52, 40),
+                          "portrait": (156, 210)})
         self.assertEqual(fim.icon_type("decision").gfx, "interface/lok_decisions.gfx")
         out = fim.merge_sprites("", [("GFX_idea_x", "gfx/interface/ideas/x.tga")], shine=False)
         self.assertEqual(fim.sprite_names(out), ["GFX_idea_x"])
@@ -60,6 +61,23 @@ class NamingTests(unittest.TestCase):
         self.assertAlmostEqual(comp.layers[1].x, 12.0)
         self.assertLess(comp.layers[1].scale, 1.0)
         self.assertEqual(fim.problems(comp), [])              # an empty background is fine
+
+    def test_portrait_type_has_its_background_and_no_batches(self):
+        comp = fim.default_composition("portrait")
+        self.assertEqual(comp.layers, [])
+        self.assertEqual(fim.open_image(comp.background).size, (156, 210))
+        self.assertEqual(fim.problems(comp), [])
+        focus = fim.default_composition("focus")                 # one dynamic shape
+        focus.layers.append(fim.Layer("shape", tag="AAA", fill="flag", fill_tag=fim.BATCH_TAG))
+        fim.convert_type(focus, "portrait")
+        self.assertEqual(focus.background, comp.background)       # mismatched background: the type's default
+        self.assertFalse(focus.is_batch)
+        focus.layers[0].dynamic = True
+        self.assertIn("one at a time", fim.problems(focus)[0])
+        self.assertEqual(fim.portrait_outputs("KUS_Mira"),
+                         [("GFX_portrait_KUS_Mira", "gfx/leaders/large_portraits/KUS/KUS_Mira.tga"),
+                          ("GFX_portrait_KUS_Mira_Small", "gfx/leaders/small_portraits/KUS/KUS_Mira.tga")])
+        self.assertEqual(fim.portrait_outputs("GFX_portrait_odd")[0][1], "gfx/leaders/large_portraits/GEN/odd.tga")
 
     def test_bad_names_are_refused(self):
         for bad in ("", "has space", "../x", "a-b"):
@@ -145,6 +163,91 @@ class SetupTests(unittest.TestCase):
             self.assertTrue(Path(back.background).is_file())
             self.assertTrue(Path(back.layers[0].image).is_file())
             self.assertTrue(back.layers[1].dynamic)
+
+    def test_load_list_shows_only_the_edited_icon_type(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fim, "SETUP_DIR", Path(tmp)):
+            fim.save_setup(fim.Composition(icon_type="portrait"), "face")
+            fim.save_setup(fim.Composition(icon_type="idea"), "spirit")
+            old = Path(tmp) / "old" / "setup.json"            # saved before icon types existed
+            old.parent.mkdir()
+            old.write_text(json.dumps({"layers": []}), encoding="utf-8")
+            self.assertEqual(fim.setup_names(), ["face", "old", "spirit"])
+            self.assertEqual(fim.setup_names("portrait"), ["face"])
+            self.assertEqual(fim.setup_names("focus"), ["old"])
+
+
+class LookTests(unittest.TestCase):
+    """Cast shadow, hue shift, tint, outline defaults, import fitting, the fast blur."""
+
+    def square(self, folder, colour=(200, 40, 40, 255)):
+        path = Path(folder) / "square.png"
+        Image.new("RGBA", (10, 10), colour).save(path)
+        return path
+
+    def test_new_layers_default_to_a_thin_soft_outline(self):
+        layer = fim.Layer("image")
+        self.assertEqual((layer.outline_width, layer.outline_strength, layer.shadow), (0.5, 0.5, False))
+
+    def test_cast_shadow_lands_offset_under_the_layer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            layer = fim.Layer("image", image=str(self.square(tmp)), x=5, y=5, outline=False,
+                              shadow=True, shadow_x=4, shadow_y=4, shadow_blur=0, shadow_opacity=1)
+            comp = fim.Composition(layers=[layer], icon_type="decision")
+            img, _ = fim.Renderer(None).render(comp)
+        self.assertEqual(img.getpixel((7, 7))[:3], (200, 40, 40))         # the layer itself on top
+        self.assertEqual(img.getpixel((17, 17)), (0, 0, 0, 255))           # shadow, 4 px down-right
+        self.assertEqual(img.getpixel((3, 3))[3], 0)
+        layer.shadow_blur, layer.shadow_opacity = 1.5, 0.6
+        shade = fim.cast_shadow(np.pad(np.ones((10, 10), np.float32), 5), 0, layer)
+        self.assertLess(shade[..., 3].max(), 0.61)
+        self.assertGreater(shade[18, 18, 3], 0)                          # blur spreads past the box
+
+    def test_shadow_from_parts_just_off_the_icon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            layer = fim.Layer("image", image=str(self.square(tmp)), x=-8, y=-8, outline=False,
+                              shadow=True, shadow_x=6, shadow_y=6, shadow_blur=0, shadow_opacity=1)
+            img, _ = fim.Renderer(None).render(fim.Composition(layers=[layer], icon_type="decision"))
+        self.assertEqual(img.getpixel((3, 3))[:3], (0, 0, 0))              # cast by the off-icon part
+
+    def test_hue_shift_and_tint(self):
+        red = np.array([[[1.0, 0.0, 0.0]]], np.float32)
+        green = fim.hue_shift(red, 120)
+        self.assertGreater(green[0, 0, 1], 0.95)
+        self.assertLess(green[0, 0, 0], 0.05)
+        grey = np.array([[[0.5, 0.5, 0.5], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]], np.float32)
+        out = fim.tinted(grey, "#0000ff", 1.0)
+        self.assertGreater(out[0, 0, 2], out[0, 0, 0] + 0.3)               # mid grey turns blue
+        self.assertTrue(np.allclose(out[0, 1], 0) and np.allclose(out[0, 2], 1))   # black and white stay
+        self.assertTrue(np.allclose(fim.tinted(grey, "#0000ff", 0.0), grey))
+        with tempfile.TemporaryDirectory() as tmp:
+            layer = fim.Layer("image", image=str(self.square(tmp, (255, 0, 0, 255))), outline=False, hue=120)
+            img, _ = fim.Renderer(None).render(fim.Composition(layers=[layer], icon_type="decision"))
+        r, g, b, a = img.getpixel((5, 5))
+        self.assertTrue(g > 240 and r < 15 and a == 255)
+
+    def test_imports_shrink_to_fit_and_centre(self):
+        self.assertEqual(fim.fit_inside((312, 210), (156, 210)), (0.5, 0.0, 52.5))
+        self.assertEqual(fim.fit_inside((20, 10), (156, 210)), (1.0, 68.0, 100.0))     # never enlarged
+        scale, x, y = fim.fit_inside((1000, 999), (33, 32), centre=(10, 10))
+        self.assertLessEqual(1000 * scale, 33)
+        self.assertLessEqual(999 * scale, 32)
+
+    def test_fast_blur_matches_the_exact_one(self):
+        a = np.zeros((120, 90), np.float32)
+        a[30:90, 20:70] = 1
+        for sigma in (2.4, 4):
+            diff = np.abs(fim.blur(a, sigma) - fim._blur_exact(a, sigma))
+            self.assertLess(float(diff.mean()), 0.002)
+            self.assertLess(float(diff.max()), 0.05)
+
+    def test_cached_shape_fit_equals_the_full_search(self):
+        mask = np.zeros((60, 90), bool)
+        mask[10:50, 5:80] = True
+        mask[5:20, 30:60] = True
+        for x, y in ((40.0, 44.0), (41.0, 44.5), (40.5, 45.0), (43.5, 41.5)):
+            layer = fim.Layer("shape", x=x, y=y, radius=16, max_rotation=10)
+            self.assertEqual(tuple(map(float, fim.fit(mask, layer, (88, 100)))),
+                             tuple(map(float, fim._fit(mask, layer, (88, 100)))))
 
 
 class WarpTests(unittest.TestCase):
@@ -289,7 +392,7 @@ class LibraryAndMaskTests(unittest.TestCase):
                 fim.library_add("images", png, "Same thing")
 
     def test_mask_paint_reveal_and_soft_or_sharp_levels(self):
-        layer = fim.Layer("shape")
+        layer = fim.Layer("shape", mask_relative=False)
         fim.paint_mask(layer, (20, 30), 10, 10, 4)
         big = fim.mask_array(layer, (20, 30))
         self.assertEqual(big.shape, (20 * fim.SS, 30 * fim.SS))
@@ -305,11 +408,60 @@ class LibraryAndMaskTests(unittest.TestCase):
         fim.paint_mask(layer, (20, 30), 10, 10, 9, hide=False)
         self.assertEqual(layer.mask, "")                    # fully revealed: nothing stored
 
+    @staticmethod
+    def centre(mask):
+        ys, xs = np.where(mask > 0.5)
+        return round((xs.mean() + 0.5) / fim.SS, 1), round((ys.mean() + 0.5) / fim.SS, 1)
+
+    def test_relative_mask_follows_the_layer(self):
+        layer, canvas = fim.Layer("image"), (40, 60)
+        self.assertTrue(layer.mask_relative)                 # the default for new layers
+        geo = (20, 15, 20, 10, 0)                            # centre x, centre y, width, height, angle
+        with self.assertRaises(ValueError):
+            fim.paint_mask(layer, canvas, 25, 15, 2)         # needs the layer's geometry
+        fim.paint_mask(layer, canvas, 25, 15, 2, geo=geo)    # 5 px right of the layer's centre
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, geo)), (25, 15))
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, (40, 25, 20, 10, 0))), (45, 25))   # moved
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, (20, 15, 40, 20, 0))), (30, 15))   # scaled x2
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, (20, 15, 20, 10, 90))), (20, 10))  # turned
+        layer.mirror = True
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, geo)), (15, 15))
+        layer.mirror = False
+        moved = (40, 25, 20, 10, 0)
+        fim.set_mask_relative(layer, False, canvas, moved)   # fixing keeps what is hidden where it is
+        self.assertFalse(layer.mask_relative)
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, geo)), (45, 25))
+        fim.set_mask_relative(layer, True, canvas, moved)
+        self.assertEqual(self.centre(fim.canvas_mask(layer, canvas, (20, 15, 20, 10, 0))), (25, 15))
+
+    def test_masks_saved_before_relative_masks_stay_fixed(self):
+        data = fim.Composition(layers=[fim.Layer("image", mask="abc"), fim.Layer("image")]).to_dict()
+        for layer in data["layers"]:
+            del layer["mask_relative"]
+        back = fim.Composition.from_dict(data)
+        self.assertEqual([l.mask_relative for l in back.layers], [False, True])
+
+    def test_renderer_cuts_a_relative_mask_where_the_layer_is(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "square.png"
+            Image.new("RGBA", (10, 10), (200, 0, 0, 255)).save(path)
+            renderer = fim.Renderer(None)
+            layer = fim.Layer("image", image=str(path), outline=False, mask_soft=False, x=0, y=0)
+            comp = fim.Composition(layers=[layer], icon_type="decision")       # 33 x 32
+            fim.paint_mask(layer, (32, 33), 2, 2, 1.5, geo=renderer.geometry(layer))
+            img, _ = renderer.render(comp)
+            self.assertEqual(img.getpixel((2, 2))[3], 0)
+            self.assertEqual(img.getpixel((7, 7))[3], 255)
+            layer.x, layer.y = 20, 20
+            img, _ = renderer.render(comp)
+            self.assertEqual(img.getpixel((22, 22))[3], 0)  # the hole moved with the picture
+            self.assertEqual(img.getpixel((27, 27))[3], 255)
+
     def test_cut_edge_outline_option(self):
         layer = np.zeros((40, 40), bool)
         layer[5:35, 5:35] = True
         common = dict(placement=(0, 30, 5, 5), canvas=(40, 40), fill_rgb=(200, 200, 200))
-        style = fim.Layer("shape", outline_width=2)
+        style = fim.Layer("shape", outline_width=2, outline_strength=1)
         cut = np.zeros((40 * fim.SS, 40 * fim.SS), np.float32)
         cut[20 * fim.SS:] = 1                                # hide the lower half
         clean = fim.render_shape(layer, layer=style, **common).copy()

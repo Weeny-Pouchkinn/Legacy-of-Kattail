@@ -2,6 +2,43 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## KUS focus tooltip crash fix - Claude Code (2026-12-06)
+
+Four crashes (2026-12-05/06) shared one stack; crash data log gave LastScript KUS.txt in
+`KUS_ensure_we_can_strike_back`. Its two `add_equipment_production` used `creator = ROOT`
+(error.log: "ROOT - is not in the tag list"; ROOT only works in `create_ship`) and no
+`version_name`. Now: variant `name = "Gegenschlag"` (placeholder) and production uses
+`creator = "KUS"` + `version_name`. `tools/validate_playtest_repairs.py` updated to match.
+check.py: only pre-existing failures (validate_kusnurk.py KUS_nuked_state marker, one tooltip
+newline). Not run in game. Open: KUS.txt `KUS_proclaim_new_kusnurk` has an `else_if` with no
+`if` (~line 4106), so its follow-up events never fire.
+
+## KUS idea icons and white culture map colours - Claude Code (2026-12-06)
+
+common/ideas/lok_KUS_ideas.txt: 13 national spirits (KUS_linguistic_centralization through
+KUS_curtailed_persona_inc, incl. KUS_radiation_treatment_infrastructure and
+KUS_eyes_towards_roqualian_sphere) sat inside `industrial_concern`; moved into `country`
+unchanged. LOK_culture_map_mode.txt: the "no culture -> grey" fallback is last again, after
+cultures 104-113 (it was adding 0.5 grey to them); painter set_map_color fixed to insert before
+it. Culture 71 Crumblumbian (ex-"Galletian") is stored as near-white #FFFDE6 since April, not
+a save bug. 324 painter tests pass; check.py shows only pre-existing problems. Not run in game.
+
+## Painter GFX maker: cast shadow, hue/tint, import fit, speed - Claude Code (2026-12-06)
+
+Layers gained a cast shadow, hue shift and tint; new outlines default to 0.5/0.5; imported
+images and flags shrink to fit the icon; Load setup lists only the current icon type. Redraws
+are 4-30x faster (masked layers, shape drags, rescaling) and drags update continuously. 323
+painter tests pass; hidden-window smoke run; not run in game. Details: painter MODLOG.
+
+## Painter portrait maker, relative masks, aligned portrait sprites - Claude Code (2026-12-06)
+
+GFX maker has a Portrait type (156x210, grey gradient default background, no batches). Generate
+asks new pair or replace an existing definition, then opens the portrait pair window with the
+image, a generated small portrait and credit "Elowiny Kitbash". Layer masks can follow the layer
+(default) or stay fixed on the background. interface/lok_leader_portraits.gfx is now column
+aligned (whitespace only, tokens identical) and the Save formatter skips it. 315 painter tests
+pass; hidden-window smoke run on a fixture; not run in game. Details: painter MODLOG.
+
 ## Painter moved to painter_data; agent docs and launcher - Claude Code (2026-12-06)
 
 All painter code/data now lives in legacy_of_kattail_painter/painter_data/ (imports: sys.path

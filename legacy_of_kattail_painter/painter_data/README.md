@@ -48,8 +48,13 @@ shape layer, and both follow the same tag.
   makes the composition a batch); fit circle (centre, radius, flow-out),
   auto fit with an allowed rotation range, or manual rotation and scale;
   grime and shading per layer. Every layer (shapes, flag-filled shapes, flags,
-  images) has Outline and shadow with a width in pixels and a strength
-  (0 = none, 1 = default, up to 2 = darker). Lakes stay open; space and off-map states never
+  images) has an Outline (dark edge with a soft edge shadow) with a width in
+  pixels and a strength (0 = none, up to 2 = darker; new layers start at 0.5 /
+  0.5), a **Cast shadow** (offset X/Y and blur in pixels, opacity, colour; off
+  by default) drawn under the layer and its outline, and **Colour** settings:
+  **Hue shift** (degrees, turns every colour round the colour wheel like an
+  image editor's hue slider) and **Tint** (a colour and a strength: 0 = none,
+  1 = fully recoloured, keeping light and dark). Lakes stay open; space and off-map states never
   count. A tag without land at start uses its core states unless batch filter
   "Only tags with land" is on.
 - Batch filters: space / non-playable (`is_non_playable_country`,
@@ -60,7 +65,9 @@ shape layer, and both follow the same tag.
   **Contact sheet…** previews every batch icon.
 - **Library:** backgrounds (Background > Choose…) and images (+ Image…,
   Replace image…) are picked from thumbnails in `focus_icon_library/` or
-  imported. An imported picture already in the library (same pixels, any file
+  imported. New images and flags are shrunk to fit inside the icon (never
+  enlarged) and centred; Replace image keeps the layer's centre and fits the new
+  picture the same way. An imported picture already in the library (same pixels, any file
   format) reuses the library copy; otherwise you are asked whether to save it
   and under which name. Paint.NET `.pdn` files import as their flattened image.
   The library ships with the 23 frames from the icon repo's "Frames for
@@ -69,8 +76,12 @@ shape layer, and both follow the same tag.
   tick "Paint mask in the preview" (left hides, right reveals, brush size in
   pixels), Clear / Invert mask. "Outline the cut edge" traces the cut with the
   layer's outline; off gives a clean cut through layer and outline. "Soft cut
-  edge" (default) anti-aliases it; off keeps a sharp pixel edge. Masks are in
-  icon space, so a dynamic shape is cut in the same place for every tag.
+  edge" (default) anti-aliases it; off keeps a sharp pixel edge. **Mask
+  follows** picks how the mask is anchored: *the layer* (default) moves,
+  resizes, turns and mirrors it with the layer; *the background* keeps it fixed
+  on the icon, so a dynamic shape is cut in the same place for every tag.
+  Switching keeps what is hidden right now where it is. Setups and saved shapes
+  from before this option keep their masks fixed.
 - **View:** wheel zooms about the cursor (1x to 24x), dragging empty space or
   middle-dragging pans, **Fit** centres the icon.
 - Preview works like an image editor: click a layer to select it, drag inside
@@ -79,10 +90,13 @@ shape layer, and both follow the same tag.
   Ctrl+wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
   have an Angle field.
 - **Icon type** (top of the panel): Focus (100×88), National spirit (60×68),
-  Decision (33×32) or Decision category (52×40). The type sets the canvas size,
-  the background pool and where icons are saved; images, flags, shapes, masks,
-  batches and setups work the same for all four. Switching type rescales the
-  layers and keeps the background only if it already fits the new size.
+  Decision (33×32), Decision category (52×40) or Portrait (156×210). The type
+  sets the canvas size, the background pool and where icons are saved; images,
+  flags, shapes, masks, batches and setups work the same for all of them
+  (portraits have no batches). Switching type rescales the layers and keeps the
+  background only if it already fits the new size; otherwise it becomes the
+  type's default (Focus: the medallion, Portrait: the grey gradient, others:
+  empty).
 
   | Type | Folder root | Sprite file | Sprite name | Shine |
   |---|---|---|---|---|
@@ -98,6 +112,15 @@ shape layer, and both follow the same tag.
   `decision_category_backgrounds`; spirit backgrounds were seeded from
   `Icon Repo/National Spirit Backgrounds`), and **Choose background…** also
   offers **Empty background**. Folder `(root)` saves straight into the root.
+- **Portraits:** the Portrait type starts on the grey gradient background
+  (`portrait_backgrounds` library) with no layers, and has no output folder or
+  batch options. **Generate…** asks whether to **create a new portrait pair** or
+  **replace an existing portrait definition** (searchable list with a preview),
+  then opens the usual portrait pair window with the generated large image, the
+  small portrait generated from it and the image credit set to "Elowiny
+  Kitbash" (all editable there, and later in the Portraits gallery). Apply makes
+  it a draft like any portrait pair edit; Save writes it. **Generate outside
+  mod…** writes both images and a `.gfx` into `generated_icons/<name>/`.
 - **Assign to an existing focus / spirit / decision / category:** the bespoke
   Generate dialog has **Also assign it to an existing …** (off by default) and a
   searchable list of every focus (`common/national_focus`), idea
@@ -133,7 +156,9 @@ shape layer, and both follow the same tag.
   picked states, fill, outline, placement) in `saved_shapes/<name>.json`;
   **+ Saved shape…** adds it back to any composition.
 - **Save setup…** stores the composition in `focus_icon_setups/<name>/` with
-  copies of every static file it uses; **Load setup…** restores it.
+  copies of every static file it uses; **Load setup…** restores it and lists
+  only the setups made for the icon type being edited (setups from before icon
+  types count as Focus).
   `python tools/generate_invasion_focus_icons.py --group NAME --setup SETUP`
   regenerates a batch headlessly.
 - Flag templates live in `flag_templates/`; `psd_import.py` re-imports them
@@ -509,7 +534,9 @@ Save dynamically organises `characters_l_english.yml` as `#TAG - neutral name`
 sections sorted by tag, then by displayed character name with related strings
 together. Unrecruited characters have an `UNASSIGNED` section. Existing authored
 values, tokens and BOM are preserved. `lok_leader_portraits.gfx` groups native
-sprite pairs by their portrait tag; simple sprites remain single-line entries.
+sprite pairs by their portrait tag; simple sprites remain single-line entries,
+with name, `texturefile` and closing brace lined up in columns over the whole file
+(spaces; the Save formatter leaves this file alone).
 Portrait files now use `gfx/leaders/large_portraits/` and
 `gfx/leaders/small_portraits/`. All 1,408 moved originals retain their exact bytes;
 42 additional small images were generated and two existing images reused.

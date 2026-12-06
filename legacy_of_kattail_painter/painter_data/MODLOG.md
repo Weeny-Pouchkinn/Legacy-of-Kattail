@@ -1966,3 +1966,73 @@ and .png. painter.py sets its own AppUserModelID and window/taskbar icon.
 Validation: 310 tests pass before and after the move; tooltip --check and
 country_overview run from tools/; hidden Tk root accepts the icon (root and Toplevel).
 The window itself was not opened. Not run in game.
+
+## 2026-12-06: Portrait maker, relative layer masks, aligned portrait sprites
+
+GFX maker: new icon type Portrait (156x210, `portrait_backgrounds` library, default background
+`focus_icon_assets/PORTRAIT BACKGROUND.png`, the user's grey gradient). No batches: dynamic
+layers and batch flag fills are refused and made fixed on switching; output folder and batch
+panels are hidden. Generate asks new pair or replace (PortraitTargetDialog), then opens
+character_ui.PortraitDialog with the rendered image (new `large_image`, `art_source` arguments),
+credit "Elowiny Kitbash", generated small portrait; edit_portrait does the rest. Outside the mod:
+both TGAs plus a .gfx via write_outside. IconType gained `background` and `batch`; switching
+type now falls back to the type's default background instead of always Empty.
+
+Masks: Layer.mask_relative (default True) stores the mask in the layer's unrotated box plus
+25% margin and warps it onto the canvas from Renderer.geometry, so it follows move, resize,
+rotation and mirror. "Mask follows: the layer / the background" converts in place
+(set_mask_relative). Saved setups and shapes without the field keep fixed masks
+(layer_from_dict).
+
+lok_leader_portraits.gfx: organise_gfx pads with spaces so name, texturefile and `}` line up
+over the whole file; script_format.OWN_LAYOUT keeps the Save formatter off that file (it would
+collapse the padding). The real file was re-laid out through Documents.save (backup
+save_20261206_114243_270430): tokens identical to HEAD, 603 sprites, a second pass changes nothing.
+The generic scientist portraits have the longest names/paths and set the column widths.
+
+Validation: 315 painter tests pass (new: portrait type, relative mask follow/convert/legacy,
+renderer hole moves with the image, aligned gfx survives Save; the gfx test fails with the
+formatter exemption removed). Hidden-window smoke run on the character fixture: portrait type
+hides folder/batch panels, mask painted/converted/inverted through the UI methods, replace and
+new-pair generation staged both TGAs and aligned sprites, no Tk callback errors. The painter
+window was not opened by hand. Not run in game.
+
+## 2026-12-06: GFX maker cast shadow, hue/tint, import fit, typed setup list, speed
+
+Layer: cast shadow (shadow, shadow_x/y, shadow_blur, shadow_opacity, shadow_color; off by
+default, drawn under layer and outline, parts just off the icon still cast for unmasked
+image/flag layers), hue shift (HSV, degrees) and tint (colour + strength, lightness kept),
+applied to the layer's own pixels for all layer kinds. New layers: outline 0.5 / 0.5 (saved
+setups keep their values). + Image / + Flag shrink to fit the icon and centre (fit_inside);
+Replace image keeps the centre. Load setup lists only setups of the current icon type
+(setup_names(kind); old setups count as focus).
+
+Speed (bench on real setups, ms per redraw, before -> after): masked image layer 185 -> 6
+(22 while dragging), new image scale/rotation 149 -> 40, shape drag 124 -> 29 steady (fit
+search cached per circle sub-pixel offset and parity, exact vs the full search over 300 random
+positions), cold shape setup 137 -> 35. How: blur() runs wide blurs at half resolution
+(_blur_exact keeps the old one), the outline's 1 px shadow is blurred at icon size, outlined()
+traces the edge supersampled but composites the layer unresampled (slightly crisper; real setups
+differ by 0.3-3/255 on average), dilation uses in-place numpy slices, the clean-cut outline of a
+masked layer is cached, mask levels are cached. UI: redraws are throttled (15 ms) instead of
+debounced, so dragging updates continuously; the checkerboard is numpy-built and cached; only
+the visible part of the zoomed preview (plus 25% margin) is enlarged and sent to Tk; the mask
+tint is applied at icon size.
+
+Validation: 323 painter tests pass (new: typed setup list, outline defaults, cast shadow incl.
+off-icon parts, hue/tint, fit_inside, fast blur vs exact, cached fit vs full search).
+Hidden-window smoke run on the character fixture: import fit, colour and shadow rows, filtered
+Load setup, zoom-24 cropped preview (~29 ms per drag frame), no Tk callback errors. Old vs new
+renders of 7 real setups compared side by side. The painter window was not used by hand. Not run
+in game.
+
+## 2026-12-06: New culture map colours go before the grey fallback
+
+The culture mapmode's colour block ends with "no culture -> grey 0.5". set_map_color appended
+new culture branches after it, so in game each new culture added its colour on top of 0.5 grey
+and saturated toward white (Entomologic, Puffilander, Urscydian; Kotijgradian and Tactile
+Roqualian only looked paler). New branches now go right after the last id branch. In the mod
+file the fallback was moved back to the end, below cultures 104-113 (colour values unchanged).
+
+Validation: 324 painter tests pass; the new test evaluates the saved arithmetic (alone, mixed,
+no culture) and fails without the fix. Not run in game.

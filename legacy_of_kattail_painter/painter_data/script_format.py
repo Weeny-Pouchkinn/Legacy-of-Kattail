@@ -12,8 +12,14 @@ COMPACT = {'allowed','allowed_to_remove','available','visible','limit','trigger'
            'spritetype','frameanimatedspritetype'}
 
 
+# Files a store lays out itself on every write; formatting them would undo that layout
+# (character_model.organise_gfx aligns the portrait sprites in columns).
+OWN_LAYOUT={'interface/lok_leader_portraits.gfx'}
+
+
 def script_path(relative):
     path=str(relative).replace('\\','/')
+    if path in OWN_LAYOUT:return False
     return PurePosixPath(path).suffix.lower() in {'.txt','.gfx','.gui','.mod'} and path.startswith(
         ('common/','history/','events/','interface/','portraits/','map/strategicregions/','map/supplyareas/'))
 

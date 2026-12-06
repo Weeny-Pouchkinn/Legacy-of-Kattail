@@ -2,30 +2,41 @@
 from __future__ import annotations
 
 import copy
+import functools
+import io
 import math
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog, colorchooser
 
-from PIL import Image, ImageDraw, ImageTk
+import numpy as np
+from PIL import Image, ImageTk
 
 import focus_icon_model as fim
+from character_ui import PortraitDialog
 from select_ui import Choice, ChoiceBox
+from small_portrait import generate_small_portrait
 
 PREVIEW_PAD = 16
+RENDER_DELAY_MS = 15
+PAN_MARGIN = 0.25           # share of the view drawn beyond each edge when zoomed in
 ZOOMS = (1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24)
 EMPTY = "@empty"
 IMAGE_FILES = [("Images", "*.png *.dds *.tga *.jpg *.jpeg *.bmp *.pdn"), ("All files", "*.*")]
 
 
-def checker(size: tuple[int, int], cell: int = 8) -> Image.Image:
-    img = Image.new("RGBA", size, (58, 58, 62, 255))
-    draw = ImageDraw.Draw(img)
-    for y in range(0, size[1], cell):
-        for x in range(0, size[0], cell):
-            if (x // cell + y // cell) % 2:
-                draw.rectangle([x, y, x + cell - 1, y + cell - 1], fill=(72, 72, 77, 255))
-    return img
+@functools.lru_cache(maxsize=8)
+def _checker(size: tuple[int, int], cell: int, phase: tuple[int, int]) -> Image.Image:
+    yy, xx = np.ogrid[:size[1], :size[0]]
+    odd = ((xx + phase[0]) // cell + (yy + phase[1]) // cell) % 2 == 1
+    rgba = np.where(odd[..., None], np.array([72, 72, 77, 255], np.uint8), np.array([58, 58, 62, 255], np.uint8))
+    return Image.fromarray(rgba.astype(np.uint8), "RGBA")
+
+
+def checker(size: tuple[int, int], cell: int = 8, phase: tuple[int, int] = (0, 0)) -> Image.Image:
+    """Transparency checkerboard (a fresh copy; drawing on it never touches the cache).
+    phase shifts the pattern, so a cropped view keeps the squares where they were."""
+    return _checker(tuple(size), cell, (phase[0] % (2 * cell), phase[1] % (2 * cell))).copy()
 
 
 class GfxWorkspace(ttk.Frame):
@@ -136,6 +147,69 @@ class BespokeDialog(tk.Toplevel):
         return self.result
 
 
+class PortraitTargetDialog(tk.Toplevel):
+    """Replace an existing portrait definition or make a new one.
+    result: the portrait key to replace, "" for a new pair, or None on Cancel."""
+
+    def __init__(self, master, store):
+        super().__init__(master)
+        self.title("Generate portrait")
+        self.transient(master.winfo_toplevel())
+        self.resizable(False, False)
+        self.store, self.result, self.photo = store, None, None
+        self.mode = tk.StringVar(value="new")
+        self.key = tk.StringVar()
+        body = ttk.Frame(self, padding=10)
+        body.pack(fill="both", expand=True)
+        ttk.Radiobutton(body, text="Create a new portrait pair", value="new", variable=self.mode,
+                        command=self.toggled).pack(anchor="w")
+        ttk.Radiobutton(body, text="Replace an existing portrait definition", value="replace", variable=self.mode,
+                        command=self.toggled).pack(anchor="w", pady=(4, 0))
+        self.box = ChoiceBox(body, values=store.choices("portraits"), textvariable=self.key, width=46, state="disabled")
+        self.box.pack(fill="x", padx=(20, 0), pady=(2, 4))
+        self.preview = ttk.Label(body, foreground="#555")
+        self.preview.pack(anchor="w", padx=(20, 0))
+        self.key.trace_add("write", lambda *_: self.show_current())
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x", pady=(10, 0))
+        ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(buttons, text="Next…", command=self.ok).pack(side="right", padx=6)
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.show_current()
+
+    def toggled(self):
+        self.box.configure(state="normal" if self.mode.get() == "replace" else "disabled")
+        self.show_current()
+
+    def show_current(self):
+        record = self.store.portraits().get(self.key.get()) if self.mode.get() == "replace" else None
+        image = self.store.image(record.large, (78, 105)) if record and record.large else None
+        self.photo = ImageTk.PhotoImage(image) if image else None
+        if self.mode.get() != "replace":
+            text = "The next window asks for the portrait ID and tag."
+        elif record is None:
+            text = "Pick one from the list (type to search by name or ID)."
+        else:
+            text = f"{record.key} ({record.tag}); its images are replaced, the sprite names stay."
+        self.preview.configure(image=self.photo or "", text=text, compound="left")
+
+    def ok(self):
+        if self.mode.get() == "new":
+            self.result = ""
+        else:
+            self.box.commit()
+            if self.key.get() not in self.store.portraits():
+                messagebox.showerror("Generate portrait", "Pick an existing portrait from the list.", parent=self)
+                return
+            self.result = self.key.get()
+        self.destroy()
+
+    def ask(self):
+        self.grab_set()
+        self.wait_window()
+        return self.result
+
+
 class FocusIconGenerator(ttk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, padding=8)
@@ -213,7 +287,7 @@ class FocusIconGenerator(ttk.Frame):
         ttk.Button(r, text="New folder…", command=self.new_folder).pack(side="left", padx=6)
         ttk.Label(out, textvariable=self.output_hint, foreground="#555", wraplength=330).pack(anchor="w", pady=(4, 0))
 
-        bg = ttk.LabelFrame(left, text="Background", padding=6)
+        self.bg_frame = bg = ttk.LabelFrame(left, text="Background", padding=6)
         bg.pack(fill="x", pady=(0, 6))
         ttk.Label(bg, textvariable=self.bg_name, wraplength=330).pack(anchor="w")
         ttk.Button(bg, text="Choose…", command=self.choose_background).pack(anchor="w", pady=(4, 0))
@@ -244,7 +318,7 @@ class FocusIconGenerator(ttk.Frame):
         self.props = ttk.LabelFrame(left, text="Layer properties", padding=6)
         self.props.pack(fill="x", pady=(0, 6))
 
-        tex = ttk.LabelFrame(left, text="Shape textures", padding=6)
+        self.tex_frame = tex = ttk.LabelFrame(left, text="Shape textures", padding=6)
         tex.pack(fill="x", pady=(0, 6))
         for kind, label in (("grime", "Grime"), ("shading", "Shading")):
             r = ttk.Frame(tex)
@@ -338,10 +412,23 @@ class FocusIconGenerator(ttk.Frame):
         self.exclude_text.set(" ".join(self.comp.exclude))
         self.include_text.set(" ".join(self.comp.include))
         self.refresh_folders()
+        self.show_type_frames()
         self.fill_tree()
         self.build_props()
         self.update_batch()
         self.schedule_render()
+
+    def batch_type(self):
+        return fim.icon_type(self.comp.icon_type).batch
+
+    def show_type_frames(self):
+        """Portraits have no output folder (the portrait pair decides) and no batches."""
+        if self.batch_type():
+            self.out_frame.pack(fill="x", pady=(0, 6), before=self.bg_frame)
+            self.batch_frame.pack(fill="x", pady=(0, 6), after=self.tex_frame)
+        else:
+            self.out_frame.pack_forget()
+            self.batch_frame.pack_forget()
 
     def layer(self):
         if self.selected is None or not (0 <= self.selected < len(self.comp.layers)):
@@ -413,18 +500,30 @@ class FocusIconGenerator(ttk.Frame):
         self.update_batch()
         self.schedule_render()
 
+    def picture_size(self, path):
+        image = self.renderer.image(path) if self.renderer is not None else fim.load_rgba(path)
+        return image.shape[1], image.shape[0]
+
     def add_image(self):
-        self.choose_asset("images", lambda path: self.insert_layer(
-            fim.Layer("image", name=Path(path).stem, image=path, outline=False)))
+        """Imported pictures are shrunk to fit the icon and centred."""
+        def use(path):
+            try:
+                scale, x, y = fim.fit_inside(self.picture_size(path), self.canvas_size())
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Image", str(exc), parent=self)
+                return
+            self.insert_layer(fim.Layer("image", name=Path(path).stem, image=path, outline=False,
+                                        scale=scale, x=x, y=y))
+        self.choose_asset("images", use)
 
     def add_flag(self):
         names = fim.template_names()
         if not names:
             messagebox.showerror("Flag templates", "No flag templates found in flag_templates.", parent=self)
             return
-        w, h = self.canvas_size()
         t = fim.flag_template(names[-1] if "Flag Waving" not in names else "Flag Waving")
-        self.insert_layer(fim.Layer("flag", template=t.name, x=(w - t.size[0]) // 2, y=(h - t.size[1]) // 2))
+        scale, x, y = fim.fit_inside(t.size, self.canvas_size())
+        self.insert_layer(fim.Layer("flag", template=t.name, scale=scale, x=x, y=y))
 
     def add_shape(self):
         x, y, r = self.background_circle()
@@ -599,6 +698,7 @@ class FocusIconGenerator(ttk.Frame):
                 ttk.Button(self.props, text="Fit circle to the background's disc",
                            command=self.circle_to_background).pack(anchor="w", pady=(4, 0))
                 ttk.Button(self.props, text="Save shape…", command=self.save_shape).pack(anchor="w", pady=(4, 0))
+            self.colour_rows()
             self.mask_rows()
             self.number_row("Opacity", "opacity", 0, 1, 0.05)
             self.check_row("Visible", "visible")
@@ -650,6 +750,13 @@ class FocusIconGenerator(ttk.Frame):
         ttk.Button(r, text="Clear mask", command=self.clear_mask).pack(side="left")
         ttk.Button(r, text="Invert mask", command=self.invert_mask).pack(side="left", padx=4)
         layer = self.layer()
+        follow = tk.BooleanVar(value=layer.mask_relative)
+        r = ttk.Frame(box)
+        r.pack(fill="x", pady=1)
+        ttk.Label(r, text="Mask follows").pack(side="left")
+        for value, text in ((True, "the layer"), (False, "the background")):
+            ttk.Radiobutton(r, text=text, value=value, variable=follow,
+                            command=lambda: self.mask_follow(follow.get())).pack(side="left", padx=(6, 0))
         for attr, text in (("mask_outline", "Outline the cut edge (off: clean cut)"),
                            ("mask_soft", "Soft (anti-aliased) cut edge")):
             var = tk.BooleanVar(value=getattr(layer, attr))
@@ -662,18 +769,68 @@ class FocusIconGenerator(ttk.Frame):
             layer.mask = ""
             self.layer_changed()
 
+    def mask_follow(self, relative):
+        """Relative: the mask moves and resizes with the layer. Fixed: it stays on the background."""
+        layer = self.layer()
+        if layer is None or layer.mask_relative == relative:
+            return
+        w, h = self.canvas_size()
+        try:
+            fim.set_mask_relative(layer, relative, (h, w), self.geometry(layer))
+        except ValueError as exc:
+            messagebox.showerror("Mask", str(exc), parent=self)
+            self.build_props()
+            return
+        self.layer_changed()
+
     def invert_mask(self):
         layer = self.layer()
         if layer is None:
             return
-        size = self.canvas_size()
-        layer.mask = fim.encode_mask(1 - fim.mask_array(layer, (size[1], size[0])))
+        w, h = self.canvas_size()
+        try:
+            fim.invert_mask(layer, (h, w), self.geometry(layer))
+        except ValueError as exc:
+            messagebox.showerror("Mask", str(exc), parent=self)
+            return
         self.layer_changed()
 
     def outline_rows(self):
-        self.check_row("Outline and shadow", "outline")
+        self.check_row("Outline", "outline")
         self.number_row("Outline width (px)", "outline_width", 0.25, 8, 0.25)
         self.number_row("Outline strength", "outline_strength", 0, 2, 0.05)
+        self.check_row("Cast shadow", "shadow", rebuild=True)
+        if self.layer().shadow:
+            self.number_row("Shadow offset X (px)", "shadow_x", -50, 50, 0.5)
+            self.number_row("Shadow offset Y (px)", "shadow_y", -50, 50, 0.5)
+            self.number_row("Shadow blur (px)", "shadow_blur", 0, 20, 0.25)
+            self.number_row("Shadow opacity", "shadow_opacity", 0, 1, 0.05)
+            self.colour_row("Shadow colour", "shadow_color")
+
+    def colour_rows(self):
+        box = ttk.LabelFrame(self.props, text="Colour", padding=4)
+        box.pack(fill="x", pady=(6, 2))
+        parent, self.props = self.props, box
+        try:
+            self.number_row("Hue shift (°)", "hue", -180, 180, 5)
+            self.colour_row("Tint colour", "tint_color")
+            self.number_row("Tint strength", "tint_strength", 0, 1, 0.05)
+        finally:
+            self.props = parent
+
+    def colour_row(self, label, attr):
+        layer = self.layer()
+        r = self.row(label)
+        swatch = tk.Label(r, width=4, background=getattr(layer, attr), relief="groove")
+        swatch.pack(side="left")
+
+        def choose():
+            rgb = colorchooser.askcolor(getattr(layer, attr), parent=self, title=label)[1]
+            if rgb:
+                setattr(layer, attr, rgb)
+                swatch.configure(background=rgb)
+                self.layer_changed()
+        ttk.Button(r, text="Pick…", command=choose).pack(side="left", padx=6)
 
     def check_row(self, label, attr, rebuild=False):
         var = tk.BooleanVar(value=getattr(self.layer(), attr))
@@ -686,6 +843,8 @@ class FocusIconGenerator(ttk.Frame):
         self._bind_var(var, attr, str)
 
     def dynamic_row(self, layer):
+        if not self.batch_type():
+            return
         var = tk.BooleanVar(value=layer.dynamic)
 
         def toggled():
@@ -738,7 +897,9 @@ class FocusIconGenerator(ttk.Frame):
                     self.layer_changed()
             ttk.Button(r, text="Pick…", command=choose).pack(side="left", padx=6)
         if layer.fill == "flag":
-            sources = [Choice("", "The shape's own country"), Choice(fim.BATCH_TAG, "Batch tag (each generated tag)")]
+            sources = [Choice("", "The shape's own country")]
+            if self.batch_type():
+                sources.append(Choice(fim.BATCH_TAG, "Batch tag (each generated tag)"))
             var = tk.StringVar(value=layer.fill_tag)
             ChoiceBox(self.row("Flag from"), values=sources + self._tag_choices, textvariable=var,
                       width=22).pack(side="left", fill="x", expand=True)
@@ -758,9 +919,16 @@ class FocusIconGenerator(ttk.Frame):
     def replace_image(self):
         layer = self.layer()
 
-        def use(path):
+        def use(path):                               # same centre, shrunk to fit the icon
+            geo = self.geometry(layer)
+            try:
+                size = self.picture_size(path)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Image", str(exc), parent=self)
+                return
             layer.image = path
-            self.layer_changed()
+            layer.scale, layer.x, layer.y = fim.fit_inside(size, self.canvas_size(), geo[:2] if geo else None)
+            self.layer_changed(rebuild=True)
         self.choose_asset("images", use)
 
     def circle_to_background(self):
@@ -855,7 +1023,7 @@ class FocusIconGenerator(ttk.Frame):
     def choose_asset(self, kind, callback, allow_empty=False):
         """Pick a library picture (thumbnails) or import a file; callback(path)."""
         win = tk.Toplevel(self)
-        win.title("Choose " + ("a background" if kind == "backgrounds" else "an image"))
+        win.title("Choose " + ("a background" if kind.endswith("backgrounds") else "an image"))
         win.transient(self.winfo_toplevel())
         win.geometry("760x560")
         top = ttk.Frame(win, padding=8)
@@ -863,7 +1031,7 @@ class FocusIconGenerator(ttk.Frame):
         shown = tk.StringVar(value=kind)
         query = tk.StringVar()
         ttk.Label(top, text="Library:").pack(side="left")
-        ttk.Combobox(top, values=fim.LIBRARY_KINDS, textvariable=shown, state="readonly", width=12).pack(side="left", padx=4)
+        ttk.Combobox(top, values=fim.LIBRARY_KINDS, textvariable=shown, state="readonly", width=26).pack(side="left", padx=4)
         ttk.Label(top, text="Search:").pack(side="left", padx=(12, 4))
         search = ttk.Entry(top, textvariable=query)
         search.pack(side="left", fill="x", expand=True)
@@ -968,12 +1136,14 @@ class FocusIconGenerator(ttk.Frame):
         self.status.set(f"Setup saved to {folder.relative_to(fim.HERE.parent)}")
 
     def load_setup(self):
-        names = fim.setup_names()
+        """Lists only the setups made for the icon type being edited."""
+        label = fim.icon_type(self.comp.icon_type).label
+        names = fim.setup_names(self.comp.icon_type)
         if not names:
-            messagebox.showinfo("Load setup", "No saved setups yet.", parent=self)
+            messagebox.showinfo("Load setup", f"No saved {label.lower()} setups yet.", parent=self)
             return
         dialog = tk.Toplevel(self)
-        dialog.title("Load setup")
+        dialog.title(f"Load setup ({label})")
         dialog.transient(self.winfo_toplevel())
         lb = tk.Listbox(dialog, height=min(12, len(names)), width=40)
         lb.pack(fill="both", expand=True, padx=8, pady=8)
@@ -1054,9 +1224,10 @@ class FocusIconGenerator(ttk.Frame):
 
     # ------------------------------------------------------------ preview
     def schedule_render(self):
-        if self._render_job is not None:
-            self.after_cancel(self._render_job)
-        self._render_job = self.after(40, self.render_preview)
+        """Throttled, not debounced: while dragging, the preview keeps redrawing (about every
+        frame) instead of waiting for the mouse to stop."""
+        if self._render_job is None:
+            self._render_job = self.after(RENDER_DELAY_MS, self.render_preview)
 
     def render_preview(self):
         self._render_job = None
@@ -1075,23 +1246,38 @@ class FocusIconGenerator(ttk.Frame):
             self.status.set(f"Preview: {exc}")
             return
         z = self.z()
-        big = img.resize((max(1, round(img.width * z)), max(1, round(img.height * z))), Image.NEAREST)
-        view = checker(big.size)
-        view.alpha_composite(big)
         layer = self.layer()
         if self.mask_mode.get() and layer is not None and layer.mask:
-            hidden = fim.mask_array(layer, (img.height, img.width))
-            tint = Image.fromarray((hidden * 110).astype("uint8"), "L").resize(big.size, Image.BILINEAR)
-            red = Image.new("RGBA", big.size, (230, 40, 40, 255))
-            red.putalpha(tint)
-            view.alpha_composite(red)
-        self._photo = ImageTk.PhotoImage(view)
+            try:
+                hidden = fim.canvas_mask(layer, (img.height, img.width), self.geometry(layer))
+                hidden = hidden.reshape(img.height, fim.SS, img.width, fim.SS).mean((1, 3))
+                red = Image.new("RGBA", img.size, (230, 40, 40, 255))
+                red.putalpha(Image.fromarray((hidden * 110).astype("uint8"), "L"))
+                img = img.copy()
+                img.alpha_composite(red)
+            except ValueError:
+                pass
+        # Only the visible part (plus a margin for panning) is enlarged and sent to Tk.
+        cw, ch = max(self.canvas.winfo_width(), 1), max(self.canvas.winfo_height(), 1)
+        mx, my = cw * PAN_MARGIN, ch * PAN_MARGIN
+        x0 = max(0, math.floor((-self.view[0] - mx) / z))
+        y0 = max(0, math.floor((-self.view[1] - my) / z))
+        x1 = min(img.width, math.ceil((cw + mx - self.view[0]) / z))
+        y1 = min(img.height, math.ceil((ch + my - self.view[1]) / z))
         self.canvas.delete("all")
-        self.canvas.create_image(self.view[0], self.view[1], anchor="nw", image=self._photo)
+        if x0 < x1 and y0 < y1:
+            left, top = self.view[0] + x0 * z, self.view[1] + y0 * z
+            big = img.crop((x0, y0, x1, y1)).resize((max(1, round((x1 - x0) * z)), max(1, round((y1 - y0) * z))),
+                                                     Image.NEAREST)
+            view = checker(big.size, phase=(round(x0 * z), round(y0 * z)))
+            view.alpha_composite(big)
+            self._photo = ImageTk.PhotoImage(view)
+            self.canvas.create_image(left, top, anchor="nw", image=self._photo)
         if not self.mask_mode.get():
             self.draw_handles(z)
         problems = fim.problems(self.comp)
-        self.status.set(problems[0] if problems else (f"Previewing {self.current_tag()}" if self.comp.is_batch else "Bespoke icon"))
+        single = "Bespoke icon" if self.batch_type() else fim.icon_type(self.comp.icon_type).label
+        self.status.set(problems[0] if problems else (f"Previewing {self.current_tag()}" if self.comp.is_batch else single))
 
     # ------------------------------------------------------------ transform handles
     HANDLE = 5          # half size of a corner handle, screen pixels
@@ -1208,6 +1394,7 @@ class FocusIconGenerator(ttk.Frame):
         new = [vx + event.x - sx, vy + event.y - sy]
         self.canvas.move("all", new[0] - self.view[0], new[1] - self.view[1])
         self.view = new
+        self.schedule_render()                       # fills in parts that come into view
 
     def release(self, event=None):
         self._drag = self._pan = self._mask_last = None
@@ -1233,7 +1420,11 @@ class FocusIconGenerator(ttk.Frame):
             radius = max(0.25, float(self.brush.get()) / 2)
         except (tk.TclError, ValueError):
             radius = 2
-        fim.paint_mask(layer, (h, w), x, y, radius, hide, self._mask_last)
+        try:
+            fim.paint_mask(layer, (h, w), x, y, radius, hide, self._mask_last, self.geometry(layer))
+        except ValueError as exc:
+            self.status.set(str(exc))
+            return
         self._mask_last = (x, y)
         self.draw_brush(event)
         self.schedule_render()
@@ -1423,7 +1614,9 @@ class FocusIconGenerator(ttk.Frame):
         if problems:
             messagebox.showerror("Generate", "\n".join(problems), parent=self)
             return
-        if self.comp.is_batch:
+        if self.comp.icon_type == "portrait":
+            self.generate_portrait(outside)
+        elif self.comp.is_batch:
             self.generate_batch(outside)
         else:
             self.generate_bespoke(outside)
@@ -1536,6 +1729,42 @@ class FocusIconGenerator(ttk.Frame):
             suffix = "" if len(shapes) == 1 else f"_layer{index + 1}"
             self._dump(fim.SHAPE_DUMP_DIR / sprite, sprite + suffix, shape)
         self.status.set(where + ". " + (self._assigned_note if assign else self.usage_hint(sprite)))
+
+    def generate_portrait(self, outside=False):
+        """A portrait pair (large icon + generated small one) through the character store, or,
+        outside the mod, both images and their sprites in generated_icons/<name>/."""
+        try:
+            img, _ = self.renderer.render(self.comp, None)
+        except (ValueError, OSError) as exc:
+            messagebox.showerror("Generate portrait", str(exc), parent=self)
+            return
+        if outside:
+            name = simpledialog.askstring(
+                "Portrait (outside the mod)", "Name (e.g. KUS_Mira_Volkova); the sprites become "
+                "GFX_portrait_<name> and GFX_portrait_<name>_Small:", parent=self)
+            if not name:
+                return
+            try:
+                (large, large_path), (small, small_path) = fim.portrait_outputs(name)
+                if not self._confirm_outside([large, small]):
+                    return
+                folder = fim.write_outside([(large, large_path, img),
+                                            (small, small_path, generate_small_portrait(img))], name, "portrait")
+            except (ValueError, OSError) as exc:
+                messagebox.showerror("Generate portrait", str(exc), parent=self)
+                return
+            self.status.set(f"Wrote the portrait pair and its .gfx to {folder.relative_to(fim.HERE.parent)}")
+            return
+        store = self.app.character_store
+        key = PortraitTargetDialog(self, store).ask()
+        if key is None:
+            return
+        dialog = PortraitDialog(self, store, key=key or None, large_image=img, art_source=fim.PORTRAIT_CREDIT)
+        self.wait_window(dialog)
+        if dialog.result:
+            what = "replaced" if key else "created"
+            self.status.set(f"Portrait pair {dialog.result} {what} (Save writes it).")
+            self.app._status(f"Portrait pair {dialog.result} {what}; Save writes it.")
 
     def ask_bespoke(self, title, prompt, initial):
         """(name, code of the thing to assign it to or None), or None on Cancel."""

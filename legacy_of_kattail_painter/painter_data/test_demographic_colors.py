@@ -57,7 +57,7 @@ class DemographicColorTests(unittest.TestCase):
             if={limit={check_variable={num_cultures>1}} set_temp_variable={factor=num_cultures} subtract_from_temp_variable={factor=1} divide_temp_variable={factor=num_cultures}
             multiply_temp_variable={red=factor} multiply_temp_variable={green=factor} multiply_temp_variable={blue=factor}}
             add_to_temp_variable={red=culture_4_red} add_to_temp_variable={green=culture_4_green} add_to_temp_variable={blue=culture_4_blue}}'''
-        write(CATALOG_PATHS['culture_map'],'scripted_map_modes={LOK_culture_map_mode={top={type=none} bottom={color={set_temp_variable={num_cultures=0} '+branch+branch.replace('v=4','v=7').replace('culture_4_','culture_7_')+'}}}}')
+        write(CATALOG_PATHS['culture_map'],'scripted_map_modes={LOK_culture_map_mode={top={type=none} bottom={color={set_temp_variable={num_cultures=0} '+branch+branch.replace('v=4','v=7').replace('culture_4_','culture_7_')+'if={limit={check_variable={num_cultures=0}} set_temp_variable={red=0.50} set_temp_variable={green=0.50} set_temp_variable={blue=0.50}}}}}}')
         color=lambda field,i,r:f'if={{limit={{FROM={{check_variable={{{field}={i}}}}}}} set_temp_variable={{red={r}}} set_temp_variable={{green=0.4}} set_temp_variable={{blue=0.6}} set_temp_variable={{alpha=alpha_temp}}}}'
         write(CATALOG_PATHS['species_map'],'scripted_map_modes={LOK_species_map_mode={bottom={color={set_temp_variable={alpha_temp=1} '+color('species',1,.2)+'}} top={color={set_temp_variable={alpha_temp=.75} '+color('minority',1,.2)+color('minority',20,.3)+color('minority',20,.8)+'}}}}')
         write(CATALOG_PATHS['culture_loc'],'l_english:\n culture_group_1_name:0 "Group one"\n culture_4_name:0 "Culture four"\n culture_4_desc:0 "Authored"\n culture_4_full:0 "$culture_group_1_name$ $culture_4_desc$"\n culture_7_name:0 "Ungrouped seven"\n culture_7_full:0 "Authored independent description"\n',True)
@@ -116,6 +116,19 @@ class DemographicColorTests(unittest.TestCase):
         one=evaluate_color(text,'culture',cultures=(4,));both=evaluate_color(text,'culture',cultures=(4,7))
         self.assertEqual(tuple(one[k] for k in ('red','green','blue')),(1,0,0))
         self.assertEqual(tuple(both[k] for k in ('red','green','blue')),(Decimal('.5'),0,Decimal('.5')))
+        none=evaluate_color(text,'culture',cultures=())
+        self.assertEqual(tuple(none[k] for k in ('red','green','blue')),(Decimal('.5'),)*3)
+
+    def test_new_culture_branch_goes_before_grey_fallback(self):
+        # A branch appended after the "no culture" fallback had grey added to
+        # its colour in game (Entomologic/Puffilander showed white).
+        self.catalog.set_map_color('culture',110,'#cf9fff')
+        text=self.catalog.text('culture_map')
+        self.assertLess(text.index('v = 110') if 'v = 110' in text else text.index('v=110'),text.index('num_cultures=0}}'))
+        alone=evaluate_color(text,'culture',cultures=(110,))
+        self.assertEqual(tuple(alone[k] for k in ('red','green','blue')),(Decimal('.812'),Decimal('.624'),Decimal('1')))
+        mixed=evaluate_color(text,'culture',cultures=(4,110))
+        self.assertEqual(tuple(mixed[k] for k in ('red','green','blue')),(Decimal('.506'),Decimal('.512'),Decimal('.8')))
 
     def test_ungrouped_cultures_create_edit_group_remove_and_roundtrip(self):
         self.assertIsNone(self.catalog.cultures()[7].group)

@@ -11,7 +11,7 @@ values.
 | `painter.py` | Entry point (`main`), the main window `Painter` (tabs, map canvas, brushes, `pick`, `save`, `_sync`), map definition dialogs, and the app icon. About 1,900 lines: grep it, don't read it whole. |
 | `model.py` | Clausewitz tokenizer and parser (`parse`, `Node`, `value`, `scalar`, `child`, `walk`, `read_text`); `Documents` (drafts); `World` (loaded mod: states, provinces, regions, loc, map images, owner and core painting); `Emblems` (flag symbols from the EU4 painter and Stellaris installs); `default_paths()` (game and tool install paths). |
 | `source_io.py` | `encode_source` (keeps BOM and newlines), `atomic_bytes`, `write_changes` (backup, guard, rollback). |
-| `script_format.py` | Formatter applied on Save to edited script blocks only (`format_changes`, `script_path`). |
+| `script_format.py` | Formatter applied on Save to edited script blocks only (`format_changes`, `script_path`). Files in `OWN_LAYOUT` (`interface/lok_leader_portraits.gfx`) are skipped because their store lays them out. |
 | `select_ui.py` | `Choice`, `ChoiceIndex`, `ChoiceBox` (searchable code-plus-label picker), text colour pickers, `TraitChoices`. |
 | `map_render.py` | `MapConfig` (view settings) and `MapRenderer` (compositing, names, numbers, railways). |
 
@@ -31,7 +31,7 @@ values.
 | `StateBoundaryStore` (`state_boundary_model.py`), `StatePositions` (`state_positions.py`) | `state_boundary_ui.py` | state membership, new states, `map/buildings.txt` placements |
 | `RailwayStore` (`railway_model.py`) | in `painter.py` | `map/railways.txt`, supply nodes |
 | `ImperiumStore` (`imperium_model.py`) | `imperium_ui.py` | Katzenartig Imperium map mode, scripted loc and loc files |
-| Focus Icon Generator (`focus_icon_model.py`: `Renderer`, `Composition`, `FlagTemplate`, `assign_icon`) | `focus_icon_ui.py` (`GfxWorkspace`, `FocusIconGenerator`, `BespokeDialog`) | DDS files in `gfx/interface/goals/` and related folders, `interface/lok_national_focus_icons.gfx` and the other sprite files per icon type, and the `icon =`/`picture =` lines of the assigned focus, idea or decision. Written immediately into `painter_data/` (not the mod): `generated_icons/`, `focus_icon_setups/`, `saved_shapes/`, `focus_icon_library/` |
+| Focus Icon Generator (`focus_icon_model.py`: `Renderer`, `Composition`, `FlagTemplate`, `assign_icon`) | `focus_icon_ui.py` (`GfxWorkspace`, `FocusIconGenerator`, `BespokeDialog`, `PortraitTargetDialog`; the Portrait type hands its image to `character_ui.PortraitDialog`, so portraits are written by `CharacterStore.edit_portrait`) | DDS files in `gfx/interface/goals/` and related folders, `interface/lok_national_focus_icons.gfx` and the other sprite files per icon type, and the `icon =`/`picture =` lines of the assigned focus, idea or decision. Written immediately into `painter_data/` (not the mod): `generated_icons/`, `focus_icon_setups/`, `saved_shapes/`, `focus_icon_library/` |
 
 ## Painter-owned data in `painter_data/`
 

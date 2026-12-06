@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+import io
 from pathlib import Path
 import re
 import tkinter as tk
@@ -468,15 +469,18 @@ class RoleDialog(DraftDialog):
 
 
 class PortraitDialog(DraftDialog):
-    def __init__(self, parent, store, key=None, initial_tag='GEN', initial_key=''):
+    def __init__(self, parent, store, key=None, initial_tag='GEN', initial_key='', large_image=None, art_source=None):
+        """large_image: a ready large portrait (PIL image, e.g. from the GFX maker); art_source
+        replaces the record's credit as the starting value."""
         super().__init__(parent, store, 'Edit portrait pair' if key else 'New portrait pair')
         self.geometry('820x660'); self.new = key is None
         record = store.portraits().get(key)
         self.ident = tk.StringVar(value=key or initial_key or 'GFX_portrait_')
         self.tag = tk.StringVar(value=record.tag if record else initial_tag)
-        self.art = tk.StringVar(value=record.art_source if record else '')
-        self.generate = tk.BooleanVar(value=self.new)
+        self.art = tk.StringVar(value=art_source if art_source is not None else (record.art_source if record else ''))
+        self.generate = tk.BooleanVar(value=self.new or large_image is not None)
         self.large_file = self.small_file = None
+        self.large_image = large_image
         outer = ttk.Frame(self, padding=12); outer.pack(fill='both', expand=True); outer.columnconfigure(1, weight=1)
         for row, (label, variable) in enumerate([('Portrait ID', self.ident), ('Three-letter tag', self.tag), ('Art source / credit', self.art)]):
             ttk.Label(outer, text=label).grid(row=row, column=0, sticky='w', pady=4)
@@ -507,6 +511,11 @@ class PortraitDialog(DraftDialog):
 
     def current_large(self):
         record = self.store.portraits().get(self.ident.get())
+        if self.large_image is not None and not self.large_file:
+            fitted = ImageOps.contain(self.large_image.convert('RGBA'), LARGE_SIZE, Image.Resampling.LANCZOS)
+            canvas = Image.new('RGBA', LARGE_SIZE)
+            canvas.alpha_composite(fitted, ((LARGE_SIZE[0] - fitted.width) // 2, (LARGE_SIZE[1] - fitted.height) // 2))
+            return canvas
         if self.large_file:
             with Image.open(self.large_file) as image:
                 fitted = ImageOps.contain(image.convert('RGBA'), LARGE_SIZE, Image.Resampling.LANCZOS)
@@ -554,7 +563,7 @@ class PortraitDialog(DraftDialog):
         if not selected: return
         try:
             with Image.open(selected) as image: image.verify()
-            if large: self.large_file = selected
+            if large: self.large_file, self.large_image = selected, None
             else: self.small_file = selected; self.generate.set(False)
             self.show_images()
         except OSError as exc: messagebox.showerror('Portrait', str(exc), parent=self)
@@ -563,8 +572,11 @@ class PortraitDialog(DraftDialog):
         try:
             self.tag_box.commit()
             key = self.ident.get().strip()
+            large = self.large_file
+            if large is None and self.large_image is not None:
+                large = io.BytesIO(); self.large_image.save(large, format='PNG'); large.seek(0)
             self.store.edit_portrait(key, self.tag.get().strip(), self.art.get(), self.description.get('1.0', 'end-1c'),
-                                     self.large_file, self.small_file, create=self.new, generate_small=self.generate.get())
+                                     large, self.small_file, create=self.new, generate_small=self.generate.get())
             self.accept(key)
         except (ValueError, OSError, KeyError) as exc:
             messagebox.showerror('Portrait', str(exc), parent=self)

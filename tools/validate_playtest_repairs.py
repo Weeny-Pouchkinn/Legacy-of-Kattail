@@ -40,12 +40,16 @@ def main():
     variant = child(reward.children, 'create_equipment_variant')
     assert scalar(text, variant.children, 'type') == 'ballistic_submarine_1'
     assert scalar(text, variant.children, 'allow_without_tech') == 'yes'
+    variant_name = scalar(text, variant.children, 'name').strip('"')
+    assert variant_name
     lines = [n for n in reward.children if n.key == 'add_equipment_production']
     assert len(lines) == 2 and variant.start < min(n.start for n in lines)
     for line in lines:
         equipment = child(line.children, 'equipment')
         assert scalar(text, equipment.children, 'type') == 'ballistic_submarine_1'
-        assert scalar(text, equipment.children, 'creator') == 'ROOT'
+        # creator must be a literal tag: ROOT is rejected at load and crashed the tooltip.
+        assert scalar(text, equipment.children, 'creator').strip('"') == 'KUS'
+        assert scalar(text, equipment.children, 'version_name').strip('"') == variant_name
         assert float(scalar(text, line.children, 'progress')) == .5
         assert scalar(text, line.children, 'amount') == '1'
     for identifier in ['KUS_unification_of_solakean_felines', 'KUS_we_can_learn_from_them']:

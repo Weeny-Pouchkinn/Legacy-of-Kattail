@@ -4106,17 +4106,6 @@ focus_tree = {
 				if = {
 					limit = {
 						check_variable = {
-							party_popularity@democratic > 0.5
-						}
-					}
-					country_event = {
-						id = KUS_free_market.1
-						hours = 6
-					}
-				}
-				else_if = {
-					limit = {
-						check_variable = {
 							sc_pop > 0.5
 						}
 					}
@@ -4162,7 +4151,6 @@ focus_tree = {
 	focus = {
 		id = KUS_crown_new_government
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = KUS_crown_new_government
@@ -4186,7 +4174,6 @@ focus_tree = {
 	focus = {
 		id = KUS_roqualian_alliance
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = LOK_diplomacy_with_ROQ
@@ -4210,7 +4197,6 @@ focus_tree = {
 	focus = {
 		id = KUS_anti_katzen_diplomacy
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = LOK_anti_kaiserism
@@ -4225,10 +4211,7 @@ focus_tree = {
 			factor = 1
 		}
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = KUS_uhkus_greater
-				add_idea = KUS_uhkus_anti_katzen
-			}
+			add_ideas = KUS_uhkus_anti_katzen
 			every_country = {
 				limit = {
 					is_herzlands_warlord = yes
@@ -4259,7 +4242,6 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_nekastoni_freedom
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			OR = {
 				has_democratic_gov_group = yes
 				AND = {
@@ -4314,7 +4296,6 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_riesieger_down
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			OR = {
 				has_democratic_gov_group = yes
 				AND = {
@@ -4369,7 +4350,6 @@ focus_tree = {
 	focus = {
 		id = KUS_operation_unified_freistaat
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			OR = {
 				has_democratic_gov_group = yes
 				AND = {
@@ -4424,7 +4404,6 @@ focus_tree = {
 	focus = {
 		id = KUS_union_of_our_own
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = KUS_union_of_our_own
@@ -4590,7 +4569,6 @@ focus_tree = {
 			focus = KUS_operation_riesieger_down
 		}
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			country_exists = ROQ
 			ROQ = {
 				has_war = no
@@ -4623,7 +4601,6 @@ focus_tree = {
 	focus = {
 		id = KUS_secure_flusiobalkans_dominance
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = LOK_KUS_secure_flusiobalkans_dominance
@@ -4644,7 +4621,6 @@ focus_tree = {
 	focus = {
 		id = KUS_pressure_flusiobalkan_influence
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = KUS_pressure_flusiobalkan_influence
@@ -4665,7 +4641,6 @@ focus_tree = {
 	focus = {
 		id = KUS_joint_technology_board
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			has_democratic_gov_group = yes
 		}
 		icon = KUS_joint_technology_board
@@ -4713,7 +4688,6 @@ focus_tree = {
 			focus = KUS_union_of_our_own
 		}
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			is_faction_leader = yes
 			custom_trigger_tooltip = {
 				tooltip = KUS_faction_150_factories_tt
@@ -4772,7 +4746,6 @@ focus_tree = {
 			focus = KUS_flusiobalkan_economic_region
 		}
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			is_faction_leader = yes
 			custom_trigger_tooltip = {
 				tooltip = KUS_faction_150_civs_tt
@@ -4801,7 +4774,6 @@ focus_tree = {
 			focus = KUS_flusiobalkan_economic_region
 		}
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			is_faction_leader = yes
 			custom_trigger_tooltip = {
 				tooltip = KUS_faction_150_mils_tt
@@ -4833,7 +4805,6 @@ focus_tree = {
 			focus = KUS_flusiobalkan_defence_army
 		}
 		available = {
-			NOT = { has_country_flag = KUS_free_market_path }
 			is_faction_leader = yes
 			has_democratic_gov_group = yes
 		}
@@ -6601,13 +6572,15 @@ focus_tree = {
 		completion_reward = {
 			# Fixed-stat prototype; this focus must also work before the naval project.
 			create_equipment_variant = {
+				name = "Gegenschlag" #AI-Generated Placeholder, change later!
 				type = ballistic_submarine_1
 				allow_without_tech = yes
 			}
 			add_equipment_production = {
 				equipment = {
 					type = ballistic_submarine_1
-					creator = ROOT
+					creator = "KUS"
+					version_name = "Gegenschlag"
 				}
 				requested_factories = 5
 				progress = 0.50
@@ -6616,7 +6589,8 @@ focus_tree = {
 			add_equipment_production = {
 				equipment = {
 					type = ballistic_submarine_1
-					creator = ROOT
+					creator = "KUS"
+					version_name = "Gegenschlag"
 				}
 				requested_factories = 5
 				progress = 0.50
@@ -7590,754 +7564,754 @@ focus_tree = {
 	###################################
 	# Free Market Path (Solakatzen Enterprise Zone)
 	###################################
-	focus = {
-		id = KUS_tear_down_the_national_facade
-		icon = GFX_goal_generic_political_pressure
-		relative_position_id = KUS_proclaim_new_kusnurk
-		x = -6
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_proclaim_new_kusnurk
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			set_cosmetic_tag = KUS_SOLAKATZEN_ENTERPRISE_ZONE
-			add_political_power = -100
-			add_ideas = free_trade
-			custom_effect_tooltip = KUS_trade_law_locked_tt
-			hidden_effect = {
-				set_country_flag = KUS_trade_law_locked
-			}
-			set_politics = {
-				ruling_party = democratic
-				elections_allowed = no
-			}
-			create_country_leader = {
-				name = KUS_solakatzen_trade_conglomerate
-				picture = GFX_portrait_BDR_KPE_Congress
-				expire = "1965.1.1"
-				ideology = ultraliberalism
-			}
-			custom_effect_tooltip = KUS_sftz_add_tt
-			hidden_effect = {
-				set_variable = { KUS_sftz_ps_productivity = 0.10 }
-				set_variable = { KUS_sftz_ps_share = 0.10 }
-				set_variable = { KUS_sftz_ps_militarization = 0 }
-				set_variable = { KUS_sftz_political_power = 0 }
-				set_variable = { KUS_sftz_trade_opinion = 0 }
-				set_variable = { KUS_sftz_trade_resources = 0 }
-				set_variable = { KUS_sftz_resource_efficiency = 0 }
-				set_variable = { KUS_sftz_radar_speed = 0 }
-				set_variable = { KUS_sftz_advisor_cost = 0 }
-				set_variable = { KUS_sftz_justify_time = 0 }
-				add_dynamic_modifier = { modifier = KUS_solakatzen_free_trade_zone }
-			}
-		}
-	}
-	focus = {
-		id = KUS_let_the_worthy_decide
-		icon = GFX_goal_generic_dangerous_deal
-		relative_position_id = KUS_tear_down_the_national_facade
-		x = 0
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_tear_down_the_national_facade
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			set_rule = {
-				desc = KUS_let_the_worthy_decide_rule
-				can_only_justify_war_on_threat_country = yes
-			}
-			custom_effect_tooltip = KUS_let_the_worthy_decide_sftz_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_advisor_cost = 1 }
-				add_to_variable = { KUS_sftz_justify_time = 10 }
-				KUS_sync_sftz = yes
-			}
-			custom_effect_tooltip = KUS_let_the_worthy_decide_tt
-			hidden_effect = {
-				KUS_regenerate_free_market_advisors = yes
-				activate_mission = KUS_worthy_decide_mission
-			}
-		}
-	}
-	focus = {
-		id = KUS_unshackle_the_individual
-		icon = GFX_goal_generic_consumer_goods
-		relative_position_id = KUS_let_the_worthy_decide
-		x = -1
-		y = 1
-		cost = 10
-		prerequisite = {
-			focus = KUS_let_the_worthy_decide
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_ideas = lok_free_market_economy
-			custom_effect_tooltip = KUS_economy_law_locked_tt
-			hidden_effect = {
-				set_country_flag = KUS_economy_law_locked
-			}
-			custom_effect_tooltip = KUS_unshackle_the_individual_tt
-		}
-	}
-	focus = {
-		id = KUS_dealings_with_the_northern_bankers
-		icon = GFX_goal_generic_positive_trade_relations
-		relative_position_id = KUS_let_the_worthy_decide
-		x = 1
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_let_the_worthy_decide
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			custom_trigger_tooltip = {
-				tooltip = KUS_northern_bankers_at_peace_tt
-				OR = {
-					BAS = {
-						exists = yes
-						has_war = no
-					}
-					AND = {
-						NOT = { country_exists = BAS }
-						PRL = { has_war = no }
-					}
-				}
-			}
-		}
-		bypass = {
-			NOT = { country_exists = BAS }
-			NOT = { country_exists = PRL }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_dealings_with_the_northern_bankers_tt
-			hidden_effect = {
-				if = {
-					limit = { country_exists = BAS }
-					BAS = { country_event = { id = KUS_free_market.15 days = 1 } }
-				}
-				else = {
-					PRL = { country_event = { id = KUS_free_market.15 days = 1 } }
-				}
-			}
-		}
-	}
-	focus = {
-		id = KUS_deregulate_food_production
-		icon = GFX_focus_generic_agricultural_subsidies
-		relative_position_id = KUS_let_the_worthy_decide
-		x = -2
-		y = 2
-		cost = 5
-		prerequisite = {
-			focus = KUS_unshackle_the_individual
-		}
-		prerequisite = {
-			focus = KUS_dealings_with_the_northern_bankers
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_deregulate_food_production_tt
-			hidden_effect = {
-				set_country_flag = KUS_ps_food_on_civ
-			}
-		}
-	}
-	focus = {
-		id = KUS_hand_over_the_infrastructure
-		icon = GFX_goal_generic_construct_infrastructure
-		relative_position_id = KUS_let_the_worthy_decide
-		x = 0
-		y = 2
-		cost = 5
-		prerequisite = {
-			focus = KUS_unshackle_the_individual
-		}
-		prerequisite = {
-			focus = KUS_dealings_with_the_northern_bankers
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_hand_over_the_infrastructure_tt
-			hidden_effect = {
-				set_country_flag = KUS_ps_infra_on_civ
-			}
-		}
-	}
-	focus = {
-		id = KUS_citizen_defense_responsibilities
-		icon = GFX_focus_generic_air_defense
-		relative_position_id = KUS_let_the_worthy_decide
-		x = 2
-		y = 2
-		cost = 5
-		prerequisite = {
-			focus = KUS_unshackle_the_individual
-		}
-		prerequisite = {
-			focus = KUS_dealings_with_the_northern_bankers
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_citizen_defense_responsibilities_tt
-			hidden_effect = {
-				set_country_flag = KUS_ps_defense_on_mil
-			}
-		}
-	}
-	focus = {
-		id = KUS_safeguard_strait_shipping
-		icon = GFX_focus_generic_coastal_fort
-		relative_position_id = KUS_hand_over_the_infrastructure
-		x = -1
-		y = 1
-		cost = 10
-		prerequisite = {
-			focus = KUS_deregulate_food_production
-			focus = KUS_hand_over_the_infrastructure
-			focus = KUS_citizen_defense_responsibilities
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			every_owned_state = {
-				limit = {
-					OR = {
-						state = 1401
-						state = 1402
-						state = 1403
-					}
-				}
-				add_building_construction = {
-					type = coastal_bunker
-					level = 3
-					province = {
-						all_provinces = yes
-						limit_to_coastal = yes
-					}
-					instant_build = yes
-				}
-				add_building_construction = {
-					type = anti_air_building
-					level = 3
-					instant_build = yes
-				}
-			}
-			every_owned_state = {
-				limit = {
-					OR = {
-						state = 514
-						state = 1564
-					}
-				}
-				add_building_construction = {
-					type = radar_station
-					level = 2
-					instant_build = yes
-				}
-				add_building_construction = {
-					type = air_base
-					level = 2
-					instant_build = yes
-				}
-			}
-			custom_effect_tooltip = KUS_sftz_trade_resources_plus_1_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_trade_resources = 1 }
-				KUS_sync_sftz = yes
-				if = {
-					limit = {
-						1401 = {
-							OWNER = { has_country_flag = KUS_northern_bankers_partner }
-						}
-					}
-					1401 = {
-						OWNER = { country_event = { id = KUS_free_market.20 days = 1 } }
-					}
-				}
-			}
-		}
-	}
-	focus = {
-		id = KUS_bolster_merchant_navies
-		icon = GFX_goal_generic_trade
-		relative_position_id = KUS_hand_over_the_infrastructure
-		x = 1
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_deregulate_food_production
-			focus = KUS_hand_over_the_infrastructure
-			focus = KUS_citizen_defense_responsibilities
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = convoy_1
-				amount = 500
-			}
-			custom_effect_tooltip = KUS_bolster_merchant_navies_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_trade_opinion = 0.50 }
-				add_to_variable = { KUS_sftz_trade_resources = 1 }
-				KUS_sync_sftz = yes
-			}
-		}
-	}
-	focus = {
-		id = KUS_appeal_to_sudherzlander_entrepreneurs
-		icon = GFX_goal_generic_construct_mil_factory
-		relative_position_id = KUS_safeguard_strait_shipping
-		x = 0
-		y = 1
-		cost = 10
-		prerequisite = {
-			focus = KUS_safeguard_strait_shipping
-			focus = KUS_bolster_merchant_navies
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_appeal_to_sudherzlander_entrepreneurs_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_ps_militarization = 0.30 }
-				add_to_variable = { KUS_sftz_political_power = -0.05 }
-				KUS_sync_sftz = yes
-			}
-			every_core_state = {
-				limit = { is_owned_by = ROOT }
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
-	}
-	focus = {
-		id = KUS_appeal_to_roqualian_entrepreneurs
-		icon = KUS_roqualian_alliance
-		relative_position_id = KUS_bolster_merchant_navies
-		x = 0
-		y = 1
-		cost = 10
-		prerequisite = {
-			focus = KUS_safeguard_strait_shipping
-			focus = KUS_bolster_merchant_navies
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			NOT = { has_war_with = ROQ }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_appeal_to_roqualian_entrepreneurs_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_ps_productivity = 0.20 }
-				add_to_variable = { KUS_sftz_political_power = -0.05 }
-				KUS_sync_sftz = yes
-			}
-			every_core_state = {
-				limit = { is_owned_by = ROOT }
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-			add_ideas = KUS_growing_persona_inc
-			hidden_effect = {
-				country_event = {
-					id = KUS_free_market.25
-					days = 365
-				}
-			}
-		}
-	}
-	focus = {
-		id = KUS_promise_expansion_of_free_trade
-		icon = GFX_goal_generic_more_territorial_claims
-		relative_position_id = KUS_hand_over_the_infrastructure
-		x = 0
-		y = 3
-		cost = 5
-		prerequisite = {
-			focus = KUS_appeal_to_sudherzlander_entrepreneurs
-		}
-		prerequisite = {
-			focus = KUS_appeal_to_roqualian_entrepreneurs
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			has_war = no
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_stability = 0.20
-			add_political_power = 200
-			custom_effect_tooltip = KUS_promise_expansion_of_free_trade_tt
-			hidden_effect = {
-				set_variable = { KUS_expand_markets_goal = num_owned_states }
-				add_to_variable = { KUS_expand_markets_goal = 10 }
-				activate_mission = KUS_expand_markets_mission
-			}
-		}
-	}
-	focus = {
-		id = KUS_secure_sun_sea_entrepreneurship
-		icon = GFX_goal_generic_amphibious_assault
-		relative_position_id = KUS_promise_expansion_of_free_trade
-		x = -2
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_promise_expansion_of_free_trade
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		bypass = {
-			NOT = { country_exists = RST }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			create_wargoal = {
-				type = annex_everything
-				target = RST
-			}
-			add_tech_bonus = {
-				name = KUS_sun_sea_landing_bonus
-				bonus = 1.0
-				uses = 2
-				category = tp_tech
-				category = marine_tech
-			}
-		}
-	}
-	focus = {
-		id = KUS_snuff_out_hostile_ideologies
-		icon = GFX_goal_generic_territory_or_war
-		relative_position_id = KUS_promise_expansion_of_free_trade
-		x = 0
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_promise_expansion_of_free_trade
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		bypass = {
-			NOT = { country_exists = NEK }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			create_wargoal = {
-				type = annex_everything
-				target = NEK
-			}
-		}
-	}
-	focus = {
-		id = KUS_tussle_with_the_twin_titans
-		icon = GFX_goal_generic_dangerous_deal
-		relative_position_id = KUS_promise_expansion_of_free_trade
-		x = 2
-		y = 1
-		cost = 10
-		prerequisite = {
-			focus = KUS_promise_expansion_of_free_trade
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			custom_trigger_tooltip = {
-				tooltip = KUS_tussle_target_at_peace_tt
-				OR = {
-					AND = {
-						country_exists = PRL
-						NOT = { has_war_with = PRL }
-					}
-					AND = {
-						NOT = { country_exists = PRL }
-						173 = {
-							CONTROLLER = {
-								NOT = { has_war_with = ROOT }
-							}
-						}
-					}
-				}
-			}
-		}
-		bypass = {
-			OR = {
-				country_exists = BAS
-				BAS = {
-					all_core_state = { is_owned_by = ROOT }
-				}
-				AND = {
-					NOT = { country_exists = PRL }
-					173 = { is_controlled_by = ROOT }
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = KUS_tussle_with_the_twin_titans_tt
-			hidden_effect = {
-				KUS_start_market_appeal_tussle = yes
-			}
-		}
-	}
-	focus = {
-		id = KUS_idolize_the_self_made_flusionian
-		icon = GFX_goal_generic_propaganda
-		relative_position_id = KUS_promise_expansion_of_free_trade
-		x = -1
-		y = 2
-		cost = 5
-		prerequisite = {
-			focus = KUS_secure_sun_sea_entrepreneurship
-			focus = KUS_snuff_out_hostile_ideologies
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			custom_trigger_tooltip = {
-				tooltip = KUS_idolize_the_self_made_flusionian_trigger_tt
-				OR = {
-					AND = {
-						NOT = { country_exists = NEK }
-						any_owned_state = { is_core_of = NEK }
-					}
-					AND = {
-						NOT = { country_exists = RST }
-						any_owned_state = { is_core_of = RST }
-					}
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			every_state = {
-				limit = {
-					OR = {
-						is_core_of = NEK
-						is_core_of = RST
-					}
-					NOT = { is_core_of = ROOT }
-				}
-				custom_effect_tooltip = state_core_threshold_set_40
-				hidden_effect = {
-					set_state_flag = compliance_40_@ROOT
-					KUS_add_state_to_coring_array = yes
-				}
-			}
-			every_owned_state = {
-				limit = {
-					OR = {
-						is_core_of = NEK
-						is_core_of = RST
-					}
-					NOT = { is_core_of = ROOT }
-				}
-				add_compliance = 20
-				add_resistance = 50
-			}
-			custom_effect_tooltip = KUS_idolize_the_self_made_flusionian_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_ps_productivity = 0.20 }
-				add_to_variable = { KUS_sftz_resource_efficiency = 0.20 }
-				KUS_sync_sftz = yes
-			}
-		}
-	}
-	focus = {
-		id = KUS_integrate_sudherzlander_markets
-		icon = GFX_goal_generic_scientific_exchange
-		relative_position_id = KUS_tussle_with_the_twin_titans
-		x = -1
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_tussle_with_the_twin_titans
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			any_owned_state = { is_core_of = PRL }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			every_state = {
-				limit = {
-					is_core_of = PRL
-					NOT = { is_core_of = ROOT }
-				}
-				custom_effect_tooltip = state_core_threshold_set_40
-				hidden_effect = {
-					set_state_flag = compliance_40_@ROOT
-					KUS_add_state_to_coring_array = yes
-				}
-			}
-			custom_effect_tooltip = KUS_integrate_sudherzlander_markets_tt
-		}
-	}
-	focus = {
-		id = KUS_a_new_seat_for_the_deregulators
-		icon = GFX_goal_generic_national_unity
-		relative_position_id = KUS_tussle_with_the_twin_titans
-		x = 1
-		y = 1
-		cost = 5
-		prerequisite = {
-			focus = KUS_tussle_with_the_twin_titans
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-			owns_state = 1564
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			set_capital = {
-				state = 1564
-			}
-			1564 = {
-				add_victory_points = {
-					province = 15882
-					value = 20
-				}
-				set_province_name = {
-					id = 15882
-					name = KUS_nova_solkatzennia
-				}
-				if = {
-					limit = { has_state_category = large_town }
-					set_state_category = large_city
-				}
-				else_if = {
-					limit = { has_state_category = city }
-					set_state_category = metropolis
-				}
-				else_if = {
-					limit = { has_state_category = large_city }
-					set_state_category = megalopolis
-				}
-				else_if = {
-					limit = { has_state_category = town }
-					set_state_category = city
-				}
-			}
-			custom_effect_tooltip = KUS_sftz_trade_resources_plus_1_tt
-			hidden_effect = {
-				add_to_variable = { KUS_sftz_trade_resources = 1 }
-				KUS_sync_sftz = yes
-			}
-		}
-	}
-	focus = {
-		id = KUS_eradicate_red_meddling
-		icon = GFX_goal_generic_major_war
-		relative_position_id = KUS_tussle_with_the_twin_titans
-		x = 0
-		y = 2
-		cost = 5
-		prerequisite = {
-			focus = KUS_integrate_sudherzlander_markets
-		}
-		prerequisite = {
-			focus = KUS_a_new_seat_for_the_deregulators
-		}
-		available = {
-			has_country_flag = KUS_free_market_path
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_war_support = 0.30
-			add_stability = 0.30
-			add_political_power = 500
-			set_rule = {
-				desc = KUS_eradicate_red_meddling_rule
-				can_only_justify_war_on_threat_country = no
-			}
-			custom_effect_tooltip = KUS_eradicate_red_meddling_justify_tt
-			hidden_effect = {
-				set_variable = { KUS_sftz_justify_time = 0 }
-				KUS_sync_sftz = yes
-			}
-			custom_effect_tooltip = KUS_eradicate_red_meddling_tt
-			hidden_effect = {
-				activate_mission = KUS_eradicate_red_meddling_mission
-				KUS_start_market_tick = yes
-			}
-		}
-	}
+	# focus = {
+	# 	id = KUS_tear_down_the_national_facade
+	# 	icon = GFX_goal_generic_political_pressure
+	# 	relative_position_id = KUS_proclaim_new_kusnurk
+	# 	x = -6
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_proclaim_new_kusnurk
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		set_cosmetic_tag = KUS_SOLAKATZEN_ENTERPRISE_ZONE
+	# 		add_political_power = -100
+	# 		add_ideas = free_trade
+	# 		custom_effect_tooltip = KUS_trade_law_locked_tt
+	# 		hidden_effect = {
+	# 			set_country_flag = KUS_trade_law_locked
+	# 		}
+	# 		set_politics = {
+	# 			ruling_party = democratic
+	# 			elections_allowed = no
+	# 		}
+	# 		create_country_leader = {
+	# 			name = KUS_solakatzen_trade_conglomerate
+	# 			picture = GFX_portrait_BDR_KPE_Congress
+	# 			expire = "1965.1.1"
+	# 			ideology = ultraliberalism
+	# 		}
+	# 		custom_effect_tooltip = KUS_sftz_add_tt
+	# 		hidden_effect = {
+	# 			set_variable = { KUS_sftz_ps_productivity = 0.10 }
+	# 			set_variable = { KUS_sftz_ps_share = 0.10 }
+	# 			set_variable = { KUS_sftz_ps_militarization = 0 }
+	# 			set_variable = { KUS_sftz_political_power = 0 }
+	# 			set_variable = { KUS_sftz_trade_opinion = 0 }
+	# 			set_variable = { KUS_sftz_trade_resources = 0 }
+	# 			set_variable = { KUS_sftz_resource_efficiency = 0 }
+	# 			set_variable = { KUS_sftz_radar_speed = 0 }
+	# 			set_variable = { KUS_sftz_advisor_cost = 0 }
+	# 			set_variable = { KUS_sftz_justify_time = 0 }
+	# 			add_dynamic_modifier = { modifier = KUS_solakatzen_free_trade_zone }
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_let_the_worthy_decide
+	# 	icon = GFX_goal_generic_dangerous_deal
+	# 	relative_position_id = KUS_tear_down_the_national_facade
+	# 	x = 0
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_tear_down_the_national_facade
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		set_rule = {
+	# 			desc = KUS_let_the_worthy_decide_rule
+	# 			can_only_justify_war_on_threat_country = yes
+	# 		}
+	# 		custom_effect_tooltip = KUS_let_the_worthy_decide_sftz_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_advisor_cost = 1 }
+	# 			add_to_variable = { KUS_sftz_justify_time = 10 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 		custom_effect_tooltip = KUS_let_the_worthy_decide_tt
+	# 		hidden_effect = {
+	# 			KUS_regenerate_free_market_advisors = yes
+	# 			activate_mission = KUS_worthy_decide_mission
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_unshackle_the_individual
+	# 	icon = GFX_goal_generic_consumer_goods
+	# 	relative_position_id = KUS_let_the_worthy_decide
+	# 	x = -1
+	# 	y = 1
+	# 	cost = 10
+	# 	prerequisite = {
+	# 		focus = KUS_let_the_worthy_decide
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		add_ideas = lok_free_market_economy
+	# 		custom_effect_tooltip = KUS_economy_law_locked_tt
+	# 		hidden_effect = {
+	# 			set_country_flag = KUS_economy_law_locked
+	# 		}
+	# 		custom_effect_tooltip = KUS_unshackle_the_individual_tt
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_dealings_with_the_northern_bankers
+	# 	icon = GFX_goal_generic_positive_trade_relations
+	# 	relative_position_id = KUS_let_the_worthy_decide
+	# 	x = 1
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_let_the_worthy_decide
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		custom_trigger_tooltip = {
+	# 			tooltip = KUS_northern_bankers_at_peace_tt
+	# 			OR = {
+	# 				BAS = {
+	# 					exists = yes
+	# 					has_war = no
+	# 				}
+	# 				AND = {
+	# 					NOT = { country_exists = BAS }
+	# 					PRL = { has_war = no }
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	bypass = {
+	# 		NOT = { country_exists = BAS }
+	# 		NOT = { country_exists = PRL }
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_dealings_with_the_northern_bankers_tt
+	# 		hidden_effect = {
+	# 			if = {
+	# 				limit = { country_exists = BAS }
+	# 				BAS = { country_event = { id = KUS_free_market.15 days = 1 } }
+	# 			}
+	# 			else = {
+	# 				PRL = { country_event = { id = KUS_free_market.15 days = 1 } }
+	# 			}
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_deregulate_food_production
+	# 	icon = GFX_focus_generic_agricultural_subsidies
+	# 	relative_position_id = KUS_let_the_worthy_decide
+	# 	x = -2
+	# 	y = 2
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_unshackle_the_individual
+	# 	}
+	# 	prerequisite = {
+	# 		focus = KUS_dealings_with_the_northern_bankers
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_deregulate_food_production_tt
+	# 		hidden_effect = {
+	# 			set_country_flag = KUS_ps_food_on_civ
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_hand_over_the_infrastructure
+	# 	icon = GFX_goal_generic_construct_infrastructure
+	# 	relative_position_id = KUS_let_the_worthy_decide
+	# 	x = 0
+	# 	y = 2
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_unshackle_the_individual
+	# 	}
+	# 	prerequisite = {
+	# 		focus = KUS_dealings_with_the_northern_bankers
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_hand_over_the_infrastructure_tt
+	# 		hidden_effect = {
+	# 			set_country_flag = KUS_ps_infra_on_civ
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_citizen_defense_responsibilities
+	# 	icon = GFX_focus_generic_air_defense
+	# 	relative_position_id = KUS_let_the_worthy_decide
+	# 	x = 2
+	# 	y = 2
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_unshackle_the_individual
+	# 	}
+	# 	prerequisite = {
+	# 		focus = KUS_dealings_with_the_northern_bankers
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_citizen_defense_responsibilities_tt
+	# 		hidden_effect = {
+	# 			set_country_flag = KUS_ps_defense_on_mil
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_safeguard_strait_shipping
+	# 	icon = GFX_focus_generic_coastal_fort
+	# 	relative_position_id = KUS_hand_over_the_infrastructure
+	# 	x = -1
+	# 	y = 1
+	# 	cost = 10
+	# 	prerequisite = {
+	# 		focus = KUS_deregulate_food_production
+	# 		focus = KUS_hand_over_the_infrastructure
+	# 		focus = KUS_citizen_defense_responsibilities
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		every_owned_state = {
+	# 			limit = {
+	# 				OR = {
+	# 					state = 1401
+	# 					state = 1402
+	# 					state = 1403
+	# 				}
+	# 			}
+	# 			add_building_construction = {
+	# 				type = coastal_bunker
+	# 				level = 3
+	# 				province = {
+	# 					all_provinces = yes
+	# 					limit_to_coastal = yes
+	# 				}
+	# 				instant_build = yes
+	# 			}
+	# 			add_building_construction = {
+	# 				type = anti_air_building
+	# 				level = 3
+	# 				instant_build = yes
+	# 			}
+	# 		}
+	# 		every_owned_state = {
+	# 			limit = {
+	# 				OR = {
+	# 					state = 514
+	# 					state = 1564
+	# 				}
+	# 			}
+	# 			add_building_construction = {
+	# 				type = radar_station
+	# 				level = 2
+	# 				instant_build = yes
+	# 			}
+	# 			add_building_construction = {
+	# 				type = air_base
+	# 				level = 2
+	# 				instant_build = yes
+	# 			}
+	# 		}
+	# 		custom_effect_tooltip = KUS_sftz_trade_resources_plus_1_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_trade_resources = 1 }
+	# 			KUS_sync_sftz = yes
+	# 			if = {
+	# 				limit = {
+	# 					1401 = {
+	# 						OWNER = { has_country_flag = KUS_northern_bankers_partner }
+	# 					}
+	# 				}
+	# 				1401 = {
+	# 					OWNER = { country_event = { id = KUS_free_market.20 days = 1 } }
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_bolster_merchant_navies
+	# 	icon = GFX_goal_generic_trade
+	# 	relative_position_id = KUS_hand_over_the_infrastructure
+	# 	x = 1
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_deregulate_food_production
+	# 		focus = KUS_hand_over_the_infrastructure
+	# 		focus = KUS_citizen_defense_responsibilities
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		add_equipment_to_stockpile = {
+	# 			type = convoy_1
+	# 			amount = 500
+	# 		}
+	# 		custom_effect_tooltip = KUS_bolster_merchant_navies_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_trade_opinion = 0.50 }
+	# 			add_to_variable = { KUS_sftz_trade_resources = 1 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_appeal_to_sudherzlander_entrepreneurs
+	# 	icon = GFX_goal_generic_construct_mil_factory
+	# 	relative_position_id = KUS_safeguard_strait_shipping
+	# 	x = 0
+	# 	y = 1
+	# 	cost = 10
+	# 	prerequisite = {
+	# 		focus = KUS_safeguard_strait_shipping
+	# 		focus = KUS_bolster_merchant_navies
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_appeal_to_sudherzlander_entrepreneurs_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_ps_militarization = 0.30 }
+	# 			add_to_variable = { KUS_sftz_political_power = -0.05 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 		every_core_state = {
+	# 			limit = { is_owned_by = ROOT }
+	# 			add_extra_state_shared_building_slots = 1
+	# 			add_building_construction = {
+	# 				type = arms_factory
+	# 				level = 1
+	# 				instant_build = yes
+	# 			}
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_appeal_to_roqualian_entrepreneurs
+	# 	icon = KUS_roqualian_alliance
+	# 	relative_position_id = KUS_bolster_merchant_navies
+	# 	x = 0
+	# 	y = 1
+	# 	cost = 10
+	# 	prerequisite = {
+	# 		focus = KUS_safeguard_strait_shipping
+	# 		focus = KUS_bolster_merchant_navies
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		NOT = { has_war_with = ROQ }
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_appeal_to_roqualian_entrepreneurs_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_ps_productivity = 0.20 }
+	# 			add_to_variable = { KUS_sftz_political_power = -0.05 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 		every_core_state = {
+	# 			limit = { is_owned_by = ROOT }
+	# 			add_extra_state_shared_building_slots = 1
+	# 			add_building_construction = {
+	# 				type = industrial_complex
+	# 				level = 1
+	# 				instant_build = yes
+	# 			}
+	# 		}
+	# 		add_ideas = KUS_growing_persona_inc
+	# 		hidden_effect = {
+	# 			country_event = {
+	# 				id = KUS_free_market.25
+	# 				days = 365
+	# 			}
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_promise_expansion_of_free_trade
+	# 	icon = GFX_goal_generic_more_territorial_claims
+	# 	relative_position_id = KUS_hand_over_the_infrastructure
+	# 	x = 0
+	# 	y = 3
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_appeal_to_sudherzlander_entrepreneurs
+	# 	}
+	# 	prerequisite = {
+	# 		focus = KUS_appeal_to_roqualian_entrepreneurs
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		has_war = no
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		add_stability = 0.20
+	# 		add_political_power = 200
+	# 		custom_effect_tooltip = KUS_promise_expansion_of_free_trade_tt
+	# 		hidden_effect = {
+	# 			set_variable = { KUS_expand_markets_goal = num_owned_states }
+	# 			add_to_variable = { KUS_expand_markets_goal = 10 }
+	# 			activate_mission = KUS_expand_markets_mission
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_secure_sun_sea_entrepreneurship
+	# 	icon = GFX_goal_generic_amphibious_assault
+	# 	relative_position_id = KUS_promise_expansion_of_free_trade
+	# 	x = -2
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_promise_expansion_of_free_trade
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	bypass = {
+	# 		NOT = { country_exists = RST }
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		create_wargoal = {
+	# 			type = annex_everything
+	# 			target = RST
+	# 		}
+	# 		add_tech_bonus = {
+	# 			name = KUS_sun_sea_landing_bonus
+	# 			bonus = 1.0
+	# 			uses = 2
+	# 			category = tp_tech
+	# 			category = marine_tech
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_snuff_out_hostile_ideologies
+	# 	icon = GFX_goal_generic_territory_or_war
+	# 	relative_position_id = KUS_promise_expansion_of_free_trade
+	# 	x = 0
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_promise_expansion_of_free_trade
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	bypass = {
+	# 		NOT = { country_exists = NEK }
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		create_wargoal = {
+	# 			type = annex_everything
+	# 			target = NEK
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_tussle_with_the_twin_titans
+	# 	icon = GFX_goal_generic_dangerous_deal
+	# 	relative_position_id = KUS_promise_expansion_of_free_trade
+	# 	x = 2
+	# 	y = 1
+	# 	cost = 10
+	# 	prerequisite = {
+	# 		focus = KUS_promise_expansion_of_free_trade
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		custom_trigger_tooltip = {
+	# 			tooltip = KUS_tussle_target_at_peace_tt
+	# 			OR = {
+	# 				AND = {
+	# 					country_exists = PRL
+	# 					NOT = { has_war_with = PRL }
+	# 				}
+	# 				AND = {
+	# 					NOT = { country_exists = PRL }
+	# 					173 = {
+	# 						CONTROLLER = {
+	# 							NOT = { has_war_with = ROOT }
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	bypass = {
+	# 		OR = {
+	# 			country_exists = BAS
+	# 			BAS = {
+	# 				all_core_state = { is_owned_by = ROOT }
+	# 			}
+	# 			AND = {
+	# 				NOT = { country_exists = PRL }
+	# 				173 = { is_controlled_by = ROOT }
+	# 			}
+	# 		}
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		custom_effect_tooltip = KUS_tussle_with_the_twin_titans_tt
+	# 		hidden_effect = {
+	# 			KUS_start_market_appeal_tussle = yes
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_idolize_the_self_made_flusionian
+	# 	icon = GFX_goal_generic_propaganda
+	# 	relative_position_id = KUS_promise_expansion_of_free_trade
+	# 	x = -1
+	# 	y = 2
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_secure_sun_sea_entrepreneurship
+	# 		focus = KUS_snuff_out_hostile_ideologies
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		custom_trigger_tooltip = {
+	# 			tooltip = KUS_idolize_the_self_made_flusionian_trigger_tt
+	# 			OR = {
+	# 				AND = {
+	# 					NOT = { country_exists = NEK }
+	# 					any_owned_state = { is_core_of = NEK }
+	# 				}
+	# 				AND = {
+	# 					NOT = { country_exists = RST }
+	# 					any_owned_state = { is_core_of = RST }
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		every_state = {
+	# 			limit = {
+	# 				OR = {
+	# 					is_core_of = NEK
+	# 					is_core_of = RST
+	# 				}
+	# 				NOT = { is_core_of = ROOT }
+	# 			}
+	# 			custom_effect_tooltip = state_core_threshold_set_40
+	# 			hidden_effect = {
+	# 				set_state_flag = compliance_40_@ROOT
+	# 				KUS_add_state_to_coring_array = yes
+	# 			}
+	# 		}
+	# 		every_owned_state = {
+	# 			limit = {
+	# 				OR = {
+	# 					is_core_of = NEK
+	# 					is_core_of = RST
+	# 				}
+	# 				NOT = { is_core_of = ROOT }
+	# 			}
+	# 			add_compliance = 20
+	# 			add_resistance = 50
+	# 		}
+	# 		custom_effect_tooltip = KUS_idolize_the_self_made_flusionian_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_ps_productivity = 0.20 }
+	# 			add_to_variable = { KUS_sftz_resource_efficiency = 0.20 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_integrate_sudherzlander_markets
+	# 	icon = GFX_goal_generic_scientific_exchange
+	# 	relative_position_id = KUS_tussle_with_the_twin_titans
+	# 	x = -1
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_tussle_with_the_twin_titans
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		any_owned_state = { is_core_of = PRL }
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		every_state = {
+	# 			limit = {
+	# 				is_core_of = PRL
+	# 				NOT = { is_core_of = ROOT }
+	# 			}
+	# 			custom_effect_tooltip = state_core_threshold_set_40
+	# 			hidden_effect = {
+	# 				set_state_flag = compliance_40_@ROOT
+	# 				KUS_add_state_to_coring_array = yes
+	# 			}
+	# 		}
+	# 		custom_effect_tooltip = KUS_integrate_sudherzlander_markets_tt
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_a_new_seat_for_the_deregulators
+	# 	icon = GFX_goal_generic_national_unity
+	# 	relative_position_id = KUS_tussle_with_the_twin_titans
+	# 	x = 1
+	# 	y = 1
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_tussle_with_the_twin_titans
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 		owns_state = 1564
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		set_capital = {
+	# 			state = 1564
+	# 		}
+	# 		1564 = {
+	# 			add_victory_points = {
+	# 				province = 15882
+	# 				value = 20
+	# 			}
+	# 			set_province_name = {
+	# 				id = 15882
+	# 				name = KUS_nova_solkatzennia
+	# 			}
+	# 			if = {
+	# 				limit = { has_state_category = large_town }
+	# 				set_state_category = large_city
+	# 			}
+	# 			else_if = {
+	# 				limit = { has_state_category = city }
+	# 				set_state_category = metropolis
+	# 			}
+	# 			else_if = {
+	# 				limit = { has_state_category = large_city }
+	# 				set_state_category = megalopolis
+	# 			}
+	# 			else_if = {
+	# 				limit = { has_state_category = town }
+	# 				set_state_category = city
+	# 			}
+	# 		}
+	# 		custom_effect_tooltip = KUS_sftz_trade_resources_plus_1_tt
+	# 		hidden_effect = {
+	# 			add_to_variable = { KUS_sftz_trade_resources = 1 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 	}
+	# }
+	# focus = {
+	# 	id = KUS_eradicate_red_meddling
+	# 	icon = GFX_goal_generic_major_war
+	# 	relative_position_id = KUS_tussle_with_the_twin_titans
+	# 	x = 0
+	# 	y = 2
+	# 	cost = 5
+	# 	prerequisite = {
+	# 		focus = KUS_integrate_sudherzlander_markets
+	# 	}
+	# 	prerequisite = {
+	# 		focus = KUS_a_new_seat_for_the_deregulators
+	# 	}
+	# 	available = {
+	# 		has_country_flag = KUS_free_market_path
+	# 	}
+	# 	ai_will_do = {
+	# 		factor = 1
+	# 	}
+	# 	completion_reward = {
+	# 		add_war_support = 0.30
+	# 		add_stability = 0.30
+	# 		add_political_power = 500
+	# 		set_rule = {
+	# 			desc = KUS_eradicate_red_meddling_rule
+	# 			can_only_justify_war_on_threat_country = no
+	# 		}
+	# 		custom_effect_tooltip = KUS_eradicate_red_meddling_justify_tt
+	# 		hidden_effect = {
+	# 			set_variable = { KUS_sftz_justify_time = 0 }
+	# 			KUS_sync_sftz = yes
+	# 		}
+	# 		custom_effect_tooltip = KUS_eradicate_red_meddling_tt
+	# 		hidden_effect = {
+	# 			activate_mission = KUS_eradicate_red_meddling_mission
+	# 			KUS_start_market_tick = yes
+	# 		}
+	# 	}
+	# }
 }

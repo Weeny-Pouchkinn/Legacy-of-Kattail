@@ -34,7 +34,8 @@ OUTSIDE_DIR = HERE / "generated_icons"
 SAVED_SHAPE_DIR = HERE / "saved_shapes"
 LIBRARY_DIR = HERE / "focus_icon_library"
 LIBRARY_KINDS = ("backgrounds", "idea_backgrounds", "decision_backgrounds", "decision_category_backgrounds",
-                 "images")
+                 "portrait_backgrounds", "images")
+PORTRAIT_CREDIT = "Elowiny Kitbash"     # default image credit of portraits made here
 IMAGE_TYPES = (".png", ".dds", ".tga", ".jpg", ".jpeg", ".bmp", ".pdn")
 BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
 GOALS_DIR = "gfx/interface/goals"
@@ -54,10 +55,13 @@ class IconType:
     shine: bool                  # write a _shine sprite too (focuses)
     pool: str                    # background library
     default_folder: str          # "" = the root itself
+    background: str = ""         # default background (an ASSET_DIR file name; "" = empty)
+    batch: bool = True           # dynamic layers allowed (one icon per tag)
 
 
 ICON_TYPES = {
-    "focus": IconType("Focus", (100, 88), "gfx/interface/goals", GFX_FILE, "", True, "backgrounds", "country_targets"),
+    "focus": IconType("Focus", (100, 88), "gfx/interface/goals", GFX_FILE, "", True, "backgrounds", "country_targets",
+                      "BACKGROUND.png"),
     "idea": IconType("National spirit", (60, 68), "gfx/interface/ideas", "interface/lok_ideas.gfx", "GFX_idea_",
                      False, "idea_backgrounds", ""),
     "decision": IconType("Decision", (33, 32), "gfx/interface/decisions", "interface/lok_decisions.gfx",
@@ -65,6 +69,10 @@ ICON_TYPES = {
     "decision_category": IconType("Decision category", (52, 40), "gfx/interface/decisions",
                                   "interface/lok_decisions.gfx", "GFX_decision_category_", False,
                                   "decision_category_backgrounds", ""),
+    # Portraits become a portrait pair (large + generated small) through the character
+    # store, not plain sprites: root, gfx and prefix only describe where they end up.
+    "portrait": IconType("Portrait", (156, 210), "gfx/leaders/large_portraits", "interface/lok_leader_portraits.gfx",
+                         "GFX_portrait_", False, "portrait_backgrounds", "", "PORTRAIT BACKGROUND.png", False),
 }
 
 
@@ -111,8 +119,17 @@ class Layer:
     angle: float = 0.0              # image/flag layers: counter-clockwise degrees about the centre
     opacity: float = 1.0
     outline: bool = True            # dark edge + drop shadow (all layer kinds)
-    outline_width: float = 1.0      # icon pixels
-    outline_strength: float = 1.0   # scales the edge and its shadow (0..2)
+    outline_width: float = 0.5      # icon pixels
+    outline_strength: float = 0.5   # scales the edge and its shadow (0..2)
+    shadow: bool = False            # cast shadow under the layer (and its outline)
+    shadow_x: float = 2.0           # offset in icon pixels (right / down)
+    shadow_y: float = 2.0
+    shadow_blur: float = 1.5        # softness in icon pixels
+    shadow_opacity: float = 0.6
+    shadow_color: str = "#000000"
+    hue: float = 0.0                # hue shift in degrees (-180..180), all layer kinds
+    tint_color: str = "#c08040"
+    tint_strength: float = 0.0      # 0 = no tint, 1 = fully recoloured
     image: str = ""                 # image layers
     tag: str = ""                   # fixed flag/shape layers
     ideology: str = "ruling"        # flag layers and flag fills: "ruling" or an ideology
@@ -129,7 +146,9 @@ class Layer:
     max_rotation: int = 30
     grime: bool = True
     grime_opacity: float = 0.55
-    mask: str = ""                  # base64 PNG (mode L, icon size x SS); white = hidden
+    mask: str = ""                  # base64 PNG (mode L); white = hidden. Fixed: icon size x SS.
+                                    # Relative: the layer's box plus MASK_MARGIN on each side.
+    mask_relative: bool = True      # mask moves, resizes, turns and mirrors with the layer
     mask_outline: bool = False      # outline the cut edge (False: clean cut, outline hidden too)
     mask_soft: bool = True          # anti-aliased cut (False: sharp pixel edge)
     shading: bool = True
@@ -174,20 +193,37 @@ class Composition:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Composition":
-        known = {f.name for f in fields(Layer)}
-        layers = [Layer(**{k: v for k, v in l.items() if k in known}) for l in data.get("layers", [])]
+        layers = [layer_from_dict(l) for l in data.get("layers", [])]
         top = {f.name for f in fields(cls)} - {"layers"}
         return cls(layers=layers, **{k: v for k, v in data.items() if k in top})
 
 
+def layer_from_dict(data: dict) -> Layer:
+    """A layer from saved data; unknown fields are ignored. Masks saved before relative
+    masks existed were fixed to the background, so they stay fixed."""
+    known = {f.name for f in fields(Layer)}
+    values = {k: v for k, v in data.items() if k in known}
+    if values.get("mask") and "mask_relative" not in data:
+        values["mask_relative"] = False
+    return Layer(**values)
+
+
+def default_background(kind: str) -> str:
+    name = icon_type(kind).background
+    return str(ASSET_DIR / name) if name and (ASSET_DIR / name).is_file() else ""
+
+
 def default_composition(kind: str = "focus") -> Composition:
     """Focus: the invade_1 look (medallion background, one dynamic country shape).
+    Portrait: the default portrait background and no layers (no batches).
     Other types: an empty background and one dynamic country shape."""
     spec = icon_type(kind)
-    comp = Composition(background=str(ASSET_DIR / "BACKGROUND.png") if kind == "focus" else "",
+    comp = Composition(background=default_background(kind),
                        grime_texture=str(ASSET_DIR / "GRIME MASK.png"),
                        shading_texture=str(ASSET_DIR / "TOP LAYER SHADING.png"),
                        icon_type=kind, output_folder=spec.default_folder)
+    if not spec.batch:
+        return comp
     shape = Layer("shape", dynamic=True)
     w, h = spec.size
     if comp.background:
@@ -199,8 +235,9 @@ def default_composition(kind: str = "focus") -> Composition:
 
 
 def convert_type(comp: Composition, kind: str) -> None:
-    """Switch icon type: layers are scaled to the new canvas; the background becomes Empty
-    unless it fits the new size; the output folder becomes the type's default."""
+    """Switch icon type: layers are scaled to the new canvas; a background that does not fit
+    the new size becomes the type's default (or Empty); the output folder becomes the
+    type's default. A type without batches makes every layer fixed."""
     old, new = icon_type(comp.icon_type).size, icon_type(kind).size
     sx, sy = new[0] / old[0], new[1] / old[1]
     s = min(sx, sy)
@@ -210,14 +247,30 @@ def convert_type(comp: Composition, kind: str) -> None:
         else:
             l.x, l.y, l.scale = round(l.x * sx, 1), round(l.y * sy, 1), round(l.scale * s, 3)
         l.outline_width = max(0.25, round(l.outline_width * max(s, 0.5) * 4) / 4)
-    if comp.background:
-        try:
-            if open_image(comp.background).size != new:
-                comp.background = ""
-        except (OSError, ValueError):
-            comp.background = ""
+        l.shadow_x, l.shadow_y = round(l.shadow_x * s, 2), round(l.shadow_y * s, 2)
+        l.shadow_blur = round(l.shadow_blur * s, 2)
+        if not icon_type(kind).batch:
+            l.dynamic = False
+            if l.fill_tag == BATCH_TAG:
+                l.fill_tag = ""
+    try:
+        fits = bool(comp.background) and open_image(comp.background).size == new
+    except (OSError, ValueError):
+        fits = False
+    if not fits:
+        comp.background = default_background(kind)
     comp.icon_type = kind
     comp.output_folder = icon_type(kind).default_folder
+
+
+def fit_inside(size: tuple[int, int], canvas: tuple[int, int], centre=None) -> tuple[float, float, float]:
+    """(scale, x, y) for a w x h picture: shrunk (never enlarged) to fit inside the canvas
+    (width, height) and centred on `centre` (default: the canvas centre)."""
+    w, h = max(size[0], 1), max(size[1], 1)
+    scale = min(1.0, canvas[0] / w, canvas[1] / h)
+    scale = np.floor(scale * 1000) / 1000 if scale < 1 else 1.0
+    cx, cy = centre if centre is not None else (canvas[0] / 2, canvas[1] / 2)
+    return float(scale), round(cx - w * scale / 2, 1), round(cy - h * scale / 2, 1)
 
 
 def problems(comp: Composition) -> list[str]:
@@ -226,6 +279,9 @@ def problems(comp: Composition) -> list[str]:
         out.append(f"Unknown icon type {comp.icon_type!r}.")
     if comp.background and not Path(comp.background).is_file():
         out.append("The background file is missing.")
+    if comp.icon_type in ICON_TYPES and not icon_type(comp.icon_type).batch and comp.is_batch:
+        out.append(f"{icon_type(comp.icon_type).label}s are made one at a time: untick Dynamic on every layer "
+                   "and take flag fills from a chosen country.")
     if len(comp.dynamic_layers("flag")) > 1:
         out.append("A batch can have only one dynamic flag layer.")
     if len(comp.dynamic_layers("shape")) > 1:
@@ -283,6 +339,21 @@ def resize_rgba(arr: np.ndarray, size: tuple[int, int], resample=Image.BICUBIC) 
 
 
 def blur(arr: np.ndarray, sigma: float) -> np.ndarray:
+    """Gaussian blur with edge padding. Wide blurs of big arrays run at half resolution
+    (about 5x faster; mean difference ~0.02%, at most ~2% right at hard edges)."""
+    if sigma <= 0:
+        return arr
+    h, w = arr.shape
+    if sigma >= 2 and min(h, w) >= 16:
+        p = np.pad(arr.astype(np.float32), ((0, h % 2), (0, w % 2)), mode="edge")
+        half = p.reshape(p.shape[0] // 2, 2, p.shape[1] // 2, 2).mean((1, 3))
+        half = _blur_exact(half, np.sqrt(sigma * sigma - 1) / 2)      # the 2x2 average already blurs a little
+        up = Image.fromarray(half.astype(np.float32), "F").resize((p.shape[1], p.shape[0]), Image.BILINEAR)
+        return np.asarray(up)[:h, :w]
+    return _blur_exact(arr, sigma)
+
+
+def _blur_exact(arr: np.ndarray, sigma: float) -> np.ndarray:
     """Separable gaussian blur with edge padding (numpy only)."""
     if sigma <= 0:
         return arr
@@ -376,14 +447,27 @@ def rotate_rgba(rgba: np.ndarray, angle: float) -> np.ndarray:
     return np.dstack([np.clip(rgb, 0, 1), ra]).astype(np.float32)
 
 
+def _grow(arr: np.ndarray, axis: int) -> np.ndarray:
+    """One-pixel max along an axis (in-place slices, no padding copies)."""
+    out = arr.copy()
+    if axis == 0:
+        np.maximum(out[1:], arr[:-1], out=out[1:])
+        np.maximum(out[:-1], arr[1:], out=out[:-1])
+    else:
+        np.maximum(out[:, 1:], arr[:, :-1], out=out[:, 1:])
+        np.maximum(out[:, :-1], arr[:, 1:], out=out[:, :-1])
+    return out
+
+
 def dilate(alpha: np.ndarray, steps: int) -> np.ndarray:
-    """Grow a mask by `steps` pixels with a near-round (octagonal) footprint."""
+    """Grow a mask by `steps` pixels with a near-round (octagonal) footprint:
+    3x3 squares alternating with plus-shaped crosses."""
     out = alpha.astype(np.float32)
     for i in range(steps):
         if i % 2 == 0:
-            out = max_filter(out, 3)
+            out = _grow(_grow(out, 0), 1)
         else:
-            out = np.maximum.reduce([out, shift(out, 1, 0), shift(out, -1, 0), shift(out, 0, 1), shift(out, 0, -1)])
+            out = np.maximum(_grow(out, 0), _grow(out, 1))
     return out
 
 
@@ -394,26 +478,76 @@ def edge_and_shadow(big_alpha: np.ndarray, width: float = 1.0, strength: float =
         zero = np.zeros_like(big_alpha)
         return zero, zero
     edge = dilate(big_alpha, max(1, round(width * SS)))
-    shadow = np.clip(blur(shift(edge, SS, SS), SS) * SHADOW_OPACITY * strength, 0, 1)
-    return np.clip(edge * strength, 0, 1), shadow
+    h, w = edge.shape
+    if h % SS or w % SS:
+        shadow = blur(shift(edge, SS, SS), SS)
+    else:                       # a 1 px blur needs no supersampling: blur at icon size, repeat back
+        small = edge.reshape(h // SS, SS, w // SS, SS).mean((1, 3))
+        shadow = np.repeat(np.repeat(blur(shift(small, 1, 1), 1.0), SS, 0), SS, 1)
+    return np.clip(edge * strength, 0, 1), np.clip(shadow * SHADOW_OPACITY * strength, 0, 1)
 
 
 def outlined(rgba: np.ndarray, width: float = 1.0, strength: float = 1.0) -> np.ndarray:
     """The same dark edge and drop shadow the country shapes get, around any layer.
-    The result is padded on every side; place it by its centre."""
+    The result is padded on every side; place it by its centre. The edge is traced
+    supersampled; the layer's own pixels are composited over it unresampled."""
     p = OUTLINE_PAD + int(np.ceil(max(width, 0)))
     padded = np.pad(rgba, ((p, p), (p, p), (0, 0)))
     h, w = padded.shape[:2]
-    a = padded[..., 3]
-    big_a = resize_f(a, (w * SS, h * SS), Image.BICUBIC)
-    big_rgb = resize_rgba(padded[..., :3] * a[..., None], (w * SS, h * SS))
+    big_a = resize_f(padded[..., 3], (w * SS, h * SS), Image.BICUBIC)
     edge, shadow = edge_and_shadow(big_a, width, strength)
     o_rgb = np.array(OUTLINE_RGB, np.float32) / 255
-    prgb = o_rgb * edge[..., None]
-    pa = shadow * (1 - edge) + edge
-    prgb = prgb * (1 - big_a[..., None]) + big_rgb
-    pa = pa * (1 - big_a) + big_a
-    return downsample(prgb, pa)
+    out = downsample(o_rgb * edge[..., None], shadow * (1 - edge) + edge)
+    over(out, padded)
+    return out
+
+
+def cast_shadow(alpha: np.ndarray, margin: int, layer: "Layer") -> np.ndarray:
+    """The layer's cast shadow (straight RGBA) from its alpha on the icon plus `margin` pixels
+    on every side (so parts just off the icon still cast); returned without the margin."""
+    h, w = alpha.shape
+    dx, dy = layer.shadow_x, layer.shadow_y
+    moved = Image.fromarray(alpha.astype(np.float32), "F").transform(
+        (w, h), Image.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.BILINEAR)
+    a = np.clip(blur(np.asarray(moved), layer.shadow_blur) * layer.shadow_opacity, 0, 1)
+    a = a[margin:h - margin, margin:w - margin]
+    rgb = np.broadcast_to(np.array(hex_rgb(layer.shadow_color), np.float32) / 255, a.shape + (3,))
+    return np.dstack([rgb, a]).astype(np.float32)
+
+
+def shadow_margin(layer: "Layer") -> int:
+    return int(np.ceil(abs(layer.shadow_x) + abs(layer.shadow_y) + 3 * layer.shadow_blur)) + 1
+
+
+def hue_shift(rgb: np.ndarray, degrees: float) -> np.ndarray:
+    """Rotate every pixel's hue (HSV), like an image editor's hue slider."""
+    img = Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").convert("HSV")
+    h, s, v = img.split()
+    turn = round(degrees / 360 * 256) % 256
+    h = h.point(lambda value: (value + turn) % 256)
+    return np.asarray(Image.merge("HSV", (h, s, v)).convert("RGB")).astype(np.float32) / 255
+
+
+def tinted(rgb: np.ndarray, color: str, strength: float) -> np.ndarray:
+    """Recolour towards `color`, keeping each pixel's lightness (dark stays dark, light
+    stays light), mixed in by `strength` (0..1)."""
+    c = np.array(hex_rgb(color), np.float32) / 255
+    lum = luminance(rgb)[..., None]
+    colourised = np.where(lum < 0.5, c * 2 * lum, c + (1 - c) * (2 * lum - 1))
+    return rgb * (1 - strength) + np.clip(colourised, 0, 1) * strength
+
+
+def adjust_colour(rgb: np.ndarray, layer: "Layer") -> np.ndarray:
+    """The layer's hue shift, then its tint (straight RGB, any shape (..., 3))."""
+    if layer.hue % 360:
+        rgb = hue_shift(rgb, layer.hue)
+    if layer.tint_strength > 0:
+        rgb = tinted(rgb, layer.tint_color, min(layer.tint_strength, 1.0))
+    return rgb
+
+
+def colour_adjusted(layer: "Layer") -> bool:
+    return bool(layer.hue % 360) or layer.tint_strength > 0
 
 
 def hex_rgb(color: str) -> tuple[int, int, int]:
@@ -649,9 +783,41 @@ def medallion_circle(background: np.ndarray) -> tuple[float, float, float]:
     return float(xs.min() + radius), float(ys.min() + radius), float(radius)
 
 
+_fits: dict = {}
+
+
 def fit(mask: np.ndarray, layer: Layer, canvas: tuple[int, int]) -> tuple[float, int, int, int]:
     """(angle, size, x, y): the shape's box centred on the fit circle, as large as fits
-    inside it (grown by flow-out), rotation within ±max_rotation around layer.rotation."""
+    inside it (grown by flow-out), rotation within ±max_rotation around layer.rotation.
+    While the circle stays inside the icon, moving it by whole pixels cannot change the
+    fit, so the search result is cached and shifted (dragging a shape stays fast)."""
+    h, w = canvas
+    r = layer.radius * (1 + layer.flow_out)
+    if layer.x - r < 0 or layer.y - r < 0 or layer.x + r > w or layer.y + r > h:
+        return _fit(mask, layer, canvas)
+    bx, by = np.floor(layer.x), np.floor(layer.y)
+    key = (hashlib.sha1(np.packbits(mask)).hexdigest(), mask.shape, layer.radius, layer.flow_out, layer.rotation,
+           int(layer.max_rotation), layer.auto_fit, round(layer.x - bx, 4), round(layer.y - by, 4))
+    bx, by = int(bx), int(by)
+    key += (4 * max(h, w), bx % 2, by % 2)
+    if key not in _fits:
+        # Search on a small canvas round the circle, shifted by an even number of pixels in
+        # each direction (Python's round() is parity-sensitive at .5; an even shift is exact).
+        off = int(np.ceil(r)) + 2
+        offx, offy = off + (off - bx) % 2, off + (off - by) % 2
+        probe = Layer("shape", x=layer.x - bx + offx, y=layer.y - by + offy, radius=layer.radius,
+                      flow_out=layer.flow_out, rotation=layer.rotation, max_rotation=layer.max_rotation,
+                      auto_fit=layer.auto_fit)
+        side = 2 * off + 4
+        angle, size, x, y = _fit(mask, probe, (side, side), 4 * max(h, w))
+        if len(_fits) > 64:
+            _fits.pop(next(iter(_fits)))
+        _fits[key] = (angle, size, x - offx, y - offy)
+    angle, size, dx, dy = _fits[key]
+    return angle, size, dx + bx, dy + by
+
+
+def _fit(mask: np.ndarray, layer: Layer, canvas: tuple[int, int], top: int | None = None):
     h, w = canvas
     yy, xx = np.mgrid[:h, :w]
     r = layer.radius * (1 + layer.flow_out)
@@ -679,7 +845,7 @@ def fit(mask: np.ndarray, layer: Layer, canvas: tuple[int, int]) -> tuple[float,
     for offset in range(-span, span + 1, step) if span else [0]:
         angle = layer.rotation + offset
         rot = rotated(small, angle)
-        lo, hi = 4, 4 * max(h, w)
+        lo, hi = 4, top or 4 * max(h, w)
         while hi - lo > 1:
             mid = (lo + hi) // 2
             if place(rot, mid)[0]:
@@ -820,6 +986,8 @@ def render_shape(mask, placement, canvas, fill_rgb=None, fill_flag=None, layer: 
         if grime is not None:
             g = layer.grime_opacity if layer else 0.55
             rgb = rgb * (1 - g) + overlay_blend(rgb, grime) * g
+    if layer is not None and colour_adjusted(layer):
+        rgb = adjust_colour(rgb, layer)
 
     if cut is not None:                                # mask cut before the outline: outline follows it
         A = A * (1 - cut)
@@ -1131,7 +1299,7 @@ class Renderer:
                 else:
                     key = ("flag", ltag, layer.ideology, layer.template, layer.mirror_artwork,
                            self.data.world.docs.revision)
-                key += (layer.scale, layer.mirror, layer.angle)
+                key += (layer.scale, layer.mirror, layer.angle, layer.hue, layer.tint_color, layer.tint_strength)
                 if key not in self._layers:
                     if layer.kind == "image":
                         img = self.image(layer.image)
@@ -1146,30 +1314,35 @@ class Renderer:
                             raise ValueError(f"{ltag} has no flag")
                         img = flag_template(layer.template).render(flag, layer.scale, layer.mirror,
                                                                    layer.mirror_artwork)
+                    if colour_adjusted(layer):
+                        img = np.dstack([adjust_colour(img[..., :3], layer), img[..., 3]]).astype(np.float32)
                     self._remember(key, rotate_rgba(img, layer.angle))
                 img = self._layers[key]
-                cx, cy, _, _, _ = self.geometry(layer)       # rotation and outline keep the centre fixed
+                geo = self.geometry(layer)
+                cx, cy, _, _, _ = geo                        # rotation and outline keep the centre fixed
                 line = (layer.outline_width, layer.outline_strength)
-                if not layer.mask:
+                traced = layer.outline and layer.mask and layer.mask_outline     # outline follows the cut
+                if layer.outline and not traced:             # cached: moving the layer reuses it
                     okey = key + ("outline",) + line
-                    if layer.outline and okey not in self._layers:
+                    if okey not in self._layers:
                         self._remember(okey, outlined(img, *line))
-                    img = self._layers[okey] if layer.outline else img
-                    over(out, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2), layer.opacity)
+                    img = self._layers[okey]
+                x0, y0 = round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2)
+                if not layer.mask and not layer.shadow:
+                    over(out, img, x0, y0, layer.opacity)
                     continue
-                _, hide = mask_levels(layer, canvas)
-                full = np.zeros(canvas + (4,), np.float32)
-                if layer.outline and layer.mask_outline:     # cut first, then outline the cut edge
-                    over(full, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2))
+                m = shadow_margin(layer) if layer.shadow and not layer.mask else 0
+                full = np.zeros((h + 2 * m, w + 2 * m, 4), np.float32)
+                over(full, img, x0 + m, y0 + m)
+                if layer.mask:
+                    _, hide = mask_levels(layer, canvas, geo)
                     full[..., 3] *= 1 - hide
-                    p = OUTLINE_PAD + int(np.ceil(max(layer.outline_width, 0)))
-                    full = outlined(full, *line)[p:p + canvas[0], p:p + canvas[1]]
-                else:                                        # clean cut through layer and outline
-                    if layer.outline:
-                        img = outlined(img, *line)
-                    over(full, img, round(cx - img.shape[1] / 2), round(cy - img.shape[0] / 2))
-                    full[..., 3] *= 1 - hide
-                over(out, full, 0, 0, layer.opacity)
+                    if traced:                               # cut first, then outline the cut edge
+                        p = OUTLINE_PAD + int(np.ceil(max(layer.outline_width, 0)))
+                        full = outlined(full, *line)[p:p + canvas[0], p:p + canvas[1]]
+                if layer.shadow:
+                    over(out, cast_shadow(full[..., 3], m, layer), 0, 0, layer.opacity)
+                over(out, full[m:m + h, m:m + w], 0, 0, layer.opacity)
             elif layer.kind == "shape":
                 if not ltag and not layer.states:
                     continue
@@ -1181,7 +1354,9 @@ class Renderer:
                        comp.grime_texture, comp.shading_texture, comp.land_only, canvas, dumps,
                        self.data.world.docs.revision)
                 if key in self._layers:
-                    img, dump = self._layers[key]
+                    img, dump, shade = self._layers[key]
+                    if shade is not None:
+                        over(out, shade, 0, 0, layer.opacity)
                     over(out, img, 0, 0, layer.opacity)
                     if dump is not None:
                         shapes[index] = dump
@@ -1203,18 +1378,21 @@ class Renderer:
                     fill_rgb = self.data.colour(ltag)
                 place = fit(mask, layer, canvas) if layer.auto_fit else manual_placement(mask, layer)
                 textures = self.textures(comp)
-                cut = mask_levels(layer, canvas) if layer.mask else None
+                cut = mask_levels(layer, canvas, self.geometry(layer)) if layer.mask else None
                 img = render_shape(mask, place, canvas, fill_rgb, fill_flag, layer, textures,
                                    cut=cut[0] if cut and layer.mask_outline else None)
                 if cut is not None and not layer.mask_outline:
                     img[..., 3] *= 1 - cut[1]
+                shade = cast_shadow(img[..., 3], 0, layer) if layer.shadow else None
+                if shade is not None:
+                    over(out, shade, 0, 0, layer.opacity)
                 over(out, img, 0, 0, layer.opacity)
                 dump = None
                 if dumps:
                     dump = shapes[index] = to_image(render_shape(mask, dump_placement(mask),
                                                                  (SHAPE_DUMP_SIZE, SHAPE_DUMP_SIZE),
                                                                  fill_rgb, fill_flag, layer, textures))
-                self._remember(key, (img, dump))
+                self._remember(key, (img, dump, shade))
         return to_image(out), shapes
 
     def geometry(self, layer: Layer) -> tuple[float, float, float, float, float]:
@@ -1282,6 +1460,17 @@ def bespoke_output(name: str, folder: str = DEFAULT_FOLDER, kind: str = "focus")
     """(sprite name, texture path): <root>/<folder>/<name>.tga, sprite = type prefix + name."""
     name = base_name(name, kind)
     return icon_type(kind).prefix + name, f"{output_dir(folder, kind)}/{name}.tga"
+
+
+def portrait_outputs(name: str) -> list[tuple[str, str]]:
+    """(sprite, texture) of a portrait pair made outside the mod, large then small:
+    gfx/leaders/<large|small>_portraits/<TAG>/<name>.tga, TAG from a TAG_ name prefix (else GEN)."""
+    name = base_name(name, "portrait")
+    match = re.match(r"([A-Z]{3})_", name)
+    tag = match.group(1) if match else "GEN"
+    sprite = icon_type("portrait").prefix + name
+    return [(sprite, f"gfx/leaders/large_portraits/{tag}/{name}.tga"),
+            (sprite + "_Small", f"gfx/leaders/small_portraits/{tag}/{name}.tga")]
 
 
 def tga_bytes(image: Image.Image) -> bytes:
@@ -1641,8 +1830,19 @@ def load_setup(folder: Path) -> Composition:
     return Composition.from_dict(data)
 
 
-def setup_names() -> list[str]:
-    return sorted(p.parent.name for p in SETUP_DIR.glob("*/setup.json"))
+def setup_names(kind: str | None = None) -> list[str]:
+    """Saved setups; with kind, only those made for that icon type (old setups: focus)."""
+    out = []
+    for path in SETUP_DIR.glob("*/setup.json"):
+        if kind is not None:
+            try:
+                made_for = json.loads(path.read_text(encoding="utf-8")).get("icon_type", "focus")
+            except (OSError, ValueError):
+                continue
+            if made_for != kind:
+                continue
+        out.append(path.parent.name)
+    return sorted(out)
 
 
 # ================================================================ saved shapes
@@ -1661,8 +1861,7 @@ def save_shape(layer: Layer, name: str) -> Path:
 
 def load_shape(name: str) -> Layer:
     data = json.loads((SAVED_SHAPE_DIR / f"{check_name(name)}.json").read_text(encoding="utf-8"))
-    known = {f.name for f in fields(Layer)}
-    return Layer(**{k: v for k, v in data.items() if k in known})
+    return layer_from_dict(data)
 
 
 def saved_shape_names() -> list[str]:
@@ -1748,11 +1947,32 @@ def library_seed_from_setups() -> list[Path]:
 
 
 # ================================================================ layer masks
+# A fixed mask is stored at SS x the icon size and stays put on the background. A relative
+# mask is stored in the layer's own frame: its unrotated box (geometry width x height) plus
+# MASK_MARGIN of that box on each side, so it moves, resizes, turns and mirrors with the
+# layer. `geo` below is Renderer.geometry(layer): (centre x, centre y, width, height, angle).
+MASK_MARGIN = 0.25
+MASK_MAX_SIDE = 1024            # relative masks are at most this many pixels on a side
 _masks: dict = {}
 
 
+def _remember_mask(key, value):
+    if len(_masks) > 32:
+        _masks.pop(next(iter(_masks)))
+    _masks[key] = value
+    return value
+
+
+def _decoded(mask: str) -> np.ndarray:
+    key = ("decoded", hashlib.sha1(mask.encode()).hexdigest())
+    if key not in _masks:
+        img = Image.open(io.BytesIO(base64.b64decode(mask))).convert("L")
+        _remember_mask(key, np.asarray(img).astype(np.float32) / 255)
+    return _masks[key]
+
+
 def mask_array(layer: Layer, canvas: tuple[int, int]) -> np.ndarray:
-    """The layer's mask as float 0..1 at SS x canvas size (zeros when it has none)."""
+    """A fixed mask as float 0..1 at SS x canvas size (zeros when there is none)."""
     shape = (canvas[0] * SS, canvas[1] * SS)
     if not layer.mask:
         return np.zeros(shape, np.float32)
@@ -1761,9 +1981,58 @@ def mask_array(layer: Layer, canvas: tuple[int, int]) -> np.ndarray:
         img = Image.open(io.BytesIO(base64.b64decode(layer.mask))).convert("L")
         if img.size != (shape[1], shape[0]):
             img = img.resize((shape[1], shape[0]), Image.NEAREST)
-        if len(_masks) > 32:
-            _masks.pop(next(iter(_masks)))
-        _masks[key] = np.asarray(img).astype(np.float32) / 255
+        _remember_mask(key, np.asarray(img).astype(np.float32) / 255)
+    return _masks[key]
+
+
+def relative_mask_size(geo) -> tuple[int, int]:
+    """(width, height) in pixels of a new relative mask for a layer of this geometry."""
+    span = 1 + 2 * MASK_MARGIN
+    w, h = max(geo[2], 1) * SS * span, max(geo[3], 1) * SS * span
+    k = min(1.0, MASK_MAX_SIDE / max(w, h))
+    return max(8, round(w * k)), max(8, round(h * k))
+
+
+def _local_matrix(layer: Layer, geo, size: tuple[int, int]) -> np.ndarray:
+    """3x3 map from relative-mask pixels (x, y, 1) to supersampled icon pixels."""
+    cx, cy, w, h, angle = geo
+    span = 1 + 2 * MASK_MARGIN
+    w, h = max(w, 1), max(h, 1)
+    to_box = np.array([[w * span / size[0], 0, -w * span / 2], [0, h * span / size[1], -h * span / 2], [0, 0, 1]])
+    flip = np.diag([-1.0 if layer.mirror else 1.0, 1.0, 1.0])
+    t = np.radians(angle)                       # counter-clockwise on screen, like rotate_rgba
+    turn = np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
+    place = np.array([[SS, 0, SS * cx], [0, SS, SS * cy], [0, 0, 1]])
+    return place @ turn @ flip @ to_box
+
+
+def _warp(src: np.ndarray, shape: tuple[int, int], out_to_src: np.ndarray) -> np.ndarray:
+    """Resample src into an array of `shape` (rows, cols); out_to_src maps output pixels to
+    source pixels. Outside the source is 0 (nothing hidden)."""
+    m = out_to_src
+    img = Image.fromarray(src.astype(np.float32), "F")
+    out = img.transform((shape[1], shape[0]), Image.AFFINE, (m[0, 0], m[0, 1], m[0, 2], m[1, 0], m[1, 1], m[1, 2]),
+                        resample=Image.BILINEAR)
+    return np.asarray(out).clip(0, 1).astype(np.float32)
+
+
+def _need_geo(geo):
+    if geo is None:
+        raise ValueError("A mask that follows the layer needs the layer's position and size.")
+
+
+def canvas_mask(layer: Layer, canvas: tuple[int, int], geo=None) -> np.ndarray:
+    """The layer's mask on the icon, float 0..1 at SS x canvas size, in either mode."""
+    if not layer.mask or not layer.mask_relative:
+        return mask_array(layer, canvas)
+    _need_geo(geo)
+    shape = (canvas[0] * SS, canvas[1] * SS)
+    key = ("placed", hashlib.sha1(layer.mask.encode()).hexdigest(), shape,
+           tuple(round(float(v), 4) for v in geo), layer.mirror)
+    if key not in _masks:
+        local = _decoded(layer.mask)
+        matrix = _local_matrix(layer, geo, (local.shape[1], local.shape[0]))
+        _remember_mask(key, _warp(local, shape, np.linalg.inv(matrix)))
     return _masks[key]
 
 
@@ -1775,34 +2044,87 @@ def encode_mask(mask: np.ndarray) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def paint_mask(layer: Layer, canvas: tuple[int, int], x: float, y: float, radius: float, hide: bool = True,
-               previous: tuple[float, float] | None = None) -> None:
-    """Paint (hide) or erase (reveal) a round brush stroke at icon coordinates."""
-    mask = mask_array(layer, canvas).copy()
+def _stamp(mask: np.ndarray, points, r: float, hide: bool) -> None:
+    """Round brush dabs (mask pixel coordinates, radius in mask pixels), in place."""
     h, w = mask.shape
-    yy, xx = np.mgrid[:h, :w]
+    for cx, cy in points:
+        x0, x1 = max(int(cx - r) - 1, 0), min(int(cx + r) + 2, w)
+        y0, y1 = max(int(cy - r) - 1, 0), min(int(cy + r) + 2, h)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        yy, xx = np.ogrid[y0:y1, x0:x1]
+        brush = np.clip(r + 0.5 - np.hypot(xx + 0.5 - cx, yy + 0.5 - cy), 0, 1)
+        sub = mask[y0:y1, x0:x1]
+        mask[y0:y1, x0:x1] = np.maximum(sub, brush) if hide else np.minimum(sub, 1 - brush)
+
+
+def paint_mask(layer: Layer, canvas: tuple[int, int], x: float, y: float, radius: float, hide: bool = True,
+               previous: tuple[float, float] | None = None, geo=None) -> None:
+    """Paint (hide) or erase (reveal) a round brush stroke at icon coordinates."""
     pts = [(x, y)]
     if previous is not None:            # fill the gap between two mouse positions
         steps = max(1, int(np.hypot(x - previous[0], y - previous[1]) / max(radius / 2, 0.25)))
         pts = [(previous[0] + (x - previous[0]) * i / steps, previous[1] + (y - previous[1]) * i / steps)
                for i in range(1, steps + 1)]
-    r = radius * SS
-    for px, py in pts:
-        cx, cy = px * SS, py * SS
-        x0, x1 = max(int(cx - r) - 1, 0), min(int(cx + r) + 2, w)
-        y0, y1 = max(int(cy - r) - 1, 0), min(int(cy + r) + 2, h)
-        if x0 >= x1 or y0 >= y1:
-            continue
-        d = np.hypot(xx[y0:y1, x0:x1] + 0.5 - cx, yy[y0:y1, x0:x1] + 0.5 - cy)
-        brush = np.clip(r + 0.5 - d, 0, 1)
-        sub = mask[y0:y1, x0:x1]
-        mask[y0:y1, x0:x1] = np.maximum(sub, brush) if hide else np.minimum(sub, 1 - brush)
+    if not layer.mask_relative:
+        mask = mask_array(layer, canvas).copy()
+        _stamp(mask, [(px * SS, py * SS) for px, py in pts], radius * SS, hide)
+        layer.mask = encode_mask(mask)
+        return
+    _need_geo(geo)
+    if layer.mask:
+        mask = _decoded(layer.mask).copy()
+    else:
+        w, h = relative_mask_size(geo)
+        mask = np.zeros((h, w), np.float32)
+    inverse = np.linalg.inv(_local_matrix(layer, geo, (mask.shape[1], mask.shape[0])))
+    local = [tuple((inverse @ (px * SS, py * SS, 1.0))[:2]) for px, py in pts]
+    _stamp(mask, local, radius * SS * float(np.hypot(inverse[0, 0], inverse[1, 0])), hide)
     layer.mask = encode_mask(mask)
 
 
-def mask_levels(layer: Layer, canvas: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
-    """(supersampled, icon-size) hide amounts, soft or sharp as the layer asks."""
-    big = mask_array(layer, canvas)
+def invert_mask(layer: Layer, canvas: tuple[int, int], geo=None) -> None:
+    """Hide what was shown and show what was hidden (a relative mask: within its frame)."""
+    if not layer.mask_relative:
+        layer.mask = encode_mask(1 - mask_array(layer, canvas))
+        return
+    if layer.mask:
+        mask = _decoded(layer.mask)
+    else:
+        _need_geo(geo)
+        w, h = relative_mask_size(geo)
+        mask = np.zeros((h, w), np.float32)
+    layer.mask = encode_mask(1 - mask)
+
+
+def set_mask_relative(layer: Layer, relative: bool, canvas: tuple[int, int], geo=None) -> None:
+    """Switch between a mask that follows the layer and one fixed to the background,
+    keeping what is hidden right now where it is."""
+    if relative == layer.mask_relative:
+        return
+    if layer.mask:
+        _need_geo(geo)
+        if relative:
+            w, h = relative_mask_size(geo)
+            new = _warp(mask_array(layer, canvas), (h, w), _local_matrix(layer, geo, (w, h)))
+        else:
+            new = canvas_mask(layer, canvas, geo)
+        layer.mask = encode_mask(new)
+    layer.mask_relative = relative
+
+
+def mask_levels(layer: Layer, canvas: tuple[int, int], geo=None) -> tuple[np.ndarray, np.ndarray]:
+    """(supersampled, icon-size) hide amounts, soft or sharp as the layer asks (cached)."""
+    key = ("levels", hashlib.sha1(layer.mask.encode()).hexdigest(), canvas, layer.mask_soft, layer.mask_relative,
+           tuple(round(float(v), 4) for v in geo) if geo is not None and layer.mask_relative else None,
+           layer.mirror and layer.mask_relative)
+    if key not in _masks:
+        _remember_mask(key, _mask_levels(layer, canvas, geo))
+    return _masks[key]
+
+
+def _mask_levels(layer: Layer, canvas: tuple[int, int], geo=None) -> tuple[np.ndarray, np.ndarray]:
+    big = canvas_mask(layer, canvas, geo)
     if layer.mask_soft:
         big = np.clip(blur(big, 0.6 * SS), 0, 1)
         small = big.reshape(canvas[0], SS, canvas[1], SS).mean((1, 3))
