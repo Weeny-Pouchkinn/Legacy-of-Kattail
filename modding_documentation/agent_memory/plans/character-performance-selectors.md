@@ -21,20 +21,20 @@ timing is not claimed as an in-game valid military-role comparison.
 
 Exact changed files relative to the mod root:
 
-- legacy_of_kattail_painter/model.py
-- legacy_of_kattail_painter/character_model.py
-- legacy_of_kattail_painter/character_ui.py
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/select_ui.py
-- legacy_of_kattail_painter/test_selectors.py
-- legacy_of_kattail_painter/benchmark_characters.py
-- legacy_of_kattail_painter/README.md
-- legacy_of_kattail_painter/MODLOG.md
+- legacy_of_kattail_painter/painter_data/model.py
+- legacy_of_kattail_painter/painter_data/character_model.py
+- legacy_of_kattail_painter/painter_data/character_ui.py
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/select_ui.py
+- legacy_of_kattail_painter/painter_data/test_selectors.py
+- legacy_of_kattail_painter/painter_data/benchmark_characters.py
+- legacy_of_kattail_painter/painter_data/README.md
+- legacy_of_kattail_painter/painter_data/MODLOG.md
 - modding_documentation/agent_memory/CURRENT_STATUS.md
 - modding_documentation/agent_memory/DECISIONS.md
 - modding_documentation/agent_memory/plans/character-performance-selectors.md
 
 New Python identifiers: Choice, ChoiceIndex, ChoiceBox, TraitChoices, matching_base,
 inherited_localisations and benchmark. Game IDs/localisation unchanged. Commands
-and detailed results are recorded in legacy_of_kattail_painter/MODLOG.md.
+and detailed results are recorded in legacy_of_kattail_painter/painter_data/MODLOG.md.

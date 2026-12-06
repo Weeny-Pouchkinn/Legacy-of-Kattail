@@ -114,14 +114,14 @@ map/railways.txt had a user change before this import; it was preserved exactly.
 Dry run command (then add --apply only after inspecting the stage):
 
 ```powershell
-python -B tools/import_masked_eu4_terrain.py --eu4 'C:\Users\elowi\Documents\Paradox Interactive\Europa Universalis IV\mod\LegacyOfKattailEU4' --mask 'C:\Users\elowi\Downloads\mask.bmp' --stage 'legacy_of_kattail_painter\backups\masked-eu4-terrain-import'
+python -B tools/import_masked_eu4_terrain.py --eu4 'C:\Users\elowi\Documents\Paradox Interactive\Europa Universalis IV\mod\LegacyOfKattailEU4' --mask 'C:\Users\elowi\Downloads\mask.bmp' --stage 'legacy_of_kattail_painter/painter_data\backups\masked-eu4-terrain-import'
 ```
 
 The completed stage cannot be applied twice. A changed input/output requires a
 new dry run. Exact before/after hashes and the retained original-file backup path
 are in audit.json. Backup directory:
 
-C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter\backups\masked_eu4_terrain_20261125_162117_698140
+C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter/painter_data\backups\masked_eu4_terrain_20261125_162117_698140
 
 The backup contains only the five map files changed here. Restore only those
 files if reverting; do not restore or replace the user's railway edits. Git also

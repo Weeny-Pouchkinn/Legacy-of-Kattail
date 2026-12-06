@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter'))
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import child, parse, scalar, walk
 
 

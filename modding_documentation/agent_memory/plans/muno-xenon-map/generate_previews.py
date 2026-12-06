@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[3]
-sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter"))
+sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 from model import child, parse, read_text, scalar, walk
 
 WIDTH, HEIGHT = 4096, 3072

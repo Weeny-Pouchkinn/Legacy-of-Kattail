@@ -47,12 +47,12 @@ without a group clause. Undo/Redo, native Save/reload and localization BOM work.
 
 - common/map_modes/LOK_species_map_mode.txt
 - common/map_modes/LOK_culture_map_mode.txt
-- legacy_of_kattail_painter/demographics.py
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/test_demographic_colors.py
-- legacy_of_kattail_painter/README.md
-- legacy_of_kattail_painter/MODLOG.md
+- legacy_of_kattail_painter/painter_data/demographics.py
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/test_demographic_colors.py
+- legacy_of_kattail_painter/painter_data/README.md
+- legacy_of_kattail_painter/painter_data/MODLOG.md
 - modding_documentation/agent_memory/CURRENT_STATUS.md
 - modding_documentation/agent_memory/DECISIONS.md
 - modding_documentation/agent_memory/plans/demographic-map-colors.md
@@ -69,21 +69,21 @@ predating this task, including the requested Altarian hue, were preserved.
 
 ## Validation actually performed
 
-- python -B -m unittest discover -s legacy_of_kattail_painter -p test_demographic_colors.py:
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_demographic_colors.py:
   six passed, including every 0-255 channel roundtrip, literal-only edits,
   real single/mixed native arithmetic, duplicate execution, new branch creation,
   grouped/ungrouped transitions, save/reopen/Undo and mapped Tk No group Apply.
   Repeated after the final ungrouped tooltip separator change: six pass.
-- python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py':
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py':
   160 passed in 23.998 seconds; the final tooltip-only formatting tweak was
   followed by the six focused tests above.
-- python -m py_compile legacy_of_kattail_painter/demographics.py
-  legacy_of_kattail_painter/painter.py legacy_of_kattail_painter/install.py
-  legacy_of_kattail_painter/test_demographic_colors.py: passed, PYTHONPYCACHEPREFIX
+- python -m py_compile legacy_of_kattail_painter/painter_data/demographics.py
+  legacy_of_kattail_painter/painter_data/painter.py legacy_of_kattail_painter/painter_data/install.py
+  legacy_of_kattail_painter/painter_data/test_demographic_colors.py: passed, PYTHONPYCACHEPREFIX
   directed to Temp.
 - Staged exact native before/after diff inspected, then guarded atomic native
   application with original-byte backup. audit.json records exact hashes/path.
-- python -B legacy_of_kattail_painter/backups/mapmode-color-fix-stage/verify_native.py:
+- python -B legacy_of_kattail_painter/painter_data/backups/mapmode-color-fix-stage/verify_native.py:
   passed. Limited native-operation interpreter evaluates all 62 majority, 62
   minority and 102 single-culture color paths; every output matches the painter
   palette. No-minority alpha=0 even with previously white RGBA inputs. Mixed
@@ -93,8 +93,8 @@ predating this task, including the requested Altarian hue, were preserved.
   4,213 native source hashes unchanged. verification.json records the results.
 - python -B tools/validate_map.py: passed, 21,515 provinces, 20,926 assigned,
   413 strategic regions and no X crossings.
-- git diff --check -- legacy_of_kattail_painter/demographics.py
-  legacy_of_kattail_painter/painter.py legacy_of_kattail_painter/install.py:
+- git diff --check -- legacy_of_kattail_painter/painter_data/demographics.py
+  legacy_of_kattail_painter/painter_data/painter.py legacy_of_kattail_painter/painter_data/install.py:
   passes. New test/report whitespace and task-baseline native diffs checked.
   Global git diff --check still reports pre-existing/user whitespace in culture
   103 lines retained verbatim and unrelated startup/trigger/state-history edits.

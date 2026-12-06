@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter'))
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import parse, child, scalar, read_text
 from source_io import encode_source, write_changes
 

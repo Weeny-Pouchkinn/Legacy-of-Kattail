@@ -29,8 +29,8 @@ Cardinal neighbours are the first state encountered by a straight north/south/ea
 Exact state paths, output hashes, source hashes and original backups: manifest.json. Exactly 140 history/states files changed, and only their name scalar. Existing STATE_* localisation keys are reused for historical names; 101 new LOK_MOON_STATE_<state-id> keys are in localisation/english/lok_moon_state_names_l_english.yml (UTF-8 BOM).
 Other naming/colour files: common/countries/MUN.txt and common/countries/colors.txt. Tools: tools/restore_moon_state_names.py and tools/test_restore_moon_state_names.py.
 Texture files: map/terrain/colormap_rgb_cityemissivemask_a.dds, map/terrain/colormap_water_0.dds, map/terrain/colormap_water_1.dds, map/terrain/colormap_water_2.dds. Tool: tools/update_muno_texture.py. Exact texture hashes, source hash and backup are in texture_manifest.json. The input is saved in that ignored backup for reproducibility.
-Names backup: C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter\backups\moon_map_20261129_110350_616273
-Texture backup: C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter\backups\moon_map_20261129_110629_544167
+Names backup: C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter/painter_data\backups\moon_map_20261129_110350_616273
+Texture backup: C:\Users\elowi\Documents\Paradox Interactive\Hearts of Iron IV\mod\Legacy-of-Kattail\legacy_of_kattail_painter/painter_data\backups\moon_map_20261129_110629_544167
 
 ## Validation
 

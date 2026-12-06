@@ -506,7 +506,7 @@ code. Alphabetical lists match names and codes, with typo fallback and explicit
 selection for ambiguous names. TraitChoices stores a list of native IDs while
 displaying localized entries. Native English names supplement mod localisation
 only for display; no game identifiers or strings are renamed or generated.
-See legacy_of_kattail_painter/MODLOG.md for measurements and validation.
+See legacy_of_kattail_painter/painter_data/MODLOG.md for measurements and validation.
 
 ## 2026-11-24: Native characters with an independent portrait registry
 **Decision:** keep native character IDs, repeated role blocks and undated
@@ -528,7 +528,7 @@ script's exact 37x51 resize, 5-degree rotation and border at (8,1), with its own
 bundled original border, not the mod's different border or Test/ variant.
 Save coordinates text/new files/binary assets/deletions, preflights original
 bytes, backs up and rolls back; Cancel/Undo restore absence for new files.
-See plans/character-workspace.md and legacy_of_kattail_painter/MODLOG.md.
+See plans/character-workspace.md and legacy_of_kattail_painter/painter_data/MODLOG.md.
 
 ## 2026-11-24: One authoritative history per state
 **Decision:** remove redundant second ZZZ histories while keeping each primary

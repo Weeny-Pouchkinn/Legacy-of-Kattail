@@ -1,8 +1,8 @@
 # Painter progress recovery - 2026-11-27
 
 Completed: 14 pending native file changes saved, archived and validated; painter
-closed. Native Save: legacy_of_kattail_painter/backups/save_20261127_180401_868855.
-Recovery folder: legacy_of_kattail_painter/backups/session_recovery_20261127_180150_909272.
+closed. Native Save: legacy_of_kattail_painter/painter_data/backups/save_20261127_180401_868855.
+Recovery folder: legacy_of_kattail_painter/painter_data/backups/session_recovery_20261127_180150_909272.
 Archive there: PainterProgressRecovery_20261127.zip; final_saved_files contains
 16 verified files, including two previously existing icon dependencies.
 

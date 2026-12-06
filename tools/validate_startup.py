@@ -16,7 +16,7 @@ import sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter'))
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import World, child, parse, read_text, scalar, walk
 
 

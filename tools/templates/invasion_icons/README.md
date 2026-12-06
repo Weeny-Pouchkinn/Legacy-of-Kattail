@@ -7,7 +7,7 @@ directory is required after checkout.
 
 Requires Python 3.12, Pillow, NumPy and SciPy (validated with Pillow 10.4.0,
 NumPy 2.1.3 and SciPy 1.15.1). Uses the existing Clausewitz parser in
-`legacy_of_kattail_painter/model.py`.
+`legacy_of_kattail_painter/painter_data/model.py`.
 
 From the repository root:
 

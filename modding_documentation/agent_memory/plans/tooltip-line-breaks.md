@@ -5,7 +5,7 @@ Status: **applied and verified in game (2026-12-05)**: the KUS Isle of Nyan deci
 - `tools/fix_custom_tooltip_newlines.py --write` brought 508 entries in 30 English loc files to the
   convention. It also removed the `LOK_change_state_manpower_tooltip` spacer (its call in
   `LOK_scripted_effects.txt` and its loc line). Originals are in
-  `legacy_of_kattail_painter/backups/tooltip_newlines_20261205_215347`.
+  `legacy_of_kattail_painter/painter_data/backups/tooltip_newlines_20261205_215347`.
 - Deliberately left alone: the 26 technology advice tooltips, and `state_core_threshold_set_100`
   (it is also embedded via `$...$` in `LOK_journal_entries_l_english.yml`).
 - Step 5, keeping it fixed: run `python tools/fix_custom_tooltip_newlines.py --check` (exit 1 if any

@@ -75,7 +75,7 @@ setup can be saved and reloaded.
 
 ## Flag templates
 
-- One-time import into `legacy_of_kattail_painter/flag_templates/<name>/`:
+- One-time import into `legacy_of_kattail_painter/painter_data/flag_templates/<name>/`:
   `base.png` / `overlay.png` and `template.json` describing the mapping and
   blend:
   - `Flag Waving` → mapping `quad` (the PSD's four corners), multiply 90%,
@@ -100,15 +100,15 @@ setup can be saved and reloaded.
 
 | File | Role |
 |---|---|
-| `legacy_of_kattail_painter/focus_icon_model.py` (new) | Layers, setup (de)serialisation, territory masks, fitting, shape + flag rendering, filters, naming, `.gfx` merge. No Tk. |
-| `legacy_of_kattail_painter/psd_import.py` (new) | PSD reader for the template import. |
-| `legacy_of_kattail_painter/focus_icon_ui.py` (new) | `GfxWorkspace` and `FocusIconGenerator`. |
+| `legacy_of_kattail_painter/painter_data/focus_icon_model.py` (new) | Layers, setup (de)serialisation, territory masks, fitting, shape + flag rendering, filters, naming, `.gfx` merge. No Tk. |
+| `legacy_of_kattail_painter/painter_data/psd_import.py` (new) | PSD reader for the template import. |
+| `legacy_of_kattail_painter/painter_data/focus_icon_ui.py` (new) | `GfxWorkspace` and `FocusIconGenerator`. |
 | `painter.py` | Add the GFX workspace; add a multi-state map picker. |
 | `tools/generate_invasion_focus_icons.py` | Thin CLI over the model (headless regeneration of a setup). |
-| `legacy_of_kattail_painter/test_focus_icons.py` (new) | Model tests. |
-| `legacy_of_kattail_painter/flag_templates/` (new) | Imported flag templates. |
-| `legacy_of_kattail_painter/focus_icon_setups/<name>/` (new) | Saved editor setups. |
-| `legacy_of_kattail_painter/generated_shapes/<name>/` (new) | Shape dumps. |
+| `legacy_of_kattail_painter/painter_data/test_focus_icons.py` (new) | Model tests. |
+| `legacy_of_kattail_painter/painter_data/flag_templates/` (new) | Imported flag templates. |
+| `legacy_of_kattail_painter/painter_data/focus_icon_setups/<name>/` (new) | Saved editor setups. |
+| `legacy_of_kattail_painter/painter_data/generated_shapes/<name>/` (new) | Shape dumps. |
 
 ## Editor setups
 

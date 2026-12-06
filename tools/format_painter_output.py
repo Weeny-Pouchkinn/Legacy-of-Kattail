@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter'))
+sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter/painter_data'))
 from model import Documents,parse
 from script_format import changed_paths,format_paths,index_nodes,script_path,tokens
 from source_io import confined,encode_source,write_changes
@@ -28,7 +28,7 @@ def structural(text):
 
 def audit(root):
     root=Path(root).resolve();records=[];blobs={};current={};notes=[]
-    manifests=sorted((root/'legacy_of_kattail_painter/backups').glob('save_*/manifest.json'))
+    manifests=sorted((root/'legacy_of_kattail_painter/painter_data/backups').glob('save_*/manifest.json'))
     for manifest in manifests:
         for relative,entry in json.loads(manifest.read_text(encoding='utf-8')).items():
             if not script_path(relative):continue
@@ -42,7 +42,7 @@ def audit(root):
                 current[relative]=path.read_bytes();blobs[digest(current[relative])]=current[relative]
     # A previous formatting repair is a byte witness for an old Save revision,
     # not additional authorization to reformat new/handwritten definitions.
-    for manifest in (root/'legacy_of_kattail_painter/backups').glob('painter_script_formatting_*/manifest.json'):
+    for manifest in (root/'legacy_of_kattail_painter/painter_data/backups').glob('painter_script_formatting_*/manifest.json'):
         for relative,entry in json.loads(manifest.read_text(encoding='utf-8')).items():
             if not script_path(relative) or not entry.get('before'):continue
             path=confined(manifest.parent,relative)

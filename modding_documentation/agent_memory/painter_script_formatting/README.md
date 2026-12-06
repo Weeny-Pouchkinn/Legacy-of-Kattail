@@ -69,7 +69,7 @@ structure, preserves encoding/BOM, and retains the existing newline family.
 Sources must still match the read hashes before any native write. Exact backup
 bytes and before/after hashes are retained under:
 
-`legacy_of_kattail_painter/backups/painter_script_formatting_20261126_172635_615366`
+`legacy_of_kattail_painter/painter_data/backups/painter_script_formatting_20261126_172635_615366`
 
 See [repair.json](repair.json) for all 180 paths/hashes and provenance counters,
 [dry_run.json](dry_run.json) for the preview and
@@ -81,15 +81,15 @@ for original Save records, never additional ownership authorization.
 
 Implementation, integration and regression files:
 
-- `legacy_of_kattail_painter/script_format.py`
-- `legacy_of_kattail_painter/model.py`
-- `legacy_of_kattail_painter/character_model.py`
-- `legacy_of_kattail_painter/migrate_state_setup.py`
-- `legacy_of_kattail_painter/refactor_characters.py`
-- `legacy_of_kattail_painter/verify_characters.py`
-- `legacy_of_kattail_painter/install.py`
-- `legacy_of_kattail_painter/test_script_format.py`
-- `legacy_of_kattail_painter/test_spirit_bonuses.py`
+- `legacy_of_kattail_painter/painter_data/script_format.py`
+- `legacy_of_kattail_painter/painter_data/model.py`
+- `legacy_of_kattail_painter/painter_data/character_model.py`
+- `legacy_of_kattail_painter/painter_data/migrate_state_setup.py`
+- `legacy_of_kattail_painter/painter_data/refactor_characters.py`
+- `legacy_of_kattail_painter/painter_data/verify_characters.py`
+- `legacy_of_kattail_painter/painter_data/install.py`
+- `legacy_of_kattail_painter/painter_data/test_script_format.py`
+- `legacy_of_kattail_painter/painter_data/test_spirit_bonuses.py`
 - `tools/format_painter_output.py`
 - `tools/reapply_koppen_latitude.py`
 
@@ -100,7 +100,7 @@ variables or sprites were added, removed or renamed by this task.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **211 passed**. Seven new formatter regressions cover screenshot layout,
   comments/quoted syntax/operators/duplicates, unchanged neighbors, missing-field
   depth, list wrapping, Save integration/BOM/CRLF and excluded formats. Existing

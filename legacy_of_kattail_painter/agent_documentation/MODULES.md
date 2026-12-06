@@ -1,0 +1,60 @@
+# Module map
+
+All paths are in `painter_data/`. "Writes" lists the mod files a store edits, through drafts unless
+marked otherwise. The constants are at the top of each module, so grep there for the exact current
+values.
+
+## Core
+
+| Module | Role |
+|---|---|
+| `painter.py` | Entry point (`main`), the main window `Painter` (tabs, map canvas, brushes, `pick`, `save`, `_sync`), map definition dialogs, and the app icon. About 1,900 lines: grep it, don't read it whole. |
+| `model.py` | Clausewitz tokenizer and parser (`parse`, `Node`, `value`, `scalar`, `child`, `walk`, `read_text`); `Documents` (drafts); `World` (loaded mod: states, provinces, regions, loc, map images, owner and core painting); `Emblems` (flag symbols from the EU4 painter and Stellaris installs); `default_paths()` (game and tool install paths). |
+| `source_io.py` | `encode_source` (keeps BOM and newlines), `atomic_bytes`, `write_changes` (backup, guard, rollback). |
+| `script_format.py` | Formatter applied on Save to edited script blocks only (`format_changes`, `script_path`). |
+| `select_ui.py` | `Choice`, `ChoiceIndex`, `ChoiceBox` (searchable code-plus-label picker), text colour pickers, `TraitChoices`. |
+| `map_render.py` | `MapConfig` (view settings) and `MapRenderer` (compositing, names, numbers, railways). |
+
+## Feature stores and their UI
+
+| Store (model) | UI | Writes |
+|---|---|---|
+| `CharacterStore` (`character_model.py`) | `character_ui.py` (`CharacterWorkspace`, character, role and portrait dialogs, `DraftDialog` base) | `common/characters/`, `localisation/english/characters_l_english.yml`, `interface/lok_leader_portraits.gfx`, portrait DDS files, `painter_data/characters_painter_data.json` |
+| `TraitStore` (`trait_model.py`, created lazily by `CharacterStore.trait_store`) | `trait_ui.py` | trait files, `localisation/english/painter/traits_l_english.yml` |
+| `GenericPortraitStore` (`generic_portrait_model.py`) | `generic_portrait_ui.py` | `portraits/LOK_portraits.txt`, generic portrait GFX, `painter_data/generic_portrait_groups.json` |
+| `CountryStore` (`country_model.py`) | `country_ui.py` (`CountryWorkspace`, country, leader, spirit and icon dialogs), `flag_designer.py` | `history/countries/`, `common/countries/`, country tags, `countries_l_english.yml`, `common/ideas/lok_misc_ideas.txt`, `LOK_ideas_l_english.yml`, `interface/lok_ideas.gfx`, flag TGAs, `gfx/interface/ideas/eaw|custom/` |
+| `DiplomacyStore` (`diplomacy_model.py`) | `diplomacy_ui.py` | starting diplomacy in country history |
+| `LandOobStore` (`land_oob_model.py`) | `land_oob_ui.py` | `history/units/` OOB files, `common/units/` names |
+| `MapCatalogStore` and `Setup` (`demographics.py`) | `MapDefinitions` in `painter.py` | cultures, species, wonders, and the demographic blocks in `history/states/` |
+| `GeographyStore` (`geography_model.py`) | `geography_ui.py` | state and region fields, VPs, `state_names_l_english.yml`, `strategic_region_names_l_english.yml`, `victory_points_l_english.yml`, state categories |
+| `StateNames` (`state_names_model.py`) | `state_names_ui.py` (`LocalizedNamesPanel`, `NameListsDialog`) | `localisation/english/localized_state_names/names_<ID>_l_english.yml`, the generated `common/scripted_effects/LOK_rename_state_effects.txt`, `painter_data/state_name_lists.json` |
+| `StateBoundaryStore` (`state_boundary_model.py`), `StatePositions` (`state_positions.py`) | `state_boundary_ui.py` | state membership, new states, `map/buildings.txt` placements |
+| `RailwayStore` (`railway_model.py`) | in `painter.py` | `map/railways.txt`, supply nodes |
+| `ImperiumStore` (`imperium_model.py`) | `imperium_ui.py` | Katzenartig Imperium map mode, scripted loc and loc files |
+| Focus Icon Generator (`focus_icon_model.py`: `Renderer`, `Composition`, `FlagTemplate`, `assign_icon`) | `focus_icon_ui.py` (`GfxWorkspace`, `FocusIconGenerator`, `BespokeDialog`) | DDS files in `gfx/interface/goals/` and related folders, `interface/lok_national_focus_icons.gfx` and the other sprite files per icon type, and the `icon =`/`picture =` lines of the assigned focus, idea or decision. Written immediately into `painter_data/` (not the mod): `generated_icons/`, `focus_icon_setups/`, `saved_shapes/`, `focus_icon_library/` |
+
+## Painter-owned data in `painter_data/`
+
+| Path | What |
+|---|---|
+| `assets/` | UI images (`painter_icon.*`, `eaw_sun.png`, `ministermaker_border.png`) and the EaW spirit-icon library (`eaw_ideas/`). |
+| `credits/` | Attribution for imported art. |
+| `flag_templates/<name>/template.json` and images | Flag shapes for the icon generator (imported with `psd_import.py`). |
+| `focus_icon_assets/`, `focus_icon_library/`, `focus_icon_setups/`, `saved_shapes/`, `generated_shapes/`, `generated_icons/` | Icon generator inputs and outputs. |
+| `characters_painter_data.json`, `generic_portrait_groups.json`, `state_name_lists.json` | Editor registries. They are read and written as drafts like mod files, so Save backs them up. |
+| `migration_patch/`, `verification/` | Historical one-off migration evidence. Read-only. |
+| `backups/` | One folder per Save or tool run. Git-ignored. |
+
+## Scripts that are not part of the app
+
+| Script | Use |
+|---|---|
+| `benchmark_painter.py`, `benchmark_characters.py` | Timing on real data with in-memory edits only. |
+| `verify_real.py`, `verify_characters.py` | Read-only checks against the real mod. |
+| `migrate_state_setup.py`, `refactor_characters.py`, `install.py` | Historical one-off migrations and installer. Don't rerun them without the user. |
+| `psd_import.py` | Imports PSD layers as flag templates. |
+| `make_shortcut.py` | Rebuilds `../Legacy of Kattail Painter.lnk`. |
+
+Tools in the mod's `tools/` folder import painter modules with
+`sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))`. Examples are
+`validate_startup.py`, `country_overview.py` and `generate_invasion_focus_icons.py`.

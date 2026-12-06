@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter"))
+sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 from model import child, parse, scalar, value, walk  # noqa: E402
 from source_io import encode_source  # noqa: E402
 
@@ -442,7 +442,7 @@ def plan(eu4):
             parse(blob.decode("utf-8-sig"))
     # Snapshot all coupled trees, including existing user edits, before applying.
     protected = {}
-    for folder in ["history", "common", "map", "interface", "gfx/flags", "localisation", "legacy_of_kattail_painter"]:
+    for folder in ["history", "common", "map", "interface", "gfx/flags", "localisation", "legacy_of_kattail_painter/painter_data"]:
         for path in (ROOT / folder).rglob("*"):
             if path.is_file() and not any(x in {"backups", "__pycache__"} for x in path.parts):
                 relative = path.relative_to(ROOT).as_posix()

@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter'))
+sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter/painter_data'))
 from country_model import EAW_TEXTURES,EAW_CREDITS,flat_eaw_destination
 from model import Documents,TOKEN
 from source_io import confined,encode_source,write_changes

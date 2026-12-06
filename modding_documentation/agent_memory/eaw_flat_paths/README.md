@@ -5,23 +5,23 @@ existing saves and added own-image imports in both spirit selection interfaces.
 
 ## Files and behavior
 
-- [country_model.py](../../../legacy_of_kattail_painter/country_model.py): shared
+- [country_model.py](../../../legacy_of_kattail_painter/painter_data/country_model.py): shared
   flat filename allocation, credit provenance lookup, flattened EaW imports and
   own-image conversion/registration.
-- [country_ui.py](../../../legacy_of_kattail_painter/country_ui.py): Import icon
+- [country_ui.py](../../../legacy_of_kattail_painter/painter_data/country_ui.py): Import icon
   buttons in SpiritDialog and IconPicker; file chooser, preview selection and
   automatic Mod filter activation.
-- [install.py](../../../legacy_of_kattail_painter/install.py): includes the new
+- [install.py](../../../legacy_of_kattail_painter/painter_data/install.py): includes the new
   own-import regression module.
-- [test_eaw_icons.py](../../../legacy_of_kattail_painter/test_eaw_icons.py): updated
+- [test_eaw_icons.py](../../../legacy_of_kattail_painter/painter_data/test_eaw_icons.py): updated
   flat-path expectations plus collision, provenance and migration regressions.
-- [test_spirit_icon_import.py](../../../legacy_of_kattail_painter/test_spirit_icon_import.py):
+- [test_spirit_icon_import.py](../../../legacy_of_kattail_painter/painter_data/test_spirit_icon_import.py):
   source fitting/transparency, reuse/conflicts, validation and Tk transaction tests.
 - [tools/flatten_eaw_icons.py](../../../tools/flatten_eaw_icons.py): reusable
   dry-run/guarded migration, exact path-literal rewrite and empty-folder cleanup.
 - [interface/lok_ideas.gfx](../../../interface/lok_ideas.gfx): two native texture
   references updated; sprite names/other fields retain their existing tokens.
-- `legacy_of_kattail_painter/credits/EaW Credits.txt`: only Mod texture destination
+- `legacy_of_kattail_painter/painter_data/credits/EaW Credits.txt`: only Mod texture destination
   paths updated; original EaW paths, asset names, uses and other text retained.
 - Runtime texture creations/deletions are listed exactly below and in
   [repair.json](repair.json).
@@ -72,7 +72,7 @@ GFX file and credits; delete the two obsolete nested textures. New files are exa
 copies of old bytes, proven by SHA-256. Both old files and edited text are backed
 up under:
 
-`legacy_of_kattail_painter/backups/eaw_flat_paths_20261127_174759_248434`
+`legacy_of_kattail_painter/painter_data/backups/eaw_flat_paths_20261127_174759_248434`
 
 Copies/reference edits precede deletions. The normal guarded writer validates
 all original bytes, makes backups and rolls back on failure. Only empty nested
@@ -90,17 +90,17 @@ spirit/sprite IDs and gameplay values are unchanged. Second audit: zero changes.
 - `python -B tools/flatten_eaw_icons.py --report
   modding_documentation/agent_memory/eaw_flat_paths/post_repair_check.json`:
   zero changes; no remaining nested live EaW references.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_eaw_icons.py`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_eaw_icons.py`:
   eight tests passed. Covers flat imports, readable collisions, same-art reuse,
   credits/BOM/original source paths, provenance without source library, Save/reload,
   migration literal/comment preservation, conflicting concurrent writes, missing
   legacy textures, old-file/folder removal and idempotence, plus attribution UI.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_spirit_icon_import.py`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_spirit_icon_import.py`:
   three tests passed. Covers source bytes, fitting/transparent margins, own-image
   portrait names, collision preservation, same-image reuse, corrupt-image rollback,
   both Tk import buttons, cancelled file picker/dialog, filter activation, preview,
   Apply/Undo/Redo/Save/reload and exclusion from EaW credits.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **230 tests passed** in 43.379 seconds.
 - `py_compile.compile(..., doraise=True)` for all six modified/new Python files:
   passed, caches written into a temporary directory.

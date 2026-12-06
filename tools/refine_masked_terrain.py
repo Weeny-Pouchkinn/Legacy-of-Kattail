@@ -21,7 +21,7 @@ from scipy.sparse.linalg import spsolve
 
 from import_masked_eu4_terrain import (ROOT, digest, image_array, patch_bmp,
                                       patch_colormap, raster, half_mask)
-sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter'))
+sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter/painter_data'))
 from model import parse, child, scalar
 from source_io import encode_source, write_changes
 

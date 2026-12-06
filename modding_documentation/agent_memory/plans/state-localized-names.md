@@ -75,7 +75,7 @@ owner (comments like "Country: ACR", "State: 149"), plus `petite_charles_names_l
 
 ### 1. Sources of truth
 - **Names:** the loc files themselves (hand edits keep working).
-- **List settings:** a small registry, `legacy_of_kattail_painter/state_name_lists.json`. Per list:
+- **List settings:** a small registry, `legacy_of_kattail_painter/painter_data/state_name_lists.json`. Per list:
   `id`, `label` (e.g. "Estalai"), loc `suffix` (`KUS`), `effect` (`rename_state_kusnurk`), `flag`
   (`state_name_kusnurk`), `vps` (true/false), and optional `pattern` (`state`, `vp`).
 - **Effects file:** fully generated from those two by the painter, with a header comment saying so.
@@ -212,7 +212,7 @@ once the panel exists).
   - It renames the Petite Charles keys, applies the patterns and writes the 6 new files.
   - It regenerates the effects, deletes the old files, wires lok_debug.18 to `reset_state_names`,
     and prints a report.
-  - Backups go to `legacy_of_kattail_painter/backups/`.
+  - Backups go to `legacy_of_kattail_painter/painter_data/backups/`.
 - **`test_state_names.py`:**
   - trimming;
   - effect generation (no branch for an uncovered state; resets in a covered one);

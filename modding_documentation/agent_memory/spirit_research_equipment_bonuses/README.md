@@ -22,12 +22,12 @@ historical setup was populated during this task.
 
 | Repository path | Change |
 | --- | --- |
-| `legacy_of_kattail_painter/country_model.py` | Effective bonus catalogs, existing bonus reader, validation and targeted native writes |
-| `legacy_of_kattail_painter/country_ui.py` | Research/equipment tabs, searchable choices, values, instant mode and row editing |
-| `legacy_of_kattail_painter/test_spirit_bonuses.py` | Seven model/persistence/mapped Tk regressions |
-| `legacy_of_kattail_painter/install.py` | Test distribution manifest |
-| `legacy_of_kattail_painter/README.md` | User instructions |
-| `legacy_of_kattail_painter/MODLOG.md` | Feature/validation record |
+| `legacy_of_kattail_painter/painter_data/country_model.py` | Effective bonus catalogs, existing bonus reader, validation and targeted native writes |
+| `legacy_of_kattail_painter/painter_data/country_ui.py` | Research/equipment tabs, searchable choices, values, instant mode and row editing |
+| `legacy_of_kattail_painter/painter_data/test_spirit_bonuses.py` | Seven model/persistence/mapped Tk regressions |
+| `legacy_of_kattail_painter/painter_data/install.py` | Test distribution manifest |
+| `legacy_of_kattail_painter/painter_data/README.md` | User instructions |
+| `legacy_of_kattail_painter/painter_data/MODLOG.md` | Feature/validation record |
 | `modding_documentation/agent_memory/CURRENT_STATUS.md` | Current result and game-check limit |
 | `modding_documentation/agent_memory/DECISIONS.md` | Catalog and persistence decisions |
 | `modding_documentation/agent_memory/plans/spirit-research-equipment-bonuses.md` | Completed milestones |
@@ -80,16 +80,16 @@ This illustrates format only; those values were not seeded into the live mod.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_spirit_bonuses.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_spirit_bonuses.py'`:
   **7 passed**. Covers effective/empty/replaced catalogs, module stats,
   optional-argument preservation, repeated native blocks, comments/variables/
   nested data, exact edited leaves, removal, invalid values/targets/flags with
   atomic failure, new spirits, Undo/Redo/native Save/reload and actual mapped
   bonus tab input/explicit instant modes/Cancel/Apply.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **204 passed**. Existing country/spirit/trait/portrait workflows retained.
 - `python -m py_compile` on `country_model.py`, `country_ui.py`, `install.py` and
-  `test_spirit_bonuses.py` under `legacy_of_kattail_painter/`: passed. Cache
+  `test_spirit_bonuses.py` under `legacy_of_kattail_painter/painter_data/`: passed. Cache
   redirected to system Temp using `PYTHONPYCACHEPREFIX`.
 - Real native mapped Tk probe loaded `AUR_one_aircraft_rule_all`, including its
   existing two research categories and equipment target. New category search,

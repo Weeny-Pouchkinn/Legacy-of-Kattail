@@ -45,13 +45,13 @@ tags are visible and can be removed or corrected; dynamic targets remain guarded
 
 ## Files changed in this task
 
-- legacy_of_kattail_painter/diplomacy_model.py (new)
-- legacy_of_kattail_painter/diplomacy_ui.py (new)
-- legacy_of_kattail_painter/test_diplomacy.py (new)
-- legacy_of_kattail_painter/country_ui.py
-- legacy_of_kattail_painter/painter.py (store initialization/import only here)
-- legacy_of_kattail_painter/install.py (three manifest entries)
-- legacy_of_kattail_painter/README.md (Country diplomacy section)
+- legacy_of_kattail_painter/painter_data/diplomacy_model.py (new)
+- legacy_of_kattail_painter/painter_data/diplomacy_ui.py (new)
+- legacy_of_kattail_painter/painter_data/test_diplomacy.py (new)
+- legacy_of_kattail_painter/painter_data/country_ui.py
+- legacy_of_kattail_painter/painter_data/painter.py (store initialization/import only here)
+- legacy_of_kattail_painter/painter_data/install.py (three manifest entries)
+- legacy_of_kattail_painter/painter_data/README.md (Country diplomacy section)
 - modding_documentation/agent_memory/plans/country-diplomacy-editor.md (new)
 - modding_documentation/agent_memory/country_diplomacy_editor.md (this report)
 - modding_documentation/agent_memory/CURRENT_STATUS.md
@@ -92,15 +92,15 @@ game keys, flags, country tags, on-actions, scripted effects or localisation IDs
 
 ## Validation
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_diplomacy.py -v`
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_diplomacy.py -v`
   passes 9 tests: source/conditional/dated/startup/shared detection, group-instance
   isolation, source preservation, Save/reload, Undo, custom autonomy/extra fields,
   new subject placement, duplicate/cycle/reference checks, catalog overrides,
   unregistered targets, legacy puppet migration, escaped-name/no-op behavior,
   live draft ownership and real country-tab/Apply/parent-Cancel controls.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`
   passes 249 tests, including the existing state-boundary feature tests.
-- `python -m py_compile legacy_of_kattail_painter/diplomacy_model.py legacy_of_kattail_painter/diplomacy_ui.py legacy_of_kattail_painter/test_diplomacy.py legacy_of_kattail_painter/country_ui.py legacy_of_kattail_painter/painter.py legacy_of_kattail_painter/install.py`
+- `python -m py_compile legacy_of_kattail_painter/painter_data/diplomacy_model.py legacy_of_kattail_painter/painter_data/diplomacy_ui.py legacy_of_kattail_painter/painter_data/test_diplomacy.py legacy_of_kattail_painter/painter_data/country_ui.py legacy_of_kattail_painter/painter_data/painter.py legacy_of_kattail_painter/painter_data/install.py`
   passes, with PYTHONPYCACHEPREFIX isolated in a disposable temporary directory.
 - Native inventory: 77 declarations: 7 faction leaders, 21 member declarations,
   17 subjects, 18 wars (including 12 expanded faction-loop instances), 10

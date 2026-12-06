@@ -439,15 +439,20 @@ AUR_industrialization_cat = {
 	}
 	#1st term
 	AUR_aggressive_industrialization = {
-		icon = GFX_decision_generic_construction
+		icon = AUR_aggressive_industrialization
 		allowed = {
 			tag = AUR
 		}
 
 		visible = {
 			has_completed_focus = AUR_dreijahrige
-			NOT = { has_completed_focus = AUR_pushing_pushing }
-			FROM = { is_core_of = AUR check_variable = { building_level@infrastructure < 5 } }
+			NOT = {
+				has_completed_focus = AUR_pushing_pushing
+			}
+			FROM = {
+				is_core_of = AUR
+				check_variable = { building_level@infrastructure < 5 }
+			}
 		}
 
 		available = {
@@ -465,7 +470,10 @@ AUR_industrialization_cat = {
 
 		remove_effect = {
 			FROM = {
-				add_building_construction = { type = infrastructure level = 1 }
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+				}
 				add_extra_state_shared_building_slots = 2
 			}
 		}
@@ -478,17 +486,19 @@ AUR_industrialization_cat = {
 	}
 
 	AUR_nuclear_salvation = {
-		icon = GFX_decision_generic_electricity
+		icon = LOK_nuclear_plant_decision
 		allowed = {
 			tag = AUR
 		}
 
 		visible = {
 			has_completed_focus = AUR_dreijahrige
-			NOT = { has_completed_focus = AUR_pushing_pushing }
+			NOT = {
+				has_completed_focus = AUR_pushing_pushing
+			}
 			FROM = {
 				is_core_of = AUR
-				check_variable = { building_level@nuclear_reactor < 1 } 
+				check_variable = { building_level@nuclear_reactor < 1 }
 			}
 		}
 
@@ -507,7 +517,10 @@ AUR_industrialization_cat = {
 
 		remove_effect = {
 			FROM = {
-				add_building_construction = { type = nuclear_reactor level = 1 }
+				add_building_construction = {
+					type = nuclear_reactor
+					level = 1
+				}
 				add_extra_state_shared_building_slots = 1
 			}
 		}
@@ -550,15 +563,22 @@ AUR_industrialization_cat = {
 
 	#2nd term
 	AUR_expand_mil_factories = {
-		icon = GFX_decision_generic_tank
+		icon = AUR_expand_mil_factories
 		allowed = {
 			tag = AUR
 		}
 
 		visible = {
 			has_completed_focus = AUR_pushing_pushing
-			NOT = { has_completed_focus = AUR_nearly_there }
-			FROM = { is_core_of = AUR NOT = { has_state_flag = aur_expanded_mils } }
+			NOT = {
+				has_completed_focus = AUR_nearly_there
+			}
+			FROM = {
+				is_core_of = AUR
+				NOT = {
+					has_state_flag = aur_expanded_mils
+				}
+			}
 		}
 
 		available = {
@@ -576,9 +596,14 @@ AUR_industrialization_cat = {
 
 		remove_effect = {
 			FROM = {
-				add_building_construction = { type = arms_factory level = 2 }
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+				}
 				add_extra_state_shared_building_slots = 2
-				hidden_effect = { set_state_flag = aur_expanded_mils }
+				hidden_effect = {
+					set_state_flag = aur_expanded_mils
+				}
 			}
 		}
 
@@ -590,15 +615,22 @@ AUR_industrialization_cat = {
 	}
 
 	AUR_civilian_factories = {
-		icon = GFX_decision_generic_factory
+		icon = AUR_civilian_factories
 		allowed = {
 			tag = AUR
 		}
 
 		visible = {
 			has_completed_focus = AUR_pushing_pushing
-			NOT = { has_completed_focus = AUR_nearly_there }
-			FROM = { is_core_of = AUR NOT = { has_state_flag = aur_expanded_civs } }
+			NOT = {
+				has_completed_focus = AUR_nearly_there
+			}
+			FROM = {
+				is_core_of = AUR
+				NOT = {
+					has_state_flag = aur_expanded_civs
+				}
+			}
 		}
 
 		available = {
@@ -616,9 +648,14 @@ AUR_industrialization_cat = {
 
 		remove_effect = {
 			FROM = {
-				add_building_construction = { type = industrial_complex level = 2 }
+				add_building_construction = {
+					type = industrial_complex
+					level = 2
+				}
 				add_extra_state_shared_building_slots = 2
-				hidden_effect = { set_state_flag = aur_expanded_civs }
+				hidden_effect = {
+					set_state_flag = aur_expanded_civs
+				}
 			}
 		}
 
@@ -679,15 +716,19 @@ AUR_industrialization_cat = {
 	}
 
 	AUR_projekt_seer = {
-		icon = GFX_decision_generic_electricity
+		icon = AUR_projekt_seer
 		allowed = {
 			tag = AUR
 		}
 
 		visible = {
 			has_completed_focus = AUR_nearly_there
-			NOT = { has_completed_focus = AUR_fulfilled }
-			FROM = { is_core_of = AUR }
+			NOT = {
+				has_completed_focus = AUR_fulfilled
+			}
+			FROM = {
+				is_core_of = AUR
+			}
 		}
 
 		available = {
@@ -705,7 +746,10 @@ AUR_industrialization_cat = {
 
 		remove_effect = {
 			FROM = {
-				add_building_construction = { type = radar_station level = 2 }
+				add_building_construction = {
+					type = radar_station
+					level = 2
+				}
 			}
 		}
 

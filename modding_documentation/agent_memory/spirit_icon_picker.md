@@ -6,15 +6,15 @@ textures, national spirits, public IDs or localisation keys were changed.
 
 ## Files and implementation sources
 
-- [country_model.py](../../legacy_of_kattail_painter/country_model.py): new
+- [country_model.py](../../legacy_of_kattail_painter/painter_data/country_model.py): new
   `CountryStore.spirit_icon_catalog` filters selection separately from the full
   `icon_catalog` used to load, preview and validate existing assignments.
-- [country_ui.py](../../legacy_of_kattail_painter/country_ui.py): `IconPicker.refresh`
+- [country_ui.py](../../legacy_of_kattail_painter/painter_data/country_ui.py): `IconPicker.refresh`
   and `SpiritDialog` dropdown use the same filtered catalog.
-- [test_countries.py](../../legacy_of_kattail_painter/test_countries.py): new
+- [test_countries.py](../../legacy_of_kattail_painter/painter_data/test_countries.py): new
   `test_spirit_icon_pickers_exclude_minister_images_but_preserve_existing_assignment`.
-- [README.md](../../legacy_of_kattail_painter/README.md),
-  [MODLOG.md](../../legacy_of_kattail_painter/MODLOG.md),
+- [README.md](../../legacy_of_kattail_painter/painter_data/README.md),
+  [MODLOG.md](../../legacy_of_kattail_painter/painter_data/MODLOG.md),
   [CURRENT_STATUS.md](CURRENT_STATUS.md) and this report document the change.
 
 Selection checks texture paths, rather than only sprite names, because portraits
@@ -22,8 +22,8 @@ also register as GFX_idea_* and may have aliases. Normalize slash/case for folde
 and name checks. Exclude leaders/ministers/portraits/small_portraits/large_portraits
 folders, portrait_/idea_portrait_ and generic-political-advisor filenames, plus
 standard SMALL_SIZE/LARGE_SIZE dimensions from
-[character_model.py](../../legacy_of_kattail_painter/character_model.py).
-[small_portrait.py](../../legacy_of_kattail_painter/small_portrait.py) documents the
+[character_model.py](../../legacy_of_kattail_painter/painter_data/character_model.py).
+[small_portrait.py](../../legacy_of_kattail_painter/painter_data/small_portrait.py) documents the
 65x67 Ministermaker canvas; large imports use 156x210. Read headers only and cache
 per texture/draft image version; do not populate native source snapshots with
 thousands of image blobs. Draft replacement and Undo refresh eligibility.
@@ -37,9 +37,9 @@ political advisor images use the same canvas. The real german_advisors spirit is
 
 ## Validation
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_countries.py`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_countries.py`:
   33 tests passed before the final per-texture cache improvement.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   all 212 tests passed, including the cache and Tk regression.
 - `py_compile.compile(..., doraise=True)` on all three modified Python files,
   output directed into a temporary directory: passed.

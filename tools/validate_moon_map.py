@@ -19,7 +19,7 @@ from scipy.ndimage import find_objects, label
 
 ROOT = Path(__file__).resolve().parents[1]
 PROPOSAL = ROOT / 'modding_documentation/agent_memory/plans/muno-xenon-map'
-sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter'))
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import child, parse, read_text, scalar
 
 

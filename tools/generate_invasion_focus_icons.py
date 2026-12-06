@@ -1,7 +1,7 @@
 """Headless focus-icon generation through the painter's Focus Icon Generator model.
 
 The painter's GFX tab is the main tool; this script regenerates a batch or a
-bespoke icon from a saved setup (legacy_of_kattail_painter/focus_icon_setups) or
+bespoke icon from a saved setup (legacy_of_kattail_painter/painter_data/focus_icon_setups) or
 from the default "invade" composition, writing straight to disk (no drafts).
 
 Usage (from the mod root):
@@ -14,7 +14,7 @@ folder, else country_targets); both get plain and _shine sprites in
 interface/lok_national_focus_icons.gfx. Setups made for national spirits or decisions
 write to gfx/interface/ideas or gfx/interface/decisions and interface/lok_ideas.gfx or
 interface/lok_decisions.gfx instead (sprites GFX_idea_ / GFX_decision_ / GFX_decision_category_). Shapes of a
-dynamic shape layer are dumped to legacy_of_kattail_painter/generated_shapes/<group>/.
+dynamic shape layer are dumped to legacy_of_kattail_painter/painter_data/generated_shapes/<group>/.
 Listing TAGs limits a batch to those tags (the setup's filters still apply).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter"))
+sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 
 from model import World  # noqa: E402
 import focus_icon_model as fim  # noqa: E402

@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter'))
+sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter/painter_data'))
 from model import World,child,parse,scalar,value
 from script_format import tokens
 from source_io import write_changes

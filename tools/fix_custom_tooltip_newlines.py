@@ -168,7 +168,7 @@ def main():
     if not args.write:
         print("Report only; --write applies.")
         return
-    backup = ROOT / "legacy_of_kattail_painter" / "backups" / ("tooltip_newlines_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S"))
+    backup = ROOT / "legacy_of_kattail_painter/painter_data" / "backups" / ("tooltip_newlines_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S"))
     by_file = defaultdict(dict)
     for k, path, line, old, new in changes:
         by_file[path][line] = (k, old, new)

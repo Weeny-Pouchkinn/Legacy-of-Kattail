@@ -100,12 +100,12 @@ No new persistent flags, variables, country tags or province/state IDs.
 ## Validation
 
 ```text
-python -B -m unittest discover -s legacy_of_kattail_painter -p "test_*.py"
+python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p "test_*.py"
 python -B -m unittest discover -s tools -p "test_*.py"
 python -B tools/validate_map.py
 python -B tools/validate_startup.py --game "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV"
 python -m py_compile <the ten modified/new Python files listed in verification.json>
-python -B legacy_of_kattail_painter/verify_real.py --mod . --output <temporary-output-folder>
+python -B legacy_of_kattail_painter/painter_data/verify_real.py --mod . --output <temporary-output-folder>
 git -c core.fsmonitor=false diff --check
 git -c core.fsmonitor=false diff --stat
 git -c core.fsmonitor=false diff
@@ -145,6 +145,6 @@ checks instead. Logs prove the exercised startup/UI paths, not every gameplay
 branch. Future content changes should rerun both validators and the tests.
 
 Originals of native edits are recoverable from timestamped
-`legacy_of_kattail_painter/backups/error_log_*` directories. Their exact paths
+`legacy_of_kattail_painter/painter_data/backups/error_log_*` directories. Their exact paths
 and manifest hashes are indexed in verification.json. Do not restore the whole
 backup over later user edits; select the required file/version first.

@@ -25,7 +25,7 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 PROPOSAL = ROOT / 'modding_documentation/agent_memory/plans/muno-xenon-map'
-sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter'))
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import World, child, parse, read_text, scalar, value
 from source_io import encode_source
 from state_positions import StatePositions
@@ -42,7 +42,7 @@ def sha(data):
 class Export:
     def __init__(self):
         stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
-        self.folder = ROOT / 'legacy_of_kattail_painter/backups' / ('moon_map_' + stamp)
+        self.folder = ROOT / 'legacy_of_kattail_painter/painter_data/backups' / ('moon_map_' + stamp)
         self.stage = self.folder / 'staged'
         self.original = self.folder / 'original'
         self.inputs = {}

@@ -73,16 +73,16 @@ coverage. Engine rendering and visual spacing remain untested.
 
 ## Files changed
 
-- legacy_of_kattail_painter/state_boundary_model.py (new)
-- legacy_of_kattail_painter/state_positions.py (new)
-- legacy_of_kattail_painter/state_boundary_ui.py (new)
-- legacy_of_kattail_painter/test_state_boundaries.py (new)
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/geography_model.py
-- legacy_of_kattail_painter/model.py
-- legacy_of_kattail_painter/map_render.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/README.md
+- legacy_of_kattail_painter/painter_data/state_boundary_model.py (new)
+- legacy_of_kattail_painter/painter_data/state_positions.py (new)
+- legacy_of_kattail_painter/painter_data/state_boundary_ui.py (new)
+- legacy_of_kattail_painter/painter_data/test_state_boundaries.py (new)
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/geography_model.py
+- legacy_of_kattail_painter/painter_data/model.py
+- legacy_of_kattail_painter/painter_data/map_render.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/README.md
 - modding_documentation/agent_memory/plans/state-boundary-editor.md (new)
 - modding_documentation/agent_memory/state_boundary_editor.md (this report)
 - modding_documentation/agent_memory/CURRENT_STATUS.md
@@ -96,14 +96,14 @@ events, localisation keys or state boundaries were added/changed in this task.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`
   passed all 240 tests, including 10 new boundary tests and real Tk controls.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_state_boundaries.py -v`
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_state_boundaries.py -v`
   tests conserved integer/fractional estimates, strong VP weighting, all terrain
   fallback coverage, industry options/coastal constraints, dated payload transfer,
   source preservation, airbase model/level distinction, lake handling, rollback,
   ID/loc collisions, Save/reopen, Undo/Redo and a multi-province UI stroke.
-- `python -m py_compile legacy_of_kattail_painter/state_boundary_model.py legacy_of_kattail_painter/state_boundary_ui.py legacy_of_kattail_painter/state_positions.py legacy_of_kattail_painter/test_state_boundaries.py legacy_of_kattail_painter/painter.py legacy_of_kattail_painter/model.py legacy_of_kattail_painter/map_render.py legacy_of_kattail_painter/geography_model.py legacy_of_kattail_painter/install.py`
+- `python -m py_compile legacy_of_kattail_painter/painter_data/state_boundary_model.py legacy_of_kattail_painter/painter_data/state_boundary_ui.py legacy_of_kattail_painter/painter_data/state_positions.py legacy_of_kattail_painter/painter_data/test_state_boundaries.py legacy_of_kattail_painter/painter_data/painter.py legacy_of_kattail_painter/painter_data/model.py legacy_of_kattail_painter/painter_data/map_render.py legacy_of_kattail_painter/painter_data/geography_model.py legacy_of_kattail_painter/painter_data/install.py`
   passed.
 - `python -B tools/validate_map.py` passed before/after: 21515 provinces,
   20926 assigned provinces, 413 strategic regions, no X crossings.

@@ -5,7 +5,7 @@ sidebar and dark map canvas. Preserve the HOI4 prototype's memory-only behavior,
 source fields, state brushes and tintable flags. No game-data changes.
 
 - [x] Compare both implementations and read project memory/instructions.
-- [x] Apply the layout and styling changes in `legacy_of_kattail_painter/painter.py`.
+- [x] Apply the layout and styling changes in `legacy_of_kattail_painter/painter_data/painter.py`.
 - [x] Compile, run existing fixtures, exercise actual Tk controls with real data,
   and review the targeted diff. Update status and decisions with observed results.
 

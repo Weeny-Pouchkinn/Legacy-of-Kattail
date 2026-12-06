@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter'))
+sys.path.insert(0,str(ROOT/'legacy_of_kattail_painter/painter_data'))
 from model import World
 from character_model import CharacterStore
 from demographics import MapCatalogStore

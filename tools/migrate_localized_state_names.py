@@ -1,6 +1,6 @@
 """One-off: move the state/VP name lists to the painter's Localized names system.
 
-* registry legacy_of_kattail_painter/state_name_lists.json with Katzen (KTZ), Roqualian (ROQ),
+* registry legacy_of_kattail_painter/painter_data/state_name_lists.json with Katzen (KTZ), Roqualian (ROQ),
   Estalai (KUS) and Basilisk (BASILISK, patterns "Sector #{hex3}" / "Torment Nexus #{hex4}");
 * the old state_names_<S>_l_english.yml + victory_points_<S>_l_english.yml become one
   names_<S>_l_english.yml per list, sorted by state, only names that differ from the default
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter"))
+sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 
 from model import World  # noqa: E402
 from character_model import CharacterStore  # noqa: E402

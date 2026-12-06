@@ -243,7 +243,7 @@ file, plus `interface/lok_generic_species_portraits.gfx` only if necessary.
 Resolve every selected sprite to a real large/small texture with matching
 gender/species. Existing generic/placeholder textures may be reused where
 appropriate; any actual temporary-art choice must be explicit in the change.
-Keep `legacy_of_kattail_painter/refactor_characters.py` and existing generation
+Keep `legacy_of_kattail_painter/painter_data/refactor_characters.py` and existing generation
 inputs consistent with the chosen mappings if they would overwrite the repair.
 
 Acceptance: all 457 generation failures disappear; both gender paths and new

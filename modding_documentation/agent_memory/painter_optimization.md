@@ -35,7 +35,7 @@ Save conflict checks, backup behavior and source formatting remain unchanged.
 
 ## Timings
 
-Commands: `python -B legacy_of_kattail_painter/benchmark_painter.py --profile`
+Commands: `python -B legacy_of_kattail_painter/painter_data/benchmark_painter.py --profile`
 before/after. Both catalog runs contain 4429 selectable icons. Seconds below:
 
 | Workload | Before | After |
@@ -72,18 +72,18 @@ tests and is deliberately excluded from these comparisons.
 
 ## Files and identifiers
 
-- legacy_of_kattail_painter/character_model.py
-- legacy_of_kattail_painter/country_model.py
-- legacy_of_kattail_painter/country_ui.py
-- legacy_of_kattail_painter/geography_model.py
-- legacy_of_kattail_painter/imperium_model.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/model.py
-- legacy_of_kattail_painter/select_ui.py
-- legacy_of_kattail_painter/state_boundary_model.py
-- legacy_of_kattail_painter/benchmark_painter.py (new)
-- legacy_of_kattail_painter/test_performance.py (new)
-- legacy_of_kattail_painter/README.md
+- legacy_of_kattail_painter/painter_data/character_model.py
+- legacy_of_kattail_painter/painter_data/country_model.py
+- legacy_of_kattail_painter/painter_data/country_ui.py
+- legacy_of_kattail_painter/painter_data/geography_model.py
+- legacy_of_kattail_painter/painter_data/imperium_model.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/model.py
+- legacy_of_kattail_painter/painter_data/select_ui.py
+- legacy_of_kattail_painter/painter_data/state_boundary_model.py
+- legacy_of_kattail_painter/painter_data/benchmark_painter.py (new)
+- legacy_of_kattail_painter/painter_data/test_performance.py (new)
+- legacy_of_kattail_painter/painter_data/README.md
 - modding_documentation/agent_memory/plans/painter-optimization.md (new)
 - modding_documentation/agent_memory/painter_optimization.md (this report)
 - modding_documentation/agent_memory/CURRENT_STATUS.md
@@ -95,13 +95,13 @@ No native script IDs, effects, flags, localisation keys or asset paths changed.
 
 ## Validation and remaining limits
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_performance.py -v`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_performance.py -v`:
   9 new tests pass, including parse reuse without bypassing membership checks,
   localization/Undo invalidation, header dimensions, minister filtering, native
   thumbnail read/decode reuse and mod override/Undo, bounded LRU, prefix/full
   sprite equivalence, bonus override/Undo, exact fuzzy results and real picker
   filter/search/Cancel timer cleanup.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   all 258 tests pass, including prior country/diplomacy/boundary/import suites.
 - `python -m py_compile` on all eleven changed/new Python files passes with
   PYTHONPYCACHEPREFIX redirected to a disposable temporary directory. No tracked

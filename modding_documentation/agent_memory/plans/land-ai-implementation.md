@@ -41,7 +41,7 @@ Files changed by the live-log repair:
 
 Validation actually performed for the repair:
 
-- `python -B tools/validate_land_ai.py --game "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV" --baseline legacy_of_kattail_painter/backups/land_ai_20261126`
+- `python -B tools/validate_land_ai.py --game "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV" --baseline legacy_of_kattail_painter/painter_data/backups/land_ai_20261126`
   passes: all 24 targets / 2,080 scenarios, nine valid nonempty tag filters,
   four unsafe filter fixtures rejected, references/encoding/source boundaries.
   The original failing source was separately supplied to check_country_filters
@@ -58,7 +58,7 @@ Validation actually performed for the repair:
   The original clean-HEAD GUI bytes match the original land baseline manifest;
   extending that baseline with the same bytes permits a whole-GUI structural
   check proving only pin_icon was added.
-- Source/log backup: `legacy_of_kattail_painter/backups/land_ai_error_fix_20261126/`
+- Source/log backup: `legacy_of_kattail_painter/painter_data/backups/land_ai_error_fix_20261126/`
   (ignored). No diagnostic source or external Workshop descriptor was edited.
 - Added optional `--error-log PATH` to the land validator for the observed role
   and pin failures. It requires a fresh caller-verified post-restart log; it is
@@ -208,7 +208,7 @@ No flags, saved variables, events, namespaces, on-actions or sprites were added.
 
 ## Validation record and limits
 
-- `python -B tools/validate_land_ai.py --game "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV" --baseline legacy_of_kattail_painter/backups/land_ai_20261126`
+- `python -B tools/validate_land_ai.py --game "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV" --baseline legacy_of_kattail_painter/painter_data/backups/land_ai_20261126`
   passes: 24 targets; 2,080 capacity/date/DLC/stockpile/doctrine/strength scenarios;
   additional missing-tech, single-family, restricted-country and inherited-armor
   checks; unique IDs, acyclic successors, equipment/tech/unit references, correct

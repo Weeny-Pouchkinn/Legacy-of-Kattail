@@ -10,20 +10,20 @@ and per-use credits. No live spirit was assigned or changed by this task.
 
 ## Files changed
 
-- [country_model.py](../../../legacy_of_kattail_painter/country_model.py): external
+- [country_model.py](../../../legacy_of_kattail_painter/painter_data/country_model.py): external
   catalog, native import, preserved origin/source identity and credit staging.
-- [country_ui.py](../../../legacy_of_kattail_painter/country_ui.py): source
+- [country_ui.py](../../../legacy_of_kattail_painter/painter_data/country_ui.py): source
   checkboxes, synchronized dropdown and UI-only badge previews.
-- [install.py](../../../legacy_of_kattail_painter/install.py): installs badge,
+- [install.py](../../../legacy_of_kattail_painter/painter_data/install.py): installs badge,
   regression module, supplied asset hierarchy and credits hierarchy.
-- [test_eaw_icons.py](../../../legacy_of_kattail_painter/test_eaw_icons.py): five
+- [test_eaw_icons.py](../../../legacy_of_kattail_painter/painter_data/test_eaw_icons.py): five
   integration regressions covering the import/UI/credits/install paths.
-- [assets/eaw_sun.png](../../../legacy_of_kattail_painter/assets/eaw_sun.png): exact
+- [assets/eaw_sun.png](../../../legacy_of_kattail_painter/painter_data/assets/eaw_sun.png): exact
   copy of the user's C:/Users/elowi/Downloads/eaw sun.png, visually inspected.
-- [credits/EaW Credits.txt](../../../legacy_of_kattail_painter/credits/EaW%20Credits.txt):
+- [credits/EaW Credits.txt](../../../legacy_of_kattail_painter/painter_data/credits/EaW%20Credits.txt):
   initial header only; actual uses are added on Apply and written by Save.
-- [README.md](../../../legacy_of_kattail_painter/README.md),
-  [MODLOG.md](../../../legacy_of_kattail_painter/MODLOG.md),
+- [README.md](../../../legacy_of_kattail_painter/painter_data/README.md),
+  [MODLOG.md](../../../legacy_of_kattail_painter/painter_data/MODLOG.md),
   [CURRENT_STATUS.md](../CURRENT_STATUS.md), [DECISIONS.md](../DECISIONS.md),
   [plan](../plans/eaw-spirit-assets.md), this report and the two JSON validation
   records document behavior and actual checks.
@@ -66,7 +66,7 @@ These are relative repository paths, not machine-specific absolute paths.
 
 ## Credit records and transaction boundaries
 
-`legacy_of_kattail_painter/credits/EaW Credits.txt` records, for example:
+`legacy_of_kattail_painter/painter_data/credits/EaW Credits.txt` records, for example:
 
 ```text
 Asset: royal_guard.dds
@@ -87,13 +87,13 @@ asset/use/destination records are deduplicated; other uses append records.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_eaw_icons.py`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_eaw_icons.py`:
   all five integration tests passed. Covers recursive paths, DDS/TGA/PSD filtering,
   duplicate basenames, portrait exclusions, exact imported bytes, source paths,
   human credit notes/BOM, Undo/Redo, Save/reload, repeated/shared uses, missing
   sources, conflicting destinations, source checkboxes/search, UI badge pixels,
   original thumbnail pixels, nested Cancel and installer preservation.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **217 tests passed** in 37.773 seconds.
 - `py_compile.compile(..., doraise=True)` for country_model.py, country_ui.py,
   install.py and test_eaw_icons.py, with temporary cache destinations: passed.

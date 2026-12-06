@@ -37,7 +37,7 @@ Toolpack/music diagnostics and unrelated dirty changes stay outside this repair.
 - tools/validate_map.py: include every declared coastal land province in the
   required naval-base placement set, retaining historical built-port coverage.
 - Source references searched with git grep; existing Jublio positions and
-  legacy_of_kattail_painter/state_positions.py establish the paired spawn pattern.
+  legacy_of_kattail_painter/painter_data/state_positions.py establish the paired spawn pattern.
   Local Building modding documentation explains coordinate/sea fields.
 - python tools/validate_map.py: before the position repair, fails with exactly
   the two missing provinces; after repair, passes (21521 maximum ID, 20932 land

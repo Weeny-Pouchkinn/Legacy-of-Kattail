@@ -21,5 +21,5 @@ region brush, grouped undo/redo and raw-source auto-repair. `verify_real.py`
 passed 1,026 mask renders and 10,786 unchanged hashes during UI-only checks.
 Map validator before/after reports the same two railway non-neighbor errors.
 Only minorities in states 447, 888 and 1040 changed on disk, each to 1000;
-backups: legacy_of_kattail_painter/backups/save_20261124_104605_259819/.
+backups: legacy_of_kattail_painter/painter_data/backups/save_20261124_104605_259819/.
 No game launch claimed.

@@ -58,16 +58,16 @@ patch only popularity numeric spans. Detailed original/final shares and backup:
 - history/countries/PAR.txt
 - history/countries/SPT.txt
 - history/countries/CER.txt
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/geography_model.py
-- legacy_of_kattail_painter/model.py
-- legacy_of_kattail_painter/country_model.py
-- legacy_of_kattail_painter/country_ui.py
-- legacy_of_kattail_painter/test_geography.py
-- legacy_of_kattail_painter/test_railways.py
-- legacy_of_kattail_painter/test_countries.py
-- legacy_of_kattail_painter/README.md
-- legacy_of_kattail_painter/MODLOG.md
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/geography_model.py
+- legacy_of_kattail_painter/painter_data/model.py
+- legacy_of_kattail_painter/painter_data/country_model.py
+- legacy_of_kattail_painter/painter_data/country_ui.py
+- legacy_of_kattail_painter/painter_data/test_geography.py
+- legacy_of_kattail_painter/painter_data/test_railways.py
+- legacy_of_kattail_painter/painter_data/test_countries.py
+- legacy_of_kattail_painter/painter_data/README.md
+- legacy_of_kattail_painter/painter_data/MODLOG.md
 - tools/refine_masked_terrain.py
 - tools/test_refine_masked_terrain.py
 - modding_documentation/agent_memory/CURRENT_STATUS.md
@@ -89,15 +89,15 @@ set_popularities retained. No new native IDs, sprites, localisation or scripts.
 
 ## Validation actually performed
 
-- python -B -m unittest discover -s legacy_of_kattail_painter -p test_geography.py:
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_geography.py:
   36 passed (terrain field-only changes, native colors, Undo/Redo/Save/reload,
   actual province VP/Terrain UI gestures; existing geography coverage retained).
-- python -B -m unittest discover -s legacy_of_kattail_painter -p test_railways.py:
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_railways.py:
   14 passed, including railway mouse gestures under the Provinces category.
-- python -B -m unittest discover -s legacy_of_kattail_painter -p test_countries.py:
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_countries.py:
   30 passed, including fixed-point sum readback, 30 random seeds with no automatic
   Gestalt, manual Gestalt, and exact saved/reopened pie legend percentages.
-- python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py':
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py':
   148 passed in 26.042 seconds.
 - python -B -m unittest discover -s tools -p 'test_*masked*terrain.py': 11 passed.
   Includes six new tests for boundary continuity, harmonic offset, shoreline
@@ -105,15 +105,15 @@ set_popularities retained. No new native IDs, sprites, localisation or scripts.
   deterministic native models/density and woodland-only placement.
 - python -m py_compile tools/import_masked_eu4_terrain.py
   tools/test_import_masked_eu4_terrain.py tools/refine_masked_terrain.py
-  tools/test_refine_masked_terrain.py legacy_of_kattail_painter/painter.py
-  legacy_of_kattail_painter/geography_model.py legacy_of_kattail_painter/model.py
-  legacy_of_kattail_painter/country_model.py legacy_of_kattail_painter/country_ui.py
-  legacy_of_kattail_painter/test_geography.py legacy_of_kattail_painter/test_railways.py
-  legacy_of_kattail_painter/test_countries.py: passed; PYTHONPYCACHEPREFIX in Temp.
+  tools/test_refine_masked_terrain.py legacy_of_kattail_painter/painter_data/painter.py
+  legacy_of_kattail_painter/painter_data/geography_model.py legacy_of_kattail_painter/painter_data/model.py
+  legacy_of_kattail_painter/painter_data/country_model.py legacy_of_kattail_painter/painter_data/country_ui.py
+  legacy_of_kattail_painter/painter_data/test_geography.py legacy_of_kattail_painter/painter_data/test_railways.py
+  legacy_of_kattail_painter/painter_data/test_countries.py: passed; PYTHONPYCACHEPREFIX in Temp.
 - Staged dry run, visual preview inspection and guarded --apply succeeded with
   identical input/output hashes. Atomic writer retained all original bytes in
   audit.json's backup path. The stage cannot be applied twice.
-- python -B legacy_of_kattail_painter/backups/terrain-refinement-stage/verify_native.py:
+- python -B legacy_of_kattail_painter/painter_data/backups/terrain-refinement-stage/verify_native.py:
   passed byte/pixel verification against backup and stage; 2,323 protected hashes
   unchanged; all 580 province types match the complete graphical majority. No
   exterior raster pixels, BMP headers/palettes, DDS header/compression/alpha,

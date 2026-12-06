@@ -40,18 +40,18 @@ group remain independently selectable.
 
 | Exact repository path | Change |
 | --- | --- |
-| `legacy_of_kattail_painter/generic_portrait_model.py` | Group discovery/templates, independent defaults, allocation, targeted pools, uploads, country membership |
-| `legacy_of_kattail_painter/generic_portrait_ui.py` | Group database and role/gender image editor/previews |
-| `legacy_of_kattail_painter/character_model.py` | Lazy shared generic portrait store |
-| `legacy_of_kattail_painter/character_ui.py` | Characters subtab |
-| `legacy_of_kattail_painter/demographics.py` | Species creation allocation hook in grouped draft transaction |
-| `legacy_of_kattail_painter/country_model.py` | Read/write selected native country portrait group |
-| `legacy_of_kattail_painter/country_ui.py` | Country selector, national-species suggestion, preserve/default choices |
-| `legacy_of_kattail_painter/install.py` | Distribution manifest |
-| `legacy_of_kattail_painter/test_generic_portraits.py` | Ten meaningful regression/model/mapped Tk tests |
+| `legacy_of_kattail_painter/painter_data/generic_portrait_model.py` | Group discovery/templates, independent defaults, allocation, targeted pools, uploads, country membership |
+| `legacy_of_kattail_painter/painter_data/generic_portrait_ui.py` | Group database and role/gender image editor/previews |
+| `legacy_of_kattail_painter/painter_data/character_model.py` | Lazy shared generic portrait store |
+| `legacy_of_kattail_painter/painter_data/character_ui.py` | Characters subtab |
+| `legacy_of_kattail_painter/painter_data/demographics.py` | Species creation allocation hook in grouped draft transaction |
+| `legacy_of_kattail_painter/painter_data/country_model.py` | Read/write selected native country portrait group |
+| `legacy_of_kattail_painter/painter_data/country_ui.py` | Country selector, national-species suggestion, preserve/default choices |
+| `legacy_of_kattail_painter/painter_data/install.py` | Distribution manifest |
+| `legacy_of_kattail_painter/painter_data/test_generic_portraits.py` | Ten meaningful regression/model/mapped Tk tests |
 | `portraits/LOK_portraits.txt` | Correct special-group sprite prefixes only |
-| `legacy_of_kattail_painter/README.md` | User instructions |
-| `legacy_of_kattail_painter/MODLOG.md` | Feature and validation record |
+| `legacy_of_kattail_painter/painter_data/README.md` | User instructions |
+| `legacy_of_kattail_painter/painter_data/MODLOG.md` | Feature and validation record |
 | `modding_documentation/agent_memory/CURRENT_STATUS.md` | Result and engine follow-up |
 | `modding_documentation/agent_memory/DECISIONS.md` | Architecture and source-preservation choices |
 | `modding_documentation/agent_memory/plans/generic-portrait-groups.md` | Completed milestones |
@@ -61,7 +61,7 @@ group remain independently selectable.
 
 Files created lazily by future user edits, not seeded as live data for this task:
 
-- `legacy_of_kattail_painter/generic_portrait_groups.json`: sparse native-body
+- `legacy_of_kattail_painter/painter_data/generic_portrait_groups.json`: sparse native-body
   templates for unassigned groups. Existing country blocks remain authoritative.
 - `interface/lok_generic_portrait_groups_painter.gfx`: new portrait registrations.
 - `gfx/leaders/generic_groups/<group_prefix>/large/<sprite_stem>.tga` and
@@ -111,7 +111,7 @@ user edits by blindly restoring the backup.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **192 tests passed**, including **10 new tests**. Covers reserved/special groups,
   label allocation, above-100 placeholder generation, independent Species_0
   edits, shared pool updates and per-country fields, exact small portrait output,
@@ -129,7 +129,7 @@ user edits by blindly restoring the backup.
   large/small pairs resolve to actual readable images. Species_61 allocation is
   a no-op on the current native mod because its header and sprites already exist.
 - Installer manifest file existence and new-source trailing whitespace passed.
-  `git diff --check -- legacy_of_kattail_painter modding_documentation/agent_memory`
+  `git diff --check -- legacy_of_kattail_painter/painter_data modding_documentation/agent_memory`
   passed; new untracked source files checked separately.
 - Whole `git diff --check` reports **416 changed native portrait lines** with
   inherited CRCRLF endings. The before/after files both contain 8,305 CRCRLF
@@ -150,11 +150,11 @@ additional empty lines in editors):
 - `interface/lok_generic_species_portraits.gfx`: Species_61 registrations around
   line 3851, Amphibian registrations around 6375, Roqualian around 6438. Existing
   texture files establish correct prefixes and placeholder allocation.
-- `legacy_of_kattail_painter/small_portrait.py:15`: established Ministermaker
+- `legacy_of_kattail_painter/painter_data/small_portrait.py:15`: established Ministermaker
   transformation reused unchanged, pixel-checked by the tests.
-- `legacy_of_kattail_painter/character_model.py`: existing image fitting,
+- `legacy_of_kattail_painter/painter_data/character_model.py`: existing image fitting,
   source-targeted sprite updates and draft/binary storage patterns.
-- `legacy_of_kattail_painter/source_io.py`: guarded backup/write/readback and
+- `legacy_of_kattail_painter/painter_data/source_io.py`: guarded backup/write/readback and
   encoding/newline preservation.
 
 **Not tested in HOI4 or CWTools.** Restart the painter, edit a group, select it

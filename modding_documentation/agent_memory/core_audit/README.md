@@ -27,7 +27,7 @@ excluded: the request concerned these four SIL Katown states specifically.
 
 Exact backup directory:
 
-`legacy_of_kattail_painter/backups/owner_core_audit_20261127_164250_453011`
+`legacy_of_kattail_painter/painter_data/backups/owner_core_audit_20261127_164250_453011`
 
 All other countries' cores and every claim are retained. Ownership, province
 membership, dated history, localisation and other gameplay fields are unchanged.
@@ -85,15 +85,15 @@ automatically assigned, transferred or relocated.
 
 Implementation/test/tool files:
 
-- `legacy_of_kattail_painter/model.py`
-- `legacy_of_kattail_painter/painter.py`
-- `legacy_of_kattail_painter/map_render.py`
-- `legacy_of_kattail_painter/geography_model.py`
-- `legacy_of_kattail_painter/geography_ui.py`
-- `legacy_of_kattail_painter/install.py`
-- `legacy_of_kattail_painter/test_cores.py`
-- `legacy_of_kattail_painter/test_painter.py`
-- `legacy_of_kattail_painter/test_startup_safety.py`
+- `legacy_of_kattail_painter/painter_data/model.py`
+- `legacy_of_kattail_painter/painter_data/painter.py`
+- `legacy_of_kattail_painter/painter_data/map_render.py`
+- `legacy_of_kattail_painter/painter_data/geography_model.py`
+- `legacy_of_kattail_painter/painter_data/geography_ui.py`
+- `legacy_of_kattail_painter/painter_data/install.py`
+- `legacy_of_kattail_painter/painter_data/test_cores.py`
+- `legacy_of_kattail_painter/painter_data/test_painter.py`
+- `legacy_of_kattail_painter/painter_data/test_startup_safety.py`
 - `tools/audit_owner_cores.py`
 
 All **167 exact state paths** are listed in [repair.json](repair.json), with
@@ -120,13 +120,13 @@ transfer_cores on owner/state edit APIs; country_tag in MapConfig/rendering.
   token/core-set proofs and exact readback. All four exception hashes retained.
 - `python -B tools/audit_owner_cores.py --report
   modding_documentation/agent_memory/core_audit/post_repair_check.json`: zero changes.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_cores.py`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_cores.py`:
   seven integration tests pass. Covers transfer on/off, third-party cores/claims,
   atomic Undo, repeated add/remove order, comments/dates, no-op repaint, actual
   landless country editing and Save/reload, invalid tags, state-editor owner
   changes, exact color/stripe/crop samples, overlay country retention, audit
   exceptions/idempotence and real Tk gestures/checkbox/field/source editing.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **224 tests passed** in 41.124 seconds. Earlier ownership-capital regressions
   were updated to the explicitly requested nominal-capital policy while retaining
   undefined-ID rejection and Save/Undo coverage.

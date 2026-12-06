@@ -8,11 +8,11 @@ the dialog label to Map color. IDs, assignments and tooltip text remain distinct
 color is display data only. Earlier unique/reserved-color statements below are
 historical and superseded by this update. No live definitions or states changed.
 
-Changed `legacy_of_kattail_painter/imperium_model.py`, `imperium_ui.py`,
+Changed `legacy_of_kattail_painter/painter_data/imperium_model.py`, `imperium_ui.py`,
 `test_imperium.py`, `README.md`, `MODLOG.md`, this report and
 `modding_documentation/agent_memory/CURRENT_STATUS.md`.
 Validation: the three Python files compile; `python -B -m unittest discover -s
-legacy_of_kattail_painter -p 'test_imperium.py'` passes all 10 tests. Regression
+legacy_of_kattail_painter/painter_data -p 'test_imperium.py'` passes all 10 tests. Regression
 checks duplicate-color creation, distinct state pointers/tooltips after
 Save/reload, and editing to unassigned gray without erasing the assignment.
 Scoped diff/whitespace reviewed. No engine test; no engine script change.
@@ -38,19 +38,19 @@ the example object only in memory and restored its drafts before exiting.
 
 | Path | Purpose |
 | --- | --- |
-| `legacy_of_kattail_painter/imperium_model.py` | Reusable objects, native color/text persistence, assignment/validation/preview |
-| `legacy_of_kattail_painter/imperium_ui.py` | New/Edit object dialog and timed canvas hover |
-| `legacy_of_kattail_painter/painter.py` | States category/palette, definitions database, paint/erase/pick, Save validation |
-| `legacy_of_kattail_painter/geography_ui.py` | Geography database access and object editing |
-| `legacy_of_kattail_painter/model.py` | State assignment colors, water/unassigned colors |
-| `legacy_of_kattail_painter/map_render.py` | State-name family for the new layer |
-| `legacy_of_kattail_painter/install.py` | Module/test distribution manifest |
-| `legacy_of_kattail_painter/test_imperium.py` | Nine regression tests including mapped Tk forms/hover |
+| `legacy_of_kattail_painter/painter_data/imperium_model.py` | Reusable objects, native color/text persistence, assignment/validation/preview |
+| `legacy_of_kattail_painter/painter_data/imperium_ui.py` | New/Edit object dialog and timed canvas hover |
+| `legacy_of_kattail_painter/painter_data/painter.py` | States category/palette, definitions database, paint/erase/pick, Save validation |
+| `legacy_of_kattail_painter/painter_data/geography_ui.py` | Geography database access and object editing |
+| `legacy_of_kattail_painter/painter_data/model.py` | State assignment colors, water/unassigned colors |
+| `legacy_of_kattail_painter/painter_data/map_render.py` | State-name family for the new layer |
+| `legacy_of_kattail_painter/painter_data/install.py` | Module/test distribution manifest |
+| `legacy_of_kattail_painter/painter_data/test_imperium.py` | Nine regression tests including mapped Tk forms/hover |
 | `common/map_modes/LOK_katzenartig_imperium_map_mode.txt` | Empty native mapmode/catalog scaffold |
 | `common/scripted_localisation/LOK_katzenartig_imperium_scripted_loc.txt` | Immediate/delayed dispatchers, unassigned fallback |
 | `localisation/english/lok_katzenartig_imperium_l_english.yml` | BOM English title, description and wrappers |
-| `legacy_of_kattail_painter/README.md` | User workflow |
-| `legacy_of_kattail_painter/MODLOG.md` | Change/validation record |
+| `legacy_of_kattail_painter/painter_data/README.md` | User workflow |
+| `legacy_of_kattail_painter/painter_data/MODLOG.md` | Change/validation record |
 | `modding_documentation/agent_memory/CURRENT_STATUS.md` | Current result and engine follow-up |
 | `modding_documentation/agent_memory/DECISIONS.md` | Architecture/rationale |
 | `modding_documentation/agent_memory/plans/katzenartig-imperium-mapmode.md` | Completed milestones |
@@ -87,7 +87,7 @@ on-action, global iterator, sprite, GUI replacement or metadata file.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **169 tests pass**, including nine new regression tests. Covers independent
   objects/colors, shared updates, manual texts, native dispatcher output,
   source-preserving state edits, dated history, long-form variables, erase,
@@ -95,7 +95,7 @@ on-action, global iterator, sprite, GUI replacement or metadata file.
   actual immediate/delayed hover and cleanup.
 - `python -m py_compile` on `imperium_model.py`, `imperium_ui.py`, `painter.py`,
   `geography_ui.py`, `model.py`, `map_render.py`, `install.py`, `test_imperium.py`
-  under `legacy_of_kattail_painter/`: passed. Cache redirected to system Temp.
+  under `legacy_of_kattail_painter/painter_data/`: passed. Cache redirected to system Temp.
 - `python -B tools/validate_map.py`: passed; 21,515 provinces, 20,926
   state-assigned provinces, 413 strategic regions, no X crossings.
 - Native mapped Tk probe with actual mod data: New/Edit via reusable definition
@@ -108,7 +108,7 @@ on-action, global iterator, sprite, GUI replacement or metadata file.
   unique definitions of both tooltip functions, native parsed blocks, installer
   file existence and new-source whitespace checked separately. Whole-project
   analyzer `main()` was not run; it rewrites an unrelated diagnostic snapshot.
-- `git diff --check -- legacy_of_kattail_painter`: passed. New source files
+- `git diff --check -- legacy_of_kattail_painter/painter_data`: passed. New source files
   checked separately because untracked files are not included by Git diff.
   Whole `git diff --check` reports retained whitespace in culture mapmode,
   on-actions, culture triggers and state histories predating this task.
@@ -128,7 +128,7 @@ on-action, global iterator, sprite, GUI replacement or metadata file.
   `GetSubstatesTooltip` around line 985: variable-based state text dispatch.
 - `localisation/english/lok_map_mode_l_english.yml` around line 104: existing
   `[FROM.GetSubstatesTooltip]` wrapper and `[FROM.GetName]` state-name convention.
-- `legacy_of_kattail_painter/imperium_model.py`: authoritative implementation
+- `legacy_of_kattail_painter/painter_data/imperium_model.py`: authoritative implementation
   of native branch catalog, source-targeted state writes and generated keys.
 
 ## Limits, recovery and remaining work

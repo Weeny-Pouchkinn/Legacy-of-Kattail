@@ -28,7 +28,7 @@ resources area; industrial shared-slot buildings VP plus province count. Industr
 is off by default; population/resources on. Province geometry/IDs, rail paths,
 supply node IDs, VP IDs/localisation and province unit positions remain intact.
 
-Implementation: `legacy_of_kattail_painter/state_boundary_model.py`,
+Implementation: `legacy_of_kattail_painter/painter_data/state_boundary_model.py`,
 `state_positions.py`, `state_boundary_ui.py` plus painter/render/save integration.
 Ten new tests, full suite 240 passing; native UI 1902 states/no callback errors,
 no drafts. Disposable native split of state 16 into temporary state 1903 and a

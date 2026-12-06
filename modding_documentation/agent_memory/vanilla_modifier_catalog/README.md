@@ -32,14 +32,14 @@ values remain finite game-unit numbers. Example Boolean used in tests/probe:
 
 | Repository path | Change |
 | --- | --- |
-| `legacy_of_kattail_painter/trait_model.py` | Complete documentation parser/type expansion, category/Boolean/precision metadata, definition overlays, separate spirit choices/value parser |
-| `legacy_of_kattail_painter/country_model.py` | Remove false category scope gate; retain trait-stat protection and native value parsing |
-| `legacy_of_kattail_painter/country_ui.py` | Full spirit picker and documented Boolean inputs/help |
-| `legacy_of_kattail_painter/painter.py` | Accurate modifier-category help |
-| `legacy_of_kattail_painter/test_traits.py` | Two parser/category/type/override regressions |
-| `legacy_of_kattail_painter/test_countries.py` | Mapped spirit search/Add/Apply/native Save/reload regression |
-| `legacy_of_kattail_painter/README.md` | User behavior and coverage |
-| `legacy_of_kattail_painter/MODLOG.md` | Change record |
+| `legacy_of_kattail_painter/painter_data/trait_model.py` | Complete documentation parser/type expansion, category/Boolean/precision metadata, definition overlays, separate spirit choices/value parser |
+| `legacy_of_kattail_painter/painter_data/country_model.py` | Remove false category scope gate; retain trait-stat protection and native value parsing |
+| `legacy_of_kattail_painter/painter_data/country_ui.py` | Full spirit picker and documented Boolean inputs/help |
+| `legacy_of_kattail_painter/painter_data/painter.py` | Accurate modifier-category help |
+| `legacy_of_kattail_painter/painter_data/test_traits.py` | Two parser/category/type/override regressions |
+| `legacy_of_kattail_painter/painter_data/test_countries.py` | Mapped spirit search/Add/Apply/native Save/reload regression |
+| `legacy_of_kattail_painter/painter_data/README.md` | User behavior and coverage |
+| `legacy_of_kattail_painter/painter_data/MODLOG.md` | Change record |
 | `modding_documentation/agent_memory/CURRENT_STATUS.md` | Current result and limits |
 | `modding_documentation/agent_memory/DECISIONS.md` | Catalog/scope rationale |
 | `modding_documentation/agent_memory/plans/vanilla-modifier-catalog.md` | Completed milestones |
@@ -79,11 +79,11 @@ not invented localisation. These counts describe the installation audited here.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_traits.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_traits.py'`:
   **12 passed** in the focused run.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_countries.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_countries.py'`:
   **32 passed** in the focused run.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   **197 passed** on the final run. Regression coverage includes CRLF Boolean
   metadata, category isolation, template merging, case-sensitive expansion,
   custom overrides, actual picker exact-ID search, army/generated/Boolean values,

@@ -76,7 +76,7 @@ generate_oobs.py without running that generator. These countries have no army
 from this placeholder; no replacement deployments or lore were invented.
 
 Guarded 22-file cleanup backup and exact before/after hashes:
-legacy_of_kattail_painter/backups/remove_legacy_oob_20261127_230536_514574/
+legacy_of_kattail_painter/painter_data/backups/remove_legacy_oob_20261127_230536_514574/
 manifest.json. It contains original country/OOB/generator bytes. Existing
 historical verification snapshots/backups were not rewritten as live content.
 All active country-history references to the retired family are gone.
@@ -84,15 +84,15 @@ Unrelated user state/Imperium edits continue to be preserved.
 
 ## Other changed files and identifiers
 
-- legacy_of_kattail_painter/land_oob_model.py (new)
-- legacy_of_kattail_painter/land_oob_ui.py (new)
-- legacy_of_kattail_painter/test_land_oob.py (new)
-- legacy_of_kattail_painter/test_startup_safety.py (Save-hook fixture)
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/map_render.py
-- legacy_of_kattail_painter/model.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/README.md
+- legacy_of_kattail_painter/painter_data/land_oob_model.py (new)
+- legacy_of_kattail_painter/painter_data/land_oob_ui.py (new)
+- legacy_of_kattail_painter/painter_data/test_land_oob.py (new)
+- legacy_of_kattail_painter/painter_data/test_startup_safety.py (Save-hook fixture)
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/map_render.py
+- legacy_of_kattail_painter/painter_data/model.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/README.md
 - modding_documentation/agent_memory/plans/land-oob-editor.md (new)
 - modding_documentation/agent_memory/land_oob_editor.md (this report)
 - modding_documentation/agent_memory/CURRENT_STATUS.md
@@ -106,13 +106,13 @@ No new country tags, gameplay flags, localisation keys or script effects.
 
 ## Validation actually performed
 
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p test_land_oob.py -v`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_land_oob.py -v`:
   9 new tests pass: source/template/division discovery, names/ordinals, global
   counts, shared isolation, private-file collisions, template copy/rename links,
   comments/unknown fields, validation rejection without drafts, dated/conditional
   selection, Save/reopen, Undo/Redo, gradient/number rendering and actual Tk
   map clicks, right removal, global protection, template/copy/name dialogs.
-- `python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py'`:
+- `python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py'`:
   all 267 tests pass, including the preceding optimization regressions.
 - `python -m py_compile` on generate_oobs.py and the eight changed/new painter
   Python files passes with bytecode redirected to a disposable temp directory.

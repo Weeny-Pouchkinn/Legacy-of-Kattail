@@ -24,14 +24,14 @@ Four existing OOB brace errors remain. No game/CWTools/screenshot validation.
 
 Exact changed files (relative to mod root):
 
-- legacy_of_kattail_painter/trait_model.py
-- legacy_of_kattail_painter/trait_ui.py
-- legacy_of_kattail_painter/test_traits.py
-- legacy_of_kattail_painter/character_model.py
-- legacy_of_kattail_painter/character_ui.py
-- legacy_of_kattail_painter/install.py
-- legacy_of_kattail_painter/README.md
-- legacy_of_kattail_painter/MODLOG.md
+- legacy_of_kattail_painter/painter_data/trait_model.py
+- legacy_of_kattail_painter/painter_data/trait_ui.py
+- legacy_of_kattail_painter/painter_data/test_traits.py
+- legacy_of_kattail_painter/painter_data/character_model.py
+- legacy_of_kattail_painter/painter_data/character_ui.py
+- legacy_of_kattail_painter/painter_data/install.py
+- legacy_of_kattail_painter/painter_data/README.md
+- legacy_of_kattail_painter/painter_data/MODLOG.md
 - modding_documentation/agent_memory/CURRENT_STATUS.md
 - modding_documentation/agent_memory/DECISIONS.md
 - modding_documentation/agent_memory/plans/trait-database-randomizers.md
@@ -39,4 +39,4 @@ Exact changed files (relative to mod root):
 New Python identifiers: Trait, TraitStore, TraitWorkspace, TraitDialog,
 random_skills/random_traits and role randomization controls. No live game IDs
 added/renamed. Future localisation uses trait ID and <ID>_desc. Detailed command
-outcomes and remaining uncertainties are in legacy_of_kattail_painter/MODLOG.md.
+outcomes and remaining uncertainties are in legacy_of_kattail_painter/painter_data/MODLOG.md.

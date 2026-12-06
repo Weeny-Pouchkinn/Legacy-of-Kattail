@@ -61,13 +61,13 @@ Only changed blocks were written; 4,185 protected source hashes stayed unchanged
 
 ## Files changed
 
-- legacy_of_kattail_painter/painter.py
-- legacy_of_kattail_painter/map_render.py
-- legacy_of_kattail_painter/geography_model.py
-- legacy_of_kattail_painter/geography_ui.py
-- legacy_of_kattail_painter/test_geography.py
-- legacy_of_kattail_painter/README.md
-- legacy_of_kattail_painter/MODLOG.md
+- legacy_of_kattail_painter/painter_data/painter.py
+- legacy_of_kattail_painter/painter_data/map_render.py
+- legacy_of_kattail_painter/painter_data/geography_model.py
+- legacy_of_kattail_painter/painter_data/geography_ui.py
+- legacy_of_kattail_painter/painter_data/test_geography.py
+- legacy_of_kattail_painter/painter_data/README.md
+- legacy_of_kattail_painter/painter_data/MODLOG.md
 - tools/reapply_koppen_latitude.py
 - modding_documentation/agent_memory/CURRENT_STATUS.md
 - modding_documentation/agent_memory/DECISIONS.md
@@ -115,22 +115,22 @@ corrected. Names/equator/export settings are session-only UI state.
 
 ## Validation actually performed
 
-- python -B -m unittest discover -s legacy_of_kattail_painter -p test_geography.py:
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p test_geography.py:
   42 passed after the final hemisphere-control removal. Covers per-family names,
   independent VP numbers/dots, overlay name snapshots, exact area/planet frame,
   all 30 climates across both latitude signs, thermal continuity, nine weather
   fields, off-world rejection, native Save/reload classification, camera-aligned
   equator pixels and actual mapped Tk checkbox/painting/PNG export/cancel.
-- python -B -m unittest discover -s legacy_of_kattail_painter -p 'test_*.py':
+- python -B -m unittest discover -s legacy_of_kattail_painter/painter_data -p 'test_*.py':
   154 passed in 29.055 seconds after the final feature changes.
-- python -m py_compile legacy_of_kattail_painter/painter.py
-  legacy_of_kattail_painter/map_render.py legacy_of_kattail_painter/geography_model.py
-  legacy_of_kattail_painter/geography_ui.py legacy_of_kattail_painter/test_geography.py
+- python -m py_compile legacy_of_kattail_painter/painter_data/painter.py
+  legacy_of_kattail_painter/painter_data/map_render.py legacy_of_kattail_painter/painter_data/geography_model.py
+  legacy_of_kattail_painter/painter_data/geography_ui.py legacy_of_kattail_painter/painter_data/test_geography.py
   tools/reapply_koppen_latitude.py: passed, PYTHONPYCACHEPREFIX in Temp.
 - python -B tools/reapply_koppen_latitude.py then the same with --apply:
   staged/inspected/applied; all native profile readbacks and protected hashes pass.
   The audit cannot be applied twice. Use a new --audit path for future runs.
-- python -B legacy_of_kattail_painter/backups/map-labels-latitude-export/verify_native.py:
+- python -B legacy_of_kattail_painter/painter_data/backups/map-labels-latitude-export/verify_native.py:
   passed. All 29 changes are confined to weather blocks with BOM/newline style
   preserved. Real mapped Tk confirms names defaults/snapshots, absence of both
   hemisphere selectors, geographic region presets, globally visible equator and
