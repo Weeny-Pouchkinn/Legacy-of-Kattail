@@ -154,7 +154,7 @@ Once you've done this, you're sorted! your Wonder should be ready to go!.
 | 14 | Stability                          | stability_factor                          |         2         |          Positive          |
 | 15 | Encryption                         | encryption_factor                         |         2         |          Positive          |
 | 16 | Decryption                         | decryption_factor                         |         2         |          Positive          |
-| 17 | Mineral Resources Production       | lok_mineral_resources_factor              |         2         |          Positive          |
+| 17 | Mineral Gain Efficiency            | local_resources_<res>_factor (oil, aluminium, tungsten, steel, chromium, fissiles, supertensiles) |         2         |          Positive          |
 | 18 | Weekly Manpower                    | weekly_manpower                           |         0         |          Positive          |
 | 19 | Railway construction speed         | production_speed_rail_way_factor          |         2         |          Positive          |
 | 20 | Infrastructure construction speed  | production_speed_infrastructure_factor    |         2         |          Positive          |

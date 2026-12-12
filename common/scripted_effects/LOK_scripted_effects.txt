@@ -49,325 +49,6 @@ calculate_private_sector_factory_allocation = {
 	}
 }
 
-# Creates and finishes the contentless occupation puppet in one atomic effect.
-# In lok_peace.1, ROOT and FROM are both the occupier. The decision persists the
-# source in lok_pending_release_country; either resolving option clears it.
-lok_create_blank_occupation_puppet = {
-	set_temp_variable = { lok_new_occupation_puppet = 0 }
-	create_dynamic_country = {
-		original_tag = var:lok_pending_release_country
-		copy_tag = BPT
-		set_temp_variable = { lok_new_occupation_puppet = THIS }
-
-		set_country_flag = nation_content_ended
-		set_country_flag = dynamic_puppet_country
-		set_variable = { dynamic_puppet_original_country = ROOT.lok_pending_release_country }
-		drop_cosmetic_tag = yes
-		remove_ideas = {
-			LOK_base_modifier_definitions
-			specialty_nothing
-			var_species_0
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = lok_noncore_stab_ws_impact } }
-			remove_dynamic_modifier = { modifier = lok_noncore_stab_ws_impact }
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = LOK_food_consumption_modifier } }
-			remove_dynamic_modifier = { modifier = LOK_food_consumption_modifier }
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = LOK_extra_resources_modifier } }
-			remove_dynamic_modifier = { modifier = LOK_extra_resources_modifier }
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = lok_wonder_modifier } }
-			remove_dynamic_modifier = { modifier = lok_wonder_modifier }
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = LOK_private_sector_factory_allocation } }
-			remove_dynamic_modifier = { modifier = LOK_private_sector_factory_allocation }
-		}
-		load_focus_tree = {
-			tree = LOK_blank_occupation_puppet_focus
-			keep_completed = no
-		}
-
-		# Cores only on the land released, so puppets of the same nation held by
-		# different occupiers do not gain cores on each other.
-		for_each_scope_loop = {
-			array = ROOT.lok_pending_occupation_puppet_states
-			add_core_of = var:lok_new_occupation_puppet
-			transfer_state_to = var:lok_new_occupation_puppet
-		}
-
-		ROOT = {
-			if = {
-				limit = {
-					tag = KUS
-					has_country_flag = KUS_federal_path
-					is_faction_leader = yes
-				}
-				add_to_faction = var:lok_new_occupation_puppet
-				KUS_sync_flusiobalkan_integration = yes
-			}
-			else_if = {
-				limit = { NOT = { tag = ROQ } }
-				set_autonomy = {
-					target = var:lok_new_occupation_puppet
-					autonomy_state = autonomy_puppet
-				}
-			}
-			else = {
-				set_autonomy = {
-					target = var:lok_new_occupation_puppet
-					autonomy_state = autonomy_roqualian_puppet
-				}
-			}
-			var:lok_new_occupation_puppet = { KUS_give_sftz_to_new_puppet = yes }
-		}
-	}
-
-	# Dynamic tags are a shared pool. If it ran out the land stays with the occupier.
-	if = {
-		limit = { check_variable = { lok_new_occupation_puppet = 0 } }
-		log = "[GetDateText]: [Root.GetName]: no dynamic tag available for an occupation puppet"
-	}
-
-	clr_country_flag = lok_has_releasable_puppet_states
-	clear_array = lok_pending_occupation_puppet_states
-}
-
-lok_set_dynamic_puppet_autonomy_rank = {
-	set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 100 }
-	if = {
-		limit = {
-			OR = {
-				has_autonomy_state = autonomy_collaboration_government
-				has_autonomy_state = autonomy_personal_union
-				has_autonomy_state = autonomy_aat_defense_council_member
-			}
-		}
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 0 }
-	}
-	else_if = {
-		limit = {
-			OR = {
-				has_autonomy_state = autonomy_integrated_puppet
-				has_autonomy_state = autonomy_reichskommissariat
-				has_autonomy_state = autonomy_wtt_imperial_protectorate
-			}
-		}
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 20 }
-	}
-	else_if = {
-		limit = { has_autonomy_state = autonomy_puppet }
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 40 }
-	}
-	else_if = {
-		limit = { has_autonomy_state = autonomy_reichsprotectorate }
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 50 }
-	}
-	else_if = {
-		limit = { has_autonomy_state = autonomy_colony }
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 60 }
-	}
-	else_if = {
-		limit = { has_autonomy_state = autonomy_wtt_imperial_associate }
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 70 }
-	}
-	else_if = {
-		limit = { has_autonomy_state = autonomy_supervised_state }
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 75 }
-	}
-	else_if = {
-		limit = {
-			OR = {
-				has_autonomy_state = autonomy_dominion
-				has_autonomy_state = autonomy_outer_mayorland
-				has_autonomy_state = autonomy_roqualian_puppet
-				has_autonomy_state = autonomy_satellite
-				has_autonomy_state = autonomy_wtt_imperial_subject
-			}
-		}
-		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 80 }
-	}
-}
-
-# Uses the two global event targets selected by the monthly dispatcher.
-lok_merge_selected_dynamic_puppets = {
-	event_target:lok_dynamic_puppet_merge_loser = {
-		every_core_state = {
-			add_core_of = event_target:lok_dynamic_puppet_merge_survivor
-		}
-	}
-	if = {
-		limit = {
-			event_target:lok_dynamic_puppet_merge_loser = { is_ai = no }
-			event_target:lok_dynamic_puppet_merge_survivor = { is_ai = yes }
-		}
-		event_target:lok_dynamic_puppet_merge_survivor = {
-			change_tag_from = event_target:lok_dynamic_puppet_merge_loser
-		}
-	}
-	event_target:lok_dynamic_puppet_merge_survivor = {
-		annex_country = {
-			target = event_target:lok_dynamic_puppet_merge_loser
-			transfer_troops = yes
-		}
-	}
-}
-
-lok_check_dynamic_puppet_reunifications = {
-	# Backfill occupation puppets created by saves from before the dedicated flag existed.
-	every_country = {
-		limit = {
-			is_dynamic_country = yes
-			has_country_flag = nation_content_ended
-			NOT = { has_country_flag = unique_puppet_country }
-			NOT = { has_country_flag = dynamic_puppet_country }
-		}
-		set_country_flag = dynamic_puppet_country
-		set_variable = { dynamic_puppet_original_country = var:original_tag }
-	}
-
-	clr_global_flag = lok_found_independent_dynamic_puppet_pair
-	every_country = {
-		limit = {
-			has_country_flag = dynamic_puppet_country
-			is_subject = no
-			has_variable = dynamic_puppet_original_country
-			NOT = { has_global_flag = lok_found_independent_dynamic_puppet_pair }
-		}
-		save_global_event_target_as = lok_dynamic_puppet_first
-		var:dynamic_puppet_original_country = {
-			save_global_event_target_as = lok_dynamic_puppet_source_tag
-		}
-		if = {
-			limit = {
-				any_country = {
-					has_country_flag = dynamic_puppet_country
-					is_subject = no
-					NOT = { tag = event_target:lok_dynamic_puppet_first }
-					original_tag = event_target:lok_dynamic_puppet_source_tag
-				}
-			}
-			set_global_flag = lok_found_independent_dynamic_puppet_pair
-			random_country = {
-				limit = {
-					has_country_flag = dynamic_puppet_country
-					is_subject = no
-					NOT = { tag = event_target:lok_dynamic_puppet_first }
-					original_tag = event_target:lok_dynamic_puppet_source_tag
-				}
-				save_global_event_target_as = lok_dynamic_puppet_second
-			}
-			if = {
-				limit = {
-					event_target:lok_dynamic_puppet_first = { is_ai = yes }
-					event_target:lok_dynamic_puppet_second = { is_ai = no }
-				}
-				event_target:lok_dynamic_puppet_second = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_survivor
-				}
-				event_target:lok_dynamic_puppet_first = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_loser
-				}
-			}
-			else = {
-				event_target:lok_dynamic_puppet_first = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_survivor
-				}
-				event_target:lok_dynamic_puppet_second = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_loser
-				}
-			}
-			lok_merge_selected_dynamic_puppets = yes
-			event_target:lok_dynamic_puppet_merge_survivor = {
-				news_event = { id = lok_puppet_management.1 }
-			}
-		}
-	}
-	clr_global_flag = lok_found_independent_dynamic_puppet_pair
-
-	clr_global_flag = lok_found_subject_dynamic_puppet_pair
-	every_country = {
-		limit = {
-			has_country_flag = dynamic_puppet_country
-			is_subject = yes
-			has_variable = dynamic_puppet_original_country
-			NOT = { has_global_flag = lok_found_subject_dynamic_puppet_pair }
-		}
-		save_global_event_target_as = lok_dynamic_puppet_first
-		var:dynamic_puppet_original_country = {
-			save_global_event_target_as = lok_dynamic_puppet_source_tag
-		}
-		var:overlord = {
-			save_global_event_target_as = lok_dynamic_puppet_common_overlord
-		}
-		if = {
-			limit = {
-				any_country = {
-					has_country_flag = dynamic_puppet_country
-					is_subject_of = event_target:lok_dynamic_puppet_common_overlord
-					NOT = { tag = event_target:lok_dynamic_puppet_first }
-					original_tag = event_target:lok_dynamic_puppet_source_tag
-				}
-			}
-			set_global_flag = lok_found_subject_dynamic_puppet_pair
-			random_country = {
-				limit = {
-					has_country_flag = dynamic_puppet_country
-					is_subject_of = event_target:lok_dynamic_puppet_common_overlord
-					NOT = { tag = event_target:lok_dynamic_puppet_first }
-					original_tag = event_target:lok_dynamic_puppet_source_tag
-				}
-				save_global_event_target_as = lok_dynamic_puppet_second
-			}
-			event_target:lok_dynamic_puppet_first = {
-				lok_set_dynamic_puppet_autonomy_rank = yes
-			}
-			event_target:lok_dynamic_puppet_second = {
-				lok_set_dynamic_puppet_autonomy_rank = yes
-			}
-			if = {
-				limit = {
-					event_target:lok_dynamic_puppet_first = {
-						check_variable = {
-							lok_dynamic_puppet_autonomy_rank > event_target:lok_dynamic_puppet_second.lok_dynamic_puppet_autonomy_rank
-						}
-					}
-				}
-				event_target:lok_dynamic_puppet_second = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_survivor
-				}
-				event_target:lok_dynamic_puppet_first = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_loser
-				}
-			}
-			else = {
-				event_target:lok_dynamic_puppet_first = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_survivor
-				}
-				event_target:lok_dynamic_puppet_second = {
-					save_global_event_target_as = lok_dynamic_puppet_merge_loser
-				}
-			}
-			lok_merge_selected_dynamic_puppets = yes
-			event_target:lok_dynamic_puppet_common_overlord = {
-				country_event = { id = lok_puppet_management.2 }
-			}
-		}
-	}
-	clr_global_flag = lok_found_subject_dynamic_puppet_pair
-	clear_global_event_target = lok_dynamic_puppet_first
-	clear_global_event_target = lok_dynamic_puppet_second
-	clear_global_event_target = lok_dynamic_puppet_source_tag
-	clear_global_event_target = lok_dynamic_puppet_common_overlord
-	clear_global_event_target = lok_dynamic_puppet_merge_survivor
-	clear_global_event_target = lok_dynamic_puppet_merge_loser
-}
-
 lok_check_orphaned_unique_puppets = {
 	# Backfill older saves by recognizing the bespoke identities assigned by AUR,
 	# TAI's Katzen Kingdom path and TAK's custom domains.
@@ -935,7 +616,10 @@ update_state_productivity_modifier = {
 		#Convert the productivity value to its modifier
 		set_variable = { lok_state_productivity_modifier = lok_state_productivity_value }
 		subtract_from_variable = { lok_state_productivity_modifier = 1 }
-		clamp_variable = { var = lok_state_productivity_modifier min = -1 max = 1 }
+		set_temp_variable = { c_prod_modifier_max = constant:lok_productivity.modifier_max }
+		set_temp_variable = { c_prod_modifier_min = c_prod_modifier_max }
+		multiply_temp_variable = { c_prod_modifier_min = -1 }
+		clamp_variable = { var = lok_state_productivity_modifier min = c_prod_modifier_min max = c_prod_modifier_max }
 
 		# #0.2 x -1 = -0.2
 		# #-0.4 x -1 = 0.4
@@ -945,20 +629,36 @@ update_state_productivity_modifier = {
 	else = { set_variable = { lok_state_productivity_modifier = 0 } }
 }
 
+# STATE scope. Sets lok_state_productivity_regen_rate (state variable, shown in the
+# productivity tooltip) and temp lok_prod_regen to the weekly regeneration below base:
+# (constant:lok_productivity.weekly_regen + the controller's lok_country_weekly_productivity_regen)
+# x (1 + the state's lok_state_weekly_productivity_regen).
+lok_calculate_state_productivity_regen_rate = {
+	set_temp_variable = { lok_prod_regen = constant:lok_productivity.weekly_regen }
+	var:controller = { add_to_temp_variable = { lok_prod_regen = modifier@lok_country_weekly_productivity_regen } }
+	set_temp_variable = { lok_prod_regen_factor = modifier@lok_state_weekly_productivity_regen }
+	add_to_temp_variable = { lok_prod_regen_factor = 1 }
+	multiply_temp_variable = { lok_prod_regen = lok_prod_regen_factor }
+	set_variable = { lok_state_productivity_regen_rate = lok_prod_regen }
+}
+
+# STATE scope. Weekly regeneration towards base productivity at the rate from
+# lok_calculate_state_productivity_regen_rate, never past base.
+# Skipped while lok_new_infra_damage (temp, newly damaged infrastructure levels) is above 0.
+# The caller runs update_state_productivity_modifier afterwards.
 regenerate_state_productivity_modifier = {
+	lok_calculate_state_productivity_regen_rate = yes
 	if = {
 		limit = {
-			NOT = { check_variable = { damaged_infra_level_this_week > 0 } }
+			NOT = { check_variable = { lok_new_infra_damage > 0 } }
 			check_variable = { lok_state_productivity_value < lok_state_productivity_value_base }
 		}
-		add_to_variable = { lok_state_productivity_value = 0.0005 }
-		add_to_variable = { state_prod_change_from_regen = 0.0005 }
-		clamp_variable = { var = lok_state_productivity_modifier min = 0 max = 2 }
+		set_temp_variable = { lok_prod_regen_gap = lok_state_productivity_value_base }
+		subtract_from_temp_variable = { lok_prod_regen_gap = lok_state_productivity_value }
+		clamp_temp_variable = { var = lok_prod_regen min = 0 max = lok_prod_regen_gap }
+		add_to_variable = { lok_state_productivity_value = lok_prod_regen }
+		add_to_variable = { state_prod_change_from_regen = lok_prod_regen }
 	}
-	#Convert the productivity value to its modifier
-	set_variable = { lok_state_productivity_modifier = lok_state_productivity_value }
-	subtract_from_variable = { lok_state_productivity_modifier = 1 }
-	clamp_variable = { var = lok_state_productivity_modifier min = -1 max = 1 }
 }
 
 ACR_dissolve_nation = {
@@ -1987,25 +1687,25 @@ lok_load_warhead_profile = {
 		set_temp_variable = { lok_wh_radiation = constant:lok_wmd.radiation_sturmer }
 		set_temp_variable = { lok_wh_soot = constant:lok_wmd.soot_sturmer }
 		set_temp_variable = { lok_wh_casualties = constant:lok_wmd.casualties_sturmer }
+		set_temp_variable = { lok_wh_retaliation = constant:lok_wmd.retaliation_sturmer }
 	}
 }
 
 # STATE scope. Superweapon Defense of this state, stored in lok_superweapon_defense:
-# Undamaged AA and Anti-ICBM Network defense plus the current controller's flat country defense.
+# (state modifier lok_state_superweapon_defense, set by buildings such as AA and the Anti-ICBM
+# Network, + the current controller's lok_country_superweapon_defense)
+# * (1 + state modifier lok_state_superweapon_defense_factor, e.g. Autonomous Fortification Network).
 lok_calculate_superweapon_defense = {
-	set_temp_variable = { lok_swd_aa = non_damaged_building_level@anti_air_building }
-	set_temp_variable = { lok_swd_factor = constant:lok_wmd.defense_per_aa_level }
-	multiply_temp_variable = { lok_swd_aa = lok_swd_factor }
-	set_temp_variable = { lok_swd_wmd = building_level@anti_wmd }
-	set_temp_variable = { lok_swd_factor = constant:lok_wmd.defense_per_anti_wmd_level }
-	multiply_temp_variable = { lok_swd_wmd = lok_swd_factor }
-	set_variable = { lok_superweapon_defense = lok_swd_aa }
-	add_to_variable = { lok_superweapon_defense = lok_swd_wmd }
+	set_variable = { lok_superweapon_defense = modifier@lok_state_superweapon_defense }
 	set_temp_variable = { lok_swd_country = 0 }
 	var:controller = {
 		set_temp_variable = { lok_swd_country = modifier@lok_country_superweapon_defense }
 	}
 	add_to_variable = { lok_superweapon_defense = lok_swd_country }
+	set_temp_variable = { lok_swd_factor = modifier@lok_state_superweapon_defense_factor }
+	add_to_temp_variable = { lok_swd_factor = 1 }
+	clamp_temp_variable = { var = lok_swd_factor min = 0 }
+	multiply_variable = { lok_superweapon_defense = lok_swd_factor }
 	clamp_variable = { var = lok_superweapon_defense min = 0 }
 }
 
@@ -2044,80 +1744,343 @@ lok_remove_launched_warheads = {
 	}
 }
 
-#AI retaliation. Each warhead type is fired as one salvo at one controlled, non-core state of an
-#enemy that nuked us or our allies, so Superweapon Defense applies as it does to players.
-#Order: fusion, cobalt, Mondkanone (uses no salvo capacity), fission. The AI does not fire Sturmers.
+#AI nuclear retaliation. COUNTRY scope, ROOT = the AI. Run weekly while lok_nuke_retaliation_pending is
+#set (on_weekly in LOK_on_actions.txt). Owes lok_nuke_retaliation_debt rounded, at least 1. Picks one
+#target state, sizes one salvo of one warhead type so its expected hit score covers the debt after
+#Superweapon Defense, and fires it. The debt drops by the score of the warheads that actually hit;
+#any rest is fired the next week. Docs: LOK_nuclear_retaliation_effects.md
 ai_fire_nuke = {
 	count_nukes_in_stockpile = yes
-	set_temp_variable = { ai_remaining_score = lok_nuke_retaliation_score }
+	set_temp_variable = { lok_ai_owed = lok_nuke_retaliation_debt }
+	round_temp_variable = lok_ai_owed
+	clamp_temp_variable = { var = lok_ai_owed min = 1 }
 
-	set_variable = { current_nuke_type = 2 }
-	set_temp_variable = { lok_ai_available = num_equipment@lok_fusion_nuke_equipment }
-	set_temp_variable = { lok_ai_use_capacity = 1 }
-	lok_ai_fire_nuke_type = yes
-
-	set_variable = { current_nuke_type = 3 }
-	set_temp_variable = { lok_ai_available = num_equipment@lok_cobalt_nuke_equipment }
-	set_temp_variable = { lok_ai_use_capacity = 1 }
-	lok_ai_fire_nuke_type = yes
-
-	set_variable = { current_nuke_type = 4 }
-	set_temp_variable = { lok_ai_available = num_equipment@lok_mondkanone_nuke_equipment }
-	set_temp_variable = { lok_ai_use_capacity = 0 }
-	lok_ai_fire_nuke_type = yes
-
-	set_variable = { current_nuke_type = 1 }
-	set_temp_variable = { lok_ai_available = num_equipment@lok_fission_nuke_equipment }
-	set_temp_variable = { lok_ai_use_capacity = 1 }
-	lok_ai_fire_nuke_type = yes
-
-	#Keep the unspent score for the next weekly check (target, salvo capacity or stockpile ran out)
-	clamp_temp_variable = { var = ai_remaining_score min = 0 }
-	set_variable = { lok_nuke_retaliation_score = ai_remaining_score }
-}
-
-#COUNTRY scope (AI). Inputs: current_nuke_type, temp lok_ai_available, lok_ai_use_capacity and
-#ai_remaining_score. Score is spent only for warheads that were actually launched.
-lok_ai_fire_nuke_type = {
-	lok_load_warhead_profile = yes
-	set_temp_variable = { lok_ai_to_fire = 0 }
-	if = {
-		limit = { check_variable = { lok_wh_retaliation > 0 } }
-		set_temp_variable = { lok_ai_to_fire = ai_remaining_score }
-		divide_temp_variable = { lok_ai_to_fire = lok_wh_retaliation }
-		subtract_from_temp_variable = { lok_ai_to_fire = 0.499 } #Floor division
-		round_temp_variable = lok_ai_to_fire
-		clamp_temp_variable = { var = lok_ai_to_fire min = 0 max = lok_ai_available }
+	#Strongest warhead in stock, for the target priority estimate
+	set_temp_variable = { lok_ai_best_attack = 0 }
+	set_temp_variable = { c_warhead_type_count = constant:lok_wmd.warhead_type_count }
+	for_loop_effect = {
+		start = 1
+		end = c_warhead_type_count
+		compare = less_than_or_equals
+		value = lok_ai_type_code
+		set_variable = { current_nuke_type = lok_ai_type_code }
+		lok_load_warhead_profile = yes
+		lok_ai_load_type_stock = yes
 		if = {
-			limit = { check_variable = { lok_ai_use_capacity = 1 } }
-			clamp_temp_variable = { var = lok_ai_to_fire min = 0 max = lok_current_salvo_capacity }
+			limit = {
+				check_variable = { lok_ai_type_stock > 0 }
+				check_variable = { lok_wh_attack > lok_ai_best_attack }
+			}
+			set_temp_variable = { lok_ai_best_attack = lok_wh_attack }
 		}
 	}
-	if = {
-		limit = { check_variable = { lok_ai_to_fire > 0 } }
-		set_temp_variable = { lok_ai_target_found = 0 }
-		random_enemy_country = {
-			limit = {
-				OR = {
-					any_allied_country = { ROOT = { has_country_flag = nuked_by_@PREV } }
-					ROOT = { has_country_flag = nuked_by_@PREV }
+
+	set_temp_variable = { c_retarget_attempts = constant:lok_wmd.ai_retarget_attempts }
+	set_temp_variable = { lok_ai_attempt = 0 }
+	set_temp_variable = { lok_ai_done = 0 }
+	while_loop_effect = {
+		limit = {
+			check_variable = { lok_ai_done = 0 }
+			check_variable = { lok_ai_attempt < c_retarget_attempts }
+			check_variable = { lok_ai_best_attack > 0 }
+		}
+		add_to_temp_variable = { lok_ai_attempt = 1 }
+		lok_ai_pick_retaliation_target = yes
+		if = {
+			limit = { check_variable = { lok_ai_target_found = 0 } }
+			set_temp_variable = { lok_ai_done = 1 } #No target left: wait for the next week
+		}
+		else = {
+			lok_ai_plan_retaliation_salvo = yes
+			if = {
+				limit = { check_variable = { lok_plan_type > 0 } }
+				set_variable = { current_nuke_type = lok_plan_type }
+				set_variable = { nuke_launch_count = lok_plan_count }
+				set_temp_variable = { lok_salvo_is_retaliation = 1 }
+				fire_thermonuclear_salvo = yes
+				set_temp_variable = { lok_salvo_is_retaliation = 0 }
+				lok_remove_launched_warheads = yes
+				#lok_salvo_hits and lok_wh_retaliation (the fired type) come from fire_thermonuclear_salvo
+				set_temp_variable = { lok_ai_paid = lok_salvo_hits }
+				multiply_temp_variable = { lok_ai_paid = lok_wh_retaliation }
+				subtract_from_variable = { lok_nuke_retaliation_debt = lok_ai_paid }
+				clamp_variable = { var = lok_nuke_retaliation_debt min = 0 }
+				if = { #Paid off once something hit and less than half a point is owed
+					limit = {
+						check_variable = { lok_salvo_hits > 0 }
+						check_variable = { lok_nuke_retaliation_debt < 0.5 }
+					}
+					lok_clear_nuke_retaliation = yes
 				}
-				any_controlled_state = { NOT = { is_core_of = ROOT } is_space_state = no }
+				set_temp_variable = { lok_ai_done = 1 }
 			}
-			random_controlled_state = {
-				limit = { NOT = { is_core_of = ROOT } is_space_state = no }
-				save_global_event_target_as = lok_thermonuclear_salvo_state
+			else = { #Not even one expected hit here: skip this state for a while and try the next
+				event_target:lok_thermonuclear_salvo_state = {
+					set_variable = { lok_ai_unreachable_days = constant:lok_wmd.ai_unreachable_days }
+					set_state_flag = { flag = lok_ai_retaliation_unreachable days = var:lok_ai_unreachable_days }
+				}
+			}
+		}
+	}
+}
+
+#COUNTRY scope. Drops the AI's nuclear retaliation debt.
+lok_clear_nuke_retaliation = {
+	set_variable = { lok_nuke_retaliation_debt = 0 }
+	clr_country_flag = lok_nuke_retaliation_pending
+}
+
+#COUNTRY scope. Input: current_nuke_type. Output (temp): lok_ai_type_stock, warheads of that type in stock.
+lok_ai_load_type_stock = {
+	set_temp_variable = { lok_ai_type_stock = 0 }
+	if = {
+		limit = { check_variable = { current_nuke_type = 1 } }
+		set_temp_variable = { lok_ai_type_stock = num_equipment@lok_fission_nuke_equipment }
+	}
+	else_if = {
+		limit = { check_variable = { current_nuke_type = 2 } }
+		set_temp_variable = { lok_ai_type_stock = num_equipment@lok_fusion_nuke_equipment }
+	}
+	else_if = {
+		limit = { check_variable = { current_nuke_type = 3 } }
+		set_temp_variable = { lok_ai_type_stock = num_equipment@lok_cobalt_nuke_equipment }
+	}
+	else_if = {
+		limit = { check_variable = { current_nuke_type = 4 } }
+		set_temp_variable = { lok_ai_type_stock = num_equipment@lok_mondkanone_nuke_equipment }
+	}
+	else_if = {
+		limit = { check_variable = { current_nuke_type = 5 } }
+		set_temp_variable = { lok_ai_type_stock = num_equipment@lok_sturmer_nuke_equipment }
+	}
+}
+
+#COUNTRY scope (AI, ROOT). Inputs (temp): lok_ai_owed, lok_ai_best_attack. Saves the best target as
+#global event target lok_thermonuclear_salvo_state and sets temp lok_ai_target_found (0 or 1).
+#Candidates are states controlled by enemies that nuked ROOT; only if none of them has a valid
+#state, states controlled by those enemies' allies.
+lok_ai_pick_retaliation_target = {
+	set_temp_variable = { lok_ai_target_found = 0 }
+	set_temp_variable = { lok_ai_best_priority = 0 }
+	set_temp_variable = { c_w_arms = constant:lok_wmd.target_weight_arms_factory }
+	set_temp_variable = { c_w_civ = constant:lok_wmd.target_weight_civilian_factory }
+	set_temp_variable = { c_w_dock = constant:lok_wmd.target_weight_dockyard }
+	set_temp_variable = { c_w_silo = constant:lok_wmd.target_weight_silo }
+	set_temp_variable = { c_w_enemy_div = constant:lok_wmd.target_weight_enemy_division }
+	set_temp_variable = { c_w_friendly_div = constant:lok_wmd.target_weight_friendly_division }
+	set_temp_variable = { c_defense_overhead = constant:lok_wmd.ai_defense_overhead }
+	every_enemy_country = {
+		limit = { ROOT = { has_country_flag = nuked_by_@PREV } }
+		lok_ai_score_retaliation_states = yes
+	}
+	if = {
+		limit = { check_variable = { lok_ai_target_found = 0 } }
+		every_enemy_country = {
+			limit = {
+				NOT = { ROOT = { has_country_flag = nuked_by_@PREV } }
+				any_allied_country = { ROOT = { has_country_flag = nuked_by_@PREV } }
+			}
+			lok_ai_score_retaliation_states = yes
+		}
+	}
+}
+
+#COUNTRY scope (a candidate enemy of ROOT). Scores its controlled states for lok_ai_pick_retaliation_target:
+#value = weighted undamaged arms/civilian factories, dockyards and ICBM silos, plus enemy divisions and
+#minus ROOT's and its allies' divisions in the state; priority = value / (owed score + overhead x
+#Superweapon Defense / best warhead attack). Skips space states, ROOT's cores, states whose owner is
+#not at war with ROOT and states flagged lok_ai_retaliation_unreachable.
+lok_ai_score_retaliation_states = {
+	every_controlled_state = {
+		limit = {
+			is_space_state = no
+			NOT = { is_core_of = ROOT }
+			OWNER = { has_war_with = ROOT }
+			NOT = { has_state_flag = lok_ai_retaliation_unreachable }
+		}
+		set_temp_variable = { lok_tv_value = non_damaged_building_level@arms_factory }
+		multiply_temp_variable = { lok_tv_value = c_w_arms }
+		set_temp_variable = { lok_tv_part = non_damaged_building_level@industrial_complex }
+		multiply_temp_variable = { lok_tv_part = c_w_civ }
+		add_to_temp_variable = { lok_tv_value = lok_tv_part }
+		set_temp_variable = { lok_tv_part = non_damaged_building_level@dockyard }
+		multiply_temp_variable = { lok_tv_part = c_w_dock }
+		add_to_temp_variable = { lok_tv_value = lok_tv_part }
+		set_temp_variable = { lok_tv_part = non_damaged_building_level@rocket_site }
+		multiply_temp_variable = { lok_tv_part = c_w_silo }
+		add_to_temp_variable = { lok_tv_value = lok_tv_part }
+		set_temp_variable = { lok_tv_enemy_divs = 0 }
+		set_temp_variable = { lok_tv_friendly_divs = 0 }
+		every_state_division = {
+			if = {
+				limit = { OWNER = { has_war_with = ROOT } }
+				add_to_temp_variable = { lok_tv_enemy_divs = 1 }
+			}
+			else_if = {
+				limit = {
+					OWNER = {
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+							is_subject_of = ROOT
+						}
+					}
+				}
+				add_to_temp_variable = { lok_tv_friendly_divs = 1 }
+			}
+		}
+		multiply_temp_variable = { lok_tv_enemy_divs = c_w_enemy_div }
+		add_to_temp_variable = { lok_tv_value = lok_tv_enemy_divs }
+		multiply_temp_variable = { lok_tv_friendly_divs = c_w_friendly_div }
+		add_to_temp_variable = { lok_tv_value = lok_tv_friendly_divs }
+		if = {
+			limit = { check_variable = { lok_tv_value > 0 } }
+			lok_calculate_superweapon_defense = yes
+			set_temp_variable = { lok_tv_cost = lok_superweapon_defense }
+			multiply_temp_variable = { lok_tv_cost = c_defense_overhead }
+			divide_temp_variable = { lok_tv_cost = lok_ai_best_attack }
+			add_to_temp_variable = { lok_tv_cost = lok_ai_owed }
+			set_temp_variable = { lok_tv_priority = lok_tv_value }
+			divide_temp_variable = { lok_tv_priority = lok_tv_cost }
+			if = {
+				limit = { check_variable = { lok_tv_priority > lok_ai_best_priority } }
+				set_temp_variable = { lok_ai_best_priority = lok_tv_priority }
 				set_temp_variable = { lok_ai_target_found = 1 }
+				clear_global_event_target = lok_thermonuclear_salvo_state
+				save_global_event_target_as = lok_thermonuclear_salvo_state
+			}
+		}
+	}
+}
+
+#COUNTRY scope (AI). Inputs: event_target:lok_thermonuclear_salvo_state, temp lok_ai_owed.
+#Outputs (temp): lok_plan_type (0 = nothing worth firing) and lok_plan_count.
+#Full plan: the warhead type whose expected hit score reaches lok_ai_owed for the lowest
+#warheads x retaliation weight. If no type can, the type with the highest expected hit score from
+#everything it can launch, as long as that is at least one expected hit.
+lok_ai_plan_retaliation_salvo = {
+	event_target:lok_thermonuclear_salvo_state = {
+		lok_calculate_superweapon_defense = yes
+		set_temp_variable = { lok_plan_defense = lok_superweapon_defense }
+	}
+	set_temp_variable = { lok_plan_defense_double = lok_plan_defense }
+	multiply_temp_variable = { lok_plan_defense_double = 2 }
+	set_temp_variable = { lok_plan_type = 0 }
+	set_temp_variable = { lok_plan_count = 0 }
+	set_temp_variable = { lok_plan_best_cost = -1 }
+	set_temp_variable = { lok_plan_fallback_type = 0 }
+	set_temp_variable = { lok_plan_fallback_count = 0 }
+	set_temp_variable = { lok_plan_fallback_score = 0 }
+	set_temp_variable = { c_warhead_type_count = constant:lok_wmd.warhead_type_count }
+	for_loop_effect = {
+		start = 1
+		end = c_warhead_type_count
+		compare = less_than_or_equals
+		value = lok_plan_type_code
+		set_variable = { current_nuke_type = lok_plan_type_code }
+		lok_ai_plan_warhead_type = yes
+	}
+	if = {
+		limit = {
+			check_variable = { lok_plan_type = 0 }
+			check_variable = { lok_plan_fallback_type > 0 }
+		}
+		set_temp_variable = { lok_plan_type = lok_plan_fallback_type }
+		set_temp_variable = { lok_plan_count = lok_plan_fallback_count }
+	}
+}
+
+#COUNTRY scope (AI). Called by lok_ai_plan_retaliation_salvo for current_nuke_type. Walks a salvo the
+#way fire_thermonuclear_salvo resolves it (cumulative attack A against defense D: A <= D intercepted,
+#D < A <= 2D hits with chance (A - D) / D, A > 2D hits) and adds up the expected hits until they cover
+#the owed score or the stock / salvo capacity runs out, then updates the best plan and the fallback.
+lok_ai_plan_warhead_type = {
+	lok_load_warhead_profile = yes
+	lok_ai_load_type_stock = yes
+	set_temp_variable = { lok_plan_max = lok_ai_type_stock }
+	if = { #Mondkanone impactors use no salvo capacity
+		limit = { NOT = { check_variable = { current_nuke_type = 4 } } }
+		clamp_temp_variable = { var = lok_plan_max max = lok_current_salvo_capacity }
+	}
+	set_temp_variable = { c_max_salvo = constant:lok_wmd.max_salvo_size }
+	clamp_temp_variable = { var = lok_plan_max max = c_max_salvo }
+	if = {
+		limit = {
+			check_variable = { lok_plan_max > 0 }
+			check_variable = { lok_wh_attack > 0 }
+			check_variable = { lok_wh_retaliation > 0 }
+		}
+		#Hits needed: owed score / weight, rounded up, at least 1
+		set_temp_variable = { lok_plan_hits = lok_ai_owed }
+		divide_temp_variable = { lok_plan_hits = lok_wh_retaliation }
+		add_to_temp_variable = { lok_plan_hits = 0.499 }
+		round_temp_variable = lok_plan_hits
+		clamp_temp_variable = { var = lok_plan_hits min = 1 }
+		#Warheads whose cumulative attack stays within the defense are all intercepted: count them at once
+		set_temp_variable = { lok_plan_n = lok_plan_defense }
+		divide_temp_variable = { lok_plan_n = lok_wh_attack }
+		subtract_from_temp_variable = { lok_plan_n = 0.499 }
+		round_temp_variable = lok_plan_n
+		clamp_temp_variable = { var = lok_plan_n min = 0 }
+		set_temp_variable = { lok_plan_attack = lok_plan_n }
+		multiply_temp_variable = { lok_plan_attack = lok_wh_attack }
+		set_temp_variable = { lok_plan_expected = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { lok_plan_expected < lok_plan_hits }
+				check_variable = { lok_plan_n < lok_plan_max }
+			}
+			add_to_temp_variable = { lok_plan_n = 1 }
+			add_to_temp_variable = { lok_plan_attack = lok_wh_attack }
+			if = { #Past twice the defense every warhead hits: add the rest at once
+				limit = { check_variable = { lok_plan_attack > lok_plan_defense_double } }
+				set_temp_variable = { lok_plan_rest = lok_plan_hits }
+				subtract_from_temp_variable = { lok_plan_rest = lok_plan_expected }
+				add_to_temp_variable = { lok_plan_rest = 0.499 }
+				round_temp_variable = lok_plan_rest
+				clamp_temp_variable = { var = lok_plan_rest min = 1 }
+				set_temp_variable = { lok_plan_room = lok_plan_max }
+				subtract_from_temp_variable = { lok_plan_room = lok_plan_n }
+				add_to_temp_variable = { lok_plan_room = 1 }
+				clamp_temp_variable = { var = lok_plan_rest max = lok_plan_room }
+				add_to_temp_variable = { lok_plan_expected = lok_plan_rest }
+				add_to_temp_variable = { lok_plan_n = lok_plan_rest }
+				subtract_from_temp_variable = { lok_plan_n = 1 }
+			}
+			else_if = {
+				limit = { check_variable = { lok_plan_attack > lok_plan_defense } }
+				set_temp_variable = { lok_plan_chance = lok_plan_attack }
+				subtract_from_temp_variable = { lok_plan_chance = lok_plan_defense }
+				divide_temp_variable = { lok_plan_chance = lok_plan_defense }
+				add_to_temp_variable = { lok_plan_expected = lok_plan_chance }
 			}
 		}
 		if = {
-			limit = { check_variable = { lok_ai_target_found = 1 } }
-			set_variable = { nuke_launch_count = lok_ai_to_fire }
-			fire_thermonuclear_salvo = yes
-			lok_remove_launched_warheads = yes
-			set_temp_variable = { lok_ai_score_spent = lok_ai_to_fire }
-			multiply_temp_variable = { lok_ai_score_spent = lok_wh_retaliation }
-			subtract_from_temp_variable = { ai_remaining_score = lok_ai_score_spent }
+			limit = { NOT = { check_variable = { lok_plan_expected < lok_plan_hits } } }
+			set_temp_variable = { lok_plan_cost = lok_plan_n }
+			multiply_temp_variable = { lok_plan_cost = lok_wh_retaliation }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { lok_plan_best_cost < 0 }
+						check_variable = { lok_plan_cost < lok_plan_best_cost }
+					}
+				}
+				set_temp_variable = { lok_plan_best_cost = lok_plan_cost }
+				set_temp_variable = { lok_plan_type = current_nuke_type }
+				set_temp_variable = { lok_plan_count = lok_plan_n }
+			}
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { lok_plan_expected < 1 } } }
+			set_temp_variable = { lok_plan_score = lok_plan_expected }
+			multiply_temp_variable = { lok_plan_score = lok_wh_retaliation }
+			if = {
+				limit = { check_variable = { lok_plan_score > lok_plan_fallback_score } }
+				set_temp_variable = { lok_plan_fallback_score = lok_plan_score }
+				set_temp_variable = { lok_plan_fallback_type = current_nuke_type }
+				set_temp_variable = { lok_plan_fallback_count = lok_plan_n }
+			}
 		}
 	}
 }
@@ -2164,104 +2127,6 @@ clear_compliance_coring_threshold = {
 	}
 }
 
-calculate_bonus_resources_from_modifiers = { #Example with +50%
-
-	#Calculate total bonuses for STEEL
-	set_temp_variable = { lok_total_extra_steel_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_steel_factor = modifier@lok_mineral_resources_factor } #minerals
-	#Calculate total extra steel
-	set_variable = { lok_total_extra_steel = resource_produced@steel } #Say 100
-	multiply_variable = { lok_total_extra_steel = lok_total_extra_steel_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_steel = resource_produced@steel } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_steel min = 0 max = 1000000  }
-
-	#Calculate total bonuses for tungsten
-	set_temp_variable = { lok_total_extra_tungsten_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_tungsten_factor = modifier@lok_mineral_resources_factor } #minerals
-	#Calculate total extra tungsten
-	set_variable = { lok_total_extra_tungsten = resource_produced@tungsten } #Say 100
-	multiply_variable = { lok_total_extra_tungsten = lok_total_extra_tungsten_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_tungsten = resource_produced@tungsten } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_tungsten min = 0 max = 1000000 }
-
-	#Calculate total bonuses for chromium
-	set_temp_variable = { lok_total_extra_chromium_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_chromium_factor = modifier@lok_mineral_resources_factor } #minerals
-	#Calculate total extra chromium
-	set_variable = { lok_total_extra_chromium = resource_produced@chromium } #Say 100
-	multiply_variable = { lok_total_extra_chromium = lok_total_extra_chromium_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_chromium = resource_produced@chromium } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_chromium min = 0 max = 1000000 }
-
-	#Calculate total bonuses for aluminium
-	set_temp_variable = { lok_total_extra_aluminium_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_aluminium_factor = modifier@lok_mineral_resources_factor } #minerals
-	#Calculate total extra aluminium
-	set_variable = { lok_total_extra_aluminium = resource_produced@aluminium } #Say 100
-	multiply_variable = { lok_total_extra_aluminium = lok_total_extra_aluminium_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_aluminium = resource_produced@aluminium } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_aluminium min = 0 max = 1000000 }
-
-	#Calculate total bonuses for oil
-	set_temp_variable = { lok_total_extra_oil_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_oil_factor = modifier@lok_mineral_resources_factor } #minerals
-	add_to_temp_variable = { lok_total_extra_oil_factor = modifier@lok_oil_resources_factor }
-	#Calculate total extra oil
-	set_variable = { lok_total_extra_oil = resource_produced@oil } #Say 100
-	multiply_variable = { lok_total_extra_oil = lok_total_extra_oil_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_oil = resource_produced@oil } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_oil min = 0 max = 1000000 }
-
-	#Calculate total bonuses for rubber
-	set_temp_variable = { lok_total_extra_rubber_factor = 1 } #set to 1
-	#Calculate total extra rubber
-	set_variable = { lok_total_extra_rubber = resource_produced@rubber } #Say 100
-	multiply_variable = { lok_total_extra_rubber = lok_total_extra_rubber_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_rubber = resource_produced@rubber } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_rubber min = 0 max = 1000000 }
-
-	#Calculate total bonuses for food
-	set_variable = { lok_total_extra_food_factor = 1 } #set to 1
-	set_variable = { lok_total_extra_food = 0 } #reset the accumulator before summing controlled states
-	add_to_variable = { lok_total_extra_food_factor = modifier@lok_food_resources_factor }
-	#multiply_variable = { lok_total_extra_food_factor = global.lok_nuclear_soot_perc_negative } #Applied AFTER buffs, subtract nuclear soot
-	#For food we need to calc every state because otherwise it'll take into account negative food from consumption and multiply that
-	#The same state pass sums food consumption and population for calculate_total_food_consumption
-	set_variable = { country_food_consumption_states = 0 }
-	set_variable = { lok_controlled_population_k = 0 }
-	every_controlled_state = {
-		set_variable = { state_food_production = resource@food }
-		clamp_variable = { var = state_food_production min = 0 max = 9999 }
-		add_to_variable = { PREV.lok_total_extra_food = state_food_production }
-		calculate_food_consumption_in_state = yes
-		add_to_variable = { PREV.country_food_consumption_states = state_food_consumption }
-		add_to_variable = { PREV.lok_controlled_population_k = state_population_k }
-	}
-	set_variable = { lok_total_food_prod = lok_total_extra_food } #minerals
-	multiply_variable = { lok_total_extra_food = lok_total_extra_food_factor } #we get the factor, if its 1.5 then 150. If it's 0.5 then 50.
-	subtract_from_variable = { lok_total_extra_food = lok_total_food_prod } #Remove current production to get the extra we need to add. Now 50. If it was 50, then -50.
-	clamp_variable = { var = lok_total_extra_food min = -100000 max = 1000000 }
-
-	#Calculate total bonuses for fissiles
-	set_temp_variable = { lok_total_extra_fissiles_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_fissiles_factor = modifier@lok_mineral_resources_factor } #minerals
-	add_to_temp_variable = { lok_total_extra_fissiles_factor = modifier@lok_fissiles_resources_factor }
-	#Calculate total extra fissiles
-	set_variable = { lok_total_extra_fissiles = resource_produced@fissiles } #Say 100
-	multiply_variable = { lok_total_extra_fissiles = lok_total_extra_fissiles_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_fissiles = resource_produced@fissiles } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_fissiles min = 0 max = 1000000 }
-
-	#Calculate total bonuses for supertensiles
-	set_temp_variable = { lok_total_extra_supertensiles_factor = 1 } #set to 1
-	add_to_temp_variable = { lok_total_extra_supertensiles_factor = modifier@lok_mineral_resources_factor } #minerals
-	#Calculate total extra supertensiles
-	set_variable = { lok_total_extra_supertensiles = resource_produced@supertensiles } #Say 100
-	multiply_variable = { lok_total_extra_supertensiles = lok_total_extra_supertensiles_factor } #we get the factor, if its 1.5 then 150
-	subtract_from_variable = { lok_total_extra_supertensiles = resource_produced@supertensiles } #Remove current production to get the extra we need to add
-	clamp_variable = { var = lok_total_extra_supertensiles min = 0 max = 1000000 }
-}
-
 calculate_food_consumption_in_state = { #By default 100k people eat one food. Can be modified by some species (eg Paluush).
 	set_temp_variable = { lok_food_population_divisor = constant:lok_food.population_k_per_food }
 	set_variable = { state_food_consumption = state_population_k }
@@ -2274,8 +2139,7 @@ calculate_food_production_in_state = {
 	set_variable = { state_food_production = resource@food }
 }
 
-#Weekly food balance. Requires calculate_bonus_resources_from_modifiers to have run first in the same
-#update: it sums country_food_consumption_states and lok_controlled_population_k in its state pass.
+#Weekly food balance.
 calculate_total_food_consumption = {
 	set_variable = { country_food_stockpile_max = modifier@lok_food_stockpile_capacity } #reset food stockpile capacity
 	multiply_variable = { country_food_stockpile_max = modifier@lok_food_stockpile_factor } #Apply modifiers to stockpile capacity
@@ -2300,7 +2164,14 @@ calculate_total_food_consumption = {
 	set_variable = { country_food_production = country_food_balance }
 	add_to_variable = { country_food_production = country_food_consumption_modifier }
 
-	# 3. New consumption from controlled states (summed in calculate_bonus_resources_from_modifiers)
+	# 3. New consumption from controlled states; also sums their population for the food tooltip
+	set_variable = { country_food_consumption_states = 0 }
+	set_variable = { lok_controlled_population_k = 0 }
+	every_controlled_state = {
+		calculate_food_consumption_in_state = yes
+		add_to_variable = { PREV.country_food_consumption_states = state_food_consumption }
+		add_to_variable = { PREV.lok_controlled_population_k = state_population_k }
+	}
 	set_variable = { country_food_consumption = country_food_consumption_states }
 
 	# The country modifier
@@ -2668,6 +2539,35 @@ fire_thermonuclear_salvo = {
 		force_update_map_mode = { mapmode = LOK_radiation_map_mode }
 	}
 	update_nuclear_soot_perc = yes
+	lok_register_nuclear_strike = yes
+}
+
+#COUNTRY scope (the launcher, also ROOT). Called at the end of fire_thermonuclear_salvo, once per
+#salvo, even if every warhead was intercepted. The target's controller gets nuked_by_<launcher>; an
+#AI controller also owes lok_salvo_hits x warhead retaliation weight x lok_nuclear_retaliation_factor
+#and gets lok_nuke_retaliation_pending (at least 1 is owed while it is set). Salvos fired as AI
+#retaliation (temp lok_salvo_is_retaliation = 1) add no debt, so AIs do not answer each other forever.
+lok_register_nuclear_strike = {
+	lok_load_warhead_profile = yes
+	event_target:lok_thermonuclear_salvo_state = {
+		var:controller = {
+			if = {
+				limit = { NOT = { has_country_flag = nuked_by_@ROOT } }
+				set_country_flag = nuked_by_@ROOT
+			}
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { check_variable = { lok_salvo_is_retaliation = 1 } }
+				}
+				set_temp_variable = { lok_debt_added = lok_salvo_hits }
+				multiply_temp_variable = { lok_debt_added = lok_wh_retaliation }
+				multiply_temp_variable = { lok_debt_added = modifier@lok_nuclear_retaliation_factor }
+				add_to_variable = { lok_nuke_retaliation_debt = lok_debt_added }
+				set_country_flag = lok_nuke_retaliation_pending
+			}
+		}
+	}
 }
 
 collapse_into_anarchy = {
@@ -3061,6 +2961,11 @@ apply_wonder_effects = {
 						if = {
 							limit = { is_capital = yes }
 							multiply_variable = { wonder_modifier_[WONDER_MODIFIER_ID] = 2 }
+						}
+						# Cat Kingdom noble monopoly (e.g. Monopoly over Punchiestadt)
+						if = {
+							limit = { has_state_flag = CKG_wonder_monopoly }
+							multiply_variable = { wonder_modifier_[WONDER_MODIFIER_ID] = constant:ckg_nobles.wonder_monopoly_factor }
 						}
 						else_if = {
 							limit = {

@@ -1,0 +1,55 @@
+# Sudflusionien (BSS) collapse hooks. Plan: modding_documentation/agent_memory/plans/bss-collapse.md
+
+@BSS_COLLAPSE_DELAY = 730	# days from game start to BSS's stabilize-or-collapse event
+
+on_actions = {
+	on_startup = {
+		effect = {
+			# AI dates of the successor war decisions read this flag's age
+			set_global_flag = bss_timeline_started
+			BSS = {
+				country_event = { id = bss_collapse.1 days = @BSS_COLLAPSE_DELAY }
+			}
+		}
+	}
+
+	# ROOT is the capitulated country, FROM the winner
+	on_capitulation_immediate = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = bss_harania_war
+					OR = {
+						AND = { tag = WHA FROM = { tag = EHA } }
+						AND = { tag = EHA FROM = { tag = WHA } }
+					}
+				}
+				clr_global_flag = bss_harania_war
+				if = {
+					limit = { tag = WHA }
+					news_event = { id = bss_collapse.21 }
+				}
+				else = {
+					news_event = { id = bss_collapse.22 }
+				}
+			}
+			if = {
+				limit = {
+					has_global_flag = bss_loxian_war
+					OR = {
+						AND = { tag = JAA FROM = { tag = ULA } }
+						AND = { tag = ULA FROM = { tag = JAA } }
+					}
+				}
+				clr_global_flag = bss_loxian_war
+				if = {
+					limit = { tag = JAA }
+					news_event = { id = bss_collapse.41 }
+				}
+				else = {
+					news_event = { id = bss_collapse.42 }
+				}
+			}
+		}
+	}
+}

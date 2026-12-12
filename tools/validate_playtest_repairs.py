@@ -74,8 +74,9 @@ def main():
     for option in options:
         assert any(n.key == 'clear_variable' and event_text[n.value_start:n.end].strip() == 'lok_pending_release_country'
                    for _, n in walk(option.children))
-    helper = child(en, 'lok_create_blank_occupation_puppet')
-    assert 'original_tag = var:lok_pending_release_country' in effects[helper.start:helper.end]
+    release_effects, rn = load('common/scripted_effects/LOK_release_effects.txt')
+    helper = child(rn, 'lok_release_dynamic_occupation_puppet')
+    assert 'original_tag = var:lok_pending_release_country' in release_effects[helper.start:helper.end]
     for name in ['KUS_l_english.yml', 'LOK_decisions_l_english.yml', 'PRL_l_english.yml']:
         raw = (ROOT/'localisation/english'/name).read_bytes()
         assert raw.startswith(b'\xef\xbb\xbfl_english:')

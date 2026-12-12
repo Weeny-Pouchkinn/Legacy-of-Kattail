@@ -1,5 +1,97 @@
 # Decisions
 
+## 2026-12-07: Space AI by tiers; Orbital Rocketry granted in history
+
+AI countries get a space tier from their civilian factory pool (25 / 60 / 120 civs; a colony
+keeps tier 1): peace civilian share 10 / 20 / 30%, colonies at once 1 / 2 / 3, upgrades 1 / 1 / 2,
+satellite tiers at once 1 / 1 / 2; tier 0 spends nothing. Military share stays 0. Stable war
+halves the share and starts no colonies; losing (surrender progress > 0.1 or an owned core
+occupied) spends and starts nothing. Satellites by need score, colonies by resource score;
+never race a faction member, overlord/subject or co-belligerent. AI orbital troop transport
+is out of scope. Orbital Rocketry is granted in `history/countries` (every file except PLR,
+HAR, KAR, MUN, XEN) so no popup shows at start; MUN/XEN no longer get it.
+Plan: `plans/ai-space-program.md`.
+
+## 2026-12-07: Resource bonuses use vanilla per-resource modifiers
+
+**Decision:** no scripted resource-bonus system. Percentage resource bonuses use the
+vanilla `local_resources_<res>_factor` (country) or `state_resources_<res>_factor` (state),
+which also work for mod resources (food, fissiles, supertensiles, energy). A "mineral"
+bonus means oil, aluminium, tungsten, steel, chromium, fissiles and supertensiles.
+
+## 2026-12-07: Sudflusionien collapse regions are defined by successor cores
+
+**Decision:** the BSS breakup has no state lists in script. Each successor (WHA, EHA, KIP,
+FEN, PEN, JAA, ULA) has cores on its future states from game start, and the collapse
+effects hand over every BSS/FEN-owned state the successor cores. United Harania is the
+cosmetic tag HRN on WHA or EHA (mod formables use cosmetic tags). Successor war
+decisions are open to players at once; the AI waits on the age of global flag
+`bss_timeline_started`. Plan: `plans/bss-collapse.md`.
+
+## 2026-12-07: Releases are decision-only, dynamic, and merge by nation
+
+**Decision:** supersedes 2026-11-04. Nations are released only through `decide_fate_of_nation`,
+as `BPT`-copied dynamic countries, except that the first release of a nation that does not exist
+brings back the real tag (content ended, `generic_focus`) unless `cannot_release_as_real_nation`
+(ROQ, KUS, AUR, TAK, TAI: too much content to bleed out). Also allowed while a rump of the nation survives (not our own
+nation, not our subject). Each releaser keeps `lok_released_nations`; the return decision targets
+it and uses the puppet's cores plus its `lok_release_homeland_states`. Special releases are
+branches of `lok_apply_release_style`. Vanilla release is closed: game rule
+`allow_release_nations` defaults to BLOCKED, peace-conference puppet/liberate cost x100 and the
+AI never bids on them. Monthly merges (on_monthly_ZZZ, approved world pass): overlord absorbs an
+AI subject of its own nation; two subjects of one nation under one overlord merge; two free
+countries of one nation merge when one is a released puppet, both at peace, same gov group, not
+in rival factions. "Release everything" option deferred by the user.
+**Rationale:** dynamic puppets keep country content from leaking out and let several occupiers
+release the same nation; merges stop duplicate administrations piling up.
+**Consequence:** content gated on `original_tag = X` must also check `nation_content_ended`
+(`tools/release_leak_audit.py`). FREE/PEACE_ONLY remain selectable game-rule options.
+
+## 2026-12-07: State productivity regen comes from a constant plus modifiers
+
+Weekly regen = (`constant:lok_productivity.weekly_regen` + country
+`lok_country_weekly_productivity_regen`) x (1 + state `lok_state_weekly_productivity_regen`),
+never past base, none in a week with new infrastructure damage. The base rate is a constant, not
+the hidden `LOK_base_modifier_definitions` idea, because dynamic and later-created countries do
+not have that idea. Regen still only raises productivity towards base (user: keep the drift and
+the resource effect as they are; infra damage stays 1% per newly damaged level).
+Productivity scales every state resource by a per-type factor except food, because lower food
+output would starve the population and lower productivity further (a death loop).
+
+## 2026-12-07: AI nuclear retaliation pays back the hits it took
+
+User decisions: the AI owes `hits x warhead weight x lok_nuclear_retaliation_factor` (weights
+kept: fission 1, fusion 3, cobalt 3, Mondkanone 2, Sturmer 2), at least 1 per retaliation cycle
+even when every warhead was intercepted. It aims for that score in *expected* hits after
+Superweapon Defense; the extra warheads to get through defense are not scaled by the factor.
+One salvo of one type at one state per week; the debt drops by the actual hits, so shortfalls are
+topped up. AI retaliation salvos create no debt (no AI-vs-AI chains). Allies of the attacker are
+targets only as a fallback. The AI fires Sturmers. The debt is dropped once the AI is no longer at
+war with anyone who nuked it. Bookkeeping moved from `on_nuke_drop` to `lok_register_nuclear_strike`
+(once per salvo). Details: `common/scripted_effects/LOK_nuclear_retaliation_effects.md`.
+
+## 2026-12-07: Superweapon Defense comes from state modifiers
+
+Buildings put Superweapon Defense on the state through `state_modifiers`:
+`lok_state_superweapon_defense` (flat; AA +2, Anti-ICBM Network +20 per level) and
+`lok_state_superweapon_defense_factor` (Autonomous Fortification Network +25%).
+`lok_calculate_superweapon_defense` = (state flat + controller's
+`lok_country_superweapon_defense`) x (1 + state factor). The factor multiplies the whole
+state defense, constellation included. The building values are the tuning point (the old
+`defense_per_*_level` constants are gone). Whatever the engine does with damaged levels'
+modifiers is accepted; AA no longer reads `non_damaged_building_level`.
+
+## 2026-12-06: Cat Kingdom is built around noble houses
+
+User decisions (plans/ckg-noble-houses-rework.md, section 8): the Estates General is
+replaced. Houses arrive by event (accept / send away, summon later for PP); at most 10 at
+once, each in one of ten focus-tree slots taken in acceptance order. Only states granted to
+a house can be cored (60%, 40% if the house claims it); grants are permanent. Tiers at
+10/20/30 states complete automatically and are permanent. House bonuses that are modifiers
+go into the shared `CKG_nobles_provide` dynamic modifier; tiers/Ascendant are spirits.
+Expansion is six Königplans reusing the old conquest focuses. Old systems are disconnected
+first and deleted in a later cleanup phase.
+
 ## 2026-12-06: Constellation tiers, unlocks and modifier stacking
 
 User decisions (plans/solar-constellation.md): every constellation has 10 tiers with today's

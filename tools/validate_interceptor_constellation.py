@@ -269,9 +269,9 @@ def check_mechanics():
         defender.country['lok_sat_level_interceptor'] = level
         defender.plan()
         assert defender.country['lok_sat_interceptor_defense'] == 2 * level
+        # Building state modifiers: 2 AA levels (+2 each) and 1 Anti-ICBM Network (+20).
         state = {'controller': defender.country, 'owner': vm.country,
-                 'non_damaged_building_level@anti_air_building': 2,
-                 'building_level@anti_wmd': 1}
+                 'modifier@lok_state_superweapon_defense': 24}
         vm.country['modifier@lok_country_superweapon_defense'] = 99
         vm.country['lok_sat_interceptor_defense'] = 0
         vm.scope = state
@@ -280,6 +280,11 @@ def check_mechanics():
         defender.country['modifier@lok_country_superweapon_defense'] = 3
         vm.run('lok_calculate_superweapon_defense')
         assert state['lok_superweapon_defense'] == 27 + 2 * level
+        # The state factor (Autonomous Fortification Network) multiplies the whole state defense.
+        state['modifier@lok_state_superweapon_defense_factor'] = Decimal('0.25')
+        vm.run('lok_calculate_superweapon_defense')
+        assert state['lok_superweapon_defense'] == (27 + 2 * level) * Decimal('1.25')
+        state['modifier@lok_state_superweapon_defense_factor'] = 0
         state['controller'] = vm.country
         vm.run('lok_calculate_superweapon_defense')
         assert state['lok_superweapon_defense'] == 123
@@ -290,15 +295,7 @@ def check_mechanics():
     vm.country.update(states=[state], lok_sat_level_interceptor=5)
     vm.plan()
     assert state['lok_superweapon_defense'] == 10
-    # The AI can build interceptors early and cannot start another tier concurrently.
-    vm = NumericEffects()
-    vm.run('lok_olc_init_country')
-    vm.country['lok_olc_theoretical'] = 100
-    vm.run('lok_olc_load_constants')
-    vm.run('lok_olc_ai')
-    assert vm.country['flags'] & {'lok_sat_active_interceptor', 'lok_sat_active_relay'} == {'lok_sat_active_interceptor'}
-    vm.run('lok_olc_ai')
-    assert 'lok_sat_active_relay' not in vm.country['flags']
+    # AI behaviour (tiers, satellite need, colonies) is checked by tools/validate_olc_ai.py.
 
 
 def fresh(**country):
@@ -380,27 +377,31 @@ def check_solar_and_modifiers():
 
 
 def check_startup():
+    # Orbital Rocketry is granted in country history (no popup), never by an on-action effect.
     source, nodes = document('common/on_actions/LOK_on_actions.txt')
-    grants = [n for _, n in walk(nodes) if n.key == 'every_country' and n.children
-              and any(x.key == 'complete_special_project' and
-                      scalar(source, x.children, 'project') == 'sp:sp_lok_orbital_rocketry'
-                      for _, x in walk(n.children))]
-    assert len(grants) == 1, 'Orbital Rocketry must have one guarded starting grant'
     all_grants = [n for _, n in walk(nodes) if n.key == 'complete_special_project' and
                   scalar(source, n.children, 'project') == 'sp:sp_lok_orbital_rocketry']
-    assert len(all_grants) == 1, 'Colony setup must not bypass the exclusions'
-    for tag in ['AUR', 'KTN', 'MUN', 'PLR', 'HAR', 'KAR']:
-        vm = NumericEffects()
-        vm.sources.update({id(n): source for _, n in walk([grants[0]])})
-        vm.country.update(tag=tag, projects=set())
-        limit = child(grants[0].children, 'limit')
-        if vm.condition(limit.children):
-            vm.execute([n for n in grants[0].children if n.key != 'limit'])
-        granted = 'sp:sp_lok_orbital_rocketry' in vm.country['projects']
-        assert granted == (tag not in {'PLR', 'HAR', 'KAR'}), tag
-        assert vm.country.get('lok_sat_level_interceptor', 0) == 0
-        assert vm.country.get('lok_olc_civ_share', 0) == 0
-        assert 'sp:sp_lok_sustained_offworld_habitation' not in vm.country['projects']
+    assert not all_grants, 'Orbital Rocketry must be granted in history, not on startup'
+    inits = [n for _, n in walk(nodes) if n.key == 'every_country' and n.children
+             and any(x.key == 'lok_olc_init_country' for x in n.children)]
+    assert len(inits) == 1, 'One starting OLC initialisation'
+    limit = source[child(inits[0].children, 'limit').start:child(inits[0].children, 'limit').end]
+    assert 'is_special_project_completed = sp:sp_lok_orbital_rocketry' in limit
+    excluded = {'PLR', 'HAR', 'KAR', 'MUN', 'XEN'}
+    history = ROOT / 'history' / 'countries'
+    tags = set()
+    for path in history.glob('*.txt'):
+        tag = path.name[:3]
+        tags.add(tag)
+        hsource, hnodes = document(str(path.relative_to(ROOT)))
+        granted = any(n.key == 'complete_special_project' and
+                      scalar(hsource, n.children, 'project') == 'sp:sp_lok_orbital_rocketry'
+                      for n in hnodes)
+        assert granted == (tag not in excluded), path.name
+        assert not any(n.key == 'complete_special_project' and
+                       scalar(hsource, n.children, 'project') == 'sp:sp_lok_sustained_offworld_habitation'
+                       for n in hnodes) or tag in {'ROQ', 'GAL', 'KTN'}, path.name
+    assert excluded <= tags
 
 
 def check_assets():
@@ -451,7 +452,7 @@ def main():
     check_startup()
     check_assets()
     print('PASS: constellation costs (10 tiers), allocation, pause/resume, completion, cap, tech unlocks, cost and\n'
-          'efficiency stacking, solar effect, flat OLC draw, transport cost, controller defence, AI, starting grants and assets.')
+          'efficiency stacking, solar effect, flat OLC draw, transport cost, controller defence, starting grants and assets.')
     print('Numeric/static regression checks only; not engine validation.')
 
 

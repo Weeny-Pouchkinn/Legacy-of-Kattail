@@ -16,10 +16,8 @@ lok_wmd = {
 	attack_mondkanone = 20
 	attack_sturmer = 10
 
-	# Superweapon Defense of a state per building level.
-	# AA counts only undamaged levels; the Anti-ICBM Network works even if damaged.
-	defense_per_aa_level = 2
-	defense_per_anti_wmd_level = 20
+	# Superweapon Defense of a state comes from the state modifiers lok_state_superweapon_defense
+	# and lok_state_superweapon_defense_factor, set in the buildings' state_modifiers.
 
 	# Salvo size and capacity
 	max_salvo_size = 500
@@ -64,9 +62,29 @@ lok_wmd = {
 	# States at or below this population (thousands) take no blast casualties
 	min_population_for_casualties_k = 10
 
-	# AI retaliation score added to the victim per warhead received
+	# AI retaliation weight of one warhead hit. An AI victim owes
+	# hits x weight x lok_nuclear_retaliation_factor (at least 1 per retaliation cycle);
+	# its own retaliation pays the debt off with hits x weight, and it picks the warhead
+	# type with the lowest launched-warheads x weight.
 	retaliation_fission = 1
 	retaliation_fusion = 3
 	retaliation_cobalt = 3
 	retaliation_mondkanone = 2
+	retaliation_sturmer = 2
+
+	# AI retaliation target value per state (undamaged building levels, divisions present)
+	target_weight_arms_factory = 2
+	target_weight_civilian_factory = 1
+	target_weight_dockyard = 1
+	target_weight_silo = 6
+	target_weight_enemy_division = 3
+	target_weight_friendly_division = -4
+	# Target priority = value / (owed score + overhead x defense / best warhead attack in stock)
+	ai_defense_overhead = 1.5
+	# States the AI cannot expect a single hit on are skipped for this many days
+	ai_unreachable_days = 7
+	# Targets tried per weekly retaliation check before waiting a week
+	ai_retarget_attempts = 3
+	# Warhead type codes run 1 to this (1 fission, 2 fusion, 3 cobalt, 4 Mondkanone, 5 Sturmer)
+	warhead_type_count = 5
 }

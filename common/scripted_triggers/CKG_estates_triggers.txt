@@ -1,12 +1,7 @@
-# Country scope. Exactly 50% passes; other countries are unaffected.
+# Disconnected by the noble houses rework (2026-12-06): Parliament no longer gates
+# anything. References are removed in the cleanup phase.
 CKG_has_parliamentary_support = {
-	if = {
-		limit = { has_country_flag = forming_cat_kingdom }
-		custom_trigger_tooltip = {
-			tooltip = CKG_parliamentary_support_required_tt
-			check_variable = { var = friendly_total_power_perc value = constant:ckg_estates.approval compare = greater_than_or_equals }
-		}
-	}
+	hidden_trigger = { always = yes }
 }
 
 # Country scope; counts Crown states, not controlled foreign land.
@@ -22,42 +17,22 @@ CKG_estate_action_visible = {
 	is_owned_by = ROOT
 	is_space_state = no
 	ROOT = { has_country_flag = forming_cat_kingdom }
-	OR = {
-		check_variable = { substate_id = 0 }
-		AND = { check_variable = { substate_id > 100 } check_variable = { substate_id < 113 } }
-	}
 }
 
 CKG_estate_action_enabled = {
 	CKG_estate_action_visible = yes
 	custom_trigger_tooltip = {
-		tooltip = CKG_estate_cooldown_tt
-		NOT = { has_state_flag = CKG_estate_transfer_cooldown }
+		tooltip = CKG_state_is_crown_land_tt
+		CKG_state_is_crown_land = yes
 	}
-	if = {
-		limit = { check_variable = { substate_id = 0 } }
-		ROOT = {
-			custom_trigger_tooltip = {
-				tooltip = CKG_select_estate_tt
-				is_in_array = { array = TAI_unlocked_noble_house_array value = currently_managing_noble_house }
-				check_variable = { currently_managing_noble_house > 100 }
-				check_variable = { currently_managing_noble_house < 113 }
-			}
-		}
-	}
-	else = {
-		ROOT = {
-			custom_trigger_tooltip = {
-				tooltip = CKG_estate_revocation_pp_tt
-				NOT = { has_political_power < constant:ckg_estates.revocation_pp_cost }
-			}
+	ROOT = {
+		custom_trigger_tooltip = {
+			tooltip = CKG_select_estate_tt
+			is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
 		}
 		custom_trigger_tooltip = {
-			tooltip = CKG_estate_last_state_tt
-			ROOT = {
-				# Candidate state -> country -> clicked state; use the live ownership count.
-				any_owned_state = { count = 2 check_variable = { substate_id = PREV.PREV.substate_id } }
-			}
+			tooltip = CKG_house_full_tt
+			check_variable = { var = CKG_selected_house_states value = constant:ckg_nobles.max_states_per_house compare = less_than }
 		}
 	}
 }

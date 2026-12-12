@@ -102,8 +102,9 @@ class NativeSubset:
             return any(self.condition(items, character, params)
                        for character in self.characters.values() if character.owner is scope)
         if key == 'country_exists':
-            assert token == 'OWNER', token
-            return scope.owner is not None
+            raise AssertionError('country_exists = OWNER does not resolve in character scope; use owner = { exists = yes }')
+        if key == 'exists':
+            return token == 'yes'
         if key == 'is_in_array':
             return self.value(self.token(leaf(items, 'value'), params), scope) in self.arrays.get(self.token(leaf(items, 'array'), params), [])
         if key == 'check_variable':
@@ -112,8 +113,8 @@ class NativeSubset:
             assert comparison.op == '='
             return self.value(self.expand(comparison.key, params), scope) == self.value(self.token(comparison, params), scope)
         if key == 'owner':
-            assert scope.owner is not None, 'Owner scopes require an existence guard'
-            return self.condition(items, scope.owner, params)
+            # An unresolvable owner scope makes the trigger false in game.
+            return scope.owner is not None and self.condition(items, scope.owner, params)
         if key.startswith('event_target:'):
             target = self.targets.get(key.split(':', 1)[1])
             return target is not None and self.condition(items, target, params)
@@ -396,8 +397,7 @@ class HighCommandTests(unittest.TestCase):
         self.assertEqual(1, len(entries))
         self.assertNotIn('legend', source.lower())
         self.assertNotIn('max_slots_vertical', source)
-        self.assertIn('verticalScrollbar', source)
-        self.assertIn('autohide_scrollbars = no', source)
+        self.assertIn('clipping = yes', source)
         generated = outputs(self.members)
         for name, data in generated.items():
             if name.endswith('.yml'):
@@ -405,21 +405,28 @@ class HighCommandTests(unittest.TestCase):
             elif name.endswith(('.txt', '.gfx', '.gui')):
                 self.assertTrue(parse(data.decode('utf-8-sig')), name)
 
-    def test_scroll_extent_grows_with_registry_rows(self):
-        viewport_height, row_step, columns, card_height = 526, 133, 3, 140
+    def test_grid_extent_follows_registry_rows(self):
+        template = (ROOT / 'tools/templates/lok_khc.gui.in').read_text(encoding='utf-8-sig')
+        nodes = list(walk(parse(template)))
+        grid = next(n for _, n in nodes if n.children and scalar(template, n.children, 'name') == 'lok_khc_member_list')
+        viewport = next(n for _, n in nodes if n.children and scalar(template, n.children, 'name') == 'lok_khc_roster_viewport')
+        columns = int(scalar(template, grid.children, 'max_slots_horizontal'))
+        row_step = int(scalar(template, child(grid.children, 'slotsize').children, 'height'))
+        viewport_height = int(scalar(template, child(viewport.children, 'size').children, 'height'))
+        card_height = 140
         for count in (0, 1, 11, 12, 13, 30):
             fixtures = [self.members[0] | {'id': i + 1, 'character': f'test_khc_member_{i + 1}'} for i in range(count)]
             source = outputs(fixtures)['interface/lok_khc.gui'].decode()
-            grid = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
-            height = int(scalar(source, child(grid.children, 'size').children, 'height'))
+            generated = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
+            height = int(scalar(source, child(generated.children, 'size').children, 'height'))
             rows = max(1, (count + columns - 1) // columns)
             self.assertEqual((rows - 1) * row_step + max(row_step, card_height), height)
-            if count > 9:
-                self.assertGreater(height, viewport_height)
-                # At maximum scroll, the final card's bottom lies in the viewport.
-                offset = height - viewport_height
-                final_bottom = ((count - 1) // columns) * row_step + 140 - offset
-                self.assertLessEqual(final_bottom, viewport_height)
+        if 'verticalScrollbar' not in template:
+            # Without a scrollbar the real roster must fit the viewport; add one back past that.
+            source = outputs(self.members)['interface/lok_khc.gui'].decode()
+            generated = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
+            height = int(scalar(source, child(generated.children, 'size').children, 'height'))
+            self.assertLessEqual(height, viewport_height, 'roster overflows the scrollbar-less viewport')
 
 
 if __name__ == '__main__':

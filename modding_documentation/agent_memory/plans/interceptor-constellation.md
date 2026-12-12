@@ -31,11 +31,12 @@ using OLC. Priority zero gives it no allocation. No interceptor efficiency multi
 contribution is supplied by `lok_interceptor_satellites`, using the variable
 `lok_sat_interceptor_defense`. State defence is:
 
-    max(0, undamaged AA levels * defense_per_aa_level
-           + Anti-ICBM Network levels * defense_per_anti_wmd_level
-           + current controller's modifier@lok_country_superweapon_defense)
+    max(0, (modifier@lok_state_superweapon_defense
+            + current controller's modifier@lok_country_superweapon_defense)
+           * (1 + modifier@lok_state_superweapon_defense_factor))
 
-The building constants currently give +2 and +20 per level respectively. Read the
+Superseded 2026-12-07: buildings set the state modifiers in `state_modifiers` (AA +2,
+Anti-ICBM Network +20 per level, Autonomous Fortification Network +25% factor). Read the
 controller in state scope via `var:controller`, independently of ROOT or ownership.
 The same `lok_calculate_superweapon_defense` calculation supplies tooltips and salvo
 resolution. Existing actual firing already recalculates it. Cached values also refresh

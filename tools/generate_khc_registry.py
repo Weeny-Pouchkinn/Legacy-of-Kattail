@@ -120,7 +120,7 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
         number, character = m['id'], m['character']
         effects.extend(['\tif = {', f'\t\tlimit = {{ is_in_array = {{ array = global.lok_khc_members value = {number} }} NOT = {{ has_global_flag = lok_khc_dead_{number} }} }}',
                         '\t\tadd_to_variable = { lok_khc_surviving = 1 }', '\t\tif = {',
-                        f'\t\t\tlimit = {{ has_event_target = {character} event_target:{character} = {{ country_exists = OWNER owner = {{ tag = event_target:lok_khc_viewer }} }} }}',
+                        f'\t\t\tlimit = {{ has_event_target = {character} event_target:{character} = {{ owner = {{ exists = yes tag = event_target:lok_khc_viewer }} }} }}',
                         '\t\t\tadd_to_variable = { lok_khc_here = 1 }', '\t\t}', '\t}'])
     effects.extend(['}', ''])
     for m in members:
@@ -137,7 +137,7 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
     triggers = [MARKER, '']
     predicates = {
         'lok_khc_entry_is_dead': lambda n, c: f'OR = {{ has_global_flag = lok_khc_dead_{n} AND = {{ has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_dead }} }} }}',
-        'lok_khc_entry_is_missing': lambda n, c: f'NOT = {{ AND = {{ has_event_target = {c} event_target:{c} = {{ country_exists = OWNER owner = {{ NOT = {{ tag = ZZZ }} }} }} }} }}',
+        'lok_khc_entry_is_missing': lambda n, c: f'NOT = {{ AND = {{ has_event_target = {c} event_target:{c} = {{ owner = {{ exists = yes NOT = {{ tag = ZZZ }} }} }} }} }}',
         'lok_khc_entry_is_jailed': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_jailed }}',
         'lok_khc_entry_is_retired': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = leader_is_retired }}',
         'lok_khc_entry_is_pending': lambda n, c: f'has_event_target = {c} event_target:{c} = {{ has_character_flag = katzen_high_command_member_not_dealt_with }}',

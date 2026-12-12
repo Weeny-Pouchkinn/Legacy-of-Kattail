@@ -1,0 +1,125 @@
+add_namespace = CKG_nobles
+
+# A house becomes overmighty (CKG_check_overmighty).
+country_event = {
+	id = CKG_nobles.1
+	title = CKG_nobles.1.t
+	desc = CKG_nobles.1.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_nobles.1.a
+		show_ideas_tooltip = CKG_overmighty_house
+		ai_chance = { base = 1 }
+	}
+}
+
+# No house is overmighty any more (CKG_check_overmighty).
+country_event = {
+	id = CKG_nobles.2
+	title = CKG_nobles.2.t
+	desc = CKG_nobles.2.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_nobles.2.a
+		custom_effect_tooltip = CKG_overmighty_lifted_tt
+		ai_chance = { base = 1 }
+	}
+}
+
+# Noble house arrival events. Event number = house ID.
+# Arrival conditions are added house by house later; for now these fire from
+# the console (event CKG_nobles.<ID>) or from reused conquest focuses.
+
+# House Von Kattensbach
+country_event = {
+	id = CKG_nobles.105
+	title = CKG_nobles.105.t
+	desc = CKG_nobles.105.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_nobles.accept
+		trigger = {
+			hidden_trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 105 } } }
+			custom_trigger_tooltip = {
+				tooltip = CKG_house_slots_full_tt
+				check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 105 }
+		CKG_accept_house = yes
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = CKG_nobles.dismiss
+		set_temp_variable = { substate_id_temp = 105 }
+		CKG_dismiss_house = yes
+		ai_chance = { base = 1 }
+	}
+}
+
+# House Von Bayarn
+country_event = {
+	id = CKG_nobles.107
+	title = CKG_nobles.107.t
+	desc = CKG_nobles.107.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_nobles.accept
+		trigger = {
+			hidden_trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 107 } } }
+			custom_trigger_tooltip = {
+				tooltip = CKG_house_slots_full_tt
+				check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 107 }
+		CKG_accept_house = yes
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = CKG_nobles.dismiss
+		set_temp_variable = { substate_id_temp = 107 }
+		CKG_dismiss_house = yes
+		ai_chance = { base = 1 }
+	}
+}
+
+# House Von Ludenclaw
+country_event = {
+	id = CKG_nobles.108
+	title = CKG_nobles.108.t
+	desc = CKG_nobles.108.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_nobles.accept
+		trigger = {
+			hidden_trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 108 } } }
+			custom_trigger_tooltip = {
+				tooltip = CKG_house_slots_full_tt
+				check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
+			}
+		}
+		set_temp_variable = { substate_id_temp = 108 }
+		CKG_accept_house = yes
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = CKG_nobles.dismiss
+		set_temp_variable = { substate_id_temp = 108 }
+		CKG_dismiss_house = yes
+		ai_chance = { base = 1 }
+	}
+}

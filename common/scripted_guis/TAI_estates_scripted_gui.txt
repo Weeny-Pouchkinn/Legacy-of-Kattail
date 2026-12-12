@@ -11,54 +11,41 @@ scripted_gui = {
 		dirty = TAI_estates_scripted_gui_variable
 
 		dynamic_lists = {
-			parliament_diagram = {
-				array = TAI_estates_seat_x
-				change_scope = no
-				entry_container = TAI_estates_seat
-				index = seat_idx
-			}
-
 			TAI_unlocked_noble_houses_list = {
 				array = TAI_unlocked_noble_house_array
-				value = substate_id
+				# Not "substate_id": a temp of that name would hide the state variable
+				# inside every_owned_state when CKG_refresh_houses runs from a click.
+				value = ckg_list_house
 				index = i
 				change_scope = no
 				entry_container = TAI_unlocked_noble_house_gui
-			}
-
-			# TAI_antagonistic_noble_houses_list = {
-			# 	array = TAI_antagonistic_houses_array
-			# 	value = substate_id
-			# 	index = i
-			# 	change_scope = no
-			# 	entry_container = TAI_unlocked_noble_house_gui
-			# }
-		}
-
-		properties = {
-			parliament_dot_icon = {
-				x = TAI_estates_seat_x^seat_idx
-				y = TAI_estates_seat_y^seat_idx
-				frame = TAI_estates_seat_frame^seat_idx
-			}
-			noble_house_head_portrait = {
-				image = "[ROOT.GetNobleHouseLeaderGFX]"
 			}
 		}
 
 		effects = {
 			noble_house_bg_click = {
-				set_variable = { currently_managing_noble_house = substate_id }
-				add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
+				if = {
+					limit = { is_in_array = { array = CKG_dismissed_houses_array value = ckg_list_house } }
+					set_temp_variable = { substate_id_temp = ckg_list_house }
+					CKG_summon_house = yes
+				}
+				else = {
+					set_variable = { currently_managing_noble_house = ckg_list_house }
+					CKG_refresh_houses = yes
+				}
 			}
 		}
 
 		triggers = {
-			no_friendly_houses_msg_visible = {
-				check_variable = { TAI_supportive_houses_array^num = 0 }
-			}
-			no_antagonistic_houses_msg_visible = {
-				check_variable = { TAI_antagonistic_houses_array^num = 0 }
+			noble_house_bg_click_enabled = {
+				OR = {
+					is_in_array = { array = CKG_accepted_houses_array value = ckg_list_house }
+					AND = {
+						is_in_array = { array = CKG_dismissed_houses_array value = ckg_list_house }
+						check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
+						NOT = { has_political_power < constant:ckg_nobles.summon_pp_cost }
+					}
+				}
 			}
 		}
 	}

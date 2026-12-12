@@ -29,7 +29,9 @@
 #     lok_colony_demand_@TAG, lok_colony_rate_@TAG, lok_colony_eta_@TAG,
 #     lok_colony_frame_@TAG, lok_colony_status_@TAG (2 while active); flag lok_colonizing_@TAG;
 #     array lok_colonizers
-#   race summary for the AI: lok_colony_best_eta, scope variable lok_colony_leader
+#   race summary for the AI: lok_colony_best_eta, scope variable lok_colony_leader;
+#     lok_olc_ai_behind_@TAG (weeks an AI coloniser has been clearly behind)
+# AI country data: lok_olc_ai_tier (0-3), lok_olc_ai_next_colony_day, flag lok_olc_ai_no_colony_target
 #   upgrades: lok_colony_upgrade_progress, _cost, _demand, _rate, _eta, _frame, _status,
 #     lok_colony_next_upgrade_cost; flag lok_colony_upgrading
 
@@ -373,6 +375,9 @@ lok_olc_resolve = {
 	set_variable = { lok_space_res_steel = 0 }
 	set_variable = { lok_space_res_chromium = 0 }
 	set_variable = { lok_space_res_fissiles = 0 }
+	set_variable = { lok_space_res_supertensiles = 0 }
+	set_variable = { lok_space_res_food = 0 }
+	set_variable = { lok_space_res_energy = 0 }
 	every_owned_state = {
 		limit = { lok_is_space_colony = yes }
 		ROOT = { add_to_array = { array = lok_colonies value = PREV } }
@@ -386,6 +391,9 @@ lok_olc_resolve = {
 			add_to_variable = { ROOT.lok_space_res_steel = resource@steel }
 			add_to_variable = { ROOT.lok_space_res_chromium = resource@chromium }
 			add_to_variable = { ROOT.lok_space_res_fissiles = resource@fissiles }
+			add_to_variable = { ROOT.lok_space_res_supertensiles = resource@supertensiles }
+			add_to_variable = { ROOT.lok_space_res_food = resource@food }
+			add_to_variable = { ROOT.lok_space_res_energy = resource@energy }
 		}
 	}
 }
@@ -697,6 +705,7 @@ lok_olc_clear_colony_target = {
 	clear_variable = lok_colony_eta_@ROOT
 	clear_variable = lok_colony_frame_@ROOT
 	clear_variable = lok_colony_status_@ROOT
+	clear_variable = lok_olc_ai_behind_@ROOT
 	if = {
 		limit = { has_variable = lok_colony_leader }
 		if = {
@@ -1672,163 +1681,538 @@ lok_olc_gui_weight_change_transport = {
 	lok_olc_tick = yes
 }
 
-# COUNTRY (AI). Sliders and project choices; projects start before lok_olc_plan runs.
-lok_olc_ai = {
-	if = {
-		limit = { has_war = yes }
-		set_variable = { lok_olc_civ_share = constant:lok_olc.ai_civ_share_war }
-	}
-	else = {
-		set_variable = { lok_olc_civ_share = constant:lok_olc.ai_civ_share_peace }
-	}
-	set_variable = { lok_olc_mil_share = constant:lok_olc.ai_mil_share }
+# COUNTRY (AI). Loads the AI tuning constants (c_ai_*) for this effect chain.
+lok_olc_ai_load_constants = {
+	set_temp_variable = { c_ai_tier_one = constant:lok_olc.ai_tier_one_civs }
+	set_temp_variable = { c_ai_tier_two = constant:lok_olc.ai_tier_two_civs }
+	set_temp_variable = { c_ai_tier_three = constant:lok_olc.ai_tier_three_civs }
+	set_temp_variable = { c_ai_war_factor = constant:lok_olc.ai_war_share_factor }
+	set_temp_variable = { c_ai_w_satellite = constant:lok_olc.ai_weight_satellite }
+	set_temp_variable = { c_ai_w_colony = constant:lok_olc.ai_weight_colony }
+	set_temp_variable = { c_ai_w_upgrade = constant:lok_olc.ai_weight_upgrade }
+	set_temp_variable = { c_ai_w_transport = constant:lok_olc.ai_weight_transport }
+	set_temp_variable = { c_ai_score_high = constant:lok_olc.ai_score_high }
+	set_temp_variable = { c_ai_score_medium = constant:lok_olc.ai_score_medium }
+	set_temp_variable = { c_ai_score_low = constant:lok_olc.ai_score_low }
+	set_temp_variable = { c_ai_score_per_tier = constant:lok_olc.ai_score_per_tier }
+	set_temp_variable = { c_ai_check_days = constant:lok_olc.ai_colony_check_days }
+	set_temp_variable = { c_ai_abandon_ratio = constant:lok_olc.ai_abandon_eta_ratio }
+	set_temp_variable = { c_ai_abandon_checks = constant:lok_olc.ai_abandon_checks }
+	set_temp_variable = { c_ai_colony_base = constant:lok_olc.ai_colony_base_score }
+	set_temp_variable = { c_ai_adjacent_bonus = constant:lok_olc.ai_colony_adjacent_bonus }
+	set_temp_variable = { c_ai_shortage = constant:lok_olc.ai_shortage_factor }
+}
 
-	# Nothing to spend on without OLC.
+# COUNTRY (AI). Sets lok_olc_ai_tier (0-3) from the civilian factory pool and outputs the tier's
+# limits: t_ai_share (peace civilian share), t_ai_max_colonies, t_ai_max_upgrades, t_ai_max_sats.
+lok_olc_ai_set_tier = {
+	# Same pool as lok_olc_plan: factories available for projects plus those OLC already draws.
+	set_temp_variable = { t_ai_pool = num_of_civilian_factories_available_for_projects }
+	set_temp_variable = { t_back = lok_olc_civs_in_use }
+	multiply_temp_variable = { t_back = c_civ_add_back }
+	add_to_temp_variable = { t_ai_pool = t_back }
+	set_variable = { lok_olc_ai_tier = 0 }
+	set_temp_variable = { t_ai_share = 0 }
+	set_temp_variable = { t_ai_max_colonies = 0 }
+	set_temp_variable = { t_ai_max_upgrades = 0 }
+	set_temp_variable = { t_ai_max_sats = 0 }
 	if = {
-		limit = { check_variable = { lok_olc_theoretical > 0 } }
-		# One tier at a time: first interceptor tier, relay/GPS/spy, solar, then remaining interceptors.
-		if = {
-			limit = {
-				NOT = { has_country_flag = lok_sat_active_spy }
-				NOT = { has_country_flag = lok_sat_active_gps }
-				NOT = { has_country_flag = lok_sat_active_relay }
-				NOT = { has_country_flag = lok_sat_active_interceptor }
-				NOT = { has_country_flag = lok_sat_active_solar }
+		limit = { check_variable = { var = t_ai_pool value = c_ai_tier_three compare = greater_than_or_equals } }
+		set_variable = { lok_olc_ai_tier = 3 }
+		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_three }
+		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_three }
+		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_three }
+		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_three }
+	}
+	else_if = {
+		limit = { check_variable = { var = t_ai_pool value = c_ai_tier_two compare = greater_than_or_equals } }
+		set_variable = { lok_olc_ai_tier = 2 }
+		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_two }
+		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_two }
+		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_two }
+		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_two }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { var = t_ai_pool value = c_ai_tier_one compare = greater_than_or_equals }
+				check_variable = { lok_colonies^num > 0 }
 			}
+		}
+		set_variable = { lok_olc_ai_tier = 1 }
+		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_one }
+		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_one }
+		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_one }
+		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_one }
+	}
+}
+
+# COUNTRY (AI). Sliders, priorities and project choices; projects start before lok_olc_plan runs.
+# Uses last update's lok_olc_theoretical.
+lok_olc_ai = {
+	lok_olc_ai_load_constants = yes
+	lok_olc_ai_set_tier = yes
+
+	# War: a losing AI spends nothing and starts nothing; a stable war halves the share and
+	# starts no new colonies. Running projects keep their progress either way.
+	set_temp_variable = { t_ai_can_start = 1 }
+	set_temp_variable = { t_ai_can_colonize = 1 }
+	if = {
+		limit = { lok_olc_ai_is_losing_war = yes }
+		set_temp_variable = { t_ai_share = 0 }
+		set_temp_variable = { t_ai_can_start = 0 }
+		set_temp_variable = { t_ai_can_colonize = 0 }
+	}
+	else_if = {
+		limit = { has_war = yes }
+		multiply_temp_variable = { t_ai_share = c_ai_war_factor }
+		round_temp_variable = t_ai_share
+		set_temp_variable = { t_ai_can_colonize = 0 }
+	}
+	set_variable = { lok_olc_civ_share = t_ai_share }
+	set_variable = { lok_olc_mil_share = constant:lok_olc.ai_mil_share }
+	set_variable = { lok_olc_w_spy = c_ai_w_satellite }
+	set_variable = { lok_olc_w_gps = c_ai_w_satellite }
+	set_variable = { lok_olc_w_relay = c_ai_w_satellite }
+	set_variable = { lok_olc_w_interceptor = c_ai_w_satellite }
+	set_variable = { lok_olc_w_solar = c_ai_w_satellite }
+	set_variable = { lok_olc_w_colony = c_ai_w_colony }
+	set_variable = { lok_olc_w_upgrade = c_ai_w_upgrade }
+	set_variable = { lok_olc_w_transport = c_ai_w_transport }
+
+	# Give up races a rival is clearly winning (weekly; only our own targets are checked).
+	lok_olc_ai_check_abandon = yes
+
+	if = {
+		limit = {
+			check_variable = { lok_olc_ai_tier > 0 }
+			check_variable = { t_ai_can_start = 1 }
+			check_variable = { lok_olc_theoretical > 0 }
+		}
+		# Satellites: the most needed type, up to the tier's number of tiers in progress.
+		set_temp_variable = { t_ai_active = 0 }
+		if = { limit = { has_country_flag = lok_sat_active_spy } add_to_temp_variable = { t_ai_active = 1 } }
+		if = { limit = { has_country_flag = lok_sat_active_gps } add_to_temp_variable = { t_ai_active = 1 } }
+		if = { limit = { has_country_flag = lok_sat_active_relay } add_to_temp_variable = { t_ai_active = 1 } }
+		if = { limit = { has_country_flag = lok_sat_active_interceptor } add_to_temp_variable = { t_ai_active = 1 } }
+		if = { limit = { has_country_flag = lok_sat_active_solar } add_to_temp_variable = { t_ai_active = 1 } }
+		set_temp_variable = { t_ai_try = 1 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { t_ai_try = 1 }
+				check_variable = { t_ai_active < t_ai_max_sats }
+			}
+			lok_olc_ai_pick_satellite = yes
 			if = {
-				limit = {
-					lok_can_start_interceptor_satellite = yes
-					check_variable = { lok_sat_level_interceptor < 1 }
-				}
-				lok_olc_start_satellite_interceptor = yes
+				limit = { check_variable = { t_ai_best_type = 0 } }
+				set_temp_variable = { t_ai_try = 0 }
 			}
-			else_if = {
-				limit = { lok_can_start_relay_satellite = yes }
-				lok_olc_start_satellite_relay = yes
-			}
-			else_if = {
-				limit = { lok_can_start_gps_satellite = yes }
-				lok_olc_start_satellite_gps = yes
-			}
-			else_if = {
-				limit = { lok_can_start_spy_satellite = yes }
-				lok_olc_start_satellite_spy = yes
-			}
-			else_if = {
-				limit = { lok_can_start_solar_satellite = yes }
-				lok_olc_start_satellite_solar = yes
-			}
-			else_if = {
-				limit = { lok_can_start_interceptor_satellite = yes }
-				lok_olc_start_satellite_interceptor = yes
+			else = {
+				add_to_temp_variable = { t_ai_active = 1 }
 			}
 		}
-		# One colony at a time.
+
+		# Colonies: search at most every c_ai_check_days, filling the tier's colony slots.
 		if = {
 			limit = {
+				check_variable = { t_ai_can_colonize = 1 }
 				lok_has_offworld_settlement = yes
-				check_variable = { lok_colony_targets^num = 0 }
+				check_variable = { lok_colony_targets^num < t_ai_max_colonies }
+				OR = {
+					NOT = { has_variable = lok_olc_ai_next_colony_day }
+					check_variable = { var = global.num_days value = lok_olc_ai_next_colony_day compare = greater_than_or_equals }
+				}
 			}
-			lok_olc_ai_pick_colony = yes
+			set_variable = { lok_olc_ai_next_colony_day = global.num_days }
+			add_to_variable = { lok_olc_ai_next_colony_day = c_ai_check_days }
+			set_temp_variable = { t_ai_try = 1 }
+			while_loop_effect = {
+				limit = {
+					check_variable = { t_ai_try = 1 }
+					check_variable = { lok_colony_targets^num < t_ai_max_colonies }
+				}
+				lok_olc_ai_pick_colony = yes
+				if = {
+					limit = { check_variable = { t_ai_picked = 0 } }
+					set_temp_variable = { t_ai_try = 0 }
+				}
+			}
 		}
-		# One upgrade at a time.
+
+		# Upgrades: once colonisation is busy, impossible or has nothing worth taking.
 		if = {
-			limit = { check_variable = { lok_colony_upgrades^num = 0 } }
-			random_scope_in_array = {
-				array = lok_colonies
-				limit = { lok_can_root_upgrade_colony = yes }
-				lok_olc_start_upgrade = yes
+			limit = {
+				check_variable = { lok_colony_upgrades^num < t_ai_max_upgrades }
+				OR = {
+					check_variable = { var = lok_colony_targets^num value = t_ai_max_colonies compare = greater_than_or_equals }
+					has_country_flag = lok_olc_ai_no_colony_target
+					check_variable = { t_ai_can_colonize = 0 }
+					NOT = { lok_has_offworld_settlement = yes }
+				}
+			}
+			set_temp_variable = { t_ai_try = 1 }
+			while_loop_effect = {
+				limit = {
+					check_variable = { t_ai_try = 1 }
+					check_variable = { lok_colony_upgrades^num < t_ai_max_upgrades }
+				}
+				lok_olc_ai_pick_upgrade = yes
+				if = {
+					limit = { check_variable = { t_ai_picked = 0 } }
+					set_temp_variable = { t_ai_try = 0 }
+				}
 			}
 		}
 	}
 }
 
-# COUNTRY (AI). Prefers a free state next to its own colonies, then any free state. Avoids
-# states others are colonising unless it would finish before every rival.
-lok_olc_ai_pick_colony = {
-	# Expected speed: the colony category's weighted share of the OLC on offer.
-	set_temp_variable = { t_ai_rate = lok_olc_theoretical }
-	set_temp_variable = { t_weight_all = 0 }
-	add_to_temp_variable = { t_weight_all = lok_olc_w_spy }
-	add_to_temp_variable = { t_weight_all = lok_olc_w_gps }
-	add_to_temp_variable = { t_weight_all = lok_olc_w_relay }
-	add_to_temp_variable = { t_weight_all = lok_olc_w_colony }
-	add_to_temp_variable = { t_weight_all = lok_olc_w_upgrade }
+# COUNTRY (AI). Starts the startable satellite type with the highest need score.
+# Output t_ai_best_type: 0 = none startable, 1 spy, 2 gps, 3 relay, 4 interceptor, 5 solar.
+lok_olc_ai_pick_satellite = {
+	set_temp_variable = { t_ai_best_type = 0 }
+	set_temp_variable = { t_ai_best = 0 }
 	if = {
-		limit = { check_variable = { t_weight_all > 0 } }
-		multiply_temp_variable = { t_ai_rate = lok_olc_w_colony }
-		divide_temp_variable = { t_ai_rate = t_weight_all }
+		limit = { lok_can_start_spy_satellite = yes }
+		set_temp_variable = { t_ai_score = c_ai_score_medium }
+		if = {
+			limit = { has_intelligence_agency = yes }
+			set_temp_variable = { t_ai_score = c_ai_score_high }
+		}
+		set_temp_variable = { t_ai_level = lok_sat_level_spy }
+		set_temp_variable = { t_ai_type = 1 }
+		lok_olc_ai_rank_satellite = yes
 	}
-	set_temp_variable = { t_ai_picked = 0 }
+	if = {
+		limit = { lok_can_start_gps_satellite = yes }
+		set_temp_variable = { t_ai_score = c_ai_score_medium }
+		if = {
+			limit = { has_war = yes }
+			set_temp_variable = { t_ai_score = c_ai_score_high }
+		}
+		set_temp_variable = { t_ai_level = lok_sat_level_gps }
+		set_temp_variable = { t_ai_type = 2 }
+		lok_olc_ai_rank_satellite = yes
+	}
+	if = {
+		limit = { lok_can_start_relay_satellite = yes }
+		set_temp_variable = { t_ai_score = c_ai_score_medium }
+		if = {
+			limit = { has_war = yes }
+			set_temp_variable = { t_ai_score = c_ai_score_high }
+		}
+		set_temp_variable = { t_ai_level = lok_sat_level_relay }
+		set_temp_variable = { t_ai_type = 3 }
+		lok_olc_ai_rank_satellite = yes
+	}
+	if = {
+		limit = { lok_can_start_interceptor_satellite = yes }
+		set_temp_variable = { t_ai_score = c_ai_score_low }
+		if = {
+			limit = { lok_olc_ai_faces_nuclear_threat = yes }
+			set_temp_variable = { t_ai_score = c_ai_score_high }
+		}
+		set_temp_variable = { t_ai_level = lok_sat_level_interceptor }
+		set_temp_variable = { t_ai_type = 4 }
+		lok_olc_ai_rank_satellite = yes
+	}
+	if = {
+		limit = { lok_can_start_solar_satellite = yes }
+		set_temp_variable = { t_ai_score = c_ai_score_low }
+		if = {
+			limit = { has_resources_in_country = { resource = energy amount < 0 } }
+			set_temp_variable = { t_ai_score = c_ai_score_high }
+		}
+		set_temp_variable = { t_ai_level = lok_sat_level_solar }
+		set_temp_variable = { t_ai_type = 5 }
+		lok_olc_ai_rank_satellite = yes
+	}
+	if = {
+		limit = { check_variable = { t_ai_best_type = 1 } }
+		lok_olc_start_satellite_spy = yes
+	}
+	else_if = {
+		limit = { check_variable = { t_ai_best_type = 2 } }
+		lok_olc_start_satellite_gps = yes
+	}
+	else_if = {
+		limit = { check_variable = { t_ai_best_type = 3 } }
+		lok_olc_start_satellite_relay = yes
+	}
+	else_if = {
+		limit = { check_variable = { t_ai_best_type = 4 } }
+		lok_olc_start_satellite_interceptor = yes
+	}
+	else_if = {
+		limit = { check_variable = { t_ai_best_type = 5 } }
+		lok_olc_start_satellite_solar = yes
+	}
+}
 
-	# 1. Free states next to our colonies: uncontested ones (work_a), contested ones we would win (work_b).
+# COUNTRY (AI). Inputs t_ai_score (need), t_ai_level (completed tiers), t_ai_type. Lowers the
+# score per completed tier and keeps the best type in t_ai_best_type / t_ai_best.
+lok_olc_ai_rank_satellite = {
+	set_temp_variable = { t_ai_decay = t_ai_level }
+	multiply_temp_variable = { t_ai_decay = c_ai_score_per_tier }
+	subtract_from_temp_variable = { t_ai_score = t_ai_decay }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { t_ai_best_type = 0 }
+				check_variable = { t_ai_score > t_ai_best }
+			}
+		}
+		set_temp_variable = { t_ai_best = t_ai_score }
+		set_temp_variable = { t_ai_best_type = t_ai_type }
+	}
+}
+
+# COUNTRY (AI). Starts colonising the best-scoring free state: neighbours of its colonies first,
+# the whole Muno/Xenon list only when no neighbour qualifies. Skips races it would lose and
+# states a friend is colonising. Output t_ai_picked (1 = started); flag
+# lok_olc_ai_no_colony_target while nothing qualifies.
+lok_olc_ai_pick_colony = {
+	# Expected speed: the colony weight's share of the OLC on offer, split over our colonies.
+	set_temp_variable = { t_ai_weight_all = lok_olc_w_colony }
+	set_temp_variable = { t_ai_w = lok_olc_w_spy }
+	multiply_temp_variable = { t_ai_w = t_ai_active }
+	add_to_temp_variable = { t_ai_weight_all = t_ai_w }
+	if = {
+		limit = { check_variable = { lok_colony_upgrades^num > 0 } }
+		add_to_temp_variable = { t_ai_weight_all = lok_olc_w_upgrade }
+	}
+	set_temp_variable = { t_ai_rate = 0 }
+	if = {
+		limit = { check_variable = { t_ai_weight_all > 0 } }
+		set_temp_variable = { t_ai_rate = lok_olc_theoretical }
+		multiply_temp_variable = { t_ai_rate = lok_olc_w_colony }
+		divide_temp_variable = { t_ai_rate = t_ai_weight_all }
+		set_temp_variable = { t_ai_split = lok_colony_targets^num }
+		add_to_temp_variable = { t_ai_split = 1 }
+		divide_temp_variable = { t_ai_rate = t_ai_split }
+	}
+
+	# Resources the country is short of are worth more.
+	set_temp_variable = { t_ai_need_oil = 1 }
+	set_temp_variable = { t_ai_need_aluminium = 1 }
+	set_temp_variable = { t_ai_need_tungsten = 1 }
+	set_temp_variable = { t_ai_need_steel = 1 }
+	set_temp_variable = { t_ai_need_chromium = 1 }
+	set_temp_variable = { t_ai_need_fissiles = 1 }
+	set_temp_variable = { t_ai_need_supertensiles = 1 }
+	set_temp_variable = { t_ai_need_food = 1 }
+	set_temp_variable = { t_ai_need_energy = 1 }
+	if = { limit = { has_resources_in_country = { resource = oil amount < 0 } } set_temp_variable = { t_ai_need_oil = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = aluminium amount < 0 } } set_temp_variable = { t_ai_need_aluminium = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = tungsten amount < 0 } } set_temp_variable = { t_ai_need_tungsten = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = steel amount < 0 } } set_temp_variable = { t_ai_need_steel = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = chromium amount < 0 } } set_temp_variable = { t_ai_need_chromium = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = fissiles amount < 0 } } set_temp_variable = { t_ai_need_fissiles = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = supertensiles amount < 0 } } set_temp_variable = { t_ai_need_supertensiles = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = food amount < 0 } } set_temp_variable = { t_ai_need_food = c_ai_shortage } }
+	if = { limit = { has_resources_in_country = { resource = energy amount < 0 } } set_temp_variable = { t_ai_need_energy = c_ai_shortage } }
+	multiply_temp_variable = { t_ai_need_oil = constant:lok_olc.ai_value_oil }
+	multiply_temp_variable = { t_ai_need_aluminium = constant:lok_olc.ai_value_aluminium }
+	multiply_temp_variable = { t_ai_need_tungsten = constant:lok_olc.ai_value_tungsten }
+	multiply_temp_variable = { t_ai_need_steel = constant:lok_olc.ai_value_steel }
+	multiply_temp_variable = { t_ai_need_chromium = constant:lok_olc.ai_value_chromium }
+	multiply_temp_variable = { t_ai_need_fissiles = constant:lok_olc.ai_value_fissiles }
+	multiply_temp_variable = { t_ai_need_supertensiles = constant:lok_olc.ai_value_supertensiles }
+	multiply_temp_variable = { t_ai_need_food = constant:lok_olc.ai_value_food }
+	multiply_temp_variable = { t_ai_need_energy = constant:lok_olc.ai_value_energy }
+
+	set_temp_variable = { t_ai_picked = 0 }
+	set_temp_variable = { t_ai_found = 0 }
+	set_temp_variable = { t_ai_best = 0 }
 	clear_array = lok_olc_work_a
-	clear_array = lok_olc_work_b
 	for_each_scope_loop = {
 		array = lok_colonies
 		break = t_break_ai_colonies
 		every_neighbor_state = {
 			limit = { lok_can_root_start_colony = yes }
+			lok_olc_ai_rate_colony_candidate = yes
+		}
+	}
+	if = {
+		limit = { check_variable = { t_ai_found = 0 } }
+		for_each_scope_loop = {
+			array = global.space_states_array
+			break = t_break_ai_space_states
 			if = {
-				limit = { NOT = { has_variable = lok_colony_leader } }
-				ROOT = { add_to_array = { array = lok_olc_work_a value = PREV } }
-			}
-			else = {
-				lok_olc_compute_colony_cost = yes
-				set_temp_variable = { t_ai_cost = t_cost }
-				lok_olc_ai_would_win = yes
-				if = {
-					limit = { check_variable = { t_ai_wins = 1 } }
-					ROOT = { add_to_array = { array = lok_olc_work_b value = PREV } }
-				}
+				limit = { lok_can_root_start_colony = yes }
+				lok_olc_ai_rate_colony_candidate = yes
 			}
 		}
 	}
-	random_scope_in_array = {
+	for_each_scope_loop = {
 		array = lok_olc_work_a
+		break = t_break_ai_start_colony
 		lok_olc_start_colony = yes
 		set_temp_variable = { t_ai_picked = 1 }
 	}
+	clear_array = lok_olc_work_a
 	if = {
-		limit = { check_variable = { t_ai_picked = 0 } }
-		random_scope_in_array = {
-			array = lok_olc_work_b
-			lok_olc_start_colony = yes
-			set_temp_variable = { t_ai_picked = 1 }
+		limit = { check_variable = { t_ai_picked = 1 } }
+		clr_country_flag = lok_olc_ai_no_colony_target
+	}
+	else = {
+		set_country_flag = lok_olc_ai_no_colony_target
+	}
+}
+
+# STATE (ROOT = AI country). Inputs t_ai_rate and the t_ai_need_<resource> values. Scores this
+# state; the best one so far is the only entry of ROOT's lok_olc_work_a (t_ai_best, t_ai_found).
+lok_olc_ai_rate_colony_candidate = {
+	set_temp_variable = { t_ai_ok = 1 }
+	if = {
+		limit = {
+			any_of_scopes = {
+				array = lok_colonizers
+				lok_olc_ai_is_friend_of_root = yes
+			}
 		}
+		set_temp_variable = { t_ai_ok = 0 }
+	}
+	if = {
+		limit = {
+			check_variable = { t_ai_ok = 1 }
+			has_variable = lok_colony_leader
+		}
+		lok_olc_compute_colony_cost = yes
+		set_temp_variable = { t_ai_cost = t_cost }
+		lok_olc_ai_would_win = yes
+		if = {
+			limit = { check_variable = { t_ai_wins = 0 } }
+			set_temp_variable = { t_ai_ok = 0 }
+		}
+	}
+	if = {
+		limit = { check_variable = { t_ai_ok = 1 } }
+		set_temp_variable = { t_ai_score = c_ai_colony_base }
+		set_temp_variable = { t_ai_res = resource@oil }
+		multiply_temp_variable = { t_ai_res = t_ai_need_oil }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@aluminium }
+		multiply_temp_variable = { t_ai_res = t_ai_need_aluminium }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@tungsten }
+		multiply_temp_variable = { t_ai_res = t_ai_need_tungsten }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@steel }
+		multiply_temp_variable = { t_ai_res = t_ai_need_steel }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@chromium }
+		multiply_temp_variable = { t_ai_res = t_ai_need_chromium }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@fissiles }
+		multiply_temp_variable = { t_ai_res = t_ai_need_fissiles }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@supertensiles }
+		multiply_temp_variable = { t_ai_res = t_ai_need_supertensiles }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@food }
+		multiply_temp_variable = { t_ai_res = t_ai_need_food }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		set_temp_variable = { t_ai_res = resource@energy }
+		multiply_temp_variable = { t_ai_res = t_ai_need_energy }
+		add_to_temp_variable = { t_ai_score = t_ai_res }
+		if = {
+			limit = { lok_is_next_to_root_colony = yes }
+			add_to_temp_variable = { t_ai_score = c_ai_adjacent_bonus }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { t_ai_found = 0 }
+					check_variable = { t_ai_score > t_ai_best }
+				}
+			}
+			set_temp_variable = { t_ai_best = t_ai_score }
+			set_temp_variable = { t_ai_found = 1 }
+			ROOT = {
+				clear_array = lok_olc_work_a
+				add_to_array = { array = lok_olc_work_a value = PREV }
+			}
+		}
+	}
+}
+
+# COUNTRY (AI). Starts upgrading the lowest-level colony that can be upgraded (cheapest next
+# upgrade). Output t_ai_picked (1 = started).
+lok_olc_ai_pick_upgrade = {
+	set_temp_variable = { t_ai_picked = 0 }
+	set_temp_variable = { t_ai_found = 0 }
+	set_temp_variable = { t_ai_best = 0 }
+	clear_array = lok_olc_work_a
+	for_each_scope_loop = {
+		array = lok_colonies
+		break = t_break_ai_upgrade_scan
+		if = {
+			limit = {
+				lok_can_root_upgrade_colony = yes
+				OR = {
+					check_variable = { t_ai_found = 0 }
+					check_variable = { space_colony_level < t_ai_best }
+				}
+			}
+			set_temp_variable = { t_ai_best = space_colony_level }
+			set_temp_variable = { t_ai_found = 1 }
+			ROOT = {
+				clear_array = lok_olc_work_a
+				add_to_array = { array = lok_olc_work_a value = PREV }
+			}
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_olc_work_a
+		break = t_break_ai_start_upgrade
+		lok_olc_start_upgrade = yes
+		set_temp_variable = { t_ai_picked = 1 }
 	}
 	clear_array = lok_olc_work_a
-	clear_array = lok_olc_work_b
+}
 
-	# 2. Any uncontested free state.
-	if = {
-		limit = { check_variable = { t_ai_picked = 0 } }
-		random_scope_in_array = {
-			array = global.space_states_array
+# COUNTRY (AI). Abandons a colony target when a rival's ETA stays below c_ai_abandon_ratio x
+# ours for c_ai_abandon_checks updates in a row (counter lok_olc_ai_behind_@ROOT on the state).
+lok_olc_ai_check_abandon = {
+	clear_array = lok_olc_work_a
+	for_each_scope_loop = {
+		array = lok_colony_targets
+		break = t_break_ai_abandon_scan
+		set_temp_variable = { t_ai_behind = 0 }
+		if = {
 			limit = {
-				lok_can_root_start_colony = yes
-				NOT = { has_variable = lok_colony_leader }
+				has_variable = lok_colony_leader
+				var:lok_colony_leader = {
+					exists = yes
+					NOT = { tag = ROOT }
+				}
 			}
-			lok_olc_start_colony = yes
-			set_temp_variable = { t_ai_picked = 1 }
-		}
-	}
-
-	# 3. One random contested free state, only if we would win it.
-	if = {
-		limit = { check_variable = { t_ai_picked = 0 } }
-		random_scope_in_array = {
-			array = global.space_states_array
-			limit = { lok_can_root_start_colony = yes }
-			lok_olc_compute_colony_cost = yes
-			set_temp_variable = { t_ai_cost = t_cost }
-			lok_olc_ai_would_win = yes
+			set_temp_variable = { t_ai_limit = lok_colony_eta_@ROOT }
+			multiply_temp_variable = { t_ai_limit = c_ai_abandon_ratio }
 			if = {
-				limit = { check_variable = { t_ai_wins = 1 } }
-				lok_olc_start_colony = yes
+				limit = { check_variable = { lok_colony_best_eta < t_ai_limit } }
+				set_temp_variable = { t_ai_behind = 1 }
 			}
 		}
+		if = {
+			limit = { check_variable = { t_ai_behind = 1 } }
+			add_to_variable = { lok_olc_ai_behind_@ROOT = 1 }
+			if = {
+				limit = { check_variable = { var = lok_olc_ai_behind_@ROOT value = c_ai_abandon_checks compare = greater_than_or_equals } }
+				ROOT = { add_to_array = { array = lok_olc_work_a value = PREV } }
+			}
+		}
+		else = {
+			clear_variable = lok_olc_ai_behind_@ROOT
+		}
 	}
+	# Abandoned after the scan: abandoning changes lok_colony_targets.
+	for_each_scope_loop = {
+		array = lok_olc_work_a
+		break = t_break_ai_abandon
+		lok_olc_abandon_colony = yes
+	}
+	clear_array = lok_olc_work_a
 }
 
 # STATE (ROOT = AI country). Inputs t_ai_cost, t_ai_rate. Output t_ai_wins = 1 when ROOT

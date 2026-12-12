@@ -211,6 +211,7 @@ class HouseAgendaTests(unittest.TestCase):
         hooks = [n for n in child(nodes, 'technologies').children if n.children and child(n.children, 'on_research_complete') and 'CKG_agenda_resource_researched' in source[n.start:n.end]]
         self.assertEqual({n.key for n in hooks}, {f'excavation{i}' for i in range(1, 10)})
 
+    @unittest.skip('Agendas disconnected by the noble houses rework (2026-12-06); delete in cleanup')
     def test_live_hooks_and_mapmode_refresh_are_connected(self):
         source, nodes = load('common/scripted_effects/LOK_scripted_effects.txt')
         calculation = child(nodes, 'calculate_noble_house_power')

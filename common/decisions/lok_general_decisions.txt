@@ -149,12 +149,22 @@ lok_peace_decisions_cat = {
 		target_trigger = {
 			FROM = {
 				is_dynamic_country = no
-				tag = var:original_tag
 				is_non_playable_country = no
 				NOT = { tag = ROOT }
 				NOT = { tag = NMI } #hiveminds do be iffy
 				NOT = { tag = DUR }
 				NOT = { tag = SLC }
+				# A surviving nation may be released from our land too, unless we hold it already
+				NOT = { is_subject_of = ROOT }
+			}
+			# Our own nation's land is ours, not something to release
+			NOT = { original_tag = FROM }
+		}
+
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = FROM
+				lok_is_releasable_conquest = yes
 			}
 		}
 
@@ -168,41 +178,23 @@ lok_peace_decisions_cat = {
 		visible = {
 			hidden_trigger = {
 				NOT = { has_country_flag = decided_fate_of_@FROM }
-				# Our own puppet of this nation gets the land back through return_occupied_cores_to_puppet
+				# A nation we released gets the land back through return_occupied_cores_to_puppet
 				NOT = {
-					any_subject_country = {
+					any_of_scopes = {
+						array = lok_released_nations
 						original_tag = FROM
-						NOT = { has_country_flag = unique_puppet_country }
-					}
-				}
-				# Federal releases are independent members rather than subjects
-				NOT = {
-					AND = {
-						tag = KUS
-						has_country_flag = KUS_federal_path
-						is_faction_leader = yes
-						any_country = {
-							is_in_faction_with = ROOT
-							is_subject = no
-							has_country_flag = dynamic_puppet_country
-							original_tag = FROM
-						}
+						lok_is_bound_released_nation = yes
 					}
 				}
 			}
 			FROM = {
-				exists = no
 				any_core_state = { lok_is_releasable_conquest = yes }
 			}
 		}
 
 		complete_effect = {
 			if = {
-				limit = {
-					tag = KUS
-					has_country_flag = KUS_federal_path
-					is_faction_leader = yes
-				}
+				limit = { lok_releases_union_members = yes }
 				custom_effect_tooltip = KUS_decide_federal_fate_of_nation_tt
 			}
 			else = {
@@ -233,17 +225,17 @@ lok_peace_decisions_cat = {
 
 	return_occupied_cores_to_puppet = {
 		icon = GFX_decision_generic_diplomacy
-		days_remove = 0
 		fire_only_once = no
 
-		target_array = subjects
+		# Nations we released through decide_fate_of_nation (lok_create_blank_occupation_puppet)
+		target_array = lok_released_nations
 
 		target_trigger = {
-			FROM = {
-				exists = yes
-				is_subject_of = ROOT
-				NOT = { has_country_flag = unique_puppet_country }
-			}
+			FROM = { lok_is_bound_released_nation = yes }
+		}
+
+		highlight_states = {
+			highlight_states_trigger = { lok_is_returnable_to_released_nation = yes }
 		}
 
 		available = {
@@ -253,21 +245,16 @@ lok_peace_decisions_cat = {
 		visible = {
 			is_non_playable_country = no
 			NOT = { has_country_flag = nation_content_ended }
-			FROM = {
-				var:original_tag = {
-					any_core_state = { lok_is_releasable_conquest = yes }
-				}
-			}
+			any_owned_state = { lok_is_returnable_to_released_nation = yes }
 		}
 
-		remove_effect = {
-			FROM = {
-				var:original_tag = {
-					every_core_state = {
-						limit = { lok_is_releasable_conquest = yes }
-						add_core_of = FROM
-						transfer_state_to = FROM
-					}
+		complete_effect = {
+			custom_effect_tooltip = return_occupied_cores_to_puppet_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { lok_is_returnable_to_released_nation = yes }
+					add_core_of = FROM
+					transfer_state_to = FROM
 				}
 			}
 		}
@@ -330,7 +317,10 @@ lok_peace_decisions_cat = {
 					add_to_variable = { ROOT.current_herzlands_state_count = 1 }
 					add_core_of = ROOT
 					every_country = {
-						limit = { is_herzlands_warlord = yes }
+						limit = {
+							is_herzlands_warlord = yes
+							NOT = { has_country_flag = forming_cat_kingdom } # Cat Kingdom cores only through noble grants
+						}
 						ROOT.FROM = {
 							add_to_array = { array = PREV.potential_cores_array }
 							set_state_flag = compliance_80_@PREV

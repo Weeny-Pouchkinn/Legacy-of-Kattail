@@ -8,7 +8,7 @@ lok_khc_register_member = {
 		limit = { NOT = { is_in_array = { array = global.lok_khc_members value = lok_khc_dossier_id } } }
 		add_to_array = { array = global.lok_khc_members value = lok_khc_dossier_id }
 		if = {
-			limit = { NOT = { has_character_flag = leader_is_dead } country_exists = OWNER }
+			limit = { NOT = { has_character_flag = leader_is_dead } owner = { exists = yes } }
 			add_to_variable = { global.katzen_high_command_member_count_total = 1 }
 			owner = { add_to_variable = { katzen_high_command_member_count = 1 } }
 		}
@@ -18,6 +18,8 @@ lok_khc_register_member = {
 
 # CHARACTER. Preserve the last meaningful country and confirmed death separately
 # from the character scope. ZZZ is an escape destination, not a known location.
+# country_exists = OWNER does not resolve in character scope (always false in
+# game, so every member read as Missing): test owner = { exists = yes } instead.
 lok_khc_remember_member = {
 	if = {
 		limit = { has_variable = lok_khc_dossier_id }
@@ -26,13 +28,8 @@ lok_khc_remember_member = {
 		meta_effect = {
 			text = {
 				if = {
-					limit = { country_exists = OWNER }
-					owner = {
-						if = {
-							limit = { NOT = { tag = ZZZ } }
-							save_global_event_target_as = lok_khc_location_[ID]
-						}
-					}
+					limit = { owner = { exists = yes NOT = { tag = ZZZ } } }
+					owner = { save_global_event_target_as = lok_khc_location_[ID] }
 				}
 				if = {
 					limit = { has_character_flag = leader_is_dead }

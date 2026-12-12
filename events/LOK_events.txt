@@ -224,17 +224,6 @@ country_event = { #Geographie
 	}
 }
 
-add_namespace = LOK_tech
-country_event = {
-	id = LOK_tech.1
-	hidden = yes
-	is_triggered_only = yes
-
-	option = {
-		calculate_bonus_resources_from_modifiers = yes
-	}
-}
-
 add_namespace = LOK_private_sector
 country_event = { #
 	id = LOK_private_sector.1
@@ -533,6 +522,7 @@ state_event = { #reconstruction funds
 		event_target:state_target = {
 			set_variable = { state_actions_reconstruction_button_status = 1 }
 			remove_dynamic_modifier = { modifier = lok_state_actions_reconstruction_modifier }
+			lok_calculate_state_productivity_regen_rate = yes
 		}
 	}
 }
@@ -632,7 +622,6 @@ country_event = {
 				limit = { NOT = { has_dynamic_modifier = { modifier = LOK_food_consumption_modifier } } }
 				add_dynamic_modifier = { modifier = LOK_food_consumption_modifier }
 			}
-			calculate_bonus_resources_from_modifiers = yes #Sums controlled-state food consumption
 			calculate_total_food_consumption = yes #Food effects
 			if = {
 				limit = { NOT = { has_country_flag = game_start_food_stockpile_refill_done } }
@@ -667,21 +656,14 @@ country_event = {
 		name = "lok_peace.1.a"
 		trigger = {
 			has_variable = lok_pending_release_country
-			var:lok_pending_release_country = {
-				is_dynamic_country = no
-				NOT = { tag = ROOT }
-			}
-			any_owned_state = {
-				is_core_of = var:lok_pending_release_country
+			# The land decide_fate_of_nation picked (var: inside a state would read a state variable)
+			any_of_scopes = {
+				array = lok_pending_occupation_puppet_states
 				lok_is_releasable_conquest = yes
 			}
 		}
 		if = {
-			limit = {
-				tag = KUS
-				has_country_flag = KUS_federal_path
-				is_faction_leader = yes
-			}
+			limit = { lok_releases_union_members = yes }
 			custom_effect_tooltip = KUS_federal_release_union_member_tt
 		}
 		else = {

@@ -1,0 +1,770 @@
+# Cat Kingdom noble houses. Documentation: CKG_nobles_effects.md.
+# Country scope (the kingdom) unless marked. House input: temp substate_id_temp.
+# Tuning: common/script_constants/CKG_nobles_constants.txt.
+
+# Arrays must exist before they can be addressed by house ID or slot.
+CKG_ensure_noble_arrays = {
+	set_temp_variable = { ckg_array_size = constant:ckg_nobles.house_array_size }
+	if = {
+		limit = { check_variable = { noble_house_states_array^num < ckg_array_size } }
+		resize_array = { array = noble_house_states_array value = 0 size = ckg_array_size }
+	}
+	if = {
+		limit = { check_variable = { CKG_house_slot_array^num < ckg_array_size } }
+		resize_array = { array = CKG_house_slot_array value = 0 size = ckg_array_size }
+	}
+	set_temp_variable = { ckg_slot_size = constant:ckg_nobles.slot_array_size }
+	if = {
+		limit = { check_variable = { CKG_slot_house_array^num < ckg_slot_size } }
+		resize_array = { array = CKG_slot_house_array value = 0 size = ckg_slot_size }
+	}
+}
+
+# Called by TAI_proclaim_the_corronation BEFORE load_focus_tree, so house branches
+# and their slot offsets are evaluated when the tree loads. Call CKG_refresh_houses
+# after the tree is loaded to complete the founding houses' root focuses.
+CKG_nobles_setup = {
+	custom_effect_tooltip = CKG_nobles_setup_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_country_flag = CKG_nobles_initialized } }
+			set_country_flag = CKG_nobles_initialized
+			CKG_ensure_noble_arrays = yes
+			CKG_init_house_claims = yes
+			CKG_clear_kingdom_coring = yes
+			every_owned_state = {
+				set_variable = { substate_id = 0 }
+				if = {
+					limit = { has_dynamic_modifier = { modifier = noble_house_substate_modifier } }
+					remove_dynamic_modifier = { modifier = noble_house_substate_modifier }
+				}
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = CKG_nobles_provide } } }
+				add_dynamic_modifier = { modifier = CKG_nobles_provide }
+			}
+			set_temp_variable = { substate_id_temp = 101 }
+			CKG_accept_house_silent = yes
+			set_temp_variable = { substate_id_temp = 103 }
+			CKG_accept_house_silent = yes
+			CKG_found_house_lands = yes
+			set_variable = { currently_managing_noble_house = 101 }
+		}
+	}
+}
+
+# Each founding house receives up to founding_states_per_house of TAI's starting
+# states (Tailsbaden 84 excluded); the rest stay Crown land.
+CKG_found_house_lands = {
+	clear_array = CKG_starting_estate_states
+	add_to_array = { array = CKG_starting_estate_states value = 69 }
+	add_to_array = { array = CKG_starting_estate_states value = 78 }
+	add_to_array = { array = CKG_starting_estate_states value = 535 }
+	add_to_array = { array = CKG_starting_estate_states value = 536 }
+	add_to_array = { array = CKG_starting_estate_states value = 537 }
+	add_to_array = { array = CKG_starting_estate_states value = 538 }
+	add_to_array = { array = CKG_starting_estate_states value = 1452 }
+	add_to_array = { array = CKG_starting_estate_states value = 1453 }
+	add_to_array = { array = CKG_starting_estate_states value = 1454 }
+	add_to_array = { array = CKG_starting_estate_states value = 1455 }
+	add_to_array = { array = CKG_starting_estate_states value = 1456 }
+	add_to_array = { array = CKG_starting_estate_states value = 1457 }
+	set_temp_variable = { ckg_founding_quota = constant:ckg_nobles.founding_states_per_house }
+	set_temp_variable = { ckg_founding_quota_2 = ckg_founding_quota }
+	multiply_temp_variable = { ckg_founding_quota_2 = 2 }
+	set_temp_variable = { ckg_founding_given = 0 }
+	for_each_scope_loop = {
+		array = CKG_starting_estate_states
+		if = {
+			limit = { is_owned_by = ROOT }
+			if = {
+				limit = { check_variable = { ckg_founding_given < ckg_founding_quota } }
+				set_temp_variable = { substate_id_temp = 101 }
+				CKG_grant_state_to_house = yes
+			}
+			else_if = {
+				limit = { check_variable = { ckg_founding_given < ckg_founding_quota_2 } }
+				set_temp_variable = { substate_id_temp = 103 }
+				CKG_grant_state_to_house = yes
+			}
+			add_to_temp_variable = { ckg_founding_given = 1 }
+		}
+	}
+}
+
+# Claims live on states: array CKG_claiming_houses holds house IDs.
+# Edit the lists below to remap claims (claims may overlap).
+CKG_init_house_claims = {
+	# House Pawlissier (101): TAI and OST starting states
+	set_temp_variable = { ckg_claim_house = 101 }
+	69 = { CKG_add_house_claim = yes }
+	78 = { CKG_add_house_claim = yes }
+	84 = { CKG_add_house_claim = yes }
+	535 = { CKG_add_house_claim = yes }
+	536 = { CKG_add_house_claim = yes }
+	537 = { CKG_add_house_claim = yes }
+	538 = { CKG_add_house_claim = yes }
+	1452 = { CKG_add_house_claim = yes }
+	1453 = { CKG_add_house_claim = yes }
+	1454 = { CKG_add_house_claim = yes }
+	1455 = { CKG_add_house_claim = yes }
+	1456 = { CKG_add_house_claim = yes }
+	1457 = { CKG_add_house_claim = yes }
+	87 = { CKG_add_house_claim = yes }
+	89 = { CKG_add_house_claim = yes }
+	97 = { CKG_add_house_claim = yes }
+	99 = { CKG_add_house_claim = yes }
+	486 = { CKG_add_house_claim = yes }
+	539 = { CKG_add_house_claim = yes }
+	540 = { CKG_add_house_claim = yes }
+	541 = { CKG_add_house_claim = yes }
+	560 = { CKG_add_house_claim = yes }
+	651 = { CKG_add_house_claim = yes }
+	1427 = { CKG_add_house_claim = yes }
+	1436 = { CKG_add_house_claim = yes }
+	1444 = { CKG_add_house_claim = yes }
+	1553 = { CKG_add_house_claim = yes }
+	1558 = { CKG_add_house_claim = yes }
+	# House Chameownix (103): TAI and CLE starting states
+	set_temp_variable = { ckg_claim_house = 103 }
+	69 = { CKG_add_house_claim = yes }
+	78 = { CKG_add_house_claim = yes }
+	84 = { CKG_add_house_claim = yes }
+	535 = { CKG_add_house_claim = yes }
+	536 = { CKG_add_house_claim = yes }
+	537 = { CKG_add_house_claim = yes }
+	538 = { CKG_add_house_claim = yes }
+	1452 = { CKG_add_house_claim = yes }
+	1453 = { CKG_add_house_claim = yes }
+	1454 = { CKG_add_house_claim = yes }
+	1455 = { CKG_add_house_claim = yes }
+	1456 = { CKG_add_house_claim = yes }
+	1457 = { CKG_add_house_claim = yes }
+	65 = { CKG_add_house_claim = yes }
+	66 = { CKG_add_house_claim = yes }
+	74 = { CKG_add_house_claim = yes }
+	580 = { CKG_add_house_claim = yes }
+	581 = { CKG_add_house_claim = yes }
+	582 = { CKG_add_house_claim = yes }
+	583 = { CKG_add_house_claim = yes }
+	584 = { CKG_add_house_claim = yes }
+	1429 = { CKG_add_house_claim = yes }
+	1447 = { CKG_add_house_claim = yes }
+	1552 = { CKG_add_house_claim = yes }
+}
+
+# State scope. Input temp ckg_claim_house.
+CKG_add_house_claim = {
+	if = {
+		limit = { NOT = { is_in_array = { array = CKG_claiming_houses value = ckg_claim_house } } }
+		add_to_array = { array = CKG_claiming_houses value = ckg_claim_house }
+	}
+}
+
+# Only noble grants core land: empty the coring array when the kingdom forms.
+CKG_clear_kingdom_coring = {
+	for_each_scope_loop = {
+		array = potential_cores_array
+		if = {
+			limit = { NOT = { is_core_of = ROOT } }
+			CKG_clear_compliance_flags = yes
+		}
+	}
+	clear_array = potential_cores_array
+}
+
+# State scope, ROOT = the kingdom.
+CKG_clear_compliance_flags = {
+	clr_state_flag = compliance_0_@ROOT
+	clr_state_flag = compliance_10_@ROOT
+	clr_state_flag = compliance_20_@ROOT
+	clr_state_flag = compliance_30_@ROOT
+	clr_state_flag = compliance_40_@ROOT
+	clr_state_flag = compliance_50_@ROOT
+	clr_state_flag = compliance_60_@ROOT
+	clr_state_flag = compliance_70_@ROOT
+	clr_state_flag = compliance_80_@ROOT
+	clr_state_flag = compliance_90_@ROOT
+	clr_state_flag = compliance_100_@ROOT
+}
+
+# State scope, ROOT = the kingdom. Puts the state into the coring array with the
+# grant threshold, or the claim threshold when house substate_id_temp claims it.
+CKG_set_noble_coring_threshold = {
+	CKG_clear_compliance_flags = yes
+	set_temp_variable = { ckg_core_threshold = constant:ckg_nobles.grant_compliance }
+	if = {
+		limit = { is_in_array = { array = CKG_claiming_houses value = substate_id_temp } }
+		set_temp_variable = { ckg_core_threshold = constant:ckg_nobles.claim_compliance }
+	}
+	meta_effect = {
+		text = { set_state_flag = compliance_[THRESHOLD]_@ROOT }
+		THRESHOLD = "[?ckg_core_threshold|0]"
+	}
+	KUS_add_state_to_coring_array = yes
+	set_state_flag = CKG_noble_coring
+}
+
+# State scope, ROOT = the kingdom. Grants the state to house substate_id_temp.
+# Callers check CKG_estate_action_enabled / room first and refresh afterwards.
+CKG_grant_state_to_house = {
+	custom_effect_tooltip = CKG_grant_state_tt
+	hidden_effect = {
+		set_variable = { substate_id = substate_id_temp }
+		set_variable = { previous_owner = owner }
+		if = {
+			limit = { NOT = { is_core_of = ROOT } }
+			CKG_set_noble_coring_threshold = yes
+		}
+		if = {
+			limit = {
+				ROOT = { is_in_array = { array = CKG_stewards_houses_array value = substate_id_temp } }
+				NOT = { has_dynamic_modifier = { modifier = CKG_noble_stewards_state } }
+			}
+			add_dynamic_modifier = { modifier = CKG_noble_stewards_state }
+		}
+		CKG_snapshot_farms = yes
+	}
+}
+
+# State scope. Baseline for farm-driven productivity (Ascendant-type rewards).
+CKG_snapshot_farms = {
+	set_state_flag = CKG_farm_baseline_set
+	set_variable = { CKG_farm_baseline = building_level@hydroponics_farm }
+}
+
+# Accept house substate_id_temp: it takes the next free slot and its branch appears.
+CKG_accept_house = {
+	custom_effect_tooltip = CKG_accept_house_tt
+	hidden_effect = {
+		CKG_accept_house_silent = yes
+		mark_focus_tree_layout_dirty = yes
+		CKG_refresh_houses = yes
+	}
+}
+
+CKG_accept_house_silent = {
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_ensure_noble_arrays = yes
+		add_to_array = { array = CKG_accepted_houses_array value = substate_id_temp }
+		remove_from_array = { array = CKG_dismissed_houses_array value = substate_id_temp }
+		if = {
+			limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp } } }
+			add_to_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp }
+		}
+		set_temp_variable = { ckg_slot_end = constant:ckg_nobles.slot_array_size }
+		set_temp_variable = { ckg_slot_break = 0 }
+		for_loop_effect = {
+			start = 1
+			end = ckg_slot_end
+			value = ckg_slot_try
+			break = ckg_slot_break
+			if = {
+				limit = { check_variable = { CKG_slot_house_array^ckg_slot_try = 0 } }
+				set_variable = { CKG_slot_house_array^ckg_slot_try = substate_id_temp }
+				set_variable = { CKG_house_slot_array^substate_id_temp = ckg_slot_try }
+				set_temp_variable = { ckg_slot_break = 1 }
+			}
+		}
+	}
+}
+
+# Unlock a house: it joins the kingdom, takes the next free focus-tree slot and its
+# branch appears. Does nothing while max_accepted houses are already in the kingdom
+# or if the house is already accepted.
+CKG_unlock_house_pawlissier = {
+	set_temp_variable = { substate_id_temp = 101 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_catburg = {
+	set_temp_variable = { substate_id_temp = 102 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_chameownix = {
+	set_temp_variable = { substate_id_temp = 103 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_kibbles = {
+	set_temp_variable = { substate_id_temp = 104 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_kattensbach = {
+	set_temp_variable = { substate_id_temp = 105 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_purrsen = {
+	set_temp_variable = { substate_id_temp = 106 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_bayarn = {
+	set_temp_variable = { substate_id_temp = 107 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_ludenclaw = {
+	set_temp_variable = { substate_id_temp = 108 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_goridolf = {
+	set_temp_variable = { substate_id_temp = 109 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_highclaw = {
+	set_temp_variable = { substate_id_temp = 110 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_clatz = {
+	set_temp_variable = { substate_id_temp = 111 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_meorner = {
+	set_temp_variable = { substate_id_temp = 112 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_beumien = {
+	set_temp_variable = { substate_id_temp = 114 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_glong = {
+	set_temp_variable = { substate_id_temp = 115 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_krallenzollern = {
+	set_temp_variable = { substate_id_temp = 116 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+CKG_unlock_house_verratel = {
+	set_temp_variable = { substate_id_temp = 117 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+
+# Send house substate_id_temp away. It stays in the house list and can be summoned.
+CKG_dismiss_house = {
+	custom_effect_tooltip = CKG_dismiss_house_tt
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { is_in_array = { array = CKG_accepted_houses_array value = substate_id_temp } }
+				NOT = { is_in_array = { array = CKG_dismissed_houses_array value = substate_id_temp } }
+			}
+			add_to_array = { array = CKG_dismissed_houses_array value = substate_id_temp }
+		}
+		if = {
+			limit = { NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp } } }
+			add_to_array = { array = TAI_unlocked_noble_house_array value = substate_id_temp }
+		}
+		add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
+	}
+}
+
+# Summon a dismissed house for PP: it is accepted directly.
+CKG_summon_house = {
+	if = {
+		limit = { CKG_can_summon_house = yes }
+		set_temp_variable = { ckg_summon_cost = constant:ckg_nobles.summon_pp_cost }
+		multiply_temp_variable = { ckg_summon_cost = -1 }
+		add_political_power = ckg_summon_cost
+		CKG_accept_house = yes
+	}
+}
+
+# Recount house land, complete accepted houses' root focuses, check for an overmighty house.
+# Pure refresh: safe to call any time (grants, acceptance, weekly pulse).
+CKG_refresh_houses = {
+	CKG_ensure_noble_arrays = yes
+	set_temp_variable = { ckg_array_size = constant:ckg_nobles.house_array_size }
+	clear_array = noble_house_states_array
+	resize_array = { array = noble_house_states_array value = 0 size = ckg_array_size }
+	set_variable = { CKG_kingdom_states = 0 }
+	set_variable = { crown_land_states = 0 }
+	every_owned_state = {
+		add_to_variable = { PREV.CKG_kingdom_states = 1 }
+		set_temp_variable = { ckg_house_check = substate_id }
+		if = {
+			limit = {
+				CKG_is_noble_house_id = yes
+				is_in_array = { array = PREV.CKG_accepted_houses_array value = ckg_house_check }
+			}
+			add_to_variable = { PREV.noble_house_states_array^ckg_house_check = 1 }
+		}
+		else = { add_to_variable = { PREV.crown_land_states = 1 } }
+	}
+	# Share of the kingdom's owned states per house (0..1), shown in the house list.
+	clear_array = CKG_house_share_array
+	resize_array = { array = CKG_house_share_array value = 0 size = ckg_array_size }
+	if = {
+		limit = { check_variable = { CKG_kingdom_states > 0 } }
+		for_each_loop = {
+			array = CKG_accepted_houses_array
+			value = ckg_share_house
+			set_temp_variable = { ckg_share = noble_house_states_array^ckg_share_house }
+			divide_temp_variable = { ckg_share = CKG_kingdom_states }
+			set_variable = { CKG_house_share_array^ckg_share_house = ckg_share }
+		}
+	}
+	set_variable = { CKG_selected_house_states = 0 }
+	if = {
+		limit = { check_variable = { currently_managing_noble_house > 0 } }
+		set_variable = { CKG_selected_house_states = noble_house_states_array^currently_managing_noble_house }
+	}
+	# Would one more state make the selected house overmighty? (State Action warning)
+	clr_country_flag = CKG_grant_makes_overmighty
+	if = {
+		limit = {
+			check_variable = { currently_managing_noble_house > 0 }
+			check_variable = { var = CKG_kingdom_states value = constant:ckg_nobles.overmighty_min_states compare = greater_than_or_equals }
+		}
+		set_temp_variable = { ckg_after_grant = CKG_selected_house_states }
+		add_to_temp_variable = { ckg_after_grant = 1 }
+		set_temp_variable = { ckg_grant_limit = CKG_kingdom_states }
+		multiply_temp_variable = { ckg_grant_limit = constant:ckg_nobles.overmighty_share }
+		if = {
+			limit = { check_variable = { ckg_after_grant > ckg_grant_limit } }
+			set_country_flag = CKG_grant_makes_overmighty
+		}
+	}
+	if = {
+		limit = { has_focus_tree = CAT_KINGDOM_TREE }
+		CKG_complete_house_focuses = yes
+	}
+	CKG_check_overmighty = yes
+	add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
+}
+
+# Root focus of every accepted house. The 10/20/30-state focuses are taken by the player.
+# Every house has a tree; a new house needs a line here.
+CKG_complete_house_focuses = {
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 101 }
+			NOT = { has_completed_focus = CKG_Pawlissier_0 }
+		}
+		complete_national_focus = CKG_Pawlissier_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 102 }
+			NOT = { has_completed_focus = CKG_Catburg_0 }
+		}
+		complete_national_focus = CKG_Catburg_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 103 }
+			NOT = { has_completed_focus = CKG_Chameownix_0 }
+		}
+		complete_national_focus = CKG_Chameownix_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 104 }
+			NOT = { has_completed_focus = CKG_Kibbles_0 }
+		}
+		complete_national_focus = CKG_Kibbles_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 105 }
+			NOT = { has_completed_focus = CKG_Kattensbach_0 }
+		}
+		complete_national_focus = CKG_Kattensbach_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 106 }
+			NOT = { has_completed_focus = CKG_Purrsen_0 }
+		}
+		complete_national_focus = CKG_Purrsen_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 107 }
+			NOT = { has_completed_focus = CKG_Bayarn_0 }
+		}
+		complete_national_focus = CKG_Bayarn_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 108 }
+			NOT = { has_completed_focus = CKG_Ludenclaw_0 }
+		}
+		complete_national_focus = CKG_Ludenclaw_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 109 }
+			NOT = { has_completed_focus = CKG_Goridolf_0 }
+		}
+		complete_national_focus = CKG_Goridolf_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 110 }
+			NOT = { has_completed_focus = CKG_Highclaw_0 }
+		}
+		complete_national_focus = CKG_Highclaw_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 111 }
+			NOT = { has_completed_focus = CKG_Clatz_0 }
+		}
+		complete_national_focus = CKG_Clatz_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 112 }
+			NOT = { has_completed_focus = CKG_Meorner_0 }
+		}
+		complete_national_focus = CKG_Meorner_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 114 }
+			NOT = { has_completed_focus = CKG_Beumien_0 }
+		}
+		complete_national_focus = CKG_Beumien_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 115 }
+			NOT = { has_completed_focus = CKG_Glong_0 }
+		}
+		complete_national_focus = CKG_Glong_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 116 }
+			NOT = { has_completed_focus = CKG_Krallenzollern_0 }
+		}
+		complete_national_focus = CKG_Krallenzollern_0
+	}
+	if = {
+		limit = {
+			is_in_array = { array = CKG_accepted_houses_array value = 117 }
+			NOT = { has_completed_focus = CKG_Verratel_0 }
+		}
+		complete_national_focus = CKG_Verratel_0
+	}
+}
+
+# One house above overmighty_share of the kingdom's owned states (checked once the kingdom
+# has overmighty_min_states) gives the kingdom CKG_overmighty_house. Events CKG_nobles.1 / .2
+# fire when a house becomes overmighty and when no house is any more.
+CKG_check_overmighty = {
+	set_variable = { CKG_overmighty_house = 0 }
+	if = {
+		limit = { check_variable = { var = CKG_kingdom_states value = constant:ckg_nobles.overmighty_min_states compare = greater_than_or_equals } }
+		set_temp_variable = { ckg_overmighty_limit = CKG_kingdom_states }
+		multiply_temp_variable = { ckg_overmighty_limit = constant:ckg_nobles.overmighty_share }
+		set_temp_variable = { ckg_om_break = 0 }
+		for_each_loop = {
+			array = CKG_accepted_houses_array
+			value = ckg_om_house
+			break = ckg_om_break
+			if = {
+				limit = { check_variable = { noble_house_states_array^ckg_om_house > ckg_overmighty_limit } }
+				set_variable = { CKG_overmighty_house = ckg_om_house }
+				set_temp_variable = { ckg_om_break = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { CKG_overmighty_house > 0 } }
+		if = {
+			limit = { NOT = { has_idea = CKG_overmighty_house } }
+			add_ideas = CKG_overmighty_house
+			set_variable = { CKG_overmighty_event_house = CKG_overmighty_house }
+			country_event = { id = CKG_nobles.1 }
+		}
+	}
+	else_if = {
+		limit = { has_idea = CKG_overmighty_house }
+		remove_ideas = CKG_overmighty_house
+		country_event = { id = CKG_nobles.2 }
+	}
+}
+
+# Input temp substate_id_temp and ckg_mood_temp (1 = elated, -1 = outraged).
+# Elation removes outrage and vice versa. Timed national spirit per house.
+CKG_set_house_mood = {
+	set_temp_variable = { ckg_mood_days = constant:ckg_nobles.mood_days }
+	if = {
+		limit = { check_variable = { ckg_mood_temp > 0 } }
+		meta_effect = {
+			text = {
+				if = {
+					limit = { has_idea = CKG_house_[HOUSE]_outraged }
+					remove_ideas = CKG_house_[HOUSE]_outraged
+				}
+				if = {
+					limit = { has_idea = CKG_house_[HOUSE]_elated }
+					remove_ideas = CKG_house_[HOUSE]_elated
+				}
+				add_timed_idea = { idea = CKG_house_[HOUSE]_elated days = [DAYS] }
+			}
+			HOUSE = "[?substate_id_temp|0]"
+			DAYS = "[?ckg_mood_days|0]"
+		}
+	}
+	else = {
+		meta_effect = {
+			text = {
+				if = {
+					limit = { has_idea = CKG_house_[HOUSE]_elated }
+					remove_ideas = CKG_house_[HOUSE]_elated
+				}
+				if = {
+					limit = { has_idea = CKG_house_[HOUSE]_outraged }
+					remove_ideas = CKG_house_[HOUSE]_outraged
+				}
+				add_timed_idea = { idea = CKG_house_[HOUSE]_outraged days = [DAYS] }
+			}
+			HOUSE = "[?substate_id_temp|0]"
+			DAYS = "[?ckg_mood_days|0]"
+		}
+	}
+	add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
+}
+
+# Noble Farm Stewards-type reward: state modifier on every state of house
+# substate_id_temp, now and on later grants.
+CKG_apply_house_stewards = {
+	if = {
+		limit = { NOT = { is_in_array = { array = CKG_stewards_houses_array value = substate_id_temp } } }
+		add_to_array = { array = CKG_stewards_houses_array value = substate_id_temp }
+	}
+	every_owned_state = {
+		limit = {
+			check_variable = { substate_id = substate_id_temp }
+			NOT = { has_dynamic_modifier = { modifier = CKG_noble_stewards_state } }
+		}
+		add_dynamic_modifier = { modifier = CKG_noble_stewards_state }
+	}
+}
+
+# Ascendant-type reward: states of house substate_id_temp gain productivity per
+# new hydroponics farm (checked monthly by CKG_monthly_noble_farms).
+CKG_enable_house_farm_productivity = {
+	if = {
+		limit = { NOT = { is_in_array = { array = CKG_farm_productivity_houses_array value = substate_id_temp } } }
+		add_to_array = { array = CKG_farm_productivity_houses_array value = substate_id_temp }
+	}
+	every_owned_state = {
+		limit = { check_variable = { substate_id = substate_id_temp } }
+		CKG_snapshot_farms = yes
+	}
+}
+
+# Monthly (on_monthly_TAI).
+CKG_monthly_noble_farms = {
+	if = {
+		limit = { check_variable = { CKG_farm_productivity_houses_array^num > 0 } }
+		every_owned_state = {
+			limit = { is_in_array = { array = PREV.CKG_farm_productivity_houses_array value = substate_id } }
+			if = {
+				limit = { has_state_flag = CKG_farm_baseline_set }
+				set_temp_variable = { ckg_farm_growth = building_level@hydroponics_farm }
+				subtract_from_temp_variable = { ckg_farm_growth = CKG_farm_baseline }
+				if = {
+					limit = { check_variable = { ckg_farm_growth > 0 } }
+					set_temp_variable = { state_prod_change = constant:ckg_nobles.ascendant_farm_productivity }
+					multiply_temp_variable = { state_prod_change = ckg_farm_growth }
+					increase_state_productivity = yes
+				}
+			}
+			CKG_snapshot_farms = yes
+		}
+	}
+}
+
+# State scope. Food reward of a house focus (amount: pawlissier_food_amount).
+CKG_add_noble_food = {
+	set_temp_variable = { ckg_food_amount = constant:ckg_nobles.pawlissier_food_amount }
+	meta_effect = {
+		text = { add_resource = { type = food amount = [AMOUNT] } }
+		AMOUNT = "[?ckg_food_amount|0]"
+	}
+}
+
+# State scope, called from the ownership-change block in LOK_on_actions.txt before
+# previous_owner is updated: noble land that changes owner loses its noble effects.
+CKG_on_noble_state_lost = {
+	if = {
+		limit = { has_state_flag = CKG_noble_coring }
+		clr_state_flag = CKG_noble_coring
+		set_temp_variable = { ckg_lost_state = THIS }
+		var:previous_owner = {
+			remove_from_array = { array = potential_cores_array value = ckg_lost_state }
+		}
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = CKG_noble_stewards_state } }
+		remove_dynamic_modifier = { modifier = CKG_noble_stewards_state }
+	}
+	clr_state_flag = CKG_wonder_monopoly
+	clr_state_flag = CKG_farm_baseline_set
+}

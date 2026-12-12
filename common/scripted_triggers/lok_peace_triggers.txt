@@ -13,3 +13,104 @@ lok_is_releasable_conquest = {
 		}
 	}
 }
+
+# State scope, ROOT = the releaser, FROM = a nation ROOT released: land that
+# return_occupied_cores_to_puppet hands back to it.
+lok_is_returnable_to_released_nation = {
+	lok_is_releasable_conquest = yes
+	OR = {
+		is_core_of = FROM
+		is_in_array = {
+			array = FROM.lok_release_homeland_states
+			value = THIS
+		}
+	}
+}
+
+# Country scope: releases nations as independent Flusiobalkan Union members, not puppets.
+lok_releases_union_members = {
+	original_tag = KUS
+	has_country_flag = KUS_federal_path
+	is_faction_leader = yes
+}
+
+# Country scope, ROOT = the releaser: a nation ROOT released that ROOT still holds,
+# as a subject or (federal Kusnurk) as an independent union member.
+lok_is_bound_released_nation = {
+	exists = yes
+	has_country_flag = lok_released_nation
+	OR = {
+		is_subject_of = ROOT
+		AND = {
+			is_subject = no
+			is_in_faction_with = ROOT
+			ROOT = { lok_releases_union_members = yes }
+		}
+	}
+}
+
+# Country scope: a country the merge rules may fold into another one of the same
+# nation: a released puppet or the real (non-dynamic) tag, never a unique puppet.
+lok_is_mergeable_release = {
+	is_non_playable_country = no
+	NOT = { has_country_flag = unique_puppet_country }
+	OR = {
+		has_country_flag = dynamic_puppet_country
+		is_dynamic_country = no
+	}
+}
+
+# Country scope: shares a government group (lok_scripted_triggers.txt) with PREV.
+lok_same_gov_group_as_prev = {
+	OR = {
+		AND = {
+			has_democratic_gov_group = yes
+			PREV = { has_democratic_gov_group = yes }
+		}
+		AND = {
+			has_neutrality_gov_group = yes
+			PREV = { has_neutrality_gov_group = yes }
+		}
+		AND = {
+			has_communist_gov_group = yes
+			PREV = { has_communist_gov_group = yes }
+		}
+		AND = {
+			has_fascist_gov_group = yes
+			PREV = { has_fascist_gov_group = yes }
+		}
+	}
+}
+
+# Country scope, PREV = a free country of the same nation: the two may merge
+# (lok_check_dynamic_puppet_reunifications, rule 3).
+lok_is_free_merge_partner_of_prev = {
+	NOT = { tag = PREV }
+	is_subject = no
+	has_war = no
+	lok_is_mergeable_release = yes
+	OR = {
+		has_country_flag = lok_released_nation
+		PREV = { has_country_flag = lok_released_nation }
+	}
+	lok_same_gov_group_as_prev = yes
+	NOT = {
+		AND = {
+			is_in_faction = yes
+			PREV = { is_in_faction = yes }
+			NOT = { is_in_faction_with = PREV }
+		}
+	}
+}
+
+# Country scope: the nation being released. These are always released as dynamic countries,
+# never as the real tag, because too much of their content could bleed out.
+cannot_release_as_real_nation = {
+	OR = {
+		tag = ROQ
+		tag = KUS
+		tag = AUR
+		tag = TAK
+		tag = TAI
+	}
+}

@@ -85,10 +85,57 @@ lok_olc = {
 	atomic_per_mil = 0.125
 	aur_mils_factor = 0.2
 
-	# AI
-	ai_civ_share_peace = 15
-	ai_civ_share_war = 0
+	# AI (lok_olc_ai; plan: modding_documentation/agent_memory/plans/ai-space-program.md)
+	# Space tier from the civilian factory pool: 0 below tier one (unless it owns a colony).
+	ai_tier_one_civs = 25
+	ai_tier_two_civs = 60
+	ai_tier_three_civs = 120
+	# Civilian share at peace per tier (a cap: OLC no project can use draws no factories).
+	ai_civ_share_tier_one = 10
+	ai_civ_share_tier_two = 20
+	ai_civ_share_tier_three = 30
 	ai_mil_share = 0
+	# Stable war: share multiplied by this, no new colonies. Losing war: share 0, nothing new.
+	ai_war_share_factor = 0.5
+	# Projects running at once per tier.
+	ai_colonies_tier_one = 1
+	ai_colonies_tier_two = 2
+	ai_colonies_tier_three = 3
+	ai_upgrades_tier_one = 1
+	ai_upgrades_tier_two = 1
+	ai_upgrades_tier_three = 2
+	ai_satellites_tier_one = 1
+	ai_satellites_tier_two = 1
+	ai_satellites_tier_three = 2
+	# Priority weights the AI sets.
+	ai_weight_satellite = 4
+	ai_weight_colony = 6
+	ai_weight_upgrade = 3
+	ai_weight_transport = 5
+	# Satellite need scores; each completed tier of a type lowers its score by score_per_tier.
+	ai_score_high = 10
+	ai_score_medium = 5
+	ai_score_low = 2
+	ai_score_per_tier = 0.5
+	# Colony search: at most every colony_check_days; a colony is abandoned when a rival's ETA
+	# stays below abandon_eta_ratio x ours for abandon_checks weekly updates in a row.
+	ai_colony_check_days = 28
+	ai_abandon_eta_ratio = 0.75
+	ai_abandon_checks = 4
+	# Colony score = base + sum(resource x value x shortage) + adjacent bonus. Shortage is
+	# shortage_factor for a resource the country's balance is negative in, else 1.
+	ai_colony_base_score = 1
+	ai_colony_adjacent_bonus = 10
+	ai_shortage_factor = 2
+	ai_value_fissiles = 4
+	ai_value_chromium = 3
+	ai_value_tungsten = 3
+	ai_value_supertensiles = 3
+	ai_value_aluminium = 2
+	ai_value_steel = 2
+	ai_value_oil = 2
+	ai_value_food = 1
+	ai_value_energy = 1
 
 	# Orbital troop transport (common/scripted_effects/lok_ott_effects.txt)
 	transport_olc_per_battalion = 5

@@ -1,0 +1,352 @@
+###########################
+# Sudflusionien (BSS) collapse and its successors
+# Plan: modding_documentation/agent_memory/plans/bss-collapse.md
+###########################
+
+add_namespace = bss_collapse
+
+@BSS_AI_STABILIZE = 33
+@BSS_AI_COLLAPSE = 66
+
+# BSS decides its future (scheduled from BSS_collapse_on_actions.txt)
+country_event = {
+	id = bss_collapse.1
+	title = bss_collapse.1.t
+	desc = bss_collapse.1.d
+	picture = GFX_report_event_ITA_italian_civil_war
+	is_triggered_only = yes
+
+	trigger = {
+		tag = BSS
+		NOT = { has_global_flag = bss_collapse_happened }
+		NOT = { has_global_flag = bss_stabilized }
+	}
+
+	# Stabilize
+	option = {
+		name = bss_collapse.1.a
+		ai_chance = { base = @BSS_AI_STABILIZE }
+		custom_effect_tooltip = bss_collapse_stabilize_tt
+		hidden_effect = {
+			set_global_flag = bss_stabilized
+			every_owned_state = {
+				limit = { is_core_of = FEN }
+				add_core_of = ROOT
+				remove_claim_by = ROOT
+				set_demilitarized_zone = no
+			}
+			news_event = { id = bss_collapse.2 }
+		}
+	}
+
+	# Collapse
+	option = {
+		name = bss_collapse.1.b
+		ai_chance = { base = @BSS_AI_COLLAPSE }
+		custom_effect_tooltip = bss_collapse_split_tt
+		hidden_effect = {
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = bss_collapse.4 }
+			}
+			else = {
+				bss_collapse_split = yes
+			}
+		}
+	}
+}
+
+# News: Sudflusionien stabilizes
+news_event = {
+	id = bss_collapse.2
+	title = bss_collapse.2.t
+	desc = bss_collapse.2.d
+	picture = GFX_news_event_generic_rally
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.2.a
+	}
+}
+
+# News: Sudflusionien collapses
+news_event = {
+	id = bss_collapse.3
+	title = bss_collapse.3.t
+	desc = bss_collapse.3.d
+	picture = GFX_news_event_soldiers_marching
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.3.a
+	}
+}
+
+# Player picks a successor (BSS in phase 1, FEN in phase 2)
+country_event = {
+	id = bss_collapse.4
+	title = bss_collapse.4.t
+	desc = bss_collapse.4.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.4.o1
+		trigger = { tag = BSS }
+		custom_effect_tooltip = bss_collapse_split_tt
+		hidden_effect = {
+			WHA = { save_event_target_as = bss_player_choice }
+			bss_collapse_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o2
+		trigger = { tag = BSS }
+		custom_effect_tooltip = bss_collapse_split_tt
+		hidden_effect = {
+			EHA = { save_event_target_as = bss_player_choice }
+			bss_collapse_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o3
+		trigger = { tag = BSS }
+		custom_effect_tooltip = bss_collapse_split_tt
+		hidden_effect = {
+			KIP = { save_event_target_as = bss_player_choice }
+			bss_collapse_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o4
+		trigger = { tag = BSS }
+		custom_effect_tooltip = bss_collapse_split_tt
+		hidden_effect = {
+			FEN = { save_event_target_as = bss_player_choice }
+			bss_collapse_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o5
+		trigger = { tag = FEN }
+		custom_effect_tooltip = bss_collapse_fen_split_tt
+		hidden_effect = {
+			PEN = { save_event_target_as = bss_player_choice }
+			bss_collapse_fen_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o6
+		trigger = { tag = FEN }
+		custom_effect_tooltip = bss_collapse_fen_split_tt
+		hidden_effect = {
+			JAA = { save_event_target_as = bss_player_choice }
+			bss_collapse_fen_split = yes
+		}
+	}
+	option = {
+		name = bss_collapse.4.o7
+		trigger = { tag = FEN }
+		custom_effect_tooltip = bss_collapse_fen_split_tt
+		hidden_effect = {
+			ULA = { save_event_target_as = bss_player_choice }
+			bss_collapse_fen_split = yes
+		}
+	}
+}
+
+# The Ice Kingdom collapses (unavoidable, scheduled by bss_collapse_split)
+country_event = {
+	id = bss_collapse.10
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		tag = FEN
+		NOT = { has_global_flag = bss_fen_collapse_happened }
+	}
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = bss_collapse.4 }
+			}
+			else = {
+				bss_collapse_fen_split = yes
+			}
+		}
+	}
+}
+
+# News: the Ice Kingdom collapses
+news_event = {
+	id = bss_collapse.11
+	title = bss_collapse.11.t
+	desc = bss_collapse.11.d
+	picture = GFX_news_event_soldiers_marching
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.11.a
+	}
+}
+
+# News: East Harania attacks West Harania
+news_event = {
+	id = bss_collapse.20
+	title = bss_collapse.20.t
+	desc = bss_collapse.20.d
+	picture = GFX_news_event_generic_army
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.20.a
+	}
+}
+
+# News: East Harania wins, Harania reunified
+news_event = {
+	id = bss_collapse.21
+	title = bss_collapse.21.t
+	desc = bss_collapse.21.d
+	picture = GFX_news_event_crowning
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.21.a
+	}
+}
+
+# News: West Harania wins, Harania reunified
+news_event = {
+	id = bss_collapse.22
+	title = bss_collapse.22.t
+	desc = bss_collapse.22.d
+	picture = GFX_news_event_generic_rally
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.22.a
+	}
+}
+
+# The Paluush receive the Penguin integration request (FROM = PEN)
+country_event = {
+	id = bss_collapse.30
+	title = bss_collapse.30.t
+	desc = bss_collapse.30.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	# Accept
+	option = {
+		name = bss_collapse.30.a
+		ai_chance = { base = 100 }
+		puppet = FROM
+		set_autonomy = {
+			target = FROM
+			autonomy_state = autonomy_outer_mayorland
+		}
+		PEN = { set_cosmetic_tag = PLR_OUTERMAYORLAND }
+		hidden_effect = {
+			news_event = { id = bss_collapse.32 }
+		}
+	}
+
+	# Refuse
+	option = {
+		name = bss_collapse.30.b
+		ai_chance = { base = 0 }
+		FROM = { country_event = { id = bss_collapse.31 } }
+	}
+}
+
+# The Penguins hear the Paluush refused
+country_event = {
+	id = bss_collapse.31
+	title = bss_collapse.31.t
+	desc = bss_collapse.31.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.31.a
+	}
+}
+
+# News: the Penguins join the Paluush Realms
+news_event = {
+	id = bss_collapse.32
+	title = bss_collapse.32.t
+	desc = bss_collapse.32.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.32.a
+	}
+}
+
+# News: the Loxian Authority attacks the Protocracy
+news_event = {
+	id = bss_collapse.40
+	title = bss_collapse.40.t
+	desc = bss_collapse.40.d
+	picture = GFX_news_event_generic_army
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.40.a
+	}
+}
+
+# News: the Loxian Authority wins
+news_event = {
+	id = bss_collapse.41
+	title = bss_collapse.41.t
+	desc = bss_collapse.41.d
+	picture = GFX_news_event_soldiers_marching
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.41.a
+	}
+}
+
+# News: the Protocracy wins
+news_event = {
+	id = bss_collapse.42
+	title = bss_collapse.42.t
+	desc = bss_collapse.42.d
+	picture = GFX_news_event_generic_rally
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.42.a
+	}
+}
+
+# News: Harania restores its birthright (war on the Loxian states)
+news_event = {
+	id = bss_collapse.50
+	title = bss_collapse.50.t
+	desc = bss_collapse.50.d
+	picture = GFX_news_event_generic_army
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = bss_collapse.50.a
+	}
+}

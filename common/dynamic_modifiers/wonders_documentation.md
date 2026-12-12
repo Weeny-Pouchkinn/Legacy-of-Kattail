@@ -132,7 +132,7 @@ Once you've done this, you're sorted! your Wonder should be ready to go!.
 | 14 | Stability                          | stability_factor                          |         2         |          Positive          |
 | 15 | Encryption                         | encryption_factor                         |         2         |          Positive          |
 | 16 | Decryption                         | decryption_factor                         |         2         |          Positive          |
-| 17 | Mineral Resources Production       | lok_mineral_resources_factor              |         2         |          Positive          |
+| 17 | Mineral Gain Efficiency            | local_resources_<res>_factor (oil, aluminium, tungsten, steel, chromium, fissiles, supertensiles) |         2         |          Positive          |
 | 18 | Weekly Manpower                    | weekly_manpower                           |         0         |          Positive          |
 | 19 | Railway construction speed         | production_speed_rail_way_factor          |         2         |          Positive          |
 | 20 | Infrastructure construction speed  | production_speed_infrastructure_factor    |         2         |          Positive          |
@@ -157,7 +157,7 @@ Once you've done this, you're sorted! your Wonder should be ready to go!.
 | 39 | Factory Output                     | industrial_capacity_factory               |         2         |          Positive          |
 | 40 | Production Efficiency Retention    | line_change_production_efficiency_factor   |         2         |          Positive          |
 | 41 | Supertensiles                      | country_resource_supertensiles            |         0         |          Positive          |
-| 42 | Food Production                    | lok_food_resources_factor                 |         2         |          Positive          |
+| 42 | Food Gain Efficiency               | local_resources_food_factor               |         2         |          Positive          |
 | 43 | Strategic Bomber Bombing           | air_strategic_bomber_bombing_factor       |         2         |          Positive          |
 | 44 | Air XP Gain                        | experience_gain_air                       |         2         |          Positive          |
 | 45 | Air XP Gain Factor                 | experience_gain_air_factor                |         1         |          Positive          |

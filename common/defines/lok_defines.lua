@@ -14,3 +14,6 @@ NDefines.NMilitary.NUKE_DELAY_HOURS = 0
 NDefines.NProduction.RESOURCE_TO_ENERGY_COEFFICIENT = 1.0
 NDefines.NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_VALUE = 1		-- The minimum number of factories we have to put on consumer goods, by value.
 NDefines.NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_PERCENT = 0;	-- The minimum number of factories we have to put on consumer goods, in percent.
+-- Peace conference puppets and liberations are priced out (x100): releases go through decide_fate_of_nation
+NDefines.NDiplomacy.BASE_PEACE_PUPPET_FACTOR = 10000
+NDefines.NDiplomacy.BASE_PEACE_LIBERATE_FACTOR = 10000

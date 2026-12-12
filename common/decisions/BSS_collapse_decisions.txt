@@ -1,0 +1,285 @@
+# Sudflusionien successors. Plan: modding_documentation/agent_memory/plans/bss-collapse.md
+# War decisions are open to players at any time; the AI waits until its date
+# (age of the global flag bss_timeline_started, set on startup).
+
+@BSS_AI_HARANIA_WAR_DAYS = 1825		# 5 years in: East Harania attacks West Harania
+@BSS_AI_LOXIAN_WAR_DAYS = 2190		# 6 years in: Loxian Authority attacks the Protocracy
+@BSS_AI_BIRTHRIGHT_DAYS = 2920		# 8 years in: Harania attacks the Loxian states
+
+lok_journal_entries_cat = {
+
+	# Formable for West or East Harania
+	bss_form_harania = {
+		icon = generic_form_nation
+
+		allowed = {
+			OR = {
+				original_tag = WHA
+				original_tag = EHA
+			}
+		}
+
+		visible = {
+			OR = {
+				tag = WHA
+				tag = EHA
+			}
+			NOT = { has_cosmetic_tag = HRN }
+		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = bss_form_harania_control_tt
+				WHA = { all_core_state = { is_controlled_by = ROOT } }
+				EHA = { all_core_state = { is_controlled_by = ROOT } }
+			}
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			WHA = {
+				every_core_state = {
+					add_core_of = ROOT
+				}
+			}
+			EHA = {
+				every_core_state = {
+					add_core_of = ROOT
+				}
+			}
+			set_cosmetic_tag = HRN
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	# East Harania attacks West Harania
+	bss_eha_harania_war = {
+		icon = generic_military
+
+		allowed = {
+			original_tag = EHA
+		}
+
+		visible = {
+			tag = EHA
+			NOT = { has_cosmetic_tag = HRN }
+			country_exists = WHA
+			WHA = { NOT = { has_cosmetic_tag = HRN } }
+		}
+
+		available = {
+			NOT = { has_war_with = WHA }
+			is_subject = no
+			NOT = { WHA = { is_subject_of = ROOT } }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			hidden_effect = {
+				set_global_flag = bss_harania_war
+				news_event = { id = bss_collapse.20 }
+			}
+			declare_war_on = {
+				target = WHA
+				type = annex_everything
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				factor = 0
+				NOT = { has_global_flag = { flag = bss_timeline_started days > @BSS_AI_HARANIA_WAR_DAYS } }
+			}
+		}
+	}
+
+	# The Penguins ask the Paluush for integration
+	bss_pen_paluush_integration = {
+		icon = generic_protection
+
+		allowed = {
+			original_tag = PEN
+		}
+
+		visible = {
+			tag = PEN
+			country_exists = PLR
+			is_subject = no
+		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = bss_pen_independence_wait_tt
+				NOT = { has_country_flag = bss_pen_independence_cooldown }
+			}
+			NOT = { has_war_with = PLR }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			PLR = { country_event = { id = bss_collapse.30 } }
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	# The Ultravisionary Loxian Authority attacks the Jaatunud Protocracy
+	bss_ula_loxian_war = {
+		icon = generic_military
+
+		allowed = {
+			original_tag = ULA
+		}
+
+		visible = {
+			tag = ULA
+			country_exists = JAA
+		}
+
+		available = {
+			NOT = { has_war_with = JAA }
+			is_subject = no
+			NOT = { JAA = { is_subject_of = ROOT } }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			hidden_effect = {
+				set_global_flag = bss_loxian_war
+				news_event = { id = bss_collapse.40 }
+			}
+			declare_war_on = {
+				target = JAA
+				type = annex_everything
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				factor = 0
+				NOT = { has_global_flag = { flag = bss_timeline_started days > @BSS_AI_LOXIAN_WAR_DAYS } }
+			}
+		}
+	}
+
+	# United Harania attacks whichever Loxian states exist
+	bss_hrn_haranian_birthright = {
+		icon = generic_military
+
+		allowed = {
+			OR = {
+				original_tag = WHA
+				original_tag = EHA
+			}
+		}
+
+		visible = {
+			has_cosmetic_tag = HRN
+			OR = {
+				country_exists = JAA
+				country_exists = ULA
+			}
+		}
+
+		available = {
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			custom_effect_tooltip = bss_hrn_birthright_cores_tt
+			hidden_effect = {
+				news_event = { id = bss_collapse.50 }
+				if = {
+					limit = { country_exists = JAA }
+					JAA = { every_owned_state = { add_core_of = ROOT } }
+				}
+				if = {
+					limit = { country_exists = ULA }
+					ULA = { every_owned_state = { add_core_of = ROOT } }
+				}
+			}
+			if = {
+				limit = {
+					country_exists = JAA
+					NOT = { has_war_with = JAA }
+				}
+				declare_war_on = {
+					target = JAA
+					type = annex_everything
+				}
+			}
+			if = {
+				limit = {
+					country_exists = ULA
+					NOT = { has_war_with = ULA }
+				}
+				declare_war_on = {
+					target = ULA
+					type = annex_everything
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				factor = 0
+				NOT = { has_global_flag = { flag = bss_timeline_started days > @BSS_AI_BIRTHRIGHT_DAYS } }
+			}
+		}
+	}
+
+	# United Harania attacks Kipu
+	bss_hrn_reclaim_kipu = {
+		icon = generic_military
+
+		allowed = {
+			OR = {
+				original_tag = WHA
+				original_tag = EHA
+			}
+		}
+
+		visible = {
+			has_cosmetic_tag = HRN
+			country_exists = KIP
+		}
+
+		available = {
+			is_subject = no
+			NOT = { has_war_with = KIP }
+			NOT = { KIP = { is_subject_of = ROOT } }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			KIP = {
+				every_core_state = {
+					add_core_of = ROOT
+				}
+			}
+			declare_war_on = {
+				target = KIP
+				type = annex_everything
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+}

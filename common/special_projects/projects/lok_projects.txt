@@ -266,6 +266,15 @@ sp_lok_orbital_rocketry = {
 	icon = GFX_LOK_sp_orbital_rocketry
 	project_tags = sp_tag_rocket
 
+	# AI: only countries big enough to run a space programme (plans/ai-space-program.md).
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { NOT = { lok_olc_ai_reaches_space_tier_one = yes } }
+		}
+	}
+
 	available = {
 		FROM = { is_special_project_completed = sp:sp_lok_exo_atmospheric_ballistics }
 	}
@@ -294,6 +303,26 @@ sp_lok_reusable_rocketry = {
 	narrative = { desc = LOK_SP_REUSABLE_ROCKETRY_DESC }
 	icon = GFX_LOK_sp_reusable_rocketry
 	project_tags = sp_tag_rocket
+
+	# AI: only once the programme is in use (a colony or a satellite tier).
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { NOT = { check_variable = { lok_olc_ai_tier > 0 } } }
+		}
+		modifier = {
+			factor = 0
+			ROOT = {
+				NOT = { check_variable = { lok_colonies^num > 0 } }
+				NOT = { lok_has_space_gains = yes }
+			}
+		}
+		modifier = {
+			factor = 2
+			ROOT = { check_variable = { lok_olc_ai_tier > 2 } }
+		}
+	}
 
 	available = {
 		FROM = { is_special_project_completed = sp:sp_lok_orbital_rocketry }
@@ -324,6 +353,23 @@ sp_lok_sustained_offworld_habitation = {
 	icon = GFX_LOK_sp_sustained_offworld_habitation
 	project_tags = sp_tag_rocket
 
+	# AI: needed to colonise; weighted by the AI space tier (lok_olc_ai_tier, set weekly).
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { NOT = { check_variable = { lok_olc_ai_tier > 0 } } }
+		}
+		modifier = {
+			factor = 2
+			ROOT = { check_variable = { lok_olc_ai_tier > 1 } }
+		}
+		modifier = {
+			factor = 2
+			ROOT = { check_variable = { lok_olc_ai_tier > 2 } }
+		}
+	}
+
 	available = {
 		FROM = { is_special_project_completed = sp:sp_lok_orbital_rocketry }
 	}
@@ -349,6 +395,26 @@ sp_lok_atomic_rocketry = {
 	narrative = { desc = LOK_SP_ATOMIC_ROCKETRY_DESC }
 	icon = GFX_LOK_sp_atomic_rocketry
 	project_tags = { sp_tag_rocket sp_tag_nuclear_power }
+
+	# AI: only once the programme is in use (a colony or a satellite tier).
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { NOT = { check_variable = { lok_olc_ai_tier > 0 } } }
+		}
+		modifier = {
+			factor = 0
+			ROOT = {
+				NOT = { check_variable = { lok_colonies^num > 0 } }
+				NOT = { lok_has_space_gains = yes }
+			}
+		}
+		modifier = {
+			factor = 2
+			ROOT = { check_variable = { lok_olc_ai_tier > 2 } }
+		}
+	}
 
 	available = {
 		FROM = {

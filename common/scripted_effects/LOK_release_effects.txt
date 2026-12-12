@@ -1,0 +1,461 @@
+# Releasing conquered nations as dynamic puppets, returning land to them, and merging
+# puppets of the same nation. See LOK_release_effects.md.
+
+# Releases the pending nation in one atomic effect.
+# Scope and ROOT: the releaser (lok_peace.1). Inputs: lok_pending_release_country (the nation
+# released) and the array lok_pending_occupation_puppet_states (the land). The event options
+# clear the pending country; the state array is cleared here.
+# The first release of a nation that does not exist is the real tag, unless
+# cannot_release_as_real_nation; every other release is a contentless dynamic country.
+lok_create_blank_occupation_puppet = {
+	lok_prune_released_nations = yes
+	if = {
+		limit = {
+			var:lok_pending_release_country = {
+				exists = no
+				cannot_release_as_real_nation = no
+			}
+		}
+		lok_release_real_occupation_puppet = yes
+	}
+	else = {
+		lok_release_dynamic_occupation_puppet = yes
+	}
+	clear_array = lok_pending_occupation_puppet_states
+}
+
+# Scope and ROOT: the releaser. Brings the real tag back on the pending land only, with its
+# content ended and the default focus tree.
+lok_release_real_occupation_puppet = {
+	set_temp_variable = { lok_real_release = lok_pending_release_country }
+	var:lok_real_release = {
+		ROOT = {
+			if = {
+				limit = { lok_releases_union_members = yes }
+				release = PREV
+			}
+			else = {
+				release_puppet = PREV
+			}
+		}
+	}
+	if = {
+		limit = { var:lok_real_release = { exists = yes } }
+		# The engine release hands over every core of the nation we own: keep it to the pending land
+		var:lok_real_release = {
+			every_owned_state = {
+				limit = {
+					NOT = {
+						is_in_array = {
+							array = ROOT.lok_pending_occupation_puppet_states
+							value = THIS
+						}
+					}
+				}
+				transfer_state_to = ROOT
+			}
+		}
+		for_each_scope_loop = {
+			array = lok_pending_occupation_puppet_states
+			if = {
+				limit = { is_owned_by = ROOT }
+				transfer_state_to = var:lok_real_release
+			}
+		}
+		var:lok_real_release = {
+			set_country_flag = nation_content_ended
+			set_country_flag = lok_released_nation
+			load_focus_tree = {
+				tree = generic_focus
+				keep_completed = no
+			}
+			lok_apply_release_style = yes
+			KUS_give_sftz_to_new_puppet = yes
+		}
+		add_to_array = { array = lok_released_nations value = var:lok_real_release }
+	}
+	else = {
+		log = "[GetDateText]: [Root.GetName]: real-tag release failed, using a dynamic country"
+		lok_release_dynamic_occupation_puppet = yes
+	}
+}
+
+# Scope and ROOT: the releaser. Creates the contentless dynamic occupation puppet.
+lok_release_dynamic_occupation_puppet = {
+	set_temp_variable = { lok_new_occupation_puppet = 0 }
+	create_dynamic_country = {
+		original_tag = var:lok_pending_release_country
+		copy_tag = BPT
+		set_temp_variable = { lok_new_occupation_puppet = THIS }
+
+		set_country_flag = nation_content_ended
+		set_country_flag = dynamic_puppet_country
+		set_country_flag = lok_released_nation
+		set_variable = { dynamic_puppet_original_country = ROOT.lok_pending_release_country }
+		drop_cosmetic_tag = yes
+		remove_ideas = {
+			LOK_base_modifier_definitions
+			specialty_nothing
+			var_species_0
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = lok_noncore_stab_ws_impact } }
+			remove_dynamic_modifier = { modifier = lok_noncore_stab_ws_impact }
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = LOK_food_consumption_modifier } }
+			remove_dynamic_modifier = { modifier = LOK_food_consumption_modifier }
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = lok_wonder_modifier } }
+			remove_dynamic_modifier = { modifier = lok_wonder_modifier }
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = LOK_private_sector_factory_allocation } }
+			remove_dynamic_modifier = { modifier = LOK_private_sector_factory_allocation }
+		}
+		load_focus_tree = {
+			tree = LOK_blank_occupation_puppet_focus
+			keep_completed = no
+		}
+
+		# The whole homeland of the nation, so later conquests of it can be returned
+		# (return_occupied_cores_to_puppet) without giving cores outside our own land.
+		var:dynamic_puppet_original_country = {
+			every_core_state = {
+				var:lok_new_occupation_puppet = {
+					add_to_array = { array = lok_release_homeland_states value = PREV }
+				}
+			}
+		}
+
+		# Cores only on the land released, so puppets of the same nation held by
+		# different occupiers do not gain cores on each other.
+		for_each_scope_loop = {
+			array = ROOT.lok_pending_occupation_puppet_states
+			add_core_of = var:lok_new_occupation_puppet
+			transfer_state_to = var:lok_new_occupation_puppet
+		}
+
+		var:lok_new_occupation_puppet = {
+			lok_apply_release_style = yes
+			KUS_give_sftz_to_new_puppet = yes
+		}
+		ROOT = {
+			add_to_array = { array = lok_released_nations value = var:lok_new_occupation_puppet }
+		}
+	}
+
+	# Dynamic tags are a shared pool. If it ran out the land stays with the occupier.
+	if = {
+		limit = { check_variable = { lok_new_occupation_puppet = 0 } }
+		log = "[GetDateText]: [Root.GetName]: no dynamic tag available for an occupation puppet"
+	}
+}
+
+# Scope: the new nation. ROOT: the releaser. Sets how the releaser holds it.
+# Each special release is one branch; the default is a plain puppet.
+lok_apply_release_style = {
+	if = {
+		limit = { ROOT = { lok_releases_union_members = yes } }
+		# Federal Kusnurk: an independent member of the Flusiobalkan Union
+		ROOT = {
+			if = {
+				limit = { PREV = { is_subject_of = ROOT } }
+				end_puppet = PREV
+			}
+			add_to_faction = PREV
+			KUS_sync_flusiobalkan_integration = yes
+		}
+	}
+	else_if = {
+		limit = { ROOT = { original_tag = ROQ } }
+		# Named "Periphery of ..." by the autonomy state's localisation
+		ROOT = {
+			set_autonomy = {
+				target = PREV
+				autonomy_state = autonomy_roqualian_puppet
+			}
+		}
+	}
+	else = {
+		ROOT = {
+			set_autonomy = {
+				target = PREV
+				autonomy_state = autonomy_puppet
+			}
+		}
+	}
+}
+
+# Scope and ROOT: the releaser. Drops nations from lok_released_nations that no longer
+# exist or are no longer held (see lok_is_bound_released_nation).
+lok_prune_released_nations = {
+	clear_temp_array = lok_released_nations_kept
+	for_each_scope_loop = {
+		array = lok_released_nations
+		if = {
+			limit = { lok_is_bound_released_nation = yes }
+			add_to_temp_array = { lok_released_nations_kept = THIS }
+		}
+	}
+	clear_array = lok_released_nations
+	for_each_loop = {
+		array = lok_released_nations_kept
+		add_to_array = { lok_released_nations = v }
+	}
+}
+
+# Scope: a subject. Writes temp lok_dynamic_puppet_autonomy_rank (lower = less autonomy).
+lok_set_dynamic_puppet_autonomy_rank = {
+	set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 100 }
+	if = {
+		limit = {
+			OR = {
+				has_autonomy_state = autonomy_collaboration_government
+				has_autonomy_state = autonomy_personal_union
+				has_autonomy_state = autonomy_aat_defense_council_member
+			}
+		}
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 0 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_autonomy_state = autonomy_integrated_puppet
+				has_autonomy_state = autonomy_reichskommissariat
+				has_autonomy_state = autonomy_wtt_imperial_protectorate
+			}
+		}
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 20 }
+	}
+	else_if = {
+		limit = { has_autonomy_state = autonomy_puppet }
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 40 }
+	}
+	else_if = {
+		limit = { has_autonomy_state = autonomy_reichsprotectorate }
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 50 }
+	}
+	else_if = {
+		limit = { has_autonomy_state = autonomy_colony }
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 60 }
+	}
+	else_if = {
+		limit = { has_autonomy_state = autonomy_wtt_imperial_associate }
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 70 }
+	}
+	else_if = {
+		limit = { has_autonomy_state = autonomy_supervised_state }
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 75 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_autonomy_state = autonomy_dominion
+				has_autonomy_state = autonomy_outer_mayorland
+				has_autonomy_state = autonomy_roqualian_puppet
+				has_autonomy_state = autonomy_satellite
+				has_autonomy_state = autonomy_wtt_imperial_subject
+			}
+		}
+		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 80 }
+	}
+}
+
+# Global event targets lok_dynamic_puppet_first / lok_dynamic_puppet_second in,
+# lok_dynamic_puppet_merge_survivor / lok_dynamic_puppet_merge_loser out.
+# Temp lok_merge_first_score / lok_merge_second_score hold the rule's own score;
+# the player and a real (non-dynamic) tag get a bonus on top. Ties keep the first.
+lok_pick_dynamic_puppet_merge_survivor = {
+	if = {
+		limit = { event_target:lok_dynamic_puppet_first = { is_ai = no } }
+		add_to_temp_variable = { lok_merge_first_score = constant:lok_release_merge.player_bonus }
+	}
+	if = {
+		limit = { event_target:lok_dynamic_puppet_second = { is_ai = no } }
+		add_to_temp_variable = { lok_merge_second_score = constant:lok_release_merge.player_bonus }
+	}
+	if = {
+		limit = { event_target:lok_dynamic_puppet_first = { is_dynamic_country = no } }
+		add_to_temp_variable = { lok_merge_first_score = constant:lok_release_merge.real_tag_bonus }
+	}
+	if = {
+		limit = { event_target:lok_dynamic_puppet_second = { is_dynamic_country = no } }
+		add_to_temp_variable = { lok_merge_second_score = constant:lok_release_merge.real_tag_bonus }
+	}
+	if = {
+		limit = { check_variable = { lok_merge_second_score > lok_merge_first_score } }
+		event_target:lok_dynamic_puppet_second = { save_global_event_target_as = lok_dynamic_puppet_merge_survivor }
+		event_target:lok_dynamic_puppet_first = { save_global_event_target_as = lok_dynamic_puppet_merge_loser }
+	}
+	else = {
+		event_target:lok_dynamic_puppet_first = { save_global_event_target_as = lok_dynamic_puppet_merge_survivor }
+		event_target:lok_dynamic_puppet_second = { save_global_event_target_as = lok_dynamic_puppet_merge_loser }
+	}
+}
+
+# Uses the global event targets lok_dynamic_puppet_merge_survivor / _loser.
+lok_merge_selected_dynamic_puppets = {
+	event_target:lok_dynamic_puppet_merge_loser = {
+		every_core_state = {
+			add_core_of = event_target:lok_dynamic_puppet_merge_survivor
+		}
+		# The survivor inherits the homeland used to return land
+		for_each_scope_loop = {
+			array = lok_release_homeland_states
+			event_target:lok_dynamic_puppet_merge_survivor = {
+				if = {
+					limit = { NOT = { is_in_array = { array = lok_release_homeland_states value = PREV } } }
+					add_to_array = { array = lok_release_homeland_states value = PREV }
+				}
+			}
+		}
+		# Whoever released the loser now counts the survivor as released by them
+		every_country = {
+			limit = { is_in_array = { array = lok_released_nations value = PREV } }
+			event_target:lok_dynamic_puppet_merge_survivor = {
+				PREV = {
+					if = {
+						limit = { NOT = { is_in_array = { array = lok_released_nations value = PREV } } }
+						add_to_array = { array = lok_released_nations value = PREV }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			event_target:lok_dynamic_puppet_merge_loser = { is_ai = no }
+			event_target:lok_dynamic_puppet_merge_survivor = { is_ai = yes }
+		}
+		event_target:lok_dynamic_puppet_merge_survivor = {
+			change_tag_from = event_target:lok_dynamic_puppet_merge_loser
+		}
+	}
+	event_target:lok_dynamic_puppet_merge_survivor = {
+		annex_country = {
+			target = event_target:lok_dynamic_puppet_merge_loser
+			transfer_troops = yes
+		}
+	}
+}
+
+# Monthly from on_monthly_ZZZ. Three rules, at most one merge each per month:
+# 1. an overlord absorbs a subject of its own nation;
+# 2. two subjects of one nation under the same overlord merge (lower autonomy survives);
+# 3. two free countries of one nation merge if at least one is a released puppet, both
+#    are at peace, share a government group and are not in different factions.
+lok_check_dynamic_puppet_reunifications = {
+	# Rule 1. Human subjects are left alone so no player is moved to another country.
+	clr_global_flag = lok_puppet_merge_done
+	every_country = {
+		limit = {
+			NOT = { has_global_flag = lok_puppet_merge_done }
+			is_subject = yes
+			is_ai = yes
+			lok_is_mergeable_release = yes
+			any_country_with_original_tag = {
+				NOT = { tag = PREV }
+				PREV = { is_subject_of = PREV }
+			}
+		}
+		set_global_flag = lok_puppet_merge_done
+		save_global_event_target_as = lok_dynamic_puppet_merge_loser
+		var:overlord = { save_global_event_target_as = lok_dynamic_puppet_merge_survivor }
+		lok_merge_selected_dynamic_puppets = yes
+		event_target:lok_dynamic_puppet_merge_survivor = {
+			country_event = { id = lok_puppet_management.4 }
+		}
+	}
+
+	# Rule 2
+	clr_global_flag = lok_puppet_merge_done
+	every_country = {
+		limit = {
+			NOT = { has_global_flag = lok_puppet_merge_done }
+			is_subject = yes
+			lok_is_mergeable_release = yes
+		}
+		save_global_event_target_as = lok_dynamic_puppet_first
+		var:overlord = { save_global_event_target_as = lok_dynamic_puppet_common_overlord }
+		if = {
+			limit = {
+				any_country_with_original_tag = {
+					NOT = { tag = event_target:lok_dynamic_puppet_first }
+					is_subject_of = event_target:lok_dynamic_puppet_common_overlord
+					lok_is_mergeable_release = yes
+				}
+			}
+			set_global_flag = lok_puppet_merge_done
+			var:original_tag = { save_global_event_target_as = lok_dynamic_puppet_source_tag }
+			random_country = {
+				limit = {
+					original_tag = event_target:lok_dynamic_puppet_source_tag
+					NOT = { tag = event_target:lok_dynamic_puppet_first }
+					is_subject_of = event_target:lok_dynamic_puppet_common_overlord
+					lok_is_mergeable_release = yes
+				}
+				save_global_event_target_as = lok_dynamic_puppet_second
+			}
+			# Lower autonomy scores higher
+			event_target:lok_dynamic_puppet_first = { lok_set_dynamic_puppet_autonomy_rank = yes }
+			set_temp_variable = { lok_merge_first_score = 0 }
+			subtract_from_temp_variable = { lok_merge_first_score = lok_dynamic_puppet_autonomy_rank }
+			event_target:lok_dynamic_puppet_second = { lok_set_dynamic_puppet_autonomy_rank = yes }
+			set_temp_variable = { lok_merge_second_score = 0 }
+			subtract_from_temp_variable = { lok_merge_second_score = lok_dynamic_puppet_autonomy_rank }
+			lok_pick_dynamic_puppet_merge_survivor = yes
+			lok_merge_selected_dynamic_puppets = yes
+			event_target:lok_dynamic_puppet_common_overlord = {
+				country_event = { id = lok_puppet_management.2 }
+			}
+		}
+	}
+
+	# Rule 3
+	clr_global_flag = lok_puppet_merge_done
+	every_country = {
+		limit = {
+			NOT = { has_global_flag = lok_puppet_merge_done }
+			is_subject = no
+			lok_is_mergeable_release = yes
+			has_war = no
+		}
+		save_global_event_target_as = lok_dynamic_puppet_first
+		if = {
+			limit = {
+				any_country_with_original_tag = { lok_is_free_merge_partner_of_prev = yes }
+			}
+			set_global_flag = lok_puppet_merge_done
+			var:original_tag = { save_global_event_target_as = lok_dynamic_puppet_source_tag }
+			random_country = {
+				limit = {
+					original_tag = event_target:lok_dynamic_puppet_source_tag
+					lok_is_free_merge_partner_of_prev = yes
+				}
+				save_global_event_target_as = lok_dynamic_puppet_second
+			}
+			# The larger country scores higher
+			event_target:lok_dynamic_puppet_first = {
+				set_temp_variable = { lok_merge_first_score = num_of_controlled_states }
+			}
+			event_target:lok_dynamic_puppet_second = {
+				set_temp_variable = { lok_merge_second_score = num_of_controlled_states }
+			}
+			lok_pick_dynamic_puppet_merge_survivor = yes
+			lok_merge_selected_dynamic_puppets = yes
+			event_target:lok_dynamic_puppet_merge_survivor = {
+				news_event = { id = lok_puppet_management.1 }
+			}
+		}
+	}
+	clr_global_flag = lok_puppet_merge_done
+
+	clear_global_event_target = lok_dynamic_puppet_first
+	clear_global_event_target = lok_dynamic_puppet_second
+	clear_global_event_target = lok_dynamic_puppet_source_tag
+	clear_global_event_target = lok_dynamic_puppet_common_overlord
+	clear_global_event_target = lok_dynamic_puppet_merge_survivor
+	clear_global_event_target = lok_dynamic_puppet_merge_loser
+}

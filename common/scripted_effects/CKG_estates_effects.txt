@@ -195,38 +195,17 @@ CKG_advance_estate_opinions = {
 }
 
 # Selected-state scope. Reclaiming works regardless of which house is selected.
+# Selected-state scope, ROOT = the kingdom. Grants Crown land to the selected house.
+# Noble land is never taken back.
 CKG_state_estate_click = {
 	if = {
 		limit = { CKG_estate_action_enabled = yes }
-		if = {
-			limit = { check_variable = { substate_id > 100 } check_variable = { substate_id < 113 } }
-			ROOT = {
-				set_temp_variable = { CKG_revocation_pp_delta = constant:ckg_estates.revocation_pp_cost }
-				multiply_temp_variable = { CKG_revocation_pp_delta = -1 }
-				add_political_power = CKG_revocation_pp_delta
-				set_temp_variable = { ckg_state_estate_click_loop_1_break = 0 }
-				for_each_loop = {
-					break = ckg_state_estate_click_loop_1_break
-					array = CKG_established_noble_house_array
-					value = ckg_revocation_house
-					subtract_from_variable = { noble_house_opinion_array^ckg_revocation_house = constant:ckg_estates.revocation_opinion_loss }
-					clamp_variable = { var = noble_house_opinion_array^ckg_revocation_house min = 0 max = 1 }
-				}
-			}
-			set_variable = { substate_id = 0 }
-			if = {
-				limit = { has_dynamic_modifier = { modifier = noble_house_substate_modifier } }
-				remove_dynamic_modifier = { modifier = noble_house_substate_modifier }
-			}
+		set_temp_variable = { substate_id_temp = ROOT.currently_managing_noble_house }
+		CKG_grant_state_to_house = yes
+		ROOT = {
+			CKG_refresh_houses = yes
+			force_update_map_mode = { mapmode = LOK_substates_map_mode }
 		}
-		else = {
-			set_variable = { substate_id = ROOT.currently_managing_noble_house }
-			CKG_on_agenda_estate_grant = yes
-			add_dynamic_modifier = { modifier = noble_house_substate_modifier }
-		}
-		set_temp_variable = { CKG_transfer_cooldown = constant:ckg_estates.transfer_cooldown_days }
-		set_state_flag = { flag = CKG_estate_transfer_cooldown days = CKG_transfer_cooldown }
-		ROOT = { calculate_noble_house_power = yes force_update_map_mode = { mapmode = LOK_substates_map_mode } }
 	}
 }
 

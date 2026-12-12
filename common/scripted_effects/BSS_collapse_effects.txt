@@ -1,0 +1,268 @@
+# Sudflusionien (BSS) collapse. Documentation: BSS_collapse_effects.md
+# Successor regions are the successors' starting cores (history/states), not state lists.
+
+@BSS_FEN_COLLAPSE_DELAY = 730	# days from the BSS collapse to the Ice Kingdom (FEN) collapse
+
+# Successor country scope (may not exist yet). ROOT = the collapsing country.
+# Reads/updates temp bss_remaining_states (ROOT's owned states not yet handed over).
+# Hands over every ROOT-owned state cored by this successor, a matching share of
+# ROOT's units and stockpile, and spawns its garrisons. Runs once per successor.
+bss_successor_takes_region = {
+	if = {
+		limit = { NOT = { has_country_flag = bss_successor_spawned } }
+		save_event_target_as = bss_successor
+		set_temp_variable = { bss_region_states = 0 }
+		ROOT = {
+			every_owned_state = {
+				limit = { is_core_of = event_target:bss_successor }
+				add_to_temp_variable = { bss_region_states = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { bss_region_states > 0 } }
+			ROOT = {
+				every_owned_state = {
+					limit = { is_core_of = event_target:bss_successor }
+					set_demilitarized_zone = no
+					event_target:bss_successor = { transfer_state = PREV }
+				}
+			}
+			set_country_flag = bss_successor_spawned
+			set_temp_variable = { bss_unit_share = bss_region_states }
+			divide_temp_variable = { bss_unit_share = bss_remaining_states }
+			ROOT = {
+				meta_effect = {
+					text = {
+						transfer_units_fraction = {
+							target = [TARGET]
+							size = [SHARE]
+						}
+					}
+					TARGET = "[bss_successor.GetTag]"
+					SHARE = "[?bss_unit_share|3]"
+				}
+			}
+			subtract_from_temp_variable = { bss_remaining_states = bss_region_states }
+			bss_spawn_garrisons = yes
+		}
+	}
+}
+
+# Country scope (a freshly spawned successor). Adds the garrison template and
+# constant:bss_collapse.garrisons_per_state garrison divisions in every owned state.
+bss_spawn_garrisons = {
+	division_template = {
+		name = "Basic Garrison"
+		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+		}
+	}
+	save_event_target_as = bss_garrison_owner
+	set_temp_variable = { bss_garrisons = constant:bss_collapse.garrisons_per_state }
+	every_owned_state = {
+		for_loop_effect = {
+			end = bss_garrisons
+			create_unit = {
+				division = "division_template = \"Basic Garrison\" start_experience_factor = 0.1 start_equipment_factor = 1.0"
+				owner = event_target:bss_garrison_owner
+				count = 1
+			}
+		}
+	}
+}
+
+# Country scope, ROOT = BSS. Phase 1: BSS splits into WHA, EHA, KIP and FEN.
+# A player's pick (event target bss_player_choice) goes first and takes the
+# player over while BSS still owns states. Characters go to KIP except Dietrich.
+bss_collapse_split = {
+	set_global_flag = bss_collapse_happened
+	set_temp_variable = { bss_remaining_states = 0 }
+	every_owned_state = { add_to_temp_variable = { bss_remaining_states = 1 } }
+	bss_collapse_flip_species = yes
+	# The blimp carrier is held back from the army split and rebuilt for KIP
+	bss_take_blimp_carriers = yes
+	# KIP first: unit transfers also move unit leaders, so every character must reach
+	# KIP before the other successors take their share of the army.
+	KIP = {
+		bss_successor_takes_region = yes
+		if = {
+			limit = { exists = yes }
+			bss_fortify_kipu = yes
+			bss_give_blimp_carriers = yes
+		}
+	}
+	# Dietrich disappears: snapshot for the High Command, then retire (shows as Missing)
+	BSS_Dietrich = {
+		set_character_flag = bss_stays_behind
+		lok_khc_record_current_member = yes
+		retire = yes
+	}
+	if = {
+		limit = { country_exists = KIP }
+		every_character = {
+			limit = { NOT = { has_character_flag = bss_stays_behind } }
+			set_nationality = KIP
+		}
+		KIP = {
+			set_politics = { ruling_party = authoritarian_democratic }
+			promote_character = { character = BSS_Kattman_Pawburg ideology = oligarchic_democracy }
+		}
+		BSS_Kattman_Pawburg = { lok_khc_record_current_member = yes }
+	}
+	# The player's pick takes its region and the player while BSS still owns states
+	if = {
+		limit = { has_event_target = bss_player_choice }
+		event_target:bss_player_choice = {
+			bss_successor_takes_region = yes
+			change_tag_from = ROOT
+		}
+	}
+	WHA = { bss_successor_takes_region = yes }
+	EHA = { bss_successor_takes_region = yes }
+	FEN = { bss_successor_takes_region = yes }
+	every_state = {
+		limit = { is_core_of = BSS }
+		remove_core_of = BSS
+	}
+	lok_khc_notify = yes
+	# Major news reaches every country; fire it from a successor that exists (ROOT may be gone)
+	random_country = {
+		limit = { exists = yes has_country_flag = bss_successor_spawned }
+		news_event = { id = bss_collapse.3 }
+	}
+	if = {
+		limit = { country_exists = FEN }
+		FEN = { country_event = { id = bss_collapse.10 days = @BSS_FEN_COLLAPSE_DELAY } }
+	}
+}
+
+# Country scope, ROOT = FEN. Phase 2: FEN splits into PEN, JAA and ULA.
+bss_collapse_fen_split = {
+	set_global_flag = bss_fen_collapse_happened
+	set_temp_variable = { bss_remaining_states = 0 }
+	every_owned_state = { add_to_temp_variable = { bss_remaining_states = 1 } }
+	if = {
+		limit = { has_event_target = bss_player_choice }
+		event_target:bss_player_choice = {
+			bss_successor_takes_region = yes
+			change_tag_from = ROOT
+		}
+	}
+	PEN = { bss_successor_takes_region = yes }
+	JAA = { bss_successor_takes_region = yes }
+	ULA = { bss_successor_takes_region = yes }
+	if = {
+		limit = { country_exists = PEN }
+		set_temp_variable = { bss_pen_wait = constant:bss_collapse.pen_integration_wait_days }
+		PEN = { set_country_flag = { flag = bss_pen_independence_cooldown days = var:bss_pen_wait value = 1 } }
+	}
+	random_country = {
+		limit = { exists = yes has_country_flag = bss_successor_spawned }
+		news_event = { id = bss_collapse.11 }
+	}
+}
+
+# Country scope, ROOT = BSS, before any state moves. Haranian heartland states (not
+# FEN- or KIP-cored) become Haranian with a Katzen minority; KIP-cored states become
+# Katzen with no minority. FEN-cored states keep their Penguin/Loxian demographics.
+bss_collapse_flip_species = {
+	every_owned_state = {
+		limit = {
+			NOT = { is_core_of = FEN }
+			NOT = { is_core_of = KIP }
+		}
+		set_temp_variable = { species_temp = constant:bss_collapse.haranian_species }
+		change_state_majority_species = yes
+		set_temp_variable = { species_temp = constant:bss_collapse.katzen_species }
+		change_state_minority_species = yes
+	}
+	every_owned_state = {
+		limit = { is_core_of = KIP }
+		set_temp_variable = { species_temp = constant:bss_collapse.katzen_species }
+		change_state_majority_species = yes
+		set_temp_variable = { species_temp = constant:bss_collapse.no_minority_species }
+		change_state_minority_species = yes
+	}
+}
+
+# Country scope, ROOT = BSS. Counts and deletes BSS's armored blimp carrier divisions
+# into temp bss_blimp_carriers, clearing their state bonuses (as the daily blimp check does).
+bss_take_blimp_carriers = {
+	set_temp_variable = { bss_blimp_carriers = num_battalions_with_type@armored_blimp_carrier }
+	if = {
+		limit = { check_variable = { bss_blimp_carriers > 0 } }
+		every_owned_state = {
+			limit = { has_state_flag = has_armored_blimp_carrier_state }
+			clr_state_flag = has_armored_blimp_carrier_state
+			set_temp_variable = { building_type = token:air_base }
+			set_temp_variable = { level_diff = 2 }
+			smart_remove_buildings = yes
+			remove_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
+		}
+		delete_unit = { division_template = "Armored Blimp Carrier" }
+		clr_country_flag = has_armored_blimp_carrier
+	}
+}
+
+# Country scope (KIP, after it spawned). Rebuilds temp bss_blimp_carriers blimp carrier
+# divisions in its capital and turns on the blimp carrier bonuses.
+bss_give_blimp_carriers = {
+	if = {
+		limit = { check_variable = { bss_blimp_carriers > 0 } }
+		if = {
+			limit = { NOT = { has_template = "Armored Blimp Carrier" } }
+			division_template = {
+				name = "Armored Blimp Carrier"
+				is_locked = yes
+				regiments = {
+					armored_blimp_carrier = { x = 0 y = 0 }
+				}
+			}
+		}
+		save_event_target_as = bss_blimp_owner
+		capital_scope = {
+			for_loop_effect = {
+				end = bss_blimp_carriers
+				create_unit = {
+					division = "name = \"KTL Videafurr\" division_template = \"Armored Blimp Carrier\" start_experience_factor = 0.3"
+					owner = event_target:bss_blimp_owner
+					count = 1
+				}
+			}
+		}
+		set_country_flag = has_armored_blimp_carrier
+	}
+}
+
+# Country scope (KIP). Land forts and coastal forts in every province and anti-air in
+# every owned state, all at constant:bss_collapse.kipu_fort_level.
+bss_fortify_kipu = {
+	set_temp_variable = { bss_fort_level = constant:bss_collapse.kipu_fort_level }
+	every_owned_state = {
+		meta_effect = {
+			text = {
+				set_building_level = {
+					type = bunker
+					level = [LEVEL]
+					instant_build = yes
+					province = { all_provinces = yes }
+				}
+				set_building_level = {
+					type = coastal_bunker
+					level = [LEVEL]
+					instant_build = yes
+					province = { all_provinces = yes limit_to_coastal = yes }
+				}
+				set_building_level = {
+					type = anti_air_building
+					level = [LEVEL]
+					instant_build = yes
+				}
+			}
+			LEVEL = "[?bss_fort_level|0]"
+		}
+	}
+}

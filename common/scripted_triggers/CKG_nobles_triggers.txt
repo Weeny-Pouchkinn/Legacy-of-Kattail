@@ -1,0 +1,46 @@
+# Cat Kingdom noble houses. Country scope (the kingdom) unless marked.
+
+# Input temp ckg_house_check. True for house IDs; the Crown (113) is not a house.
+CKG_is_noble_house_id = {
+	check_variable = { var = ckg_house_check value = constant:ckg_nobles.first_house_id compare = greater_than_or_equals }
+	check_variable = { var = ckg_house_check value = constant:ckg_nobles.last_house_id compare = less_than_or_equals }
+	NOT = { check_variable = { var = ckg_house_check value = constant:ckg_nobles.crown_id compare = equals } }
+}
+
+# Input temp substate_id_temp.
+CKG_can_accept_house = {
+	NOT = { is_in_array = { array = CKG_accepted_houses_array value = substate_id_temp } }
+	custom_trigger_tooltip = {
+		tooltip = CKG_house_slots_full_tt
+		check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
+	}
+}
+
+# Input temp substate_id_temp.
+CKG_can_summon_house = {
+	is_in_array = { array = CKG_dismissed_houses_array value = substate_id_temp }
+	CKG_can_accept_house = yes
+	custom_trigger_tooltip = {
+		tooltip = CKG_summon_cost_tt
+		NOT = { has_political_power < constant:ckg_nobles.summon_pp_cost }
+	}
+}
+
+# Input temp substate_id_temp. The house holds fewer than the maximum states.
+CKG_house_has_room = {
+	check_variable = { var = noble_house_states_array^substate_id_temp value = constant:ckg_nobles.max_states_per_house compare = less_than }
+}
+
+# Input temp substate_id_temp.
+CKG_house_is_outraged = {
+	meta_trigger = {
+		text = { has_idea = CKG_house_[HOUSE]_outraged }
+		HOUSE = "[?substate_id_temp|0]"
+	}
+}
+
+# State scope, ROOT = the kingdom. Crown land is any owned state not held by one of the
+# kingdom's houses (conquered states can still carry another country's substate ID).
+CKG_state_is_crown_land = {
+	NOT = { is_in_array = { array = ROOT.CKG_accepted_houses_array value = substate_id } }
+}

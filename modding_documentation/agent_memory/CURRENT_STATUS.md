@@ -2,6 +2,219 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## Space AI and silent Orbital Rocketry grant - Claude Code (2026-12-07)
+
+`lok_olc_ai` rewritten (plan `plans/ai-space-program.md`, all 8 questions answered with the
+recommendations): AI space tier `lok_olc_ai_tier` from civilian factories, war rules,
+satellite pick by need (interceptor vs nuclear enemies/neighbours, GPS/relay at war, spy with
+an agency, solar on energy deficit, fewer points per completed tier), colony scoring by
+resources/shortages/adjacency with contest and friend checks, search every 28 days, abandon
+after 4 weeks clearly behind, upgrades lowest level first. Tuning: `ai_*` in
+`lok_olc_constants.txt`; triggers `lok_olc_ai_*` in `lok_olc_triggers.txt`; `ai_will_do` on the
+four space projects. Orbital Rocketry moved from the startup on-action to 214 history files
+(not PLR/HAR/KAR/MUN/XEN; includes the untracked new EHA/FEN/JAA/KIP/PEN/ULA/WHA files).
+Validation: new `tools/validate_olc_ai.py` passes; `validate_interceptor_constellation.py`
+passes (startup check now checks history grants); check.py only pre-existing problems
+(lok_culture tooltip, validate_kusnurk, validate_playtest_repairs); OLC `validate.py` baseline.
+Not run in game: check that no popup shows at start and watch an AI's Space Program.
+
+## Scripted resource bonuses replaced by vanilla modifiers - Claude Code (2026-12-07)
+
+Removed `calculate_bonus_resources_from_modifiers`, dynamic modifier
+`LOK_extra_resources_modifier`, the hidden event `LOK_tech.1` (and its four food-tech calls),
+plus the custom modifiers `lok_mineral/food/oil/fissiles_resources_factor` (definitions,
+synchronized tokens, loc). Every use now names vanilla modifiers:
+`lok_mineral_resources_factor` became seven `local_resources_<res>_factor` lines (oil,
+aluminium, tungsten, steel, chromium, fissiles, supertensiles; not rubber, energy or food).
+The other three map one-to-one to `local_resources_food/oil/fissiles_factor`. The wonder modifier
+slots 17/42 and `CKG_nobles_provide` read the same variables as before. The food state pass
+(`country_food_consumption_states`, `lok_controlled_population_k`) moved into
+`calculate_total_food_consumption`. New loc: food/fissiles gain efficiency; oil is now named
+"Fossil Fuels Gain Efficiency". check.py: only pre-existing problems (lok_culture tooltip,
+validate_kusnurk, validate_playtest_repairs mesh check). Not run in game.
+
+## Event loc TODO list - Claude Code (2026-12-07)
+
+New read-only `tools/event_loc_todo.py` lists non-hidden, non-debug events whose title/desc/option
+loc is missing, empty, `PLACEHOLDER`-style or marked `#AI-Generated...`/`#TODO`; `--write`
+regenerates the user's checklist `modding_documentation/event_loc_todo.md` (106 events, 20 files
+at writing). Keys defined only in vanilla loc count as fine. The user asked to leave out routine
+demand/offer events and their accepted/refused replies: those IDs are in
+`tools/data/event_loc_todo_skip.txt` (add new ones there). No mod script or loc changed.
+
+## Space resources: supertensiles, food, energy - Claude Code (2026-12-07)
+
+Controlled space colonies now also return supertensiles, food and energy (`lok_space_res_*`,
+summed in `lok_olc_resolve`, granted by `lok_space_exploitation`, counted in
+`lok_has_space_gains`). The panel's Space Resources block is a 3x3 grid (group x 686, width 184,
+cells 61 px apart). No moon state has these deposits yet (`sprinkle_moon_resources.py` only
+places oil/steel/chromium/aluminium/tungsten/fissiles). check.py: only pre-existing problems
+(lok_culture tooltip newline, TAI loc key from other work); OLC validate.py baseline only;
+preview_gui schematic fits. Not run in game.
+
+## BSS collapse tweaks + 7 new High Command members - Claude Code (2026-12-07)
+
+BSS: claims on the 27 southern states; on collapse heartland states turn Haranian/Katzen
+minority, Kipu Katzen only, the blimp carrier is rebuilt for Kipu, Kipu gets level 4 land/coastal
+forts and AA. New Journal Entry `bss_hrn_reclaim_kipu`; Birthright now gives cores. South pole
+decisions are in `lok_journal_entries_cat` (user moved them; no new category).
+KHC: the user's GUI edits (1151x775 panel, 4 columns, no scrollbar) ported into
+`tools/templates/lok_khc.gui.in`; `test_khc.py` now checks the roster fits the 700 px viewport
+when there is no scrollbar (20 members = 672 px, a 21st needs a scrollbar or taller viewport).
+New members 14-20: OST_Stron (Space Construction), KTW_Steve_von_Stevensson (Imperial Advisor),
+FRA_Pawllas (Education Head), FRA_Pawlbert (Research Head), PTQ_Pawl_Birch (Megaconstruction),
+PTQ_Strobel_Tarbel (Extraction Minister), SIL_Mark_Ungers (Warforge Overseer). The five new
+characters are hired political advisors with new traits in `common/country_leader/lok_traits.txt`;
+portraits via painter (backup `save_20261207_174358_486183`), Stron reuses his existing TGAs.
+Static: check.py on changed files (only the pre-existing lok_culture tooltip and validate_kusnurk
+items), validate_startup.py passed, KHC generator --check, test_khc.py 16 OK. Not run in game.
+Unverified: `local_resources_supertensiles_factor` for a mod resource; "factory resource usage"
+has no vanilla modifier, approximated with `production_lack_of_resource_penalty_factor`.
+
+## Sudflusionien (BSS) collapse skeleton + KHC scroll layout - Claude Code (2026-12-07)
+
+Plan, event tree and "events to write" list: `plans/bss-collapse.md`. New tags WHA EHA KIP
+FEN PEN JAA ULA (painter one-off, backup `painter_data/backups/save_20261207_164054_379295`),
+cosmetic HRN. 27 southern states demilitarized and lose the BSS core; successor cores added;
+southern demographics Penguin/Loxian with Katzen minority. New files: `events/BSS_collapse_events.txt`
+(namespace `bss_collapse`), `common/scripted_effects/BSS_collapse_effects.txt` (+ .md),
+`common/decisions/BSS_collapse_decisions.txt` (in Journal Entries),
+`common/on_actions/BSS_collapse_on_actions.txt`, `lok_bss_collapse_constants.txt`,
+`localisation/english/BSS_l_english.yml` (placeholders). Kattman Pawburg (`BSS_Kattman_Pawburg`,
+user portrait) recruited/hired by BSS; `BSS_Kattman_trait` now +15% special project speed.
+KHC members 12 Dietrich (Intelligence Head), 13 Kattman (Esoteric Researcher). KHC grid columns
+narrowed (template `tools/templates/lok_khc.gui.in`: slot 278, card 285) so the third column clears
+the scrollbar; 13 members now scroll 146 px. Static: check.py on the changed files (only the
+pre-existing lok_culture tooltip item and validate_kusnurk failing on a line absent from HEAD),
+validate_startup.py passed, KHC generator --check, test_khc.py 16 OK. Not run in game.
+Unverified engine points: `transfer_units_fraction` size via meta_effect, units to a successor
+spawned in the same effect, `change_tag_from` while the old tag is being dissolved.
+
+## Katzen High Command: every member showed Missing - Claude Code (2026-12-07)
+
+All KHC cards read "Missing / Unknown Location": the owner checks used
+`country_exists = OWNER` in character scope, which never resolves there (vanilla never
+uses it). Replaced with `owner = { exists = yes ... }` in `lok_khc_effects.txt` and in
+`tools/generate_khc_registry.py` (regenerated effects/triggers); `test_khc.py` now rejects
+`country_exists`. This also restores the legacy member counters and `lok_khc_location_<id>`
+snapshots taken at registration. Needs a new game. Static: generator --check, test_khc.py
+(16 pass), check.py on the changed files (only the tooltip-newline item from other loc).
+
+## Cat Kingdom noble houses round 4 (layout, tiers, Heart root) - Claude Code (2026-12-07)
+
+All 16 house trees now use the user's Pawlissier layout (Ascendant = `_3`, needs 30 states;
+`_1` Bolster / `_2` Elevate / `_3` Ascendant are taken by the player, only `_0` auto-completes).
+Eight house slots. Königplan roots hang off the new `CKG_at_the_heart_of_the_herzlands`
+(the user's Königplan edits kept; only the roots were patched). validate_ckg.py PASS;
+check.py on the changed files only the tooltip-newline item already in HEAD. Not run in game.
+`CKG_a_deal_with_alice` (commented out by the user) removed from `CKG_crush_silly_mechanists`'
+prerequisites at the user's request.
+
+## Release-after-war rework - Claude Code (2026-12-07)
+
+Plan and audit: `plans/release-after-war-rework.md`; effect docs `LOK_release_effects.md`.
+Release/merge effects moved from `LOK_scripted_effects.txt` to new
+`common/scripted_effects/LOK_release_effects.txt`; triggers added to `lok_peace_triggers.txt`;
+constants `lok_release_constants.txt`. `decide_fate_of_nation` now allows surviving nations,
+hides for our own nation, highlights land, and checks `lok_released_nations` instead of subjects.
+`return_occupied_cores_to_puppet` targets `lok_released_nations` (fixes federal KUS union members),
+returns puppet cores + homeland array, highlights states, new tooltip
+`return_occupied_cores_to_puppet_tt`. `lok_apply_release_style` (ROQ periphery, KUS union, default
+puppet). Merges re-enabled monthly with three rules (fixed the temp-variable survivor bug, added
+gov group/war/faction checks, overlord absorbs = new event `lok_puppet_management.4`). Vanilla
+releases blocked (game rule default, defines, AI peace). Leak sweep `tools/release_leak_audit.py`:
+guarded AUR law removal (`_economic.txt`, `_manpower.txt`) and the KUS Estalai recore; remaining
+7 hits reviewed safe. `validate_playtest_repairs.py` now reads the new effects file.
+Static: check.py on the changed files (braces, encoding, loc, tooltip rule all clean for these
+edits); validator failures are pre-existing or other uncommitted work (validate_ckg,
+validate_kusnurk, validate_playtest_repairs mesh check, lok_culture tooltip). Not run in game.
+Unverified: `any_country_with_original_tag` without `original_tag_to_check` uses the scope's own
+original tag (per docs); peace-cost x100 factor actually prices out every puppet/liberate.
+Fix after first test: lok_peace.1 release option was never shown (also before this rework):
+its trigger used `is_core_of = var:lok_pending_release_country` inside a state, which reads a
+state variable. It now checks `any_of_scopes` over `lok_pending_occupation_puppet_states`.
+Real-tag first release: if the nation does not exist and is not `cannot_release_as_real_nation`
+(ROQ KUS AUR TAK TAI, in lok_peace_triggers.txt), lok_peace.1 brings back the real tag via
+`release_puppet` trimmed to the pending land, `nation_content_ended`, `generic_focus`. Bound/merge
+checks now use flag `lok_released_nation` (both kinds). Unverified: whether game rule BLOCKED
+also blocks scripted `release_puppet`; the log line "real-tag release failed" shows if so.
+User decision: any held non-core land stays releasable, not only land taken in war (AI may release in the first days).
+Next: in game, two occupiers release one nation; free both and align ideology; check merges.
+
+## State productivity regen fixes - Claude Code (2026-12-07)
+
+Regen is now modifier-driven: `regenerate_state_productivity_modifier` adds
+(`constant:lok_productivity.weekly_regen` + controller's `lok_country_weekly_productivity_regen`)
+x (1 + state's `lok_state_weekly_productivity_regen`), capped at the gap to base, so
+Reconstruction Funds (+100%) now doubles it. The 0.0005 line left the hidden base idea (now the
+constant). Regen is skipped in weeks with newly damaged infrastructure (temp `lok_new_infra_damage`;
+the old state-variable check was always 0). Removed the wrong clamp and the duplicate modifier
+conversion from the regen effect. New `common/script_constants/lok_productivity_constants.txt`
+(default/megacity base, weekly regen, infra divisor 100 = 1% per level, capture loss, modifier
+clamp); megacity IDs moved to trigger `lok_is_megacity_state`. Loc for both regen modifiers;
+both added to synchronized_dynamic_tokens. Static: check.py on the changed files; failures are
+pre-existing or other uncommitted work (validate_ckg, validate_kusnurk, validate_playtest_repairs,
+tooltip newline in lok_culture). Not run in game. Not done (user deferred): productivity floor,
+drift above base.
+Follow-up same day: `lok_state_productivity_modifier` now scales every resource except food
+(`state_resources_<type>_factor`, list must follow `common/resources`); the old `local_resources = 0`
+is gone. Tooltip shows the real regen rate from state variable `lok_state_productivity_regen_rate`
+(`lok_calculate_state_productivity_regen_rate`: weekly, at game start, on Reconstruction Funds
+start/end) and reads `FROM` for Current Productivity (was `FROM.FROM`).
+
+## AI nuclear retaliation rework - Claude Code (2026-12-07)
+
+AI victims owe `hits x weight x lok_nuclear_retaliation_factor` (min 1 per cycle, also when all
+warheads were intercepted) via `lok_register_nuclear_strike` at the end of
+`fire_thermonuclear_salvo`; `on_nuke_drop` bookkeeping removed. `ai_fire_nuke` rewritten: one
+salvo per week, one type, at the best state (factories, silos, enemy divisions, minus own
+divisions; priority divided by estimated warheads incl. defense overhead), sized so expected hits
+after Superweapon Defense cover the debt; debt drops by actual hits. AI fires Sturmers; AI
+retaliation creates no debt; debt dropped when no longer at war with an attacker. Variable
+renamed `lok_nuke_retaliation_score` -> `lok_nuke_retaliation_debt`. Docs:
+`common/scripted_effects/LOK_nuclear_retaliation_effects.md`. Static: check.py on the changed
+files, only failures that are pre-existing or from other uncommitted work (validate_ckg,
+validate_kusnurk, validate_playtest_repairs, tooltip newline). Not run in game. Unverified:
+`if` inside `every_state_division`, `num_equipment@` per type for the AI's stock.
+
+## Superweapon Defense as state modifiers - Claude Code (2026-12-07)
+
+New state modifiers `lok_state_superweapon_defense` / `_factor` (lok_modifier_definitions.txt,
+loc in lok_misc). AA +2 and Anti-ICBM Network +20 per level, Autonomous Fortification Network
+(`stronghold_network`) +25% factor, all in building `state_modifiers`. `lok_calculate_superweapon_defense`
+reads them; the factor multiplies flat state + controller country defense. Constants
+`defense_per_aa_level` / `defense_per_anti_wmd_level` removed; `anti_wmd_desc` no longer lists
+numbers. validate_interceptor_constellation.py updated (factor case added): PASS. Not run in game.
+Check in game: building tooltips show the values; whether damaged levels still give defense.
+
+## Cat Kingdom noble houses round 2 (feedback fixes) - Claude Code (2026-12-06)
+
+Focus x spacing doubled; Königplans pruned to conquest focuses (15 more parked, 38 total);
+blank trees + `CKG_unlock_house_<name>` effects for all 16 houses; overmighty reworked (no
+outrage, new modifiers, events CKG_nobles.1/.2, State Action warning); house list rows are
+single buttons (selection fix) with land share (red above 50%); Crown land = not held by an
+accepted house, so conquered states are grantable. validate_ckg.py extended: PASS. check.py:
+only the 3 failures already present at HEAD. Not run in game. No route to CKG_event.1
+(absolute/constitutional) remains in the live tree. Fix after test: the house list value was named
+`substate_id`; that temp hid the state variable in CKG_refresh_houses when run from a click
+(all states counted for the clicked house). Renamed to `ckg_list_house`.
+
+## Cat Kingdom noble houses + Königplans (phases 1-8) - Claude Code (2026-12-06)
+
+CAT_KINGDOM_TREE rebuilt: six Königplans (44 old conquest focuses, coring effects and
+Parliament gates removed) above ten house slots. House branches `CKG_<House>_<n>` move into
+their slot with `offset`; empty slots show "Unrevealed Noble House". Pawlissier full (tier
+spirits, The Nobles Provide, stewards, Punchiestadt ×2, Ascendant farm prod); Chameownix,
+Kattensbach, Bayarn, Ludenclaw empty test trees; arrival events CKG_nobles.105/.107/.108.
+Coring only via grants (60%, 40% if claimed); State Action grant-only with claim list; house
+list = compact rows (select / summon). New `cat_food` tech category. 23 economy focuses
+parked (CKG_parked_focuses.txt). Parliament/agendas/revocation disconnected, not deleted.
+Static checks: validate_ckg.py (rewritten) PASS, check.py only pre-existing failures
+(validate_kusnurk, validate_playtest_repairs, one tooltip newline; all also at HEAD).
+Not run in game. Unverified: offset/allow_branch refresh after acceptance, complete_national_focus
+right after load_focus_tree, research_bonus with a mod category. Plan:
+plans/ckg-noble-houses-rework.md. Next: in-game test, then cleanup (phase 9).
+
 ## Solar Constellation, 10 tiers, constellation modifiers - Claude Code (2026-12-06)
 
 Fifth constellation `solar` (tan, `§L`; -5% factory_energy_consumption per tier, shared cost
