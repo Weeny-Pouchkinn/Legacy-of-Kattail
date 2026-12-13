@@ -1,0 +1,290 @@
+# Reserve one dockyard per tender type until the fleet has four auxiliaries.
+lok_naval_support_production = {
+	allowed = { has_dlc = "No Compromise, No Surrender" }
+	enable = {
+		is_special_project_completed = sp:sp_naval_support_ships
+		num_of_naval_factories > 4
+		has_navy_size = { type = screen_ship size > 19 }
+		has_navy_size = { type = support_ship size < 4 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = support_ship_hull
+		value = 1
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = repair_ship_hull
+		value = 1
+	}
+}
+
+lok_naval_merc_port = {
+	allowed = { original_tag = MER }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 1290
+		controls_state = 1290
+		controls_province = 10768
+		1290 = {
+			any_province_building_level = {
+				province = { id = 10768 }
+				building = naval_base
+				level < 8
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_base
+		target = 10768
+		value = 18
+	}
+}
+
+lok_naval_merc_hq = {
+	allowed = { original_tag = MER }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 1290
+		controls_state = 1290
+		controls_province = 10768
+		1290 = {
+			any_province_building_level = {
+				province = { id = 10768 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_headquarters
+		target = 10768
+		value = 45
+	}
+}
+
+lok_naval_sob_port = {
+	allowed = { original_tag = SOB }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 485
+		controls_state = 485
+		controls_province = 5077
+		485 = {
+			any_province_building_level = {
+				province = { id = 5077 }
+				building = naval_base
+				level < 8
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_base
+		target = 5077
+		value = 18
+	}
+}
+
+lok_naval_sob_hq = {
+	allowed = { original_tag = SOB }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 485
+		controls_state = 485
+		controls_province = 5077
+		485 = {
+			any_province_building_level = {
+				province = { id = 5077 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_headquarters
+		target = 5077
+		value = 45
+	}
+}
+
+lok_naval_nmi_port = {
+	allowed = { original_tag = NMI }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 608
+		controls_state = 608
+		controls_province = 2943
+		608 = {
+			any_province_building_level = {
+				province = { id = 2943 }
+				building = naval_base
+				level < 8
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_base
+		target = 2943
+		value = 18
+	}
+}
+
+lok_naval_nmi_hq = {
+	allowed = { original_tag = NMI }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 608
+		controls_state = 608
+		controls_province = 2943
+		608 = {
+			any_province_building_level = {
+				province = { id = 2943 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_headquarters
+		target = 2943
+		value = 45
+	}
+}
+
+lok_naval_acr_port = {
+	allowed = { original_tag = ACR }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 266
+		controls_state = 266
+		controls_province = 2213
+		266 = {
+			any_province_building_level = {
+				province = { id = 2213 }
+				building = naval_base
+				level < 8
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_base
+		target = 2213
+		value = 18
+	}
+}
+
+lok_naval_acr_hq = {
+	allowed = { original_tag = ACR }
+	enable = {
+		lok_naval_command_candidate = yes
+		owns_state = 266
+		controls_state = 266
+		controls_province = 2213
+		266 = {
+			any_province_building_level = {
+				province = { id = 2213 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_headquarters
+		target = 2213
+		value = 45
+	}
+}
+
+lok_naval_nav_port = {
+	allowed = { original_tag = NAV }
+	enable = {
+		num_of_naval_factories > 9
+		has_navy_size = { type = screen_ship size > 39 }
+		32 = { naval_supply_hub < 1 }
+		owns_state = 32
+		controls_state = 32
+		controls_province = 4501
+		32 = {
+			any_province_building_level = {
+				province = { id = 4501 }
+				building = naval_base
+				level < 8
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_base
+		target = 4501
+		value = 15
+	}
+}
+
+lok_naval_nav_hub = {
+	allowed = { original_tag = NAV }
+	enable = {
+		num_of_naval_factories > 9
+		has_navy_size = { type = screen_ship size > 39 }
+		32 = { naval_supply_hub < 1 }
+		owns_state = 32
+		controls_state = 32
+		controls_province = 4501
+		32 = {
+			any_province_building_level = {
+				province = { id = 4501 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_supply_hub
+		target = 4501
+		value = 40
+	}
+}
+
+lok_naval_dam_hub = {
+	allowed = { original_tag = FOD }
+	enable = {
+		1324 = { naval_supply_hub < 1 }
+		num_of_naval_factories > 4
+		owns_state = 1324
+		controls_state = 1324
+		controls_province = 10165
+		1324 = {
+			any_province_building_level = {
+				province = { id = 10165 }
+				building = naval_base
+				level > 7
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = naval_supply_hub
+		target = 10165
+		value = 40
+	}
+}

@@ -1,0 +1,82 @@
+# Rebel country scope. Omit name so the engine draws from TAI's name pool.
+TAI_recruit_rebel_general = {
+	generate_character = {
+		token_base = TAI_rebel_general_$ID$
+		portraits = { army = { large = GFX_portrait_species_1_military_$ID$ } }
+		corps_commander = {
+			skill = 2
+			attack_skill = $ATTACK$
+			defense_skill = $DEFENSE$
+			planning_skill = $PLANNING$
+			logistics_skill = $LOGISTICS$
+		}
+	}
+}
+
+TAI_generate_rebel_general = {
+	random_list = {
+		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 3 DEFENSE = 2 PLANNING = 1 LOGISTICS = 1 } }
+		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 1 DEFENSE = 3 PLANNING = 2 LOGISTICS = 1 } }
+		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 1 DEFENSE = 1 PLANNING = 3 LOGISTICS = 2 } }
+		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 2 DEFENSE = 1 PLANNING = 1 LOGISTICS = 3 } }
+	}
+}
+
+# Country scope: the newly created Purrgundian State, after state transfers.
+TAI_set_up_purrgundian_state = {
+	set_cosmetic_tag = TAI_PURRGUNDIAN_STATE
+	if = {
+		limit = { owns_state = 1456 }
+		set_capital = { state = 1456 }
+	}
+	generate_character = {
+		token_base = TAI_purrgundian_leader
+		gender = male
+		portraits = { civilian = { large = GFX_portrait_species_1_military_1 } }
+		country_leader = { ideology = ultranationalism expire = "1965.1.1" }
+	}
+	set_politics = { ruling_party = fascism elections_allowed = no }
+	every_character = {
+		limit = { has_ideology = ultranationalism }
+		promote_character = yes
+	}
+	TAI_generate_rebel_general = { ID = 4 }
+	TAI_generate_rebel_general = { ID = 5 }
+	TAI_generate_rebel_general = { ID = 6 }
+	load_focus_tree = generic_focus
+}
+
+# TAI scope. Only unresolved cliques join the revolt.
+TAI_launch_militarist_revolt = {
+	custom_effect_tooltip = TAI_resistance_war_tt
+	hidden_effect = {
+		remove_dynamic_modifier = { modifier = TAI_militarist_resistance }
+		clr_country_flag = TAI_crackdown_busy
+		create_dynamic_country = {
+			original_tag = TAI
+			copy_tag = TAI
+			set_temp_variable = { TAI_rebel_country = THIS }
+			TAI = {
+				every_owned_state = {
+					if = {
+						limit = { is_core_of = TAI }
+						add_core_of = var:TAI_rebel_country
+					}
+					if = {
+						limit = { has_state_flag = TAI_clique_present }
+						clr_state_flag = TAI_clique_present
+						transfer_state_to = var:TAI_rebel_country
+					}
+				}
+				transfer_units_fraction = {
+					target = var:TAI_rebel_country
+					size = 0.333
+					keep_unit_leaders_trigger = { always = yes }
+				}
+			}
+			TAI_set_up_purrgundian_state = yes
+			declare_war_on = { target = TAI type = annex_everything }
+			add_civil_war_target = TAI
+		}
+	}
+}

@@ -23,6 +23,8 @@ on the Mockingbird.
   Lutte Finale against Roqualia; Many-Charles XOR One King, One Charles; later
   Chalsace and Rustalie.
 
+- TAK_lay_down_the_charles requires heavy_battleship and queues the Charles variant with Titan Engine I.
+
 <!-- GENERATED BEGIN: tools/country_overview.py, do not edit by hand -->
 
 ## Generated overview

@@ -1,21 +1,14 @@
 equipments = {
 
 	ship_hull_submarine = {
-		year = 1922
+		year = 97
 
 		is_archetype = yes
 		is_buildable = no
 		type = submarine
 		group_by = archetype
 		priority = 2500
-		
-		upgrades = {
-			ship_reliability_upgrade
-			sub_engine_upgrade
-			sub_stealth_upgrade
-			sub_torpedo_upgrade
-		}
-		
+
 		interface_category = interface_category_other_ships
 		
 		lg_armor_piercing = 0
@@ -31,7 +24,6 @@ equipments = {
 		
 		armor_value = 0
 
-		
 		surface_detection = 20
 		sub_detection = 0
 		surface_visibility = 1
@@ -42,7 +34,6 @@ equipments = {
 		naval_range = 2500
 		
 		max_strength = 10
-		
 
 		fuel_consumption = 1
 		
@@ -58,30 +49,45 @@ equipments = {
 		naval_weather_penalty_factor = 1 #this value gets -1 before its used so 1.5 will increase the effects of weather penalties by 0.5. this is base value is required for MIO stat modifiers
 		#MIO stat modifers will factory by the unmodified stat value so here a 0.5 mio stat modifier would make this ships naval_weather_penalty_factor stat 1.5.
 		# change this from 1 at your own risk
+		module_slots = {
+			fixed_ship_torpedo_slot = {
+				required = yes
+				allowed_module_categories = { ship_torpedo_sub }
+			}
+			fixed_ship_engine_slot = {
+				required = yes
+				allowed_module_categories = { sub_ship_engine }
+			}
+			mid_1_custom_slot = {
+				required = no
+				allowed_module_categories = { ship_sub_snorkel ship_radar ship_sonar }
+			}
+			rear_1_custom_slot = {
+				required = no
+				allowed_module_categories = { ship_torpedo_sub ship_mine_layer_sub ship_extra_fuel_tank }
+			}
+		}
 	}
 
 	submarine_1 = {
-		year = 1922
+		year = 97
 
 		archetype = ship_hull_submarine
 		priority = 2500
-		
-		module_slots = inherit
 
 		lg_armor_piercing = 0
 		lg_attack = 0 # Their main weapon is torpedo_attack.
-		torpedo_attack = 16
+		torpedo_attack = 2
 		
 		anti_air_attack = 0
 		
 		armor_value = 0
 
-		
 		surface_detection = 30
 		sub_detection = 0
 		surface_visibility = 1
 		sub_visibility = 30
-		naval_speed = 13
+		naval_speed = 11.927
 		reliability = 0.60
 		
 		naval_range = 2500
@@ -89,28 +95,33 @@ equipments = {
 		max_strength = 10
 		naval_dominance_factor = 9
 
-		fuel_consumption = 1
+		fuel_consumption = 0
 		
-		build_cost_ic = 360
+		build_cost_ic = 247
 		resources = {
-			#oil = 1
 			steel = 1
 		}
 		
 		manpower = 200
+		hg_attack = 0
+		sub_attack = 0
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_torpedo_slot = ship_torpedo_sub_1
+			fixed_ship_engine_slot = sub_ship_engine_1
+		}
 	}
 	
 	submarine_2 = {
-		year = 80
+		year = 100
 
 		archetype = ship_hull_submarine
 		priority = 2500
 		parent = submarine_1
-		module_slots = inherit
 		
 		lg_armor_piercing = 0
 		lg_attack = 0
-		torpedo_attack = 28
+		torpedo_attack = 0
 		
 		anti_air_attack = 0
 		
@@ -121,33 +132,39 @@ equipments = {
 		sub_detection = 0
 		surface_visibility = 1
 		sub_visibility = 25
-		naval_speed = 17
+		naval_speed = 15.741
 		reliability = 0.70
 
 		naval_range = 4000
 		
 		max_strength = 20
-		
 
-		
-		build_cost_ic = 450
+		build_cost_ic = 240
 		resources = {
-			#oil = 1
 			steel = 2
+		}
+		hg_attack = 0
+		sub_attack = 0
+		manpower = 200
+		fuel_consumption = 0
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_torpedo_slot = ship_torpedo_sub_1
+			fixed_ship_engine_slot = sub_ship_engine_2
+			rear_1_custom_slot = ship_torpedo_sub_1
 		}
 	}
 	
 	submarine_3 = {
-		year = 84
+		year = 104
 
 		archetype = ship_hull_submarine
 		priority = 2500
 		parent = submarine_2
-		module_slots = inherit
 		
 		lg_armor_piercing = 0
 		lg_attack = 0
-		torpedo_attack = 44
+		torpedo_attack = 0
 		
 		anti_air_attack = 0
 		
@@ -158,33 +175,42 @@ equipments = {
 		sub_detection = 0
 		surface_visibility = 1
 		sub_visibility = 15
-		naval_speed = 18
+		naval_speed = 16.514
 		reliability = 0.75
 		
 		naval_range = 5000
 		
 		max_strength = 30
 
-		naval_torpedo_hit_chance_factor = 0.01
+		naval_torpedo_hit_chance_factor = 0
 		
-		build_cost_ic = 580
+		build_cost_ic = 264
 		resources = {
 			#oil = 2
 			steel = 2
 		}
+		hg_attack = 0
+		sub_attack = 0
+		manpower = 200
+		fuel_consumption = 0
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_torpedo_slot = ship_torpedo_sub_1
+			fixed_ship_engine_slot = sub_ship_engine_3
+			rear_1_custom_slot = ship_torpedo_sub_1
+		}
 	}
 	
 	submarine_4 = {
-		year = 88
+		year = 108
 
 		archetype = ship_hull_submarine
 		priority = 2500
 		parent = submarine_3
-		module_slots = inherit
 		
 		lg_armor_piercing = 0
 		lg_attack = 0
-		torpedo_attack = 56
+		torpedo_attack = 0
 		
 		anti_air_attack = 0
 		
@@ -195,39 +221,42 @@ equipments = {
 		sub_detection = 0
 		surface_visibility = 1
 		sub_visibility = 10
-		naval_speed = 18
+		naval_speed = 16.071
 		reliability = 0.80
 
 		naval_range = 6000
 		
 		max_strength = 35
 		
-		naval_torpedo_hit_chance_factor = 0.02
+		naval_torpedo_hit_chance_factor = 0
 		
-		build_cost_ic = 660
+		build_cost_ic = 270
 		resources = {
 			#oil = 2
 			steel = 3
 			chromium = 1
 		}
+		hg_attack = 0
+		sub_attack = 0
+		manpower = 200
+		fuel_consumption = 0
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_torpedo_slot = ship_torpedo_sub_1
+			fixed_ship_engine_slot = sub_ship_engine_4
+			rear_1_custom_slot = ship_torpedo_sub_1
+		}
 	}
 
 	ship_hull_ballistic_submarine = {
-		year = 1922
+		year = 100
 
 		is_archetype = yes
 		is_buildable = no
 		type = submarine
 		group_by = archetype
 		priority = 2500
-		
-		upgrades = {
-			ship_reliability_upgrade
-			sub_engine_upgrade
-			sub_stealth_upgrade
-			sub_torpedo_upgrade
-		}
-		
+
 		interface_category = interface_category_other_ships
 
 		fuel_consumption = 0
@@ -246,11 +275,11 @@ equipments = {
 	}
 
 	ballistic_submarine_1 = {
-		year = 80
+		year = 100
 
 		archetype = ship_hull_ballistic_submarine
 		priority = 2500
-		module_slots = inherit
+		module_slots = none
 		
 		lg_armor_piercing = 0
 		lg_attack = 0
@@ -282,11 +311,11 @@ equipments = {
 	}
 	
 	ballistic_submarine_2 = {
-		year = 88
+		year = 108
 
-		archetype = ship_hull_submarine
+		archetype = ship_hull_ballistic_submarine
 		priority = 2500
-		module_slots = inherit
+		module_slots = none
 		
 		lg_armor_piercing = 0
 		lg_attack = 0

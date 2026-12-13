@@ -1,0 +1,173 @@
+sp_naval_support_ships = {
+	specialization = specialization_naval
+	icon = GFX_sp_naval_support_ships
+	project_tags = sp_tag_surface_ship
+	allowed = { has_dlc = "No Compromise, No Surrender" }
+	available = {
+		FROM = {
+			is_paluush_state = no
+			has_tech = transport
+		}
+	}
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { num_of_naval_factories < 3 }
+		}
+	}
+	breakthrough_cost = { specialization_naval = 1 }
+	resource_cost = { resources = { steel = 6 } }
+	prototype_time = sp_time.prototype.medium
+	complexity = sp_complexity.medium
+
+	project_output = {
+		country_effects = {
+			custom_effect_tooltip = LOK_SP_UNLOCK_FLEET_AUXILIARIES_TT
+			set_technology = { lok_fleet_auxiliaries = 1 popup = yes }
+		}
+	}
+
+	generic_prototype_rewards = {
+		sp_naval_generic_reward_scientist_xp_1
+		sp_naval_generic_reward_scientist_xp_2
+		sp_naval_generic_reward_scientist_xp_3
+		sp_naval_generic_reward_navy_xp_1
+		sp_naval_generic_reward_navy_xp_2
+		sp_naval_generic_reward_navy_xp_3
+		sp_naval_generic_reward_major_progress_1
+		sp_naval_generic_reward_major_progress_2
+		sp_naval_generic_reward_major_progress_3
+		sp_naval_generic_reward_test_failure_1
+		sp_naval_generic_reward_test_failure_2
+		sp_naval_generic_reward_test_failure_3
+	}
+
+	unique_prototype_rewards = {
+		sp_naval_support_ships_unique_reward_a = {
+			fire_only_once = yes
+			threshold = { min = 10 max = 50 }
+			weight = { base = 100 }
+			option = {
+				token = sp_naval_support_ships_preference_a_a
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_support_pick_a_tt
+						hidden_effect = {
+							set_technology = { sp_naval_support_ships_pick_a = 1 popup = no }
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_support_ships_preference_b_a
+				default = yes
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_support_pick_b_tt
+						hidden_effect = {
+							set_technology = { sp_naval_support_ships_pick_b = 1 popup = no }
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_support_ships_preference_c_a
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_support_pick_c_tt
+						hidden_effect = {
+							set_technology = { sp_naval_support_ships_pick_c = 1 popup = no }
+						}
+					}
+				}
+			}
+		}
+		sp_naval_support_ships_unique_reward_b = {
+			fire_only_once = yes
+			threshold = { min = 55 max = 95 }
+			weight = { base = 100 }
+			option = {
+				token = sp_naval_support_ships_preference_a_b
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_repair_pick_a_tt
+						hidden_effect = {
+							set_technology = { sp_naval_repair_ships_pick_a = 1 popup = no }
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_support_ships_preference_b_b
+				default = yes
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_repair_pick_b_tt
+						hidden_effect = {
+							set_technology = { sp_naval_repair_ships_pick_b = 1 popup = no }
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_support_ships_preference_c_b
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = LOK_naval_repair_pick_c_tt
+						hidden_effect = {
+							set_technology = { sp_naval_repair_ships_pick_c = 1 popup = no }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+sp_naval_underway_replenishment = {
+	specialization = specialization_naval
+	icon = GFX_sp_naval_underway_replenishment
+	project_tags = sp_tag_surface_ship
+	allowed = { has_dlc = "Gotterdammerung" }
+	available = {
+		FROM = {
+			is_paluush_state = no
+			has_tech = landing_craft
+		}
+	}
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 0
+			ROOT = { num_of_naval_factories < 3 }
+		}
+	}
+	breakthrough_cost = { specialization_naval = 1 }
+	resource_cost = { resources = { steel = 8 } }
+	prototype_time = sp_time.prototype.medium
+	complexity = sp_complexity.large
+
+	project_output = {
+		country_effects = {
+			custom_effect_tooltip = LOK_SP_FLEET_REPLENISHMENT_TT
+			set_rule = { can_use_underway_replenishment = yes }
+			set_technology = { lok_fleet_replenishment = 1 popup = yes }
+		}
+	}
+
+	generic_prototype_rewards = {
+		sp_naval_generic_reward_scientist_xp_1
+		sp_naval_generic_reward_scientist_xp_2
+		sp_naval_generic_reward_scientist_xp_3
+		sp_naval_generic_reward_navy_xp_1
+		sp_naval_generic_reward_navy_xp_2
+		sp_naval_generic_reward_navy_xp_3
+		sp_naval_generic_reward_major_progress_1
+		sp_naval_generic_reward_major_progress_2
+		sp_naval_generic_reward_major_progress_3
+		sp_naval_generic_reward_test_failure_1
+		sp_naval_generic_reward_test_failure_2
+		sp_naval_generic_reward_test_failure_3
+	}
+}

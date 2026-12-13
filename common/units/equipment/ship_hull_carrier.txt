@@ -1,7 +1,7 @@
 equipments = {
 
 	ship_hull_carrier = {
-		year = 1922
+		year = 97
 
 		is_archetype = yes
 		is_buildable = no
@@ -11,13 +11,6 @@ equipments = {
 		priority = 1000
 
 		interface_category = interface_category_capital_ships
-
-		upgrades = {
-			ship_deckspace_upgrade
-			carrier_armor_upgrade
-			ship_engine_upgrade
-			ship_reliability_upgrade
-		}
 
 		lg_armor_piercing = 0
 		lg_attack = 0
@@ -32,7 +25,6 @@ equipments = {
 
 		armor_value = 0
 
-
 		surface_detection = 26
 		sub_detection = 5
 		surface_visibility = 30
@@ -42,7 +34,6 @@ equipments = {
 		naval_range = 3000
 
 		max_strength = 250
-
 
 		fuel_consumption = 87
 
@@ -60,111 +51,157 @@ equipments = {
 		naval_weather_penalty_factor = 1 #this value gets -1 before its used so 1.5 will increase the effects of weather penalties by 0.5. this is base value is required for MIO stat modifiers
 		#MIO stat modifers will factory by the unmodified stat value so here a 0.5 mio stat modifier would make this ships naval_weather_penalty_factor stat 1.5.
 		# change this from 1 at your own risk
+		module_slots = {
+			fixed_ship_deck_slot_1 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_deck_slot_2 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_anti_air_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air }
+			}
+			fixed_ship_fire_control_system_slot = {
+				required = no
+				allowed_module_categories = { ship_fire_control_system }
+			}
+			fixed_ship_radar_slot = {
+				required = no
+				allowed_module_categories = { ship_radar ship_sonar }
+			}
+			fixed_ship_engine_slot = {
+				required = yes
+				allowed_module_categories = { heavy_ship_engine lok_heavy_core }
+			}
+			fixed_ship_secondaries_slot = {
+				required = no
+				allowed_module_categories = { ship_secondaries ship_dp_secondaries }
+			}
+			front_1_custom_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air ship_secondaries ship_dp_secondaries }
+			}
+		}
+		module_count_limit = { category = ship_carrier_armor count < 2 }
 	}
 
-
-###Prescripted designs for people without MtG
-
 	carrier_1 = {
-		year = 1922
+		year = 97
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
 
 		lg_armor_piercing = 5.5
-		lg_attack = 3
+		lg_attack = 0
 
 		torpedo_attack = 0
-		carrier_size = 8
+		carrier_size = 6
 
-		anti_air_attack = 10
+		anti_air_attack = 7.5
 
 		armor_value = 7
-
 
 		surface_detection = 10
 		sub_detection = 5
 		surface_visibility = 30
-		naval_speed = 30
+		naval_speed = 26.667
 		reliability = 0.70
 
 		naval_range = 3000
 
 		max_strength = 250
 
-
-		fuel_consumption = 100
+		fuel_consumption = 80
 
 		# (Describes combat behaviour - hidden stat)
 		offensive_weapons = no
 
-		build_cost_ic = 7000
+		build_cost_ic = 4137
 		resources = {
-			#oil = 1
-			steel = 5
+			steel = 4
 			chromium = 1
 		}
 		naval_dominance_factor = 300
-		manpower = 4500
+		manpower = 4000
+		hg_attack = 0
+		sub_attack = 0
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = heavy_ship_engine_1
+			fixed_ship_secondaries_slot = ship_secondaries_1
+		}
 	}
 
 	carrier_2 = {
-		year = 80
+		year = 100
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
 		parent = carrier_1
 		lg_armor_piercing = 5.5
-		lg_attack = 3
+		lg_attack = 0
 		torpedo_attack = 0
-		carrier_size = 10
+		carrier_size = 8
 
-		anti_air_attack = 13
+		anti_air_attack = 9.5
 
 		armor_value = 9
-
 
 		surface_detection = 10
 		sub_detection = 5
 		surface_visibility = 30
-		naval_speed = 30
+		naval_speed = 23.529
 		reliability = 0.80
 
 		naval_range = 4000
 
 		max_strength = 325
 
-
 		naval_dominance_factor = 300
-		build_cost_ic = 8000
+		build_cost_ic = 4817
 		resources = {
-			#oil = 1
-			steel = 6
+			steel = 5
 			chromium = 1
 		}
-		manpower = 5000
+		manpower = 4500
+		hg_attack = 0
+		sub_attack = 0
+		fuel_consumption = 80
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = heavy_ship_engine_2
+			fixed_ship_secondaries_slot = ship_secondaries_1
+		}
 	}
 
 	carrier_3 = {
-		year = 84
+		year = 104
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
 		parent = carrier_2
 		lg_armor_piercing = 5.5
-		lg_attack = 3
+		lg_attack = 0
 		torpedo_attack = 0
-		carrier_size = 14
+		carrier_size = 12
 
-		anti_air_attack = 13.5
+		anti_air_attack = 9
 
 		armor_value = 11
-
 
 		surface_detection = 20
 		sub_detection = 5
 		surface_visibility = 30
-		naval_speed = 30
+		naval_speed = 21.818
 		reliability = 0.85
 
 		naval_range = 5000
@@ -173,27 +210,37 @@ equipments = {
 
 		naval_dominance_factor = 300
 
-		build_cost_ic = 10000
+		build_cost_ic = 6283
 		resources = {
-			#oil = 2
-			steel = 7
+			steel = 6
 			chromium = 2
 		}
-		manpower = 5500
+		manpower = 5000
+		hg_attack = 0
+		sub_attack = 0
+		fuel_consumption = 80
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = heavy_ship_engine_3
+			fixed_ship_secondaries_slot = ship_secondaries_1
+		}
 	}
 
 	carrier_4 = {
-		year = 88
+		year = 108
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
 		parent = carrier_3
 		lg_armor_piercing = 5.5
-		lg_attack = 3
+		lg_attack = 0
 		torpedo_attack = 0
-		carrier_size = 16
+		carrier_size = 14
 
-		anti_air_attack = 15.5
+		anti_air_attack = 10
 
 		armor_value = 13
 		naval_dominance_factor = 300
@@ -201,26 +248,34 @@ equipments = {
 		surface_detection = 30
 		sub_detection = 5
 		surface_visibility = 30
-		naval_speed = 32
+		naval_speed = 21.695
 		reliability = 0.90
 
 		naval_range = 6000
 
 		max_strength = 400
 
-
-
-		build_cost_ic = 11000
+		build_cost_ic = 6890
 		resources = {
-			#oil = 2
-			steel = 8
+			steel = 7
 			chromium = 2
 		}
-		manpower = 6000
+		manpower = 5500
+		hg_attack = 0
+		sub_attack = 0
+		fuel_consumption = 80
+		module_slots = inherit
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = heavy_ship_engine_4
+			fixed_ship_secondaries_slot = ship_secondaries_1
+		}
 	}
 
 	super_carrier_1 = {
-		year = 80
+		year = 100
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
@@ -228,9 +283,9 @@ equipments = {
 		lg_armor_piercing = 0
 		lg_attack = 0
 		torpedo_attack = 0
-		carrier_size = 20
+		carrier_size = 18
 
-		anti_air_attack = 20
+		anti_air_attack = 17.5
 
 		armor_value = 15
 
@@ -238,63 +293,145 @@ equipments = {
 		surface_detection = 20
 		sub_detection = 5
 		surface_visibility = 50
-		naval_speed = 40
+		naval_speed = 32.129
 		reliability = 0.90
-		fuel_consumption = 0
+		fuel_consumption = 95
 
-		naval_range = 20000
+		naval_range = 5000
 
 		max_strength = 400
 
-		build_cost_ic = 14000
+		build_cost_ic = 10027
 		resources = {
-			#oil = 1
-			steel = 5
+			steel = 4
 			chromium = 2
-			fissiles = 1
 		}
-		manpower = 10000
+		manpower = 9500
+		hg_attack = 0
+		sub_attack = 0
+		module_slots = {
+			fixed_ship_deck_slot_1 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_deck_slot_2 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_anti_air_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air }
+			}
+			fixed_ship_fire_control_system_slot = {
+				required = no
+				allowed_module_categories = { ship_fire_control_system }
+			}
+			fixed_ship_radar_slot = {
+				required = no
+				allowed_module_categories = { ship_radar ship_sonar }
+			}
+			fixed_ship_engine_slot = {
+				required = yes
+				allowed_module_categories = { carrier_ship_engine lok_titan_core }
+			}
+			fixed_ship_secondaries_slot = {
+				required = no
+				allowed_module_categories = { ship_secondaries ship_dp_secondaries }
+			}
+			front_1_custom_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air ship_secondaries ship_dp_secondaries }
+			}
+		}
+		module_count_limit = { category = ship_carrier_armor count < 2 }
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = carrier_ship_engine_1
+		}
 	}
 
 	super_carrier_2 = {
-		year = 88
+		year = 108
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
 		lg_armor_piercing = 0
 		lg_attack = 0
 		torpedo_attack = 0
-		carrier_size = 40
+		carrier_size = 38
 
-		fuel_consumption = 0
+		fuel_consumption = 105
 
-		anti_air_attack = 30
+		anti_air_attack = 26.5
 
 		armor_value = 20
 
 		surface_detection = 20
 		sub_detection = 5
 		surface_visibility = 60
-		naval_speed = 50
+		naval_speed = 34.602
 		reliability = 0.90
 		naval_dominance_factor = 600
-		naval_range = 20000
+		naval_range = 6000
 
 		max_strength = 500
 
-		build_cost_ic = 20000
+		build_cost_ic = 14330
 		resources = {
-			#oil = 1
-			steel = 5
+			steel = 4
 			chromium = 2
-			fissiles = 1
 		}
-		manpower = 10000
+		manpower = 9500
+		hg_attack = 0
+		sub_attack = 0
+		module_slots = {
+			fixed_ship_deck_slot_1 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_deck_slot_2 = {
+				required = no
+				allowed_module_categories = { ship_deck_space ship_carrier_armor ship_anti_air }
+			}
+			fixed_ship_anti_air_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air }
+			}
+			fixed_ship_fire_control_system_slot = {
+				required = no
+				allowed_module_categories = { ship_fire_control_system }
+			}
+			fixed_ship_radar_slot = {
+				required = no
+				allowed_module_categories = { ship_radar ship_sonar }
+			}
+			fixed_ship_engine_slot = {
+				required = yes
+				allowed_module_categories = { carrier_ship_engine lok_titan_core }
+			}
+			fixed_ship_secondaries_slot = {
+				required = no
+				allowed_module_categories = { ship_secondaries ship_dp_secondaries }
+			}
+			front_1_custom_slot = {
+				required = no
+				allowed_module_categories = { ship_anti_air ship_secondaries ship_dp_secondaries }
+			}
+		}
+		module_count_limit = { category = ship_carrier_armor count < 2 }
+		default_modules = {
+			fixed_ship_deck_slot_1 = ship_deck_space
+			fixed_ship_anti_air_slot = ship_anti_air_1
+			fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+			fixed_ship_engine_slot = carrier_ship_engine_1
+		}
 	}
 
 	#KST Douclaw
 	hyper_carrier_1 = {
-		year = 88
+		year = 108
 		visual_level = 1
 		archetype = ship_hull_carrier
 		priority = 1000
@@ -339,5 +476,7 @@ equipments = {
 			fissiles = 1
 		}
 		manpower = 20000
+		module_slots = none
+		is_frame = no
 	}
 }

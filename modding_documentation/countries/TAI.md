@@ -2,17 +2,33 @@
 
 ## Notes (hand-written)
 
-**Story** (drafted by Claude from focus/event text 2026-12-06; correct freely).
-Tailsbaden (capital 84) is a stable state in the Katzen Mountains of the central
-Herzlands under Eliaw Brawnner, a buffer between the extremist north and the
-capitalist south. Motive: escape stagnation. The authored route decides Kaiser
-militarism ruined the Katzens and restores the pre-Kaiser Cat Kingdom.
+Elliaw Brawnner starts in Tailsbaden (84) under authoritarian democracy.
+Her character token remains `TAI_Eliaw_Brawnner`. The nobles and the military
+cliques are competing for control of the countryside.
 
-- TAI tree: Stay the Course (democratic welfare state; nothing follows it yet)
-  XOR A Return to the Old, then the heir: `TAI_local_heir` (Purrgundian house)
-  XOR `TAI_the_legitimate_heir` (Mewtail, grandson of Mewtail III). Event
+- The State of Tailsbaden fires `TAI_opening.1` (WS, stability or PP only).
+  Hear both delegations in either order. The Captain Steers Her Nation waits
+  for both replies. In monarchist / militarist order (`TAI_opening.2` / `.3`),
+  A/B opens A Return to the Old, B/A opens A Strongman and B/B opens Stay the
+  Course. The latter two currently end there.
+- Captain confirmation events .5/.6/.7 correspond to monarchists, militarists
+  and neither. .5 marks the eight clique states and starts resistance. After
+  A Return to the Old, a 30-day operation leads to .8 (clear) or .9 (back
+  down and retry, or revolt). The lock lasts through the response.
+- Take Down Militarists is parallel to Filtering the Heirs and required for
+  the tree-changing coronation. A prior revolt bypasses it. Otherwise it
+  resolves remaining cliques by war or awards 150 PP for peaceful success.
+- A/A fires `TAI_opening.4` on Captain completion. Its sole response starts a
+  three-way civil war. Elliaw keeps 84. Mewry (`TAI_Maximilian_von_Pawlissier`)
+  takes 78, 1452, 1453, 69 and 536 for the Monarchist Front. The Purrgundian
+  State takes all other owned states. Neither rebel inherits the hearings.
+- A Return to the Old leads to `TAI_local_heir` (Purrgundian house) or
+  `TAI_the_legitimate_heir` (Mewtail VI, great-grandson of Mewtail III).
   `CKG_pretree.2` sets `doing_cat_kingdom_path_mewtail` / `_local`. Titles,
   guard and monarchists lead to crowning Mewtail or a new dynasty.
+- All civil-war unit transfers keep every commander in the sending country.
+  Only Mewry explicitly changes nationality in the three-way split. Each
+  splinter recruits three new generals. The two-way revolt leaves Mewry in TAI.
 - Cat Kingdom tree (`CAT_KINGDOM_TREE`, TAI with `forming_cat_kingdom`), noble
   houses rework (2026-12-06, `plans/ckg-noble-houses-rework.md`):
   - y0-4: six Königplans (Schlussfaschism x2, Ost x7, Westen x12, Sud x17,
@@ -27,7 +43,7 @@ militarism ruined the Katzens and restores the pre-Kaiser Cat Kingdom.
     events `CKG_nobles.105/.107/.108` (console; Bayarn and Ludenclaw also from
     `CKG_restore_bavawria` / `CKG_the_ludenclaws`).
   - 23 economy focuses parked in `CKG_parked_focuses.txt` (never loaded), to be
-    moved into house trees. PM decisions for Eliaw Brawnner and Loris require parked focuses.
+    moved into house trees. PM decisions for Elliaw Brawnner and Loris require parked focuses.
 - Coring: only noble grants core (State Action, grant only). Grant = coring array
   at 60%, 40% if the house claims the state (`CKG_init_house_claims`).
 - Systems: `CKG_nobles_effects.txt` (+ `.md`). Parliament trigger neutered,
@@ -38,7 +54,7 @@ militarism ruined the Katzens and restores the pre-Kaiser Cat Kingdom.
 
 ## Generated overview
 
-Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 249 focuses. Coordinates are absolute (relative chains resolved).
+Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 252 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
 
@@ -60,24 +76,32 @@ Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 249 focuses. Coordinates are absolu
 | `CKG_Pawlissier_0` | 12 | 0..4 | 6..11 | - |
 | `CKG_Purrsen_0` | 12 | 0..4 | 6..11 | - |
 | `CKG_Verratel_0` | 12 | 0..4 | 6..11 | - |
-| `TAI_state_of_tailsbaden` | 14 | 5..12 | 0..9 | - |
 | `CKG_at_the_heart_of_the_herzlands` | 35 | 7..31 | 0..4 | - |
+| `TAI_state_of_tailsbaden` | 17 | 8..14 | 0..9 | - |
 
 Standalone focuses (no prerequisite, nothing follows): 8, e.g. `CKG_unrevealed_house_1`, `CKG_unrevealed_house_5`, `CKG_unrevealed_house_2`, `CKG_unrevealed_house_6`, `CKG_unrevealed_house_3`, `CKG_unrevealed_house_7`
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `doing_cat_kingdom_path_local`: 1 focuses, x 5..5; set in events/CKG_events.txt:507 (CKG_pretree.2)
-- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 7..7; set in events/CKG_events.txt:501 (CKG_pretree.2)
+- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
+- `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
+- `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
+- `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
+- `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
+- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:507 (CKG_pretree.2)
+- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:501 (CKG_pretree.2)
 
 ### Files
 
 - Focus trees: `common/national_focus/CAT_KINGDOM.txt`, `common/national_focus/TAI.txt`
-- Decisions: `common/decisions/TAI_estates_decisions.txt`
-- Scripted effects: `common/scripted_effects/TAI_estates_scripted_effects.txt`
+- Events: `events/TAI_opening_events.txt`
+- Decisions: `common/decisions/TAI_estates_decisions.txt`, `common/decisions/TAI_resistance.txt`
+- Scripted effects: `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
 - Ideas: `common/ideas/lok_TAI_ideas.txt`
 - Localisation: `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
+- Event namespaces: `TAI_opening` (9 events, TAI_opening_events.txt)
+- Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`
 - Validators: `tools/validate_ckg.py`
 
 <!-- GENERATED END -->

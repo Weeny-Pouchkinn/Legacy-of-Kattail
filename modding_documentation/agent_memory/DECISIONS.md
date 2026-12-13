@@ -1,5 +1,67 @@
 # Decisions
 
+## 2026-12-13 - Militarist Resistance
+
+Weekly war support stays at -0.20% until resistance is removed. No weekly
+accumulator. Each success restores 2% factory output and 2% PP gain.
+Factory output and PP share a single penalty variable. Resolving resistance
+before the Cat Kingdom tree switch keeps the final focus accessible.
+
+## 2026-12-13 - Tailsbaden hearings
+
+Keep the existing party shares for the late coronation thresholds. Only
+Elliaw's ideology and the starting government change. The two promises
+determine the route regardless of popularity or hearing order. Two pledges
+resolve at the Captain focus. Use two dynamic countries with three bilateral
+civil-war links so that each side fights both rivals. Split forces and
+stockpiles roughly equally and give the rebels the generic tree.
+
+## 2026-12-13 - Naval startup repairs
+
+Require Blast Plate through a dedicated armour category on the single mandatory
+super-heavy slot. Normal battleships retain their six armour options. AI tender
+production uses a one-dockyard minimum for each hull archetype while the old
+fleet-size conditions hold. Keep the parked KUS missions and CKG focus inactive.
+
+## 2026-12-13 - Naval Support research
+
+Use Kaisertech for first-generation ship hulls and their starting variants. Naval
+Systems is the shared root. Naval Reactors requires both Naval Systems and
+nuclear power plant research because multiple paths alone would accept either.
+Only the two project rewards are automatic. The tender and logistics upgrades
+still cost research. Preserve the original technology dates.
+
+
+## 2026-12-13 - Railgun Emplacement
+
+Use the vanilla land project chain independently of No Step Back railway guns.
+Set the fixed emplacement's base range to 1,200 km, twice vanilla, with the
+existing barrage stats. Range balance awaits playtesting.
+
+## 2026-12-12 — Naval command and logistics
+
+Keep level 8 for new supply hubs and headquarters until port balance is revisited.
+Give NAV a starting HQ at Pawmuda without raising its port. Give FOD a supply hub at
+Katlantropa Dam. Use fixed conventional fleet and repair tenders. Drop the escort
+carrier doctrine branch, leave submarine carriers out and use modern transport
+planning caps. Rebase GAL at Bakecelona and remove IZW’s starting naval force.
+[Details](plans/naval-command-and-logistics.md).
+
+## 2026-12-12 — Naval designer scope
+
+Elowiny chose one capital cruiser line, no battlecruisers, missiles represented
+by heavy attack and a dedicated Naval Support tab. Regular battleships and
+carriers share Heavy propulsion, super-heavies and supercarriers share Titan.
+Nuclear propulsion is an optional engine on eligible capitals. Ballistic
+submarines stay nuclear and fixed. The Ultra-Heavy Battlecarrier stays bespoke
+with no components. Preserve existing conventional price targets except
+Railgun Battleship III at 14,000 IC. Cover AI, focus rewards and doctrines.
+This supersedes the November naval module freeze and static fallback proposal.
+Option 8A converts all 47 old Nuclear Cruisers to heavy_cruiser_1 with
+Cruiser Core I and three early cruiser batteries. Accept 18 heavy attack
+instead of 28. No hidden bonus or extra research to offset the loss.
+[Design and costs](plans/navy-designer.md).
+
 ## 2026-12-07: Space AI by tiers; Orbital Rocketry granted in history
 
 AI countries get a space tier from their civilian factory pool (25 / 60 / 120 civs; a colony

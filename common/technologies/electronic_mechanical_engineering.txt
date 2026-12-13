@@ -190,6 +190,9 @@ technologies = {
 			building = radar_station
 			level = 2
 		}
+		enable_equipment_modules = {
+			ship_radar_1
+		}
 	}
 
 	improved_decimetric_radar = {
@@ -232,6 +235,9 @@ technologies = {
 		categories = {
 			electronics
 			radar_tech
+		}
+		enable_equipment_modules = {
+			ship_radar_2
 		}
 	}
 
@@ -283,6 +289,9 @@ technologies = {
 			electronics
 			radar_tech
 		}
+		enable_equipment_modules = {
+			ship_radar_3
+		}
 	}
 
 	improved_centimetric_radar = {
@@ -330,6 +339,9 @@ technologies = {
 		categories = {
 			electronics
 			radar_tech
+		}
+		enable_equipment_modules = {
+			ship_radar_4
 		}
 	}
 
@@ -2438,12 +2450,17 @@ technologies = {
 	}
 
 
-	naval_nuclear_power = { #for submarines and carriers and siegebreakers
+	naval_nuclear_power = {
 		special_project_specialization = { specialization_nuclear }
 		enable_equipment_modules = {
 			tank_repurposed_naval_reactor
+			lok_cruiser_core_1
+			lok_heavy_core_1
+			lok_titan_core_1
 		}
 
+		# Paths from the two folders are alternatives unless both are required here.
+		dependencies = { nuclear_power_plant_tech = 1 basic_battery = 1 }
 		start_year = 98
 		research_cost = 2.5
 
@@ -2455,10 +2472,6 @@ technologies = {
 		force_use_small_tech_layout = yes
 
 		production_speed_nuclear_reactor_factor = 0.10
-
-		on_research_complete = {
-			custom_effect_tooltip = NAVAL_NUCLEAR_POWER_RESEARCHED
-		}
 
 		path = {
 			leads_to_tech = jet_engines

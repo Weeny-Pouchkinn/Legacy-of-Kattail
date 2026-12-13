@@ -1,5 +1,6 @@
 focus_tree = {
 	id = TAI_TREE
+	reset_on_civilwar = no
 	continuous_focus_position = { x = 2700 y = 300 }
 	country = {
 		factor = 0
@@ -15,32 +16,107 @@ focus_tree = {
 		y = 0
 		cost = 5
 		completion_reward = {
-			add_political_power = 100
+			country_event = { id = TAI_opening.1 }
 		}
+		ai_will_do = { factor = 1 }
 	}
 	focus = {
-		id = TAI_brawnner_admin
-		icon = TAI_brawnner_admin
-		x = 0
+		id = TAI_hear_out_the_monarchists
+		icon = GFX_focus_generic_monarchy_1
+		x = -1
 		y = 1
 		cost = 5
 		prerequisite = { focus = TAI_state_of_tailsbaden }
 		relative_position_id = TAI_state_of_tailsbaden
 		completion_reward = {
-			add_political_power = 100
+			country_event = { id = TAI_opening.2 }
 		}
+		ai_will_do = { factor = 1 }
+	}
+	focus = {
+		id = TAI_hearing_out_the_militarists
+		icon = GFX_goal_generic_military_deal
+		x = 1
+		y = 1
+		cost = 5
+		prerequisite = { focus = TAI_state_of_tailsbaden }
+		relative_position_id = TAI_state_of_tailsbaden
+		completion_reward = {
+			country_event = { id = TAI_opening.3 }
+		}
+		ai_will_do = { factor = 1 }
 	}
 	focus = {
 		id = TAI_captain_of_our_nation
 		icon = TAI_captain_of_our_nation
 		x = 0
-		y = 1
+		y = 2
 		cost = 5
-		prerequisite = { focus = TAI_brawnner_admin }
-		relative_position_id = TAI_brawnner_admin
+		prerequisite = { focus = TAI_hear_out_the_monarchists }
+		prerequisite = { focus = TAI_hearing_out_the_militarists }
+		relative_position_id = TAI_state_of_tailsbaden
+		available = {
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = TAI_hearings_done_tt
+				OR = {
+					has_country_flag = TAI_pledged_monarchists
+					has_country_flag = TAI_declined_monarchists
+				}
+				OR = {
+					has_country_flag = TAI_pledged_militarists
+					has_country_flag = TAI_declined_militarists
+				}
+			}
+		}
 		completion_reward = {
 			add_political_power = 100
+			if = {
+				limit = {
+					has_country_flag = TAI_pledged_monarchists
+					has_country_flag = TAI_pledged_militarists
+				}
+				country_event = { id = TAI_opening.4 }
+			}
+			else_if = {
+				limit = { has_country_flag = TAI_pledged_monarchists }
+				country_event = { id = TAI_opening.5 }
+			}
+			else_if = {
+				limit = { has_country_flag = TAI_pledged_militarists }
+				country_event = { id = TAI_opening.6 }
+			}
+			else = { country_event = { id = TAI_opening.7 } }
 		}
+		ai_will_do = { factor = 1 }
+	}
+	focus = {
+		id = TAI_return_to_the_old
+		icon = TAI_return_to_the_old
+		x = -2
+		y = 1
+		cost = 5
+		mutually_exclusive = { focus = TAI_keep_the_course focus = TAI_a_strongman }
+		prerequisite = { focus = TAI_captain_of_our_nation }
+		relative_position_id = TAI_captain_of_our_nation
+		available = {
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = TAI_monarchist_path_tt
+				has_dynamic_modifier = { modifier = TAI_militarist_resistance }
+				has_country_flag = TAI_pledged_monarchists
+				has_country_flag = TAI_declined_militarists
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = TAI_cliques_unlock_tt
+			add_timed_idea = {
+				idea = monarchist_leanings
+				days = 720
+			}
+			increase_kpk_strength_1 = yes
+		}
+		ai_will_do = { factor = 1 }
 	}
 	focus = {
 		id = TAI_keep_the_course
@@ -48,50 +124,77 @@ focus_tree = {
 		x = 0
 		y = 1
 		cost = 5
-		mutually_exclusive = { focus = TAI_return_to_the_old }
-		available = {
-			neutrality < 0.30
-			fascism < 0.30
-		}
+		mutually_exclusive = { focus = TAI_return_to_the_old focus = TAI_a_strongman }
 		prerequisite = { focus = TAI_captain_of_our_nation }
 		relative_position_id = TAI_captain_of_our_nation
+		available = {
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = TAI_independent_path_tt
+				has_country_flag = TAI_declined_monarchists
+				has_country_flag = TAI_declined_militarists
+			}
+		}
 		completion_reward = {
 			increase_kpk_strength_1 = yes
 		}
+		ai_will_do = { factor = 1 }
 	}
-	#Monarchism?
 	focus = {
-		id = TAI_return_to_the_old
-		icon = TAI_return_to_the_old
-		x = -6
+		id = TAI_a_strongman
+		icon = GFX_goal_support_fascism
+		x = 2
 		y = 1
 		cost = 5
-		mutually_exclusive = { focus = TAI_keep_the_course }
-		prerequisite = {
-			focus = TAI_captain_of_our_nation
-		}
+		mutually_exclusive = { focus = TAI_return_to_the_old focus = TAI_keep_the_course }
+		prerequisite = { focus = TAI_captain_of_our_nation }
 		relative_position_id = TAI_captain_of_our_nation
 		available = {
-			neutrality > 0.2
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = TAI_militarist_path_tt
+				has_country_flag = TAI_declined_monarchists
+				has_country_flag = TAI_pledged_militarists
+			}
 		}
 		completion_reward = {
-			add_timed_idea = {
-				idea = monarchist_leanings
-				days = 720
+		}
+		ai_will_do = { factor = 1 }
+	}
+	focus = {
+		id = TAI_take_down_militarists
+		cancel_if_invalid = yes
+		icon = GFX_goal_generic_army_doctrines
+		x = -2
+		y = 1
+		cost = 5
+		relative_position_id = TAI_return_to_the_old
+		prerequisite = { focus = TAI_return_to_the_old }
+		bypass = {
+			has_completed_focus = TAI_return_to_the_old
+			NOT = { has_dynamic_modifier = { modifier = TAI_militarist_resistance } }
+		}
+		available = {
+			has_country_flag = TAI_pledged_monarchists
+			has_civil_war = no
+			custom_trigger_tooltip = {
+				tooltip = TAI_crackdown_busy_tt
+				NOT = { has_country_flag = TAI_crackdown_busy }
 			}
-			increase_kpk_strength_1 = yes
+		}
+		completion_reward = {
+			if = {
+				limit = { any_owned_state = { has_state_flag = TAI_clique_present } }
+				TAI_launch_militarist_revolt = yes
+			}
+			else = {
+				remove_dynamic_modifier = { modifier = TAI_militarist_resistance }
+				add_political_power = 150
+			}
 		}
 		ai_will_do = {
 			factor = 1
-			modifier = {
-				add = 10
-				OR = {
-					tag = LIO
-					tag = OST
-					tag = TAI
-					tag = FRA
-				}
-			}
+			modifier = { factor = 0.1 any_owned_state = { has_state_flag = TAI_clique_present } }
 		}
 	}
 	focus = {
@@ -147,7 +250,6 @@ focus_tree = {
 		mutually_exclusive = { focus = TAI_local_heir }
 		relative_position_id = TAI_the_heir_debacle
 		completion_reward = {
-			custom_effect_tooltip = TAI_the_legitimate_heir_tt
 			add_popularity = {
 				ideology = neutrality
 				popularity = 0.1
@@ -174,6 +276,7 @@ focus_tree = {
 	}
 	focus = {
 		id = TAI_mewtail_propaganda
+		ai_will_do = { factor = 2 }
 		icon = TAI_mewtail_propaganda
 		x = 0
 		y = 2
@@ -304,6 +407,7 @@ focus_tree = {
 	}
 	focus = {
 		id = TAI_proclaim_the_corronation
+		prerequisite = { focus = TAI_take_down_militarists }
 		icon = TAI_proclaim_the_corronation
 		x = 1
 		y = 1
@@ -340,6 +444,7 @@ focus_tree = {
 				hidden_effect = {
 					TAI = { TAI_King_Mewtail = { set_nationality = ROOT } }
 				}
+				set_politics = { ruling_party = neutrality elections_allowed = no }
 				TAI_King_Mewtail = {
 					add_country_leader_role = {
 						country_leader={

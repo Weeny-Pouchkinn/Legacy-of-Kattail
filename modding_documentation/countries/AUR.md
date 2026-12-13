@@ -21,6 +21,8 @@ madness: descriptions turn all-caps and "I- HE" slips.
 - Killing Roqualians or not sets `AUR_killed_roqualians` /
   `AUR_did_not_kill_roqualians` (events `AUR_event.20`, `.291`).
 
+- The four named fleet rewards use complete modular variants. The Ultra-Heavy Battlecarrier remains fixed.
+
 <!-- GENERATED BEGIN: tools/country_overview.py, do not edit by hand -->
 
 ## Generated overview
@@ -36,8 +38,8 @@ Focus trees: `AUR_REGENCY_TREE`, 162 focuses. Coordinates are absolute (relative
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `AUR_did_not_kill_roqualians`: 2 focuses, x -5..13; set in events/AUR_events.txt:846 (AUR_event.291); common/national_focus/AUR.txt:1800
-- `AUR_killed_roqualians`: 2 focuses, x -3..19; set in events/AUR_events.txt:614 (AUR_event.20); events/AUR_events.txt:838 (AUR_event.291); common/national_focus/AUR.txt:1806
+- `AUR_did_not_kill_roqualians`: 2 focuses, x -5..13; set in events/AUR_events.txt:846 (AUR_event.291); common/national_focus/AUR.txt:1871
+- `AUR_killed_roqualians`: 2 focuses, x -3..19; set in events/AUR_events.txt:614 (AUR_event.20); events/AUR_events.txt:838 (AUR_event.291); common/national_focus/AUR.txt:1877
 - `formed_css`: 1 focuses, x 18..18; set in common/decisions/lok_journal_entries.txt:1084
 - `AUR_kpk_agreed_autohubs`: 1 focuses, x -2..-2; set in events/AUR_events.txt:1302 (AUR_event.51)
 
@@ -52,5 +54,6 @@ Focus trees: `AUR_REGENCY_TREE`, 162 focuses. Coordinates are absolute (relative
 - History: `history/countries/AUR - Imperial Regency.txt`
 - Event namespaces: `AUR_industry` (6 events, AUR_events.txt), `AUR_event` (98 events, AUR_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `AUR_industrialization_cat`, `AUR_commissars_cat`, `AUR_chew_slowly_cat`
+- Validators: `tools/validate_naval_designer.py`
 
 <!-- GENERATED END -->

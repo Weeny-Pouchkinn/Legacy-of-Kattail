@@ -1,7 +1,6 @@
 capital = 475
 
 set_oob = "NAV_1936"
-set_naval_oob = "NAV_1936_naval"
 set_air_oob = "NAV_1936_air"
 
 add_ideas = lok_corporatist_economy
@@ -55,11 +54,16 @@ set_technology = {
 	amphibious_mechanized_infantry = 1
 
 	early_submarine = 1
+	basic_battery = 1
+	basic_light_battery = 1
+	lok_strike_battery = 1
+	basic_dp_light_battery = 1
+	improved_ship_torpedo_launcher = 1
+	improved_depth_charges = 1
 	early_destroyer = 1
 	early_light_cruiser = 1
 	early_heavy_cruiser = 1
 	early_battleship = 1
-	early_battlecruiser = 1
 	early_carrier = 1
 	transport = 1
 
@@ -73,6 +77,66 @@ set_technology = {
 	hyper_carrier1 = 1
 	CAS1 = 1
 }
+LOK_create_starting_ship_variants = yes
+create_equipment_variant = {
+	name = "Katzensee Class"
+	type = SH_battleship_2
+	modules = {
+		fixed_ship_battery_slot = ship_super_heavy_battery_1
+		fixed_ship_anti_air_slot = ship_anti_air_1
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_engine_slot = lok_titan_core_1
+		fixed_ship_secondaries_slot = ship_secondaries_1
+		fixed_ship_armor_slot = ship_armor_shbb
+		rear_1_custom_slot = ship_super_heavy_battery_1
+	}
+}
+create_equipment_variant = {
+	name = "Seetiger Class"
+	type = carrier_2
+	modules = {
+		fixed_ship_deck_slot_1 = ship_deck_space
+		fixed_ship_anti_air_slot = ship_anti_air_2
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_engine_slot = heavy_ship_engine_2
+		fixed_ship_secondaries_slot = ship_secondaries_1
+	}
+}
+create_equipment_variant = {
+	name = "Grosskatz Class"
+	type = battleship_2
+	modules = {
+		fixed_ship_battery_slot = ship_heavy_battery_2
+		fixed_ship_anti_air_slot = ship_anti_air_2
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_engine_slot = heavy_ship_engine_2
+		fixed_ship_secondaries_slot = ship_secondaries_1
+		fixed_ship_armor_slot = ship_armor_bb_1
+		rear_1_custom_slot = ship_heavy_battery_2
+	}
+}
+create_equipment_variant = {
+	name = "Krallenkraut Class"
+	type = destroyer_2
+	modules = {
+		fixed_ship_battery_slot = ship_light_battery_2
+		fixed_ship_anti_air_slot = ship_anti_air_2
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_engine_slot = light_ship_engine_2
+		fixed_ship_torpedo_slot = ship_torpedo_2
+		mid_1_custom_slot = ship_depth_charge_2
+	}
+}
+create_equipment_variant = {
+	name = "Wildkatz Class"
+	type = submarine_2
+	modules = {
+		fixed_ship_torpedo_slot = ship_torpedo_sub_1
+		fixed_ship_engine_slot = sub_ship_engine_2
+		rear_1_custom_slot = ship_torpedo_sub_1
+	}
+}
+set_naval_oob = "NAV_1936_naval"
 
 # DLC-gated starting armor technologies: designer chassis or fixed equipment, never both.
 if = {
@@ -91,31 +155,6 @@ if = {
 		gwtank = 1
 		basic_light_tank = 1
 	}
-}
-
-create_equipment_variant = {
-	name = "Katzensee Class"
-	type = SH_battleship_2
-}
-
-create_equipment_variant = {
-	name = "Seetiger Class"
-	type = carrier_2
-}
-
-create_equipment_variant = {
-	name = "Grosskatz Class"
-	type = battleship_2
-}
-
-create_equipment_variant = {
-	name = "Krallenkraut Class"
-	type = destroyer_2
-}
-
-create_equipment_variant = {
-	name = "Wildkatz Class"
-	type = submarine_2
 }
 
 set_convoys = 300

@@ -64,11 +64,14 @@ Nationalist, Katzenursk. New Proclaim-era branches go relative to
   (user decision).
 - Validator: `python tools/validate_kusnurk.py`.
 
+- The Free Market focuses, decision category and missions are parked. Restore the mission callers and red meddling tick with that branch.
+- Pythagoras uses Titan Engine I as a pre-project prototype. Gegenschlag is a fixed ballistic submarine. Both production rewards use named variants.
+
 <!-- GENERATED BEGIN: tools/country_overview.py, do not edit by hand -->
 
 ## Generated overview
 
-Focus trees: `KUS_TREE`, 237 focuses. Coordinates are absolute (relative chains resolved).
+Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
 
@@ -76,17 +79,16 @@ Focus trees: `KUS_TREE`, 237 focuses. Coordinates are absolute (relative chains 
 |---|---|---|---|---|
 | `KUS_get_off_the_ground` | 23 | -14..-3 | 0..8 | - |
 | `KUS_lay_a_foundation` | 24 | -14..-3 | 0..8 | - |
-| `KUS_a_loyal_friend` | 110 | -4..22 | 0..21 | - |
+| `KUS_a_loyal_friend` | 91 | 1..22 | 0..21 | has_democratic_gov_group |
 | `KUS_subdue_jarvalin` | 28 | 11..22 | 0..10 | has_government=authoritarian_democratic |
 | `KUS_kua_reborn` | 71 | 22..55 | 0..11 | - |
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `KUS_free_market_path`: 34 focuses, x -4..8; set in events/KUS_free_market_events.txt:19 (KUS_free_market.1); common/on_actions/LOK_on_actions.txt:6276
-- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:6261
-- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:6250
-- `KUS_federal_path`: 5 focuses, x 4..6; set in events/KUS_events.txt:1007 (KUS_event.101); events/KUS_katzenursk_events.txt:15 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:257 (KUS_katzenursk.3)
-- `KUS_confederal_path`: 5 focuses, x 3..6; set in events/KUS_events.txt:1033 (KUS_event.102); events/KUS_free_market_events.txt:28 (KUS_free_market.1)
+- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:7209
+- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:7198
+- `KUS_federal_path`: 5 focuses, x 4..6; set in events/KUS_events.txt:1015 (KUS_event.101); events/KUS_katzenursk_events.txt:15 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:257 (KUS_katzenursk.3)
+- `KUS_confederal_path`: 5 focuses, x 3..6; set in events/KUS_events.txt:1041 (KUS_event.102); events/KUS_free_market_events.txt:28 (KUS_free_market.1)
 - `KUS_leap_cooldown`: 3 focuses, x 11..11; never set by script
 - `KUS_flusiobalkan_associate`: 1 focuses, x 2..2; set in common/scripted_effects/KUS_flusiobalkan_scripted_effects.txt:354
 - `KUS_technocratic_coup_complete`: 1 focuses, x 13..13; set in events/KUS_events.txt:208 (KUS_event.24)
@@ -105,7 +107,7 @@ Focus trees: `KUS_TREE`, 237 focuses. Coordinates are absolute (relative chains 
 - Localisation: `localisation/english/KUS_l_english.yml`, `localisation/english/KUS_NEK_war_l_english.yml`
 - History: `history/countries/KUS - Kusnurk.txt`
 - Event namespaces: `KUS_event` (70 events, KUS_events.txt), `KUS_free_market` (17 events, KUS_free_market_events.txt), `KUS_katzenursk` (13 events, KUS_katzenursk_events.txt), `KUS_katzenursk_news` (6 events, KUS_katzenursk_events.txt), `KUS_nationalist` (13 events, KUS_nationalist_events.txt), `KUS_NEK_war` (19 events, KUS_NEK_war_events.txt)
-- Decision categories (in lok_general_decision_categories.txt): `KUS_vao_extraction_decisions`, `KUS_flusiobalkans_union_cat`, `KUS_cybernetics_cat`, `KUS_NEK_war_mediation_cat`, `KUS_basilisk_cat`, `KUS_katzenursk_decisions`, `KUS_empowering_the_entrepreneur_cat`, `KUS_nationalist_decisions`
-- Validators: `tools/validate_kusnurk.py`, `tools/validate_playtest_repairs.py`
+- Decision categories (in lok_general_decision_categories.txt): `KUS_vao_extraction_decisions`, `KUS_flusiobalkans_union_cat`, `KUS_cybernetics_cat`, `KUS_NEK_war_mediation_cat`, `KUS_basilisk_cat`, `KUS_katzenursk_decisions`, `KUS_nationalist_decisions`
+- Validators: `tools/validate_kusnurk.py`, `tools/validate_naval_designer.py`, `tools/validate_playtest_repairs.py`
 
 <!-- GENERATED END -->

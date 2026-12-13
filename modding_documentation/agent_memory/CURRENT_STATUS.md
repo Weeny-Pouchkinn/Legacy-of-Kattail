@@ -2,6 +2,101 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## Militarist Resistance - Codex (2026-12-13)
+
+Removed TAI approval. TAI_opening.5-.7 announce paths (empty descriptions
+for authoring). .8/.9 resolve the eight-state decision. Take Down Militarists
+ends resistance peacefully or fires the same revolt as .9. Weekly WS stays
+at -0.20%. Static layout, subset modeling, CKG, startup and interceptor
+checks passed. Scoped check.py still flags culture tooltip, Kusnurk and mesh
+issues plus three old TAI keys. Verify retry, lock and rebel transfers in game.
+
+## Tailsbaden rebel references - Codex (2026-12-13)
+
+TAI_opening.4 logged undefined local event targets. Each dynamic country now
+gets states, leaders and forces inside its creation block. TAI stores the
+Front ID until the second block finishes declaring the three wars. Parsed
+scope references, 5/7/1 ownership and all three war pairs checked statically.
+validate_ckg passed. Scoped check.py still flags the unrelated tooltip newline.
+Next verify event TAI_opening.4 as TAI from a pre-split save.
+
+## Tailsbaden opening - Codex (2026-12-13)
+
+Elliaw and TAI start authdem. TAI_opening.1 through .4 replace the opening
+PP reward and administration review with the report, two hearings and the
+double-pledge crisis. See countries/TAI.md for routing. Static checks passed
+for both orders of all four choices, the 5/7/1 state split, all three war
+pairs, sprites, TAI tooltip endings, layout and validate_ckg.py. Scoped
+check.py still flags remove_culture_group_18_tt (unchanged in HEAD) and lists
+three old TAI localisation gaps. Next verify the long event text, leaders,
+colours and unit transfers in a fresh TAI campaign.
+
+## Startup log repairs - Codex (2026-12-13)
+
+Corrected BSS localisation and all 13 text.log conflicts. The renamed naval IDs
+are lok_light_plating_1..3 and lok_strike_battery. Fixed duplicate light hull
+windows, the mine tech category, AI tender production and Blast Plate fitting.
+Registered the two defence tokens and max_strength_factor. Removed dangling
+KUS mission calls and the parked CKG exclusion. TEM now starts in 1315.
+Static checks covered all five affected designs, mission references, ownership
+and collisions. CKG, interceptor and naval validators passed. Scoped check.py
+still reports the unrelated culture tooltip, KUS flag and Loxian mesh checks.
+Next check fresh error.log and text.log after starting a campaign.
+
+## Naval Support research and Kaisertech - Codex (2026-12-13)
+
+Renamed six hulls, their shared variants and 848 starting references across 33
+fleets. Naval Systems links all support rows. Shifted the year headers to
+100–112 AKA, used small engine and reactor graphics and added project-only
+lok_fleet_auxiliaries and lok_fleet_replenishment before their upgrades.
+validate_naval_designer.py passed. Checked seven 64 px icons, year positions
+and eight DLC layouts statically. Scoped check.py still flags the unrelated
+remove_culture_group_18_tt newline, KUS_nuked_state and Loxian mesh checks.
+Check connector rendering and both project awards in game.
+
+## Railgun Emplacement - Codex (2026-12-13)
+
+Removed railway_building_1. The Gotterdammerung land project now requires the
+Heavy Electromagnetic Howitzer and is the sole unlock. Shortened English text
+and set barrage range to 1,200 km in emplacement_gun_ammo.txt.
+
+Static checks passed for the vanilla project chain, range, other stats, loc
+references and git diff --check. Scoped tools/check.py flagged only the existing
+state_core_threshold_set_100 newline. Verify the range overlay and DLC visibility
+in game.
+
+## Naval command and logistics - Codex (2026-12-12)
+
+[Implementation](plans/naval-command-and-logistics.md). Level 8 construction
+requirement retained. NAV starts with a DLC-gated HQ in Pawmuda and FOD with a
+supply hub at Katlantropa. Fixed tenders, replenishment, damage control, new
+invasion limits and naval AI restored. Escort carrier branch removed. GAL moved
+to 1374. IZW’s 13 ships removed. Refreshed GAL and IZW overviews.
+
+Naval validator passed (40 orders of battle, 1,537 ships and owned home ports).
+Map validation, atlas comparison, plan links and git diff --check passed.
+Scoped tools/check.py still reports the known state_core_threshold_set_100
+newline, missing KUS_nuked_state marker and playtest repairs mesh assertion.
+Check Pawmuda’s level 5 exception, DLC combinations, AI tender assignment,
+convoy costs and effective invasion caps in game.
+
+## Modular naval designer - Codex (2026-12-12)
+
+[Implementation and cost table](plans/navy-designer.md). Migrated five hull
+files, 101 modules including six cores, Navy and Naval Support, six blueprint
+layouts, AI, doctrine rewards, focuses and starting fleets. Option 8A retains
+47 Fleet Cruisers at 18 heavy attack. Keep battlecruiser_supremacy as the
+internal spirit key and ship_armor_bc_* as light armour only.
+
+python tools/validate_naval_designer.py passed (28 modular, 3 fixed, 1,550
+ships, 56 AI targets, 6 named modular rewards). ID checks, git diff --check
+and sprite reference checks ran. Refreshed AUR, KUS and TAK overviews.
+tools/check.py on the naval file set reproduced baseline failures for the
+state_core_threshold_set_100 newline, validate_kusnurk.py missing marker
+and validate_playtest_repairs.py mesh assertion. Next in game verify the
+fixed ships, project access, reactor fuel and refits, Pythagoras before its
+project, starting orders of battle and AI design selection.
+
 ## Space AI and silent Orbital Rocketry grant - Claude Code (2026-12-07)
 
 `lok_olc_ai` rewritten (plan `plans/ai-space-program.md`, all 8 questions answered with the

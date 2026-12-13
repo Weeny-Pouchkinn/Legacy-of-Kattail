@@ -2,17 +2,6 @@ capital = 320
 
 set_oob = "ROQ_1936"
 set_air_oob = "ROQ_1936_air"
-set_naval_oob = "ROQ_1936_naval"
-
-create_equipment_variant = {
-	name = "Roqualian Cuirassé"
-	type = SH_battleship_1
-}
-
-create_equipment_variant = {
-	name = "Roqualian Sous-marin"
-	type = submarine_2
-}
 
 add_ideas = lok_laissez_faire_economy
 
@@ -103,11 +92,11 @@ set_technology = {
 	amphibious_mechanized_infantry = 1
 
 	early_submarine = 1
+	basic_battery = 1
 	early_destroyer = 1
 	early_light_cruiser = 1
 	early_heavy_cruiser = 1
 	early_battleship = 1
-	early_battlecruiser = 1
 	early_carrier = 1
 	transport = 1
 
@@ -115,6 +104,30 @@ set_technology = {
 	basic_submarine = 1
 	CAS1 = 1
 }
+LOK_create_starting_ship_variants = yes
+create_equipment_variant = {
+	name = "Roqualian Cuirassé"
+	type = SH_battleship_1
+	modules = {
+		fixed_ship_battery_slot = ship_super_heavy_battery_1
+		fixed_ship_anti_air_slot = ship_anti_air_1
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_engine_slot = lok_titan_core_1
+		fixed_ship_secondaries_slot = ship_secondaries_1
+		fixed_ship_armor_slot = ship_armor_shbb
+		rear_1_custom_slot = ship_super_heavy_battery_1
+	}
+}
+create_equipment_variant = {
+	name = "Roqualian Sous-marin"
+	type = submarine_2
+	modules = {
+		fixed_ship_torpedo_slot = ship_torpedo_sub_1
+		fixed_ship_engine_slot = sub_ship_engine_2
+		rear_1_custom_slot = ship_torpedo_sub_1
+	}
+}
+set_naval_oob = "ROQ_1936_naval"
 
 # DLC-gated starting armor technologies: designer chassis or fixed equipment, never both.
 if = {

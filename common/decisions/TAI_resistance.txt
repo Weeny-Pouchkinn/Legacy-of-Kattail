@@ -1,0 +1,61 @@
+TAI_crackdown_cat = {
+	TAI_curtail_militarist_cliques = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = TAI }
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		targets = { 535 1457 537 538 1455 1454 69 1456 }
+		visible = {
+			has_completed_focus = TAI_return_to_the_old
+			has_dynamic_modifier = { modifier = TAI_militarist_resistance }
+			FROM = {
+				is_owned_by = ROOT
+				is_core_of = ROOT
+				has_state_flag = TAI_clique_present
+			}
+		}
+		available = {
+			has_civil_war = no
+			NOT = { focus_progress = { focus = TAI_take_down_militarists progress > 0 } }
+			FROM = { is_controlled_by = ROOT }
+			custom_trigger_tooltip = {
+				tooltip = TAI_crackdown_busy_tt
+				NOT = { has_country_flag = TAI_crackdown_busy }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 24.999
+			has_manpower > 24999
+			has_equipment = { infantry_equipment > 2499 }
+		}
+		custom_cost_text = TAI_curtail_cost
+		days_remove = 30
+		complete_effect = {
+			custom_effect_tooltip = TAI_crackdown_tt
+			hidden_effect = {
+				set_country_flag = TAI_crackdown_busy
+				add_political_power = -25
+				add_manpower = -25000
+				add_equipment_to_stockpile = { type = infantry_equipment amount = -2500 }
+			}
+		}
+		cancel_trigger = {
+			FROM = { NOT = { is_owned_by = ROOT } }
+		}
+		cancel_effect = { clr_country_flag = TAI_crackdown_busy }
+		remove_effect = {
+			hidden_effect = {
+				FROM = { save_event_target_as = TAI_crackdown_state }
+				random_list = {
+					75 = {
+						FROM = { clr_state_flag = TAI_clique_present }
+						add_to_variable = { TAI_resistance_penalty = 0.02 }
+						country_event = { id = TAI_opening.8 }
+					}
+					25 = { country_event = { id = TAI_opening.9 } }
+				}
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+}

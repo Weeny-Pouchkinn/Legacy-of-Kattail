@@ -1,0 +1,295 @@
+add_namespace = TAI_opening
+
+country_event = {
+	id = TAI_opening.1
+	title = TAI_opening.1.t
+	desc = TAI_opening.1.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.1.a
+		add_war_support = 0.05
+	}
+	option = {
+		name = TAI_opening.1.b
+		add_stability = 0.05
+	}
+	option = {
+		name = TAI_opening.1.c
+		add_political_power = 25
+	}
+}
+
+country_event = {
+	id = TAI_opening.2
+	title = TAI_opening.2.t
+	desc = TAI_opening.2.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.2.a
+		ai_chance = { base = 90 }
+		if = {
+			limit = { has_country_flag = TAI_pledged_militarists }
+			custom_effect_tooltip = TAI_double_pledge_tt
+		}
+		else_if = {
+			limit = { has_country_flag = TAI_declined_militarists }
+			custom_effect_tooltip = TAI_return_unlocked_tt
+		}
+		else = { custom_effect_tooltip = TAI_monarchist_offer_tt }
+		hidden_effect = { set_country_flag = TAI_pledged_monarchists }
+	}
+	option = {
+		name = TAI_opening.2.b
+		ai_chance = { base = 10 }
+		if = {
+			limit = { has_country_flag = TAI_pledged_militarists }
+			custom_effect_tooltip = TAI_strongman_unlocked_tt
+		}
+		else_if = {
+			limit = { has_country_flag = TAI_declined_militarists }
+			custom_effect_tooltip = TAI_course_unlocked_tt
+		}
+		else = { custom_effect_tooltip = TAI_decline_offer_tt }
+		hidden_effect = { set_country_flag = TAI_declined_monarchists }
+	}
+}
+
+country_event = {
+	id = TAI_opening.3
+	title = TAI_opening.3.t
+	desc = TAI_opening.3.d
+	picture = GFX_report_event_generic_army
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.3.a
+		ai_chance = { base = 10 }
+		if = {
+			limit = { has_country_flag = TAI_pledged_monarchists }
+			custom_effect_tooltip = TAI_double_pledge_tt
+		}
+		else_if = {
+			limit = { has_country_flag = TAI_declined_monarchists }
+			custom_effect_tooltip = TAI_strongman_unlocked_tt
+		}
+		else = { custom_effect_tooltip = TAI_militarist_offer_tt }
+		hidden_effect = { set_country_flag = TAI_pledged_militarists }
+	}
+	option = {
+		name = TAI_opening.3.b
+		ai_chance = { base = 90 }
+		if = {
+			limit = { has_country_flag = TAI_pledged_monarchists }
+			custom_effect_tooltip = TAI_return_unlocked_tt
+		}
+		else_if = {
+			limit = { has_country_flag = TAI_declined_monarchists }
+			custom_effect_tooltip = TAI_course_unlocked_tt
+		}
+		else = { custom_effect_tooltip = TAI_decline_offer_tt }
+		hidden_effect = { set_country_flag = TAI_declined_militarists }
+	}
+}
+
+country_event = {
+	id = TAI_opening.4
+	title = TAI_opening.4.t
+	desc = TAI_opening.4.d
+	picture = GFX_report_event_ITA_italian_civil_war
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.4.a
+		custom_effect_tooltip = TAI_civil_war_tt
+		hidden_effect = {
+			# Set up each rebel while its new country is in scope. Only the
+			# Front's country ID must survive into the second creation block.
+			create_dynamic_country = {
+				original_tag = TAI
+				copy_tag = TAI
+				set_temp_variable = { TAI_rebel_country = THIS }
+				TAI = {
+					set_variable = { TAI_front_rebels = PREV }
+					every_owned_state = {
+						if = {
+							limit = { is_core_of = TAI }
+							add_core_of = var:TAI_rebel_country
+						}
+						if = {
+							limit = {
+								OR = {
+									state = 78
+									state = 1452
+									state = 1453
+									state = 69
+									state = 536
+								}
+							}
+							transfer_state_to = var:TAI_rebel_country
+						}
+					}
+					TAI_Maximilian_von_Pawlissier = { set_nationality = var:TAI_rebel_country }
+					transfer_units_fraction = {
+						target = var:TAI_rebel_country
+						size = 0.333
+						keep_unit_leaders_trigger = { always = yes }
+					}
+				}
+				set_cosmetic_tag = TAI_MONARCHIST_FRONT
+				if = {
+					limit = { owns_state = 69 }
+					set_capital = { state = 69 }
+				}
+				set_politics = { ruling_party = neutrality elections_allowed = no }
+				add_country_leader_role = {
+					character = TAI_Maximilian_von_Pawlissier
+					country_leader = { ideology = absolutism expire = "1965.1.1" }
+					promote_leader = yes
+				}
+				TAI_generate_rebel_general = { ID = 1 }
+				TAI_generate_rebel_general = { ID = 2 }
+				TAI_generate_rebel_general = { ID = 3 }
+				load_focus_tree = generic_focus
+			}
+
+			create_dynamic_country = {
+				original_tag = TAI
+				copy_tag = TAI
+				set_temp_variable = { TAI_rebel_country = THIS }
+				TAI = {
+					# Both sides contest the original Tailsbaden cores.
+					var:TAI_front_rebels = {
+						every_owned_state = {
+							limit = { is_core_of = TAI }
+							add_core_of = var:TAI_rebel_country
+						}
+					}
+					every_owned_state = {
+						if = {
+							limit = { is_core_of = TAI }
+							add_core_of = var:TAI_rebel_country
+						}
+						if = {
+							limit = { NOT = { state = 84 } }
+							transfer_state_to = var:TAI_rebel_country
+						}
+					}
+					transfer_units_fraction = {
+						target = var:TAI_rebel_country
+						size = 0.5
+						keep_unit_leaders_trigger = { always = yes }
+					}
+				}
+				TAI_set_up_purrgundian_state = yes
+				declare_war_on = { target = TAI type = annex_everything }
+				add_civil_war_target = TAI
+				TAI = {
+					var:TAI_front_rebels = {
+						declare_war_on = { target = TAI type = annex_everything }
+						add_civil_war_target = TAI
+						declare_war_on = { target = var:TAI_rebel_country type = annex_everything }
+						add_civil_war_target = var:TAI_rebel_country
+					}
+					clear_variable = TAI_front_rebels
+				}
+			}
+		}
+	}
+}
+
+country_event = {
+	id = TAI_opening.5
+	title = TAI_opening.5.t
+	desc = TAI_opening.5.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.5.a
+		hidden_effect = {
+			set_variable = { TAI_resistance_ws = -0.002 }
+			set_variable = { TAI_resistance_penalty = -0.20 }
+			every_owned_state = {
+				limit = {
+					is_core_of = TAI
+					OR = {
+						state = 535
+						state = 1457
+						state = 537
+						state = 538
+						state = 1455
+						state = 1454
+						state = 69
+						state = 1456
+					}
+				}
+				set_state_flag = TAI_clique_present
+			}
+		}
+		add_dynamic_modifier = { modifier = TAI_militarist_resistance }
+	}
+}
+
+country_event = {
+	id = TAI_opening.6
+	title = TAI_opening.6.t
+	desc = TAI_opening.6.d
+	picture = GFX_report_event_generic_army
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.6.a
+	}
+}
+
+country_event = {
+	id = TAI_opening.7
+	title = TAI_opening.7.t
+	desc = TAI_opening.7.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.7.a
+	}
+}
+
+country_event = {
+	id = TAI_opening.8
+	title = TAI_opening.8.t
+	desc = TAI_opening.8.d
+	picture = GFX_report_event_generic_army
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.8.a
+		custom_effect_tooltip = TAI_resistance_success_tt
+		hidden_effect = { clr_country_flag = TAI_crackdown_busy }
+	}
+}
+
+country_event = {
+	id = TAI_opening.9
+	title = TAI_opening.9.t
+	desc = TAI_opening.9.d
+	picture = GFX_report_event_generic_army
+	is_triggered_only = yes
+
+	option = {
+		name = TAI_opening.9.a
+		ai_chance = { base = 80 }
+		add_political_power = -50
+		add_stability = -0.025
+		custom_effect_tooltip = TAI_back_down_tt
+		hidden_effect = { clr_country_flag = TAI_crackdown_busy }
+	}
+	option = {
+		name = TAI_opening.9.b
+		ai_chance = { base = 20 }
+		TAI_launch_militarist_revolt = yes
+	}
+}
