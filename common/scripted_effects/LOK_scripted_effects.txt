@@ -2910,6 +2910,27 @@ apply_wonder_effects = {
 				limit = { NOT = { check_variable = { v = 0 } } }
 				set_variable = { wonder_modifier_id = i }
 				set_variable = { wonder_modifier_value = v }
+				# Upgrade the controller's calculation without mutating the wonder.
+				if = {
+					limit = {
+						check_variable = { wonder = 9 }
+						controller = { has_completed_focus = CKG_Chameownix_31 }
+					}
+					if = {
+						limit = { check_variable = { i = 18 } }
+						set_variable = { wonder_modifier_value = 0 }
+					}
+					else = { multiply_variable = { wonder_modifier_value = constant:ckg_nobles.wonder_monopoly_factor } }
+				}
+				else_if = {
+					limit = {
+						OR = {
+							AND = { check_variable = { wonder = 8 } controller = { has_completed_focus = CKG_Purrsen_31 } }
+							AND = { check_variable = { wonder = 3 } controller = { has_completed_focus = CKG_Clatz_32 } }
+						}
+					}
+					multiply_variable = { wonder_modifier_value = constant:ckg_nobles.wonder_monopoly_factor }
+				}
 				set_variable = { wonder_modifier_output_mult = lok_wonder_output_mult_temp }
 				meta_effect = {
 					text = {
@@ -3428,7 +3449,6 @@ calculate_noble_house_power = {
 		CKG_calculate_weekly_agendas = yes
 		CKG_update_estate_demands_and_drift = yes
 		TAI_estates_init = yes
-		add_to_variable = { TAI_estates_scripted_gui_variable = 1 }
 	}
 }
 

@@ -1,9 +1,51 @@
 on_actions = {
+	# ROOT capitulated to FROM. Direct annexation is handled in LOK_on_actions.
+	on_capitulation = {
+		effect = {
+			if = {
+				limit = {
+					FROM = { tag = TAI has_active_mission = CKG_crush_extremes }
+					tag = var:TAI.CKG_campaign_enemy
+				}
+				TAI = { set_country_flag = CKG_campaign_won }
+			}
+		}
+	}
+	on_daily_TAI = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_active_mission = CKG_modernize_royal_agriculture
+						has_active_mission = CKG_military_investments
+						has_active_mission = CKG_safeguard_skies
+					}
+				}
+				CKG_track_construction = yes
+			}
+			if = {
+				limit = { has_active_mission = CKG_mobile_fortresses }
+				CKG_count_siege = yes
+			}
+			if = {
+				limit = {
+					has_active_mission = CKG_crush_extremes
+					NOT = { has_country_flag = CKG_campaign_won }
+					CKG_campaign_valid = no
+				}
+				remove_mission = CKG_crush_extremes
+				set_temp_variable = { substate_id_temp = 111 }
+				CKG_close_request = yes
+			}
+		}
+	}
+
 	on_monthly_TAI = {
 		effect = {
 			if = {
 				limit = { has_country_flag = forming_cat_kingdom }
 				CKG_monthly_noble_farms = yes
+				CKG_dispatch_mission = yes
 			}
 		}
 	}

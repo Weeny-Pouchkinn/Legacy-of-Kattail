@@ -2,6 +2,106 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-14 - Direct debug mission offers - Codex
+
+Individual debug decisions call country events directly. Random debug draw also uses country offers. Monthly leader offers unchanged in normal play. validate_ckg and 24 offer checks passed. Targeted check.py flagged the existing culture tooltip newline. Confirm actual window in game with CKG_debug_mission_101 or event CKG_missions.3101 TAI.
+
+## 2026-12-14 - House mission offers - Codex
+
+Explicit Pawlliam, Alice and Meorner portraits. Removed resource gates from all 27 offers while keeping costs. Debug decisions hide acceptance previews. validate_ckg traced 24 buttons to offers. Targeted check.py only flagged existing culture tooltip newline. Verify portraits and resource shortfalls in game.
+
+## 2026-12-14 - Restore forced estate redraws - Codex
+
+Restored forced redraws on establishment and grant, with daily updates off. All 14 bursts of 104 Getting continent IDs matched the exact set of strategic regions containing sea provinces. Likely engine logging. Both files match HEAD. Targeted check.py passed validate_ckg and flagged the existing culture tooltip newline.
+
+## 2026-12-14 - Norweskian Viaduct and bridge models - Codex
+
+1903 starts WSF-owned and cored with level 5 rail. Removed its project and
+news.31. Startup places all seven spans in WSF scope after the log reported
+None. Map, WSF, model/reset and rail checks passed. Scoped check.py still
+flags tooltip newlines, Loxian mesh and WSF flag. Verify models on a new start.
+
+## 2026-12-14 - Estate redraws and cooldowns - Codex
+
+Removed both forced substate redraws after 104-line log bursts. Daily redraw may lag while paused. Explicit TAI scope for leader offers, 16 literal cooldown flags, 24 issue guards and 48 PP rewards updated. TAI overview regenerated. validate_ckg passed, targeted check.py reported the unrelated culture tooltip newline. Verify paused grants and 180-day lockouts in game.
+
+## 2026-12-14 - Painter flag setups and ordering - Codex
+
+Country flag designer reorders tabs and saves standalone flag_setups/<name>.json with embedded masks. All 36 test_countries tests passed. Manual layout check remains open.
+
+## 2026-12-14 - Cat Kingdom houses and missions - Codex
+
+Added Clatz, head transfers, estate moods, paid refusals, 16 land and eight unique missions. Restored automatic thresholds with replacement PP penalties. CKG_debug_dispatch runs the normal draw. Regenerated TAI overview. validate_ckg and mission reference checks passed. Targeted check.py flags culture tooltip, KUS marker, Loxian mesh and WSF flag. Verify transfers, marriage, mission counters and tier swaps in game.
+
+## 2026-12-14 - WSF victory and KOT - Codex
+
+Replaced KJG with KOT, moved Max Katzburg and the two species assignments, and updated the four claimant governments. LOK_WSF.12 arms victory directly. Country on_weekly checks WSF_active_claimant and dispatches news using WSF_claimant_id. No conclusive runtime error in the latest log. Static WSF checks and a parsed simulation of 256 claimant subsets and 8 news routes passed. Scoped check.py still flags tooltip newlines and WSF_communism.tga. Verify news and journal access within a week of the last rival falling in a fresh campaign.
+
+## 2026-12-14 - Painter country flag emblems - Codex
+
+Country flag designer reads personal alpha masks from painter_data/custom_emblems on browsing and offers four built-in shapes. All 35 test_countries tests passed. Manual folder opening remains unchecked.
+
+## 2026-12-14 - WSF breakaway repairs and Kotijgrad - Codex
+
+The game log rejected PARTY/COSMETIC/CAPITAL and skipped LOK_WSF.6/.8/.10. Replaced with literal setup. LOK_WSF.17 runs on each new claimant an hour later for ROOT war targets and fixed Katzen deployments. KJG secedes on day 3, final uprising day 17. No KJG reclamation. validate_wsf and validate_interceptor_constellation passed. Scoped check.py only reports the existing tooltip newline issue. Verify all splinters, deployments and wars on a fresh game after day 17.
+
+## 2026-12-14 - West Flusion civil war - Codex
+
+WSF_events and WSF_effects replace the old journal collapse and Droogian intervention. NWG/PRO secede peacefully, then seven claimants join WSF in two waves. ZZZ checks for a winner after day 16. VAR now receives the Droogian species idea. See countries/WSF.md.
+Static validate_wsf.py passed. Scoped check.py passed WSF, CKG and interceptor checks but still reports the culture group 18 tooltip, KUS marker, mesh and WSF_communism flag failures seen before this change. Verify day 16 wars, transfer rounding, victory and ultimatum responses in game.
+
+## 2026-12-14 - Noble house missions - Codex
+
+Added mandatory monthly Pawlissier and Chameownix assignments in CKG_politics_cat
+with six character events and debug buttons. See CKG_missions.md and TAI.md.
+validate_ckg.py, mission wiring and farm capacity checks passed. check.py flags
+the existing remove_culture_group_18_tt newline. Verify portraits and deadlines in game.
+
+## 2026-12-14 - Crossing crash repair - Codex
+
+The 12:27 crash log showed invalid STATE parameters and railway parse errors
+for 1911. Switched all crossing helpers to explicit state scopes with yes
+calls and native create_entity blocks. Static checks passed for seven projects,
+debug resets, rail paths and 19 spans. Scoped check.py reports the existing
+tooltip newline issue. Retest Paluushian after restart and check the new log.
+
+## 2026-12-14 - Flusion crossings - Codex
+
+States 1903-1911, provinces 21522-21545. Six new projects plus Solakean
+share finish effects in LOK_crossing_effects.txt, news LOK_news.31-37.
+Arlenisk, Western Kastra and Northern Crabpsian start open. Map validation,
+ID checks and static route, rail, model, port and access checks passed.
+Scoped check.py also flagged the old moon export hash (already differs in HEAD),
+culture group 18 tooltip, CKG category, WSF flag and Loxian mesh. Check naval
+routing, level 5 rails and model alignment in game, especially the world seam.
+
+## 2026-12-13 - Amphibian pockets - Codex
+
+Applied MAP VIEW TOO. Static reparse verified 102 ACR, 36 NKR, 8 ENO and 10 FOD marked provinces, all 421 land placements and grace scopes across 32 states. NKR uses 1487 and NKR_1936. ACR air wing moved from contested 227 to 266. check.py flagged unrelated tooltip newline, validate_startup passed history then failed WSF_communism.tga. Verify pre-start control, locked deployments and supply grace in game.
+
+## 2026-12-13 - Amphibian front - Codex
+
+Restored c6af924b ownership and control within the 96-state ACR footprint. WAC untouched. FOD capital 1519, TEM 1514. All 287 divisions on contact provinces, including KKN on allied FOD soil. Province changes proposed only. Static bitmap, border, core, OOB and diff checks passed. Scoped check.py flagged unrelated remove_culture_group_18_tt, validate_startup passed history then failed on WSF_communism.tga. Verify allied KKN deployments in game.
+
+## Canal construction - Codex (2026-12-13)
+
+Economic decisions open Kattenburg (LOK_news.29) and Felindaltenkat (.30).
+Debug toggles skip rewards/news. No map changes. ID, state coverage, cancellation,
+tooltip and diff checks passed for canals. Scoped check.py still flags existing
+culture group 18 tooltip and Loxian mesh issues. Verify naval rerouting and
+world news after completion in game.
+
+## Cat Kingdom houses - Codex (2026-12-13)
+
+Filled 103/106/112 branches and updated claims including 101. Replaced house GUI
+with Manage/Summon decisions. Debug event CKG_nobles.<ID> for all 16 houses.
+Natural .106/.112 invitations follow settlements by 30 days. See TAI.md.
+validate_ckg.py, static claim/slot/province checks passed. check.py reports
+existing culture tooltip 18, KUS marker and Loxian mesh failures confirmed in HEAD.
+Follow-up to 15:50 log: removed unsupported parameter blocks from estate
+checks, arrivals and TAI rebel general generation. Guard array removals.
+validate_ckg.py passed. Recheck fresh startup and coronation log in game.
+
 ## Militarist Resistance - Codex (2026-12-13)
 
 Removed TAI approval. TAI_opening.5-.7 announce paths (empty descriptions

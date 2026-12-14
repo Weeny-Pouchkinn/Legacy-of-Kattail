@@ -10,7 +10,7 @@ Triggers: `common/scripted_triggers/CKG_nobles_triggers.txt`.
 |---|---|---|
 | `CKG_accepted_houses_array` | array | accepted houses (max `max_accepted` = 8) |
 | `CKG_dismissed_houses_array` | array | houses sent away, can be summoned |
-| `TAI_unlocked_noble_house_array` | array | houses shown in the decision-view list (accepted + dismissed) |
+| `TAI_unlocked_noble_house_array` | array | introduced houses (accepted + dismissed) |
 | `CKG_house_slot_array^<house>` | array | focus-tree slot 1..8 of a house (0 = none) |
 | `CKG_slot_house_array^<slot>` | array | house in a slot (0 = empty, shows "Unrevealed Noble House") |
 | `noble_house_states_array^<house>` | array | states held, rebuilt by `CKG_refresh_houses` |
@@ -44,16 +44,16 @@ All house effects read temp `substate_id_temp` (house ID).
 - `CKG_accept_house` / `CKG_accept_house_silent`: accept, take the next free slot,
   `mark_focus_tree_layout_dirty`, refresh (root focus auto-completes).
 - `CKG_unlock_house_<name>` (16, lowercase house name, e.g. `CKG_unlock_house_bayarn`):
-  accept that house if `CKG_can_accept_house` (not accepted, fewer than 10 houses).
-- `CKG_dismiss_house`: send away; listed with a summon button.
-- `CKG_summon_house`: pay `summon_pp_cost`, accept.
+  accept that house if `CKG_can_accept_house` (not accepted, fewer than 8 houses).
+- `CKG_dismiss_house`: send away; available for summoning.
+- Summon decisions pay 150 PP and call CKG_accept_house.
 - `CKG_grant_state_to_house` (state scope, ROOT = kingdom): set `substate_id` and
   `previous_owner` (so a later occupation is not mistaken for a change of owner); if not a
   core, `CKG_set_noble_coring_threshold` puts it in `potential_cores_array` at
   `grant_compliance` (60) or `claim_compliance` (40) if the house claims it; stewards
   modifier and farm baseline. Callers check room and refresh.
 - `CKG_refresh_houses`: recount, land shares, the grant warning flag,
-  `CKG_complete_house_focuses`, `CKG_check_overmighty`, GUI refresh. Safe to call any time; runs on grants, acceptance and on_weekly_TAI.
+  `CKG_complete_house_focuses`, `CKG_check_overmighty`, decision counters. Safe to call any time; runs on grants, acceptance and on_weekly_TAI.
 - `CKG_complete_house_focuses`: per house (all 16 have a tree), completes only the root
   `CKG_<House>_0` once accepted. `_1/_2/_3` (10/20/30 states) are taken by the player.
   **Add a block when a house is added.**
@@ -70,16 +70,21 @@ All house effects read temp `substate_id_temp` (house ID).
   coring array, loses stewards/monopoly/farm baseline.
 
 Pitfall: never name a temp variable (or a dynamic-list value) `substate_id`; inside
-`every_owned_state` it hides the state variable. The house list uses `ckg_list_house`.
+`every_owned_state` it hides the state variable.
 
 ## Focus tree contract
 
 House focus IDs are `CKG_<House>_<n>`: 0 root (auto), 1 "Bolster the Von X" (10 states),
-2 "Elevate the Von X" (20 states), 3 "X Ascendant" (30 states, needs 31 and 32);
+2 "Elevate the Von X" (20 states), 3 "X Ascendant" (30 states, needs 2);
 11/12 beside 1, 21/24 and 22/23 around 2, 31/32 above 3 (layout drawn by the user on
 Pawlissier). Eight slots, two rows of four.
 The root has `allow_branch` on acceptance and seven `offset` blocks (slots 2-8) reading
 `CKG_house_slot_array^<ID>`; children use `relative_position_id = CKG_<House>_0`.
+
+Milestones complete automatically and swap the previous spirit. Each house
+reduces PP gain by 5%, 10% or 15% at the respective tiers.
+In state scope, CKG_sync_estate_mood reads the owner and substate ID.
+It applies one matching estate modifier or clears both on return to neutral.
 
 ## Example: a debug arrival
 
@@ -87,3 +92,13 @@ The root has `allow_branch` on acceptance and seven `offset` blocks (slots 2-8) 
 set_temp_variable = { substate_id_temp = 107 }
 CKG_accept_house = yes   # Bayarn takes the next slot, its branch appears
 ```
+
+## Management and expansion
+
+CKG_toggle_estate (country, temp substate_id_temp) toggles the State Action
+recipient and refreshes counts. Example: CKG_manage_103 selects Chameownix.
+CKG_ski_reward (state) pays the owner once, tracked by CKG_ski_paid.
+CKG_record_accessions snapshots eligible TAI land at setup and after settlements.
+CKG_check_accessions (TAI on peace or annexation) schedules .206/.212 for new
+qualifying land. They check ownership and capacity before .106/.112.
+Console arrival IDs are the house numbers above. No debug event for the Crown.

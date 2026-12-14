@@ -1490,8 +1490,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Pawlissier_0
-		prerequisite = { focus = CKG_Pawlissier_31 }
-		prerequisite = { focus = CKG_Pawlissier_32 }
+		prerequisite = { focus = CKG_Pawlissier_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -1584,6 +1583,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^102 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Catburg_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -1640,6 +1640,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^102 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Catburg_tier_1 add_idea = CKG_Catburg_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -1678,8 +1679,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Catburg_0
-		prerequisite = { focus = CKG_Catburg_31 }
-		prerequisite = { focus = CKG_Catburg_32 }
+		prerequisite = { focus = CKG_Catburg_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -1687,6 +1687,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^102 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Catburg_tier_2 add_idea = CKG_Catburg_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -1738,12 +1739,38 @@ focus_tree = {
 	}
 	focus = {
 		id = CKG_Chameownix_11
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -2
 		y = 1
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_0 }
 		cost = 5
+		available = {
+			538 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+			1455 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+			1454 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			538 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = dam_mountain level = 1 instant_build = yes province = 12913 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			1455 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = dam_mountain level = 1 instant_build = yes province = 13042 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			1454 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = dam_mountain level = 1 instant_build = yes province = 1653 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -1760,46 +1787,82 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^103 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			add_ideas = CKG_Chameownix_tier_1
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Chameownix_12
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_scientific_exchange
 		x = 2
 		y = 1
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_0 }
 		cost = 5
+		completion_reward = {
+			add_tech_bonus = { name = CKG_Chameownix_12 bonus = 1.0 uses = 2 category = excavation_tech }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Chameownix_21
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -1
 		y = 2
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_1 }
 		cost = 5
+		available = {
+			78 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+			1452 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			78 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				add_resource = { type = fissiles amount = 20 }
+			}
+			1452 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				add_resource = { type = fissiles amount = 20 }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Chameownix_24
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 1
 		y = 2
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_ski_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { check_variable = { substate_id = 103 } }
+					CKG_ski_reward = yes
+				}
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Chameownix_22
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = -2
 		y = 3
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Chameownix_22_np_tt
+			add_to_variable = { CKG_np_local_resources_chromium_factor = 0.20 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -1816,36 +1879,54 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^103 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Chameownix_tier_1 add_idea = CKG_Chameownix_tier_2 }
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Chameownix_23
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_scientific_exchange
 		x = 2
 		y = 3
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_1 }
 		cost = 5
+		completion_reward = {
+			add_tech_bonus = { name = CKG_Chameownix_23 bonus = 1.0 uses = 2 ahead_reduction = 2 category = mountaineers_tech }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Chameownix_31
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -1
 		y = 4
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_2 }
 		cost = 5
+		available = {
+			84 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			custom_effect_tooltip = CKG_borehole_tt
+			hidden_effect = { apply_wonder_effects = yes }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Chameownix_32
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 1
 		y = 4
 		relative_position_id = CKG_Chameownix_0
 		prerequisite = { focus = CKG_Chameownix_2 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Chameownix_32_np_tt
+			add_to_variable = { CKG_np_acclimatization_cold_climate_gain_factor = 0.50 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -1854,14 +1935,16 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Chameownix_0
-		prerequisite = { focus = CKG_Chameownix_31 }
-		prerequisite = { focus = CKG_Chameownix_32 }
+		prerequisite = { focus = CKG_Chameownix_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = CKG_house_tier_3_tt
 				check_variable = { var = noble_house_states_array^103 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
+		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Chameownix_tier_2 add_idea = CKG_Chameownix_tier_3 }
 		}
 		ai_will_do = { factor = 10 }
 	}
@@ -1936,6 +2019,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^104 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Kibbles_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -1992,6 +2076,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^104 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Kibbles_tier_1 add_idea = CKG_Kibbles_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2030,8 +2115,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Kibbles_0
-		prerequisite = { focus = CKG_Kibbles_31 }
-		prerequisite = { focus = CKG_Kibbles_32 }
+		prerequisite = { focus = CKG_Kibbles_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -2039,6 +2123,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^104 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Kibbles_tier_2 add_idea = CKG_Kibbles_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -2112,6 +2197,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^105 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Kattensbach_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2168,6 +2254,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^105 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Kattensbach_tier_1 add_idea = CKG_Kattensbach_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2206,8 +2293,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Kattensbach_0
-		prerequisite = { focus = CKG_Kattensbach_31 }
-		prerequisite = { focus = CKG_Kattensbach_32 }
+		prerequisite = { focus = CKG_Kattensbach_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -2215,6 +2301,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^105 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Kattensbach_tier_2 add_idea = CKG_Kattensbach_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -2266,12 +2353,17 @@ focus_tree = {
 	}
 	focus = {
 		id = CKG_Purrsen_11
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_doctrines
 		x = -2
 		y = 1
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_0 }
 		cost = 5
+		completion_reward = {
+			add_war_support = 0.10
+			custom_effect_tooltip = CKG_Purrsen_11_np_tt
+			add_to_variable = { CKG_np_land_doctrine_cost_factor = -0.05 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -2288,46 +2380,177 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^106 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			add_ideas = CKG_Purrsen_tier_1
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Purrsen_12
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = 2
 		y = 1
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_0 }
 		cost = 5
+		available = {
+			1502 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			544 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			1502 = {
+				increase_state_category = yes
+				add_building_construction = { type = naval_base level = 3 instant_build = yes province = 7181 }
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			544 = {
+				increase_state_category = yes
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_stability = 0.05
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Purrsen_21
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -1
 		y = 2
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_1 }
 		cost = 5
+		available = {
+			646 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			604 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			474 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			41 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			603 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			646 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			604 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			474 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			41 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			603 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Purrsen_24
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = 1
 		y = 2
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_1 }
 		cost = 5
+		available = {
+			60 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			32 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			24 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			649 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			652 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			22 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			60 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			32 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			24 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			649 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			652 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			22 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = naval_base level = 1 instant_build = yes province = { all_provinces = yes limit_to_naval_base = yes } }
+			}
+			custom_effect_tooltip = CKG_Purrsen_24_np_tt
+			add_to_variable = { CKG_np_trade_opinion_factor = 0.25 }
+			add_to_variable = { CKG_np_resource_trade_cost_bonus_per_factory = 1 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Purrsen_22
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -2
 		y = 3
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_1 }
 		cost = 5
+		available = {
+			1463 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			48 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			590 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			58 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+			589 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			1463 = {
+				increase_state_category = yes
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			48 = {
+				increase_state_category = yes
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			590 = {
+				increase_state_category = yes
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			58 = {
+				increase_state_category = yes
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			589 = {
+				increase_state_category = yes
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			build_railway = { level = 3 start_province = 762 target_province = 605 build_only_on_allied = yes }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -2344,36 +2567,57 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^106 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Purrsen_tier_1 add_idea = CKG_Purrsen_tier_2 }
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Purrsen_23
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 2
 		y = 3
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Purrsen_23_np_tt
+			add_to_variable = { CKG_np_production_speed_industrial_complex_factor = 0.05 }
+			add_to_variable = { CKG_np_production_speed_arms_factory_factor = 0.05 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Purrsen_31
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_scientific_exchange
 		x = -1
 		y = 4
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_2 }
 		cost = 5
+		available = {
+			1460 = { custom_trigger_tooltip = { tooltip = CKG_estate_106_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 106 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			custom_effect_tooltip = CKG_institute_tt
+			hidden_effect = { apply_wonder_effects = yes }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Purrsen_32
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 1
 		y = 4
 		relative_position_id = CKG_Purrsen_0
 		prerequisite = { focus = CKG_Purrsen_2 }
 		cost = 5
+		completion_reward = {
+			add_political_power = -250
+			custom_effect_tooltip = CKG_Purrsen_32_np_tt
+			add_to_variable = { CKG_np_political_advisor_cost_factor = -0.33 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -2382,14 +2626,16 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Purrsen_0
-		prerequisite = { focus = CKG_Purrsen_31 }
-		prerequisite = { focus = CKG_Purrsen_32 }
+		prerequisite = { focus = CKG_Purrsen_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = CKG_house_tier_3_tt
 				check_variable = { var = noble_house_states_array^106 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
+		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Purrsen_tier_2 add_idea = CKG_Purrsen_tier_3 }
 		}
 		ai_will_do = { factor = 10 }
 	}
@@ -2464,6 +2710,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^107 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Bayarn_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2520,6 +2767,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^107 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Bayarn_tier_1 add_idea = CKG_Bayarn_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2558,8 +2806,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Bayarn_0
-		prerequisite = { focus = CKG_Bayarn_31 }
-		prerequisite = { focus = CKG_Bayarn_32 }
+		prerequisite = { focus = CKG_Bayarn_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -2567,6 +2814,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^107 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Bayarn_tier_2 add_idea = CKG_Bayarn_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -2640,6 +2888,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^108 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Ludenclaw_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2696,6 +2945,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^108 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Ludenclaw_tier_1 add_idea = CKG_Ludenclaw_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2734,8 +2984,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Ludenclaw_0
-		prerequisite = { focus = CKG_Ludenclaw_31 }
-		prerequisite = { focus = CKG_Ludenclaw_32 }
+		prerequisite = { focus = CKG_Ludenclaw_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -2743,6 +2992,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^108 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Ludenclaw_tier_2 add_idea = CKG_Ludenclaw_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -2816,6 +3066,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^109 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Goridolf_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2872,6 +3123,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^109 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Goridolf_tier_1 add_idea = CKG_Goridolf_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -2910,8 +3162,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Goridolf_0
-		prerequisite = { focus = CKG_Goridolf_31 }
-		prerequisite = { focus = CKG_Goridolf_32 }
+		prerequisite = { focus = CKG_Goridolf_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -2919,6 +3170,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^109 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Goridolf_tier_2 add_idea = CKG_Goridolf_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -2992,6 +3244,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^110 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Highclaw_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3048,6 +3301,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^110 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Highclaw_tier_1 add_idea = CKG_Highclaw_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3086,8 +3340,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Highclaw_0
-		prerequisite = { focus = CKG_Highclaw_31 }
-		prerequisite = { focus = CKG_Highclaw_32 }
+		prerequisite = { focus = CKG_Highclaw_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -3095,6 +3348,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^110 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Highclaw_tier_2 add_idea = CKG_Highclaw_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -3146,12 +3400,25 @@ focus_tree = {
 	}
 	focus = {
 		id = CKG_Clatz_11
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -2
 		y = 1
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_0 }
 		cost = 5
+		available = {
+			511 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+			517 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			511 = {
+				add_building_construction = { type = renewable_power_plant level = 4 instant_build = yes }
+			}
+			517 = {
+				add_building_construction = { type = renewable_power_plant level = 4 instant_build = yes }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3168,46 +3435,107 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^111 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Clatz_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Clatz_12
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = 2
 		y = 1
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_0 }
 		cost = 5
+		available = {
+			custom_trigger_tooltip = { tooltip = CKG_clatz_kvk_tt any_owned_state = { is_core_of = KVK is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			every_owned_state = {
+				limit = { is_core_of = KVK is_controlled_by = ROOT check_variable = { substate_id = 111 } }
+				increase_state_category = yes
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Clatz_21
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = -1
 		y = 2
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_1 }
 		cost = 5
+		available = {
+			1408 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+			115 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			1408 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				set_temp_variable = { state_prod_change = 0.10 }
+				increase_state_productivity = yes
+			}
+			115 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				set_temp_variable = { state_prod_change = 0.10 }
+				increase_state_productivity = yes
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Clatz_24
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 1
 		y = 2
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_clatz_population_tt
+			add_to_variable = { CKG_np_monthly_population = 0.30 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Clatz_22
-		icon = GFX_goal_unknown
+		icon = CKG_riches_of_meopinstaat
 		x = -2
 		y = 3
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_1 }
 		cost = 5
+		available = {
+			94 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+			521 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			94 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				add_resource = { type = fissiles amount = 20 }
+			}
+			521 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+				add_resource = { type = fissiles amount = 20 }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3224,36 +3552,58 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^111 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Clatz_tier_1 add_idea = CKG_Clatz_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Clatz_23
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_political_pressure
 		x = 2
 		y = 3
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_clatz_mediation_tt
+			add_to_variable = { CKG_np_resistance_target = -0.10 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Clatz_31
-		icon = GFX_goal_unknown
+		icon = CKG_a_deal_with_alice
 		x = -1
 		y = 4
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_2 }
 		cost = 5
+		available = {
+			has_country_leader = { character = TAI_King_Mewtail ruling_only = yes }
+			has_character = KVK_Alice_Clatz
+			NOT = { has_idea = CKG_queen_alice }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			country_event = { id = CKG_event.3 days = 60 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Clatz_32
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_construct_civ_factory
 		x = 1
 		y = 4
 		relative_position_id = CKG_Clatz_0
 		prerequisite = { focus = CKG_Clatz_2 }
 		cost = 5
+		available = {
+			116 = { custom_trigger_tooltip = { tooltip = CKG_estate_111_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 111 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			custom_effect_tooltip = CKG_clatz_yards_tt
+			hidden_effect = { apply_wonder_effects = yes }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3262,8 +3612,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Clatz_0
-		prerequisite = { focus = CKG_Clatz_31 }
-		prerequisite = { focus = CKG_Clatz_32 }
+		prerequisite = { focus = CKG_Clatz_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -3271,6 +3620,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^111 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Clatz_tier_2 add_idea = CKG_Clatz_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -3322,12 +3672,17 @@ focus_tree = {
 	}
 	focus = {
 		id = CKG_Meorner_11
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_doctrines
 		x = -2
 		y = 1
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_0 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Meorner_11_np_tt
+			add_to_variable = { CKG_np_army_leader_start_level = 1 }
+			add_to_variable = { CKG_np_max_command_power = 20 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3344,46 +3699,82 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^112 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			add_ideas = CKG_Meorner_tier_1
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Meorner_12
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_defence
 		x = 2
 		y = 1
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_0 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Meorner_12_np_tt
+			add_to_variable = { CKG_np_max_dig_in_factor = 0.15 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Meorner_21
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_doctrines
 		x = -1
 		y = 2
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_1 }
 		cost = 5
+		available = {
+			has_equipment = { light_tank_chassis > 999 }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			add_equipment_to_stockpile = { type = light_tank_chassis amount = -1000 }
+			custom_effect_tooltip = CKG_Meorner_21_np_tt
+			add_to_variable = { CKG_np_war_support_weekly = 0.001 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Meorner_24
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_scientific_exchange
 		x = 1
 		y = 2
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_1 }
 		cost = 5
+		completion_reward = {
+			add_tech_bonus = { name = CKG_Meorner_24 bonus = 1.0 uses = 2 ahead_reduction = 2 category = engineers_tech }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Meorner_22
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_defence
 		x = -2
 		y = 3
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_1 }
 		cost = 5
+		available = {
+			547 = { custom_trigger_tooltip = { tooltip = CKG_estate_112_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 112 } } }
+			492 = { custom_trigger_tooltip = { tooltip = CKG_estate_112_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 112 } } }
+			1445 = { custom_trigger_tooltip = { tooltip = CKG_estate_112_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 112 } } }
+		}
+		cancel_if_invalid = yes
+		completion_reward = {
+			547 = {
+				add_building_construction = { type = bunker level = 4 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			492 = {
+				add_building_construction = { type = bunker level = 4 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			1445 = {
+				add_building_construction = { type = bunker level = 4 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3400,36 +3791,56 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^112 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Meorner_tier_1 add_idea = CKG_Meorner_tier_2 }
+		}
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
 		id = CKG_Meorner_23
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_defence
 		x = 2
 		y = 3
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_1 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_aa_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { CKG_state_is_crown_land = no }
+					add_dynamic_modifier = { modifier = CKG_noble_aa }
+				}
+			}
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Meorner_31
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_doctrines
 		x = -1
 		y = 4
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_2 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Meorner_31_np_tt
+			add_to_variable = { CKG_np_weekly_casualties_war_support = 0.006 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
 		id = CKG_Meorner_32
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_doctrines
 		x = 1
 		y = 4
 		relative_position_id = CKG_Meorner_0
 		prerequisite = { focus = CKG_Meorner_2 }
 		cost = 5
+		completion_reward = {
+			custom_effect_tooltip = CKG_Meorner_32_np_tt
+			add_to_variable = { CKG_np_command_abilities_cost_factor = -0.50 }
+		}
 		ai_will_do = { factor = 5 }
 	}
 	focus = {
@@ -3438,14 +3849,16 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Meorner_0
-		prerequisite = { focus = CKG_Meorner_31 }
-		prerequisite = { focus = CKG_Meorner_32 }
+		prerequisite = { focus = CKG_Meorner_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = CKG_house_tier_3_tt
 				check_variable = { var = noble_house_states_array^112 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
+		}
+		completion_reward = {
+			swap_ideas = { remove_idea = CKG_Meorner_tier_2 add_idea = CKG_Meorner_tier_3 }
 		}
 		ai_will_do = { factor = 10 }
 	}
@@ -3520,6 +3933,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^114 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Beumien_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3576,6 +3990,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^114 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Beumien_tier_1 add_idea = CKG_Beumien_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3614,8 +4029,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Beumien_0
-		prerequisite = { focus = CKG_Beumien_31 }
-		prerequisite = { focus = CKG_Beumien_32 }
+		prerequisite = { focus = CKG_Beumien_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -3623,6 +4037,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^114 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Beumien_tier_2 add_idea = CKG_Beumien_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -3696,6 +4111,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^115 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Glong_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3752,6 +4168,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^115 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Glong_tier_1 add_idea = CKG_Glong_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3790,8 +4207,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Glong_0
-		prerequisite = { focus = CKG_Glong_31 }
-		prerequisite = { focus = CKG_Glong_32 }
+		prerequisite = { focus = CKG_Glong_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -3799,6 +4215,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^115 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Glong_tier_2 add_idea = CKG_Glong_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -3872,6 +4289,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^116 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Krallenzollern_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3928,6 +4346,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^116 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Krallenzollern_tier_1 add_idea = CKG_Krallenzollern_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -3966,8 +4385,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Krallenzollern_0
-		prerequisite = { focus = CKG_Krallenzollern_31 }
-		prerequisite = { focus = CKG_Krallenzollern_32 }
+		prerequisite = { focus = CKG_Krallenzollern_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -3975,6 +4393,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^116 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Krallenzollern_tier_2 add_idea = CKG_Krallenzollern_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 
@@ -4048,6 +4467,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^117 value = constant:ckg_nobles.tier_1 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { add_ideas = CKG_Verratel_tier_1 }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -4104,6 +4524,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^117 value = constant:ckg_nobles.tier_2 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Verratel_tier_1 add_idea = CKG_Verratel_tier_2 } }
 		ai_will_do = { factor = 10 }
 	}
 	focus = {
@@ -4142,8 +4563,7 @@ focus_tree = {
 		x = 0
 		y = 5
 		relative_position_id = CKG_Verratel_0
-		prerequisite = { focus = CKG_Verratel_31 }
-		prerequisite = { focus = CKG_Verratel_32 }
+		prerequisite = { focus = CKG_Verratel_2 }
 		cost = 5
 		available = {
 			custom_trigger_tooltip = {
@@ -4151,6 +4571,7 @@ focus_tree = {
 				check_variable = { var = noble_house_states_array^117 value = constant:ckg_nobles.tier_3 compare = greater_than_or_equals }
 			}
 		}
+		completion_reward = { swap_ideas = { remove_idea = CKG_Verratel_tier_2 add_idea = CKG_Verratel_tier_3 } }
 		ai_will_do = { factor = 10 }
 	}
 }

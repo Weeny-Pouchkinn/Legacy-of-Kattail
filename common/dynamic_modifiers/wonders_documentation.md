@@ -269,7 +269,7 @@ And with that, its all done! your new modifier has been added
 |     5     | Purrlin Stock Exchange       |  192  |            PRL            |
 |     6     | Südkatzelandisch Universität |  595  |            MEO            |
 |     7     | Von Kattensbach Estates      |  13   |            SIL            |
-|     8     | Frankfurr Institute          |  477  |            FRA            |
+|     8     | Frankfurr Institute          | 1460  |            FRA            |
 |     9     | Tailsbaden Borehole          |  84   |            TAI            |
 |    10     | Stronien Logistical Hub      |  486  |            OST            |
 |    11     | Punchiestadt Orchards        |  583  |            CLE            |

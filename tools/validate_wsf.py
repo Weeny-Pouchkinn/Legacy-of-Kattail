@@ -1,0 +1,150 @@
+"""Static regression check for the scheduled West Flusion split. Run without arguments."""
+from collections import Counter
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
+from model import child, parse, scalar
+
+
+def source(path):
+    return (ROOT / path).read_text(encoding='utf-8-sig')
+
+
+def main():
+    events = source('events/WSF_events.txt')
+    effects = source('common/scripted_effects/WSF_effects.txt')
+    decisions = source('common/decisions/WSF_decisions.txt')
+    actions = source('common/on_actions/LOK_on_actions.txt')
+    loc = source('localisation/english/WSF_l_english.yml')
+    blocks = {}
+    news = set()
+    for node in parse(events):
+        if node.key not in ('news_event', 'country_event'):
+            continue
+        key = scalar(events, node.children, 'id')
+        assert key not in blocks, key
+        blocks[key] = events[node.start:node.end]
+        if node.key == 'news_event':
+            assert scalar(events, node.children, 'major') == 'yes', key
+            news.add(key)
+    for key in re.findall(r'\bid = (LOK_WSF\.\d+)', events + effects + decisions):
+        assert key in blocks, key
+    for key in re.findall(r'(?:title|desc|name) = (LOK_WSF\.\d+\.\w+)', events):
+        assert loc.count(' ' + key + ':0 ') == 1, key
+    assert news == {f'LOK_WSF.{i}' for i in [11, 13, 14, 16, 21, *range(101, 109)]}
+    assert 'every_owned_state = { set_state_flag = WSF_starting_state }' in actions
+    assert 'has_state_flag = WSF_starting_state' in effects
+    assert 'add_core_of = var:WSF_contender' in effects
+    owners, vp, pro, provinces = {}, {}, set(), {}
+    land = {int(row.split(';')[0]) for row in source('map/definition.csv').splitlines() if ';land;' in row}
+    for path in (ROOT / 'history/states').glob('*.txt'):
+        text = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig'))
+        if not re.search(r'\bowner\s*=\s*WSF\b', text):
+            continue
+        sid = int(re.search(r'\bid\s*=\s*(\d+)', text)[1])
+        owners[sid] = 'WSF'
+        for pid in re.findall(r'\d+', re.search(r'provinces\s*=\s*\{([^}]*)', text)[1]):
+            provinces[int(pid)] = sid
+        assert re.search(r'\badd_core_of\s*=\s*WSF\b', text), path
+        if re.search(r'\badd_core_of\s*=\s*PRO\b', text):
+            pro.add(sid)
+        vp[sid] = max(map(int, re.findall(r'victory_points\s*=\s*\{\s*\d+\s+(\d+)', text)), default=0)
+    assert len(owners) == 73 and owners[1903] == 'WSF' and pro == {913, 914, 912, 164}
+    schedule = re.findall(r'country_event = \{ id = (LOK_WSF\.\d+) days = (\d+) \}', blocks['LOK_WSF.1'])
+    assert [int(d) for _, d in schedule] == [1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17]
+    enlist = blocks['LOK_WSF.17']
+    assert 'set_global_flag = WSF_war_ready' in blocks['LOK_WSF.12'] and 'WSF_enter_war = yes' in enlist
+    assert 'set_country_flag = WSF_claimant' in blocks['LOK_WSF.1']
+    assert '$PARTY$' not in effects and 'WSF_set_up_claimant = {' not in events
+    assert 'KOT' not in decisions
+    pairs = set()
+    caps = {'WSF': 908}
+    claimants = ['WSF']
+    remaining = 1.0
+    for key, day in schedule:
+        block = blocks[key]
+        if day == '13':
+            assert 'LOK_WSF.21' in block
+            continue
+        if 'create_dynamic_country' in block:
+            tag = re.search(r'set_cosmetic_tag = (\w+)', block)[1]
+            assert 'country_event = { id = LOK_WSF.17 hours = 1 }' in block
+            assert 'WSF_set_up_claimant = yes' in block
+            party = re.search(r'ruling_party = (\w+)', block)[1]
+            assert 'set_popularities = { ' + party + ' = 100 }' in block
+            identity = 101 + len(claimants)
+            assert 'set_variable = { WSF_claimant_id = ' + str(identity) + ' }' in block
+            expected_party = {'WSF_NEU': 'authoritarian_democratic', 'FKN_FAS': 'neutrality',
+                              'FKN_NEU': 'social_liberal', 'FKN_DEM': 'social_conservative'}
+            if tag in expected_party:
+                assert party == expected_party[tag] and tag + '_' + party + ':0' in loc
+            if tag == 'FKN_FAS':
+                assert 'set_country_leader_ideology = despotism' in block
+            pairs.update((previous, tag) for previous in claimants)
+            claimants.append(tag)
+            caps[tag] = int(re.findall(r'set_capital = \{ state = (\d+)', block)[-1])
+            if tag.startswith('WSF'):
+                share = remaining * float(re.search(r'size = ([\d.]+)', block)[1])
+                assert abs(share - 0.3) < 0.001
+                remaining -= share
+            else:
+                assert 'WSF_raise_katzen = yes' in block
+                assert re.search(r'WSF_claimant_id = ' + str(identity) + r'\s*\}\s*\}\s*load_oob = "WSF_' + tag + '"', enlist)
+                oob = source('history/units/WSF_' + tag + '.txt')
+                units = child(parse(oob), 'units').children
+                locations = [int(scalar(oob, unit.children, 'location')) for unit in units]
+                assert set(locations) <= land
+                assert all(scalar(oob, unit.children, 'division_template').strip('"') == 'Katzoshie Infantry' for unit in units)
+        else:
+            tag = re.search(r'transfer_state_to = (NWG|PRO|KOT)', block)[1]
+            assert 'WSF_raise_guard = yes' in block and 'LOK_WSF.17' not in block and 'WSF_claimant' not in block
+            caps[tag] = int(re.search(r'set_capital = \{ state = (\d+)', block)[1])
+        transfers = list(map(int, re.findall(r'(\d+) = \{ [^{}\n]*transfer_state_to', block)))
+        assert len(transfers) == len(set(transfers)) and transfers, key
+        if tag.startswith('FKN'):
+            expected = Counter({sid: 2 for sid in transfers})
+            expected[caps[tag]] += 6
+            assert Counter(provinces[v] for v in locations) == expected, tag
+        for sid in transfers:
+            assert sid in owners, sid
+            owners[sid] = tag
+        if key == 'LOK_WSF.12':
+            caps['WSF_NEU'] = int(re.search(r'set_capital = \{ state = (\d+)', block)[1])
+        for country, capital in caps.items():
+            assert owners[capital] == country, (key, country, capital)
+            assert vp[capital] == max(vp[i] for i in owners if owners[i] == country), (key, country)
+    assert abs(remaining - 0.1) < 0.001
+    assert len(set(claimants)) == 8 and len(pairs) == 28
+    assert [list(owners.values()).count(t) for t in claimants] == [22, 5, 4, 7, 5, 1, 4, 5]
+    assert {i for i in owners if owners[i] == 'PRO'} == pro
+    assert {i for i in owners if owners[i] == 'NWG'} == {112, 489, *range(921, 927)}
+    assert {i for i in owners if owners[i] == 'KOT'} == {230, 235, *range(1115, 1121)}
+    war = child(parse(effects), 'WSF_enter_war')
+    loop = child(war.children, 'every_other_country')
+    assert 'has_country_flag = WSF_claimant' in effects[loop.start:loop.end]
+    assert 'declare_war_on = { target = ROOT type = annex_everything }' in effects[loop.start:loop.end]
+    assert 'add_civil_war_target = ROOT' in effects[loop.start:loop.end]
+    assert 'set_country_flag = WSF_claimant' in effects[:war.start]
+    weekly = actions.split('on_weekly = {', 1)[1].split('# Coalition weekly updates', 1)[0]
+    assert 'has_global_flag = WSF_war_ready' in weekly and 'WSF_reunite = yes' in weekly
+    assert 'NOT = { any_other_country = { WSF_active_claimant = yes } }' in weekly
+    assert 'clr_global_flag = WSF_war_ready' in effects
+    assert 'KJG' not in events + loc + source('common/country_tags/00_countries.txt')
+    assert 'KOT_Max_Katzburg' in blocks['LOK_WSF.15']
+    for i, tag in enumerate(claimants[1:], 102):
+        assert re.search(r'WSF_claimant_id = ' + str(i) + r'\s*\}\s*\}\s*news_event = \{ id = LOK_WSF\.' + str(i), effects)
+    assert 'set_capital = { state = 908' in effects and 'id = LOK_WSF.101' in effects
+    assert 'set_country_flag = WSF_reunified' in effects
+    assert decisions.count('has_country_flag = WSF_reunified') == 3
+    assert re.findall(r'cost = (\d+)', decisions) == ['50', '50', '100']
+    assert 'FROM = { set_autonomy = { target = ROOT' in blocks['LOK_WSF.30']
+    assert 'FROM = { declare_war_on = { target = ROOT' in blocks['LOK_WSF.30']
+    print('WSF OK: 73 states, 10 breakaways, VP capitals, transfers, 28 war pairs, 54 Katzen divisions, 13 news events, 3 decisions.')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,531 @@
+add_namespace = LOK_WSF
+
+# Schedule on the permanent off-map observer so losing WSF cannot abort wave two.
+country_event = {
+	id = LOK_WSF.1
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			set_capital = { state = 908 remember_old_capital = no }
+			add_timed_idea = { idea = WSF_national_disarray days = 365 }
+			set_country_flag = WSF_claimant
+			set_variable = { WSF_claimant_id = 101 }
+			set_rule = { can_join_factions = no can_create_factions = no }
+			news_event = { id = LOK_WSF.11 }
+			ZZZ = {
+				country_event = { id = LOK_WSF.3 days = 1 }
+				country_event = { id = LOK_WSF.4 days = 2 }
+				country_event = { id = LOK_WSF.15 days = 3 }
+				country_event = { id = LOK_WSF.5 days = 4 }
+				country_event = { id = LOK_WSF.6 days = 5 }
+				country_event = { id = LOK_WSF.7 days = 6 }
+				country_event = { id = LOK_WSF.2 days = 13 }
+				country_event = { id = LOK_WSF.8 days = 14 }
+				country_event = { id = LOK_WSF.9 days = 15 }
+				country_event = { id = LOK_WSF.10 days = 16 }
+				country_event = { id = LOK_WSF.12 days = 17 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.2
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			news_event = { id = LOK_WSF.21 }
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.3
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			112 = { add_core_of = NWG transfer_state_to = NWG }
+			489 = { add_core_of = NWG transfer_state_to = NWG }
+			921 = { add_core_of = NWG transfer_state_to = NWG }
+			922 = { add_core_of = NWG transfer_state_to = NWG }
+			923 = { add_core_of = NWG transfer_state_to = NWG }
+			924 = { add_core_of = NWG transfer_state_to = NWG }
+			925 = { add_core_of = NWG transfer_state_to = NWG }
+			926 = { add_core_of = NWG transfer_state_to = NWG }
+			NWG = {
+				set_capital = { state = 924 remember_old_capital = no }
+				WSF_raise_guard = yes
+				news_event = { id = LOK_WSF.13 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.4
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			913 = { transfer_state_to = PRO }
+			914 = { transfer_state_to = PRO }
+			912 = { transfer_state_to = PRO }
+			164 = { transfer_state_to = PRO }
+			PRO = {
+				set_capital = { state = 913 remember_old_capital = no }
+				WSF_raise_guard = yes
+				news_event = { id = LOK_WSF.14 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.15
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			230 = { add_core_of = KOT transfer_state_to = KOT }
+			235 = { add_core_of = KOT transfer_state_to = KOT }
+			1115 = { add_core_of = KOT transfer_state_to = KOT }
+			1116 = { add_core_of = KOT transfer_state_to = KOT }
+			1117 = { add_core_of = KOT transfer_state_to = KOT }
+			1118 = { add_core_of = KOT transfer_state_to = KOT }
+			1119 = { add_core_of = KOT transfer_state_to = KOT }
+			1120 = { add_core_of = KOT transfer_state_to = KOT }
+			KOT = {
+				set_politics = { ruling_party = authoritarian_democratic elections_allowed = no }
+				promote_character = { character = KOT_Max_Katzburg ideology = emergency_government }
+				set_capital = { state = 1119 remember_old_capital = no }
+				WSF_raise_guard = yes
+				news_event = { id = LOK_WSF.16 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.5
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = WSF
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				936 = { transfer_state_to = var:WSF_contender }
+				155 = { transfer_state_to = var:WSF_contender }
+				932 = { transfer_state_to = var:WSF_contender }
+				495 = { transfer_state_to = var:WSF_contender }
+				942 = { transfer_state_to = var:WSF_contender }
+				935 = { transfer_state_to = var:WSF_contender }
+				934 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = fascism elections_allowed = no }
+				set_popularities = { fascism = 100 }
+				set_cosmetic_tag = WSF_FAS
+				set_variable = { WSF_claimant_id = 102 }
+				set_capital = { state = 935 remember_old_capital = no }
+				WSF = {
+					transfer_units_fraction = {
+						target = var:WSF_contender
+						size = 0.30
+					}
+				}
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.6
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = WSF
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				214 = { transfer_state_to = var:WSF_contender }
+				941 = { transfer_state_to = var:WSF_contender }
+				947 = { transfer_state_to = var:WSF_contender }
+				927 = { transfer_state_to = var:WSF_contender }
+				196 = { transfer_state_to = var:WSF_contender }
+				928 = { transfer_state_to = var:WSF_contender }
+				929 = { transfer_state_to = var:WSF_contender }
+				931 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = authoritarian_democratic elections_allowed = no }
+				set_popularities = { authoritarian_democratic = 100 }
+				set_cosmetic_tag = WSF_NEU
+				set_variable = { WSF_claimant_id = 103 }
+				set_capital = { state = 214 remember_old_capital = no }
+				WSF = {
+					transfer_units_fraction = {
+						target = var:WSF_contender
+						size = 0.429
+					}
+				}
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.7
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = WSF
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				919 = { transfer_state_to = var:WSF_contender }
+				903 = { transfer_state_to = var:WSF_contender }
+				150 = { transfer_state_to = var:WSF_contender }
+				904 = { transfer_state_to = var:WSF_contender }
+				902 = { transfer_state_to = var:WSF_contender }
+				491 = { transfer_state_to = var:WSF_contender }
+				918 = { transfer_state_to = var:WSF_contender }
+				917 = { transfer_state_to = var:WSF_contender }
+				915 = { transfer_state_to = var:WSF_contender }
+				126 = { transfer_state_to = var:WSF_contender }
+				920 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = democratic elections_allowed = no }
+				set_popularities = { democratic = 100 }
+				set_cosmetic_tag = WSF_DEM
+				set_variable = { WSF_claimant_id = 104 }
+				set_capital = { state = 902 remember_old_capital = no }
+				WSF = {
+					transfer_units_fraction = {
+						target = var:WSF_contender
+						size = 0.75
+					}
+				}
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.8
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = FKN
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				905 = { transfer_state_to = var:WSF_contender }
+				906 = { transfer_state_to = var:WSF_contender }
+				493 = { transfer_state_to = var:WSF_contender }
+				933 = { transfer_state_to = var:WSF_contender }
+				495 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = neutrality elections_allowed = no }
+				set_country_leader_ideology = despotism
+				set_popularities = { neutrality = 100 }
+				set_cosmetic_tag = FKN_FAS
+				set_variable = { WSF_claimant_id = 105 }
+				set_capital = { state = 906 remember_old_capital = no }
+				WSF_raise_katzen = yes
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.9
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = FKN
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				910 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = social_liberal elections_allowed = no }
+				set_popularities = { social_liberal = 100 }
+				set_cosmetic_tag = FKN_NEU
+				set_variable = { WSF_claimant_id = 106 }
+				set_capital = { state = 910 remember_old_capital = no }
+				WSF_raise_katzen = yes
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.10
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = FKN
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				918 = { transfer_state_to = var:WSF_contender }
+				917 = { transfer_state_to = var:WSF_contender }
+				915 = { transfer_state_to = var:WSF_contender }
+				126 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = social_conservative elections_allowed = no }
+				set_popularities = { social_conservative = 100 }
+				set_cosmetic_tag = FKN_DEM
+				set_variable = { WSF_claimant_id = 107 }
+				set_capital = { state = 915 remember_old_capital = no }
+				WSF_raise_katzen = yes
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+country_event = {
+	id = LOK_WSF.12
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			create_dynamic_country = {
+				original_tag = FKN
+				copy_tag = WSF
+				set_temp_variable = { WSF_contender = THIS }
+				# Timeowsara is the neutralist capital until this uprising.
+				every_country = {
+					limit = {
+						check_variable = { WSF_claimant_id = 103 }
+						owns_state = 927
+						controls_state = 927
+					}
+					set_capital = { state = 927 remember_old_capital = no }
+				}
+				942 = { transfer_state_to = var:WSF_contender }
+				214 = { transfer_state_to = var:WSF_contender }
+				929 = { transfer_state_to = var:WSF_contender }
+				941 = { transfer_state_to = var:WSF_contender }
+				947 = { transfer_state_to = var:WSF_contender }
+				WSF_set_up_claimant = yes
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 100 }
+				set_cosmetic_tag = FKN_COM
+				set_variable = { WSF_claimant_id = 108 }
+				set_capital = { state = 214 remember_old_capital = no }
+				WSF_raise_katzen = yes
+				country_event = { id = LOK_WSF.17 hours = 1 }
+			}
+			set_global_flag = WSF_war_ready
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+# Run on the new country after its territory and capital are registered.
+country_event = {
+	id = LOK_WSF.17
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { WSF_claimant_id = 105 } }
+				load_oob = "WSF_FKN_FAS"
+			}
+			else_if = {
+				limit = { check_variable = { WSF_claimant_id = 106 } }
+				load_oob = "WSF_FKN_NEU"
+			}
+			else_if = {
+				limit = { check_variable = { WSF_claimant_id = 107 } }
+				load_oob = "WSF_FKN_DEM"
+			}
+			else_if = {
+				limit = { check_variable = { WSF_claimant_id = 108 } }
+				load_oob = "WSF_FKN_COM"
+			}
+			WSF_enter_war = yes
+		}
+	}
+	option = { name = LOK_WSF.1.a }
+}
+
+news_event = {
+	id = LOK_WSF.16
+	title = LOK_WSF.16.t
+	desc = LOK_WSF.16.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.16.a }
+}
+
+# FROM is the country that took Shackle the Droogians.
+country_event = {
+	id = LOK_WSF.30
+	title = LOK_WSF.30.t
+	desc = LOK_WSF.30.d
+	picture = GFX_report_event_elwin
+	is_triggered_only = yes
+	trigger = {
+		WSF_independent_droog = yes
+		FROM = { has_country_flag = WSF_reunified }
+	}
+	option = {
+		name = LOK_WSF.30.a
+		ai_chance = { base = 40 }
+		FROM = { set_autonomy = { target = ROOT autonomy_state = autonomy_puppet } }
+	}
+	option = {
+		name = LOK_WSF.30.b
+		ai_chance = { base = 60 }
+		FROM = { declare_war_on = { target = ROOT type = annex_everything } }
+	}
+}
+
+news_event = {
+	id = LOK_WSF.11
+	title = LOK_WSF.11.t
+	desc = LOK_WSF.11.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.11.a }
+}
+
+news_event = {
+	id = LOK_WSF.13
+	title = LOK_WSF.13.t
+	desc = LOK_WSF.13.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.13.a }
+}
+
+news_event = {
+	id = LOK_WSF.14
+	title = LOK_WSF.14.t
+	desc = LOK_WSF.14.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.14.a }
+}
+
+news_event = {
+	id = LOK_WSF.21
+	title = LOK_WSF.21.t
+	desc = LOK_WSF.21.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.21.a }
+}
+
+news_event = {
+	id = LOK_WSF.101
+	title = LOK_WSF.101.t
+	desc = LOK_WSF.101.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.101.a }
+}
+
+news_event = {
+	id = LOK_WSF.102
+	title = LOK_WSF.102.t
+	desc = LOK_WSF.102.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.102.a }
+}
+
+news_event = {
+	id = LOK_WSF.103
+	title = LOK_WSF.103.t
+	desc = LOK_WSF.103.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.103.a }
+}
+
+news_event = {
+	id = LOK_WSF.104
+	title = LOK_WSF.104.t
+	desc = LOK_WSF.104.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.104.a }
+}
+
+news_event = {
+	id = LOK_WSF.105
+	title = LOK_WSF.105.t
+	desc = LOK_WSF.105.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.105.a }
+}
+
+news_event = {
+	id = LOK_WSF.106
+	title = LOK_WSF.106.t
+	desc = LOK_WSF.106.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.106.a }
+}
+
+news_event = {
+	id = LOK_WSF.107
+	title = LOK_WSF.107.t
+	desc = LOK_WSF.107.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.107.a }
+}
+
+news_event = {
+	id = LOK_WSF.108
+	title = LOK_WSF.108.t
+	desc = LOK_WSF.108.d
+	picture = GFX_report_event_elwin
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.108.a }
+}

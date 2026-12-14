@@ -143,90 +143,264 @@ debug_decisions = {
 			}
 		}
 	}
+	lok_debug_toggle_kattenburg_canal = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_kattenburg_canal_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { has_global_flag = FISHY_PASS_CANAL_DISABLED }
+					clr_global_flag = FISHY_PASS_CANAL_DISABLED
+				}
+				else = { set_global_flag = FISHY_PASS_CANAL_DISABLED }
+			}
+		}
+	}
+
+	lok_debug_toggle_felindaltenkat_canal = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_felindaltenkat_canal_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { has_global_flag = EZIKATZEN_CANAL_DISABLED }
+					clr_global_flag = EZIKATZEN_CANAL_DISABLED
+				}
+				else = { set_global_flag = EZIKATZEN_CANAL_DISABLED }
+			}
+		}
+	}
+
+	LOK_debug_reset_bridge_models = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_starting_bridges_hidden }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				destroy_entity = 9999900
+				destroy_entity = 9999901
+				destroy_entity = 9999912
+				destroy_entity = 9999913
+				destroy_entity = 9999914
+				destroy_entity = 9999915
+				destroy_entity = 9999916
+				set_global_flag = lok_starting_bridges_hidden
+			}
+		}
+	}
+
+	LOK_debug_restore_bridge_models = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			has_global_flag = lok_starting_bridges_hidden
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				LOK_place_starting_bridges = yes
+				clr_global_flag = lok_starting_bridges_hidden
+			}
+		}
+	}
+
+	lok_debug_toggle_laurnaise_viaduct = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_laurnaise_viaduct_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 1904 = { is_owned_by = WWW } }
+					LOK_finish_laurnaise_viaduct = yes
+				}
+				else = {
+					1904 = { LOK_reset_crossing = yes }
+					destroy_entity = 9999902
+					destroy_entity = 9999903
+					destroy_entity = 9999904
+					destroy_entity = 9999905
+					destroy_entity = 9999906
+					destroy_entity = 9999907
+				}
+			}
+		}
+	}
+
+	lok_debug_toggle_great_flusioshian_bridge = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_great_flusioshian_bridge_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 1906 = { is_owned_by = WWW } }
+					LOK_finish_great_flusioshian_bridge = yes
+				}
+				else = {
+					1906 = { LOK_reset_crossing = yes }
+					destroy_entity = 9999908
+					destroy_entity = 9999909
+				}
+			}
+		}
+	}
+
+	lok_debug_toggle_kotijgrad_bridge = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_kotijgrad_bridge_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 1908 = { is_owned_by = WWW } }
+					LOK_finish_kotijgrad_bridge = yes
+				}
+				else = {
+					1908 = { LOK_reset_crossing = yes }
+					destroy_entity = 9999910
+					destroy_entity = 9999911
+				}
+			}
+		}
+	}
+
+	lok_debug_toggle_eastern_kastran_tunnel = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_eastern_kastran_tunnel_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 1910 = { is_owned_by = WWW } }
+					LOK_finish_eastern_kastran_tunnel = yes
+				}
+				else = {
+					1910 = { LOK_reset_crossing = yes }
+				}
+			}
+		}
+	}
+
+	lok_debug_toggle_paluushian_megatunnel = {
+		icon = GFX_decision_generic_construction
+		priority = 1000
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = lok_paluushian_megatunnel_being_built }
+		}
+		fire_only_once = no
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 1911 = { is_owned_by = WWW } }
+					LOK_finish_paluushian_megatunnel = yes
+				}
+				else = {
+					1911 = { LOK_reset_crossing = yes }
+				}
+			}
+		}
+	}
+
 	lok_build_solakean_strait_bridge = {
-		icon = generic_research
-
+		icon = GFX_decision_generic_construction
 		priority = 1000
-		
-		available = {
-			is_ai = no
-			is_debug = yes
-		}
-
 		visible = {
 			is_ai = no
 			is_debug = yes
 			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = solakean_strait_bridge_being_built }
+			1404 = { is_owned_by = WWW }
 		}
-
 		fire_only_once = no
-
 		cost = 0
-
 		complete_effect = {
-			1404 = {
-				transfer_state_to = 334.controller
-			}
-			1404.var:controller = {
-				create_entity = {
-					entity = bridge_railway_large_entity
-					id = 9999990
-					var = solakean_strait_bridge_1
-					x = -2
-					y = -2
-					z = 0.5
-					state = 1404
-					province = 5122
-					scale = 2
-					rotation = -0.5
-					min_zoom = 30000.0
-				}
-				create_entity = {
-					entity = bridge_railway_large_entity
-					id = 9999991
-					var = solakean_strait_bridge_2
-					x = 0.95
-					y = 3.35
-					z = 0.5
-					state = 1404
-					province = 5122
-					scale = 2
-					rotation = -0.5
-					min_zoom = 30000.0
-				}
+			hidden_effect = {
+				LOK_finish_solakean_strait_bridge = yes
 			}
 		}
 	}
+
 	lok_destroy_solakean_strait_bridge = {
-		icon = generic_research
-
+		icon = GFX_decision_generic_construction
 		priority = 1000
-		
-		available = {
-			is_ai = no
-			is_debug = yes
-		}
-
 		visible = {
 			is_ai = no
 			is_debug = yes
 			has_global_flag = show_debug_decisions_flag
+			NOT = { has_global_flag = solakean_strait_bridge_being_built }
+			NOT = { 1404 = { is_owned_by = WWW } }
 		}
-
 		fire_only_once = no
-
 		cost = 0
-
 		complete_effect = {
-			1404.var:controller = {
-				destroy_entity = 9999991
+			hidden_effect = {
+				1404 = { LOK_reset_crossing = yes }
 				destroy_entity = 9999990
-			}
-			1404 = {
-				transfer_state_to = WWW
+				destroy_entity = 9999991
 			}
 		}
 	}
+
 	lok_spawn_katlantropa_dam = {
 		icon = generic_research
 

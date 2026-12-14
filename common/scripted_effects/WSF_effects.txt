@@ -1,0 +1,133 @@
+# WSF_contender is the newly created country, not the event recipient (ZZZ).
+WSF_set_up_claimant = {
+	set_country_flag = WSF_claimant
+	every_state = {
+		limit = { has_state_flag = WSF_starting_state }
+		add_core_of = var:WSF_contender
+	}
+	if = {
+		limit = { has_idea = WSF_national_disarray }
+		remove_ideas = WSF_national_disarray
+	}
+	load_focus_tree = generic_focus
+	set_rule = { can_join_factions = no can_create_factions = no }
+}
+
+# LOK_WSF.17 runs on the newcomer. ROOT stays the newcomer inside the loop.
+WSF_enter_war = {
+	every_other_country = {
+		limit = { has_country_flag = WSF_claimant }
+		declare_war_on = { target = ROOT type = annex_everything }
+		add_civil_war_target = ROOT
+	}
+}
+
+WSF_raise_guard = {
+	division_template = {
+		name = "National Guard"
+		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 0 y = 2 }
+			infantry = { x = 0 y = 3 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+			infantry = { x = 1 y = 2 }
+			infantry = { x = 1 y = 3 }
+		}
+	}
+	capital_scope = {
+		create_unit = {
+			division = "division_template = \"National Guard\" start_experience_factor = 0.1 start_equipment_factor = 1"
+			count = 8
+			owner = PREV
+		}
+	}
+}
+
+WSF_raise_katzen = {
+	remove_ideas = { var_species_3 }
+	add_ideas = { var_species_1 }
+	set_technology = {
+		infantry_weapons = 1
+		infantry_weapons1 = 1
+		tech_trucks = 1
+		motorised_infantry = 1
+		tech_support = 1
+		tech_engineers = 1
+		gw_artillery = 1
+	}
+	division_template = {
+		name = "Katzoshie Infantry"
+		regiments = {
+			motorized = { x = 0 y = 0 }
+			motorized = { x = 0 y = 1 }
+			motorized = { x = 0 y = 2 }
+			motorized = { x = 1 y = 0 }
+			motorized = { x = 1 y = 1 }
+			motorized = { x = 1 y = 2 }
+		}
+		support = {
+			artillery = { x = 0 y = 0 }
+			engineer = { x = 0 y = 1 }
+		}
+	}
+	add_manpower = 150000
+	add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 20000 }
+	add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 5000 }
+	add_equipment_to_stockpile = { type = support_equipment_1 amount = 1000 }
+	add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 1000 }
+}
+
+WSF_reunite = {
+	clr_global_flag = WSF_war_ready
+	set_country_flag = WSF_reunified
+	clr_country_flag = WSF_claimant
+	if = {
+		limit = { has_idea = WSF_national_disarray }
+		remove_ideas = WSF_national_disarray
+	}
+	every_other_country = {
+		limit = { has_country_flag = WSF_claimant }
+		clr_country_flag = WSF_claimant
+		if = {
+			limit = {
+				OR = {
+					is_puppet_of = PREV
+					AND = { is_subject = no has_war_with = PREV }
+				}
+			}
+			PREV = { annex_country = { target = PREV transfer_troops = yes } }
+		}
+	}
+	set_capital = { state = 908 remember_old_capital = no }
+	if = {
+		limit = { check_variable = { WSF_claimant_id = 102 } }
+		news_event = { id = LOK_WSF.102 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 103 } }
+		news_event = { id = LOK_WSF.103 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 104 } }
+		news_event = { id = LOK_WSF.104 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 105 } }
+		news_event = { id = LOK_WSF.105 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 106 } }
+		news_event = { id = LOK_WSF.106 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 107 } }
+		news_event = { id = LOK_WSF.107 }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 108 } }
+		news_event = { id = LOK_WSF.108 }
+	}
+	else = { news_event = { id = LOK_WSF.101 } }
+}

@@ -435,90 +435,392 @@ political_actions = {
 	}
 }
 
+@LOK_CANAL_COST = 50
+@LOK_CANAL_DAYS = 365
+@LOK_KATTENBURG_CIVS = 50
+@LOK_FELINDALTENKAT_CIVS = 100
+@LOK_KATTENBURG_REWARD = 100
+@LOK_FELINDALTENKAT_REWARD = 150
+
 economy_decisions = {
-	LOK_construct_solakean_strait_bridge = {
+	LOK_construct_kattenburg_canal = {
 		icon = GFX_decision_generic_construction
 
-
 		visible = {
-			NOT = { has_global_flag = solakean_strait_bridge_being_built }
+			OR = {
+				566 = { is_controlled_by_ROOT_or_ally = yes }
+				567 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+			has_global_flag = FISHY_PASS_CANAL_DISABLED
+			NOT = { has_global_flag = lok_kattenburg_canal_being_built }
 		}
 
 		available = {
-			AND = {
-				343 = { is_controlled_by_ROOT_or_ally = yes }
-				334 = { is_controlled_by_ROOT_or_ally = yes }
-			}
-			num_of_civilian_factories_available_for_projects > 99
+			566 = { is_controlled_by_ROOT_or_ally = yes }
+			567 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 49
 		}
 
+		cost = @LOK_CANAL_COST
+		days_remove = @LOK_CANAL_DAYS
 		modifier = {
-			civilian_factory_use = 100
+			civilian_factory_use = @LOK_KATTENBURG_CIVS
 		}
-
-		days_remove = 365
-		
-		cost = 50
 
 		complete_effect = {
-			hidden_effect = {
-				set_global_flag = solakean_strait_bridge_being_built
+			hidden_effect = { set_global_flag = lok_kattenburg_canal_being_built }
+		}
+
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					566 = { is_controlled_by_ROOT_or_ally = yes }
+					567 = { is_controlled_by_ROOT_or_ally = yes }
+				}
 			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_kattenburg_canal_being_built }
 		}
 
 		remove_effect = {
-			add_political_power = 150
-			custom_effect_tooltip = LOK_construct_solakean_strait_bridge_tt
-			1404 = {
-				transfer_state_to = ROOT
-				set_state_name = "Solakean Strait Bridge"
-				hidden_effect = {
-					add_core_of = ROOT
-					remove_core_of = WWW
-				}
-			}
+			add_political_power = @LOK_KATTENBURG_REWARD
+			custom_effect_tooltip = LOK_construct_kattenburg_canal_tt
 			hidden_effect = {
-				create_entity = {
-					entity = bridge_railway_large_entity
-					id = 9999990
-					var = solakean_strait_bridge_1
-					x = -2
-					y = -2
-					z = 0.5
-					state = 1404
-					province = 5122
-					scale = 2
-					rotation = -0.5
-					min_zoom = 30000.0
-				}
-				create_entity = {
-					entity = bridge_railway_large_entity
-					id = 9999991
-					var = solakean_strait_bridge_2
-					x = 0.95
-					y = 3.35
-					z = 0.5
-					state = 1404
-					province = 5122
-					scale = 2
-					rotation = -0.5
-					min_zoom = 30000.0
+				clr_global_flag = FISHY_PASS_CANAL_DISABLED
+				clr_global_flag = lok_kattenburg_canal_being_built
+				news_event = { id = LOK_news.29 }
+			}
+		}
+	}
+
+	LOK_construct_felindaltenkat_canal = {
+		icon = GFX_decision_generic_construction
+
+		visible = {
+			OR = {
+				95 = { is_controlled_by_ROOT_or_ally = yes }
+				98 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+			has_global_flag = EZIKATZEN_CANAL_DISABLED
+			NOT = { has_global_flag = lok_felindaltenkat_canal_being_built }
+		}
+
+		available = {
+			95 = { is_controlled_by_ROOT_or_ally = yes }
+			98 = { is_controlled_by_ROOT_or_ally = yes }
+			553 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 99
+		}
+
+		cost = @LOK_CANAL_COST
+		days_remove = @LOK_CANAL_DAYS
+		modifier = {
+			civilian_factory_use = @LOK_FELINDALTENKAT_CIVS
+		}
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_felindaltenkat_canal_being_built }
+		}
+
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					95 = { is_controlled_by_ROOT_or_ally = yes }
+					98 = { is_controlled_by_ROOT_or_ally = yes }
+					553 = { is_controlled_by_ROOT_or_ally = yes }
 				}
 			}
 		}
-
 		cancel_effect = {
-			hidden_effect = {
-				clr_global_flag = solakean_strait_bridge_being_built
-			}
+			hidden_effect = { clr_global_flag = lok_felindaltenkat_canal_being_built }
 		}
 
+		remove_effect = {
+			add_political_power = @LOK_FELINDALTENKAT_REWARD
+			custom_effect_tooltip = LOK_construct_felindaltenkat_canal_tt
+			hidden_effect = {
+				clr_global_flag = EZIKATZEN_CANAL_DISABLED
+				clr_global_flag = lok_felindaltenkat_canal_being_built
+				news_event = { id = LOK_news.30 }
+			}
+		}
+	}
+
+	LOK_construct_laurnaise_viaduct = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1904 = { is_owned_by = WWW }
+			NOT = { has_global_flag = lok_laurnaise_viaduct_being_built }
+			OR = {
+				53 = { is_controlled_by_ROOT_or_ally = yes }
+				72 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			53 = { is_controlled_by_ROOT_or_ally = yes }
+			72 = { is_controlled_by_ROOT_or_ally = yes }
+			1905 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 149
+		}
+
+		cost = 100
+		days_remove = 730
+		modifier = { civilian_factory_use = 150 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_laurnaise_viaduct_being_built }
+		}
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					53 = { is_controlled_by_ROOT_or_ally = yes }
+					72 = { is_controlled_by_ROOT_or_ally = yes }
+					1905 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_laurnaise_viaduct_being_built }
+		}
+		remove_effect = {
+			add_political_power = 250
+			custom_effect_tooltip = LOK_construct_bridge_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_laurnaise_viaduct = yes
+				clr_global_flag = lok_laurnaise_viaduct_being_built
+				news_event = { id = LOK_news.32 }
+			}
+		}
+	}
+
+	LOK_construct_great_flusioshian_bridge = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1906 = { is_owned_by = WWW }
+			NOT = { has_global_flag = lok_great_flusioshian_bridge_being_built }
+			OR = {
+				494 = { is_controlled_by_ROOT_or_ally = yes }
+				906 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			494 = { is_controlled_by_ROOT_or_ally = yes }
+			906 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 124
+		}
+
+		cost = 75
+		days_remove = 540
+		modifier = { civilian_factory_use = 125 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_great_flusioshian_bridge_being_built }
+		}
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					494 = { is_controlled_by_ROOT_or_ally = yes }
+					906 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_great_flusioshian_bridge_being_built }
+		}
+		remove_effect = {
+			add_political_power = 200
+			custom_effect_tooltip = LOK_construct_bridge_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_great_flusioshian_bridge = yes
+				clr_global_flag = lok_great_flusioshian_bridge_being_built
+				news_event = { id = LOK_news.33 }
+			}
+		}
+	}
+
+	LOK_construct_kotijgrad_bridge = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1908 = { is_owned_by = WWW }
+			NOT = { has_global_flag = lok_kotijgrad_bridge_being_built }
+			OR = {
+				1121 = { is_controlled_by_ROOT_or_ally = yes }
+				1115 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			1121 = { is_controlled_by_ROOT_or_ally = yes }
+			1115 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 99
+		}
+
+		cost = 50
+		days_remove = 365
+		modifier = { civilian_factory_use = 100 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_kotijgrad_bridge_being_built }
+		}
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					1121 = { is_controlled_by_ROOT_or_ally = yes }
+					1115 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_kotijgrad_bridge_being_built }
+		}
+		remove_effect = {
+			add_political_power = 150
+			custom_effect_tooltip = LOK_construct_bridge_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_kotijgrad_bridge = yes
+				clr_global_flag = lok_kotijgrad_bridge_being_built
+				news_event = { id = LOK_news.34 }
+			}
+		}
+	}
+
+	LOK_construct_eastern_kastran_tunnel = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1910 = { is_owned_by = WWW }
+			NOT = { has_global_flag = lok_eastern_kastran_tunnel_being_built }
+			OR = {
+				894 = { is_controlled_by_ROOT_or_ally = yes }
+				890 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			894 = { is_controlled_by_ROOT_or_ally = yes }
+			890 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 99
+		}
+
+		cost = 75
+		days_remove = 540
+		modifier = { civilian_factory_use = 100 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_eastern_kastran_tunnel_being_built }
+		}
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					894 = { is_controlled_by_ROOT_or_ally = yes }
+					890 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_eastern_kastran_tunnel_being_built }
+		}
+		remove_effect = {
+			add_political_power = 175
+			custom_effect_tooltip = LOK_construct_tunnel_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_eastern_kastran_tunnel = yes
+				clr_global_flag = lok_eastern_kastran_tunnel_being_built
+				news_event = { id = LOK_news.35 }
+			}
+		}
+	}
+
+	LOK_construct_paluushian_megatunnel = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1911 = { is_owned_by = WWW }
+			NOT = { has_global_flag = lok_paluushian_megatunnel_being_built }
+			OR = {
+				344 = { is_controlled_by_ROOT_or_ally = yes }
+				1130 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			344 = { is_controlled_by_ROOT_or_ally = yes }
+			1130 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 199
+		}
+
+		cost = 150
+		days_remove = 1095
+		modifier = { civilian_factory_use = 200 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = lok_paluushian_megatunnel_being_built }
+		}
+		cancel_trigger = {
+			NOT = {
+				AND = {
+					344 = { is_controlled_by_ROOT_or_ally = yes }
+					1130 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = lok_paluushian_megatunnel_being_built }
+		}
+		remove_effect = {
+			add_political_power = 350
+			custom_effect_tooltip = LOK_construct_tunnel_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_paluushian_megatunnel = yes
+				clr_global_flag = lok_paluushian_megatunnel_being_built
+				news_event = { id = LOK_news.36 }
+			}
+		}
+	}
+
+	LOK_construct_solakean_strait_bridge = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			1404 = { is_owned_by = WWW }
+			NOT = { has_global_flag = solakean_strait_bridge_being_built }
+			OR = {
+				343 = { is_controlled_by_ROOT_or_ally = yes }
+				334 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			343 = { is_controlled_by_ROOT_or_ally = yes }
+			334 = { is_controlled_by_ROOT_or_ally = yes }
+			num_of_civilian_factories_available_for_projects > 99
+		}
+
+		cost = 50
+		days_remove = 365
+		modifier = { civilian_factory_use = 100 }
+
+		complete_effect = {
+			hidden_effect = { set_global_flag = solakean_strait_bridge_being_built }
+		}
 		cancel_trigger = {
 			NOT = {
 				AND = {
 					343 = { is_controlled_by_ROOT_or_ally = yes }
 					334 = { is_controlled_by_ROOT_or_ally = yes }
 				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = { clr_global_flag = solakean_strait_bridge_being_built }
+		}
+		remove_effect = {
+			add_political_power = 150
+			custom_effect_tooltip = LOK_construct_solakean_strait_bridge_tt
+			custom_effect_tooltip = LOK_rail_crossing_tt
+			hidden_effect = {
+				LOK_finish_solakean_strait_bridge = yes
+				clr_global_flag = solakean_strait_bridge_being_built
+				news_event = { id = LOK_news.37 }
 			}
 		}
 	}

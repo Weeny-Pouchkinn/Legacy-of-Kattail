@@ -35,13 +35,20 @@ cliques are competing for control of the countryside.
     Feline x22, Ezikanien x27): root (7 days) -> A -> B/C side by side -> D
     (either B or C). Reuses the old conquest focuses; their coring-threshold
     and direct-core effects were removed.
-  - y6-10 and y12-16: ten house slots (centres x2, 8, 14, 20, 26). Empty slot =
-    `CKG_unrevealed_house_<n>`. House branches `CKG_<House>_<n>` sit at slot 1 and
-    move by `offset` into the slot the house got on acceptance.
-  - Pawlissier (101, full) and Chameownix (103) start accepted with 5 starting
-    states each; Kattensbach, Bayarn, Ludenclaw have empty test trees, arrival
-    events `CKG_nobles.105/.107/.108` (console; Bayarn and Ludenclaw also from
-    `CKG_restore_bavawria` / `CKG_the_ludenclaws`).
+  - Eight house slots at x2/8/14/20, y6/13. Branches move by offset on acceptance.
+    Pawlissier (101) and Chameownix (103) start with five states each. Reserve 84
+    for Chameownix and 1460 for Purrssen to unlock their wonder focuses.
+  - Debug arrivals: event CKG_nobles.<house ID> (101-117 except Crown 113).
+    Purrssen (106) and Knights (112, internal Meorner) arrive 30 days after
+    qualifying FRA/NKB or Lionita acquisitions. Dismissed houses cost 150 PP
+    to summon. Manage a house by decision before granting land via State Actions.
+  - Clatz (111) uses starting KVK cores, with arrival after KVK annexation
+    or acquisition of 29 with KVK gone. The marriage follow-up retains Mewtail.
+    All houses auto-upgrade at 10/20/30 states for -5/-10/-15% PP gain.
+  - CKG_politics_cat includes paid mission refusals. Monthly draw after coronation,
+    one per house, three concurrent maximum, 180 days off after resolution.
+    Pawlissier .101-.103 counts five new farms in 180 days. Chameownix .201-.203
+    needs +30 national fissile production in 270 days (CKG_missions namespace).
   - 23 economy focuses parked in `CKG_parked_focuses.txt` (never loaded), to be
     moved into house trees. PM decisions for Elliaw Brawnner and Loris require parked focuses.
 - Coring: only noble grants core (State Action, grant only). Grant = coring array
@@ -88,8 +95,8 @@ Standalone focuses (no prerequisite, nothing follows): 8, e.g. `CKG_unrevealed_h
 - `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
-- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:507 (CKG_pretree.2)
-- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:501 (CKG_pretree.2)
+- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:485 (CKG_pretree.2)
+- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:479 (CKG_pretree.2)
 
 ### Files
 

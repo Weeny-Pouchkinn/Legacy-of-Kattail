@@ -2056,3 +2056,17 @@ Validation: 328 painter tests pass (tech naming/defaults, tech targets with curr
 replacing a tech's old sprite, folder libraries). Hidden-window smoke run: type switch, the
 apply-to-tech dialog, Generate naming, New library and remembered library. Replacement plans
 previewed read-only on the real mod. Not run in game.
+
+## 2026-12-14: Country flag shapes and personal emblems
+
+Open emblem folder and Browse symbols support personal alpha masks and four
+basic geometric shapes. Personal files stay outside game drafts and Git.
+All 35 test_countries tests passed, including hidden Tk tests. No manual UI
+check or game launch.
+
+## 2026-12-14: Editable flag setups and symbol order
+
+Country flag tabs move forward/backward. Named JSON setups embed masks and restore
+all layer settings and selection. All 36 test_countries tests passed, including
+hidden Tk reorder, pixel comparison without source reads and invalid setup
+handling. No manual UI check or game launch.

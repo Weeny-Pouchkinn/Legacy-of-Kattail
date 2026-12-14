@@ -1815,6 +1815,7 @@ on_actions = {
 			}
 
 			WSF = {
+				every_owned_state = { set_state_flag = WSF_starting_state }
 				activate_mission = WSF_civil_war_timer
 			}
 
@@ -3946,7 +3947,24 @@ on_actions = {
 					add_ideas = { var_species_26 }
 				}
 			}
-			#VAL = { remove_ideas = var_species_0 add_ideas = var_species_26 }
+			VAR = {
+				if = {
+					limit = {
+						NOT = {
+							has_country_flag = lok_country_species_defined_in_history
+						}
+					}
+					remove_ideas = { var_species_0 }
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_country_flag = lok_country_species_defined_in_history
+						}
+					}
+					add_ideas = { var_species_26 }
+				}
+			}
 
 			PUF = {
 				if = {
@@ -5568,9 +5586,7 @@ on_actions = {
 			#Bridges
 			set_global_flag = EZIKATZEN_CANAL_DISABLED
 			set_global_flag = FISHY_PASS_CANAL_DISABLED
-			#set_global_flag = SOLKATZIA_SOLAKEA_EAST_BRIDGE
-			set_global_flag = NORWEGEN_BRIDGE_DISABLED
-			set_global_flag = KOTIJGRAD_BRIDGE_DISABLED
+			WSF = { LOK_place_starting_bridges = yes }
 			ROQ = {
 				activate_advisor = ROQ_Saxeton
 			}
@@ -6103,6 +6119,16 @@ on_actions = {
 
 	on_weekly = {
 		effect = {
+			# Check from the claimant itself, so ROOT is also the news sender.
+			if = {
+				limit = {
+					has_global_flag = WSF_war_ready
+					WSF_active_claimant = yes
+					NOT = { any_other_country = { WSF_active_claimant = yes } }
+				}
+				WSF_reunite = yes
+			}
+
 			# Coalition weekly updates
 			if = {
 				limit = {
@@ -6316,6 +6342,10 @@ on_actions = {
 	on_peaceconference_ended = {
 		#If noncore state owned by an USSF puppet, give it to Purrlin
 		effect = {
+			if = {
+				limit = { tag = TAI has_country_flag = forming_cat_kingdom }
+				CKG_check_accessions = yes
+			}
 			if = {
 				limit = { ROOT = { is_puppet_of = event_target:ussf_leader } }
 				ROOT = {
@@ -7442,6 +7472,41 @@ on_actions = {
 			if = {
 				limit = { has_focus_tree = CAT_KINGDOM_TREE }
 				CKG_refresh_houses = yes
+				if = {
+					limit = {
+						has_country_flag = CKG_arrival_ready_106
+						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 106 } }
+					}
+					clr_country_flag = CKG_arrival_ready_106
+					country_event = { id = CKG_nobles.206 }
+				}
+				if = {
+					limit = {
+						has_country_flag = CKG_arrival_ready_111
+						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 111 } }
+					}
+					clr_country_flag = CKG_arrival_ready_111
+					country_event = { id = CKG_nobles.211 }
+				}
+				if = {
+					limit = {
+						has_country_flag = CKG_arrival_ready_112
+						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 112 } }
+					}
+					clr_country_flag = CKG_arrival_ready_112
+					country_event = { id = CKG_nobles.212 }
+				}
+				if = {
+					limit = {
+						has_idea = CKG_queen_alice
+						NOT = { has_country_flag = mewtail_got_cucked }
+						OR = {
+							AND = { NOT = { country_exists = KKH } any_owned_state = { is_core_of = KKH } }
+							KKH = { is_puppet_of = ROOT }
+						}
+					}
+					country_event = { id = CKG_event.4 }
+				}
 			}
 		}
 	}
@@ -7537,6 +7602,25 @@ on_actions = {
 
 	on_annex = {
 		effect = {
+			if = {
+				limit = { tag = TAI has_country_flag = forming_cat_kingdom }
+				if = {
+					limit = { FROM = { tag = LIO } }
+					set_country_flag = CKG_direct_lionita
+				}
+				if = {
+					limit = { FROM = { tag = KVK } }
+					set_country_flag = CKG_direct_kvk
+				}
+				if = {
+					limit = {
+						has_active_mission = CKG_crush_extremes
+						FROM = { tag = var:TAI.CKG_campaign_enemy }
+					}
+					set_country_flag = CKG_campaign_won
+				}
+				CKG_check_accessions = yes
+			}
 			# Extremadoughria Victory Detection (KOA/PGN death war)
 			if = {
 				limit = {

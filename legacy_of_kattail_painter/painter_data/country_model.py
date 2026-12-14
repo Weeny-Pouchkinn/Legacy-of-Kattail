@@ -31,6 +31,27 @@ EAW_TEXTURES = 'gfx/interface/ideas/eaw'
 EAW_CREDITS = 'legacy_of_kattail_painter/painter_data/credits/EaW Credits.txt'
 CUSTOM_IDEAS = 'gfx/interface/ideas/custom'
 SPIRIT_ICON_SIZE = (60,68)
+CUSTOM_EMBLEMS = Path(__file__).resolve().parent / 'custom_emblems'
+FLAG_SHAPES = ('Circle', 'Square', 'Triangle', 'Hexagon')
+
+
+def shape_mask(name):
+    # Work at high resolution so the normal symbol resampler smooths the edges.
+    if name == 'Square':
+        return Image.new('L', (512, 512), 255)
+    mask = Image.new('L', (512, 512 if name == 'Circle' else 444))
+    draw = ImageDraw.Draw(mask)
+    if name == 'Circle':
+        draw.ellipse((0, 0, 511, 511), fill=255)
+    elif name == 'Triangle':
+        draw.polygon([(256, 0), (511, 443), (0, 443)], fill=255)
+    elif name == 'Hexagon':
+        draw.polygon([(128, 0), (383, 0), (511, 222), (383, 443), (128, 443), (0, 222)], fill=255)
+    else:
+        raise ValueError('Unknown flag shape')
+    return mask
+
+
 EMBLEM_GFX = 'interface/lok_misc_icons.gfx'
 TAGS = 'common/country_tags/00_countries.txt'
 SPECIES_HISTORY_FLAG = 'lok_country_species_defined_in_history'
@@ -1106,6 +1127,10 @@ class CountryStore:
 
     def emblem_choices(self):
         rows=[Choice('', 'No emblem')]
+        rows.extend(Choice('shape:'+name, name) for name in FLAG_SHAPES)
+        if CUSTOM_EMBLEMS.is_dir():
+            rows.extend(Choice('custom:'+p.name, p.name) for p in sorted(CUSTOM_EMBLEMS.iterdir())
+                        if p.suffix.lower() in {'.png', '.dds', '.tga', '.bmp', '.webp'} and p.is_file())
         if self.emblems:rows += [Choice('mask:'+k,k) for k in self.emblems.sources]
         rows += [Choice(k,k.removeprefix('GFX_lok_flag_emblem_').replace('_',' ').title()) for k in self.characters.sprites() if k.startswith('GFX_lok_flag_emblem_')]
         # EU4 imported emblem art is reused directly; no EU4 loader/cache writes.
@@ -1116,6 +1141,18 @@ class CountryStore:
 
     def emblem_mask(self,key):
         if not key:return None
+        if key.startswith('shape:'):
+            return shape_mask(key[6:])
+        if key.startswith('custom:'):
+            # Ignore source RGB. The renderer applies the layer tint (white by default).
+            with Image.open(CUSTOM_EMBLEMS / Path(key[7:]).name) as image:
+                mask = image.convert('RGBA').getchannel('A')
+            bounds = mask.getbbox()
+            if not bounds:
+                raise ValueError('Empty emblem mask')
+            mask = mask.crop(bounds)
+            mask.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+            return mask
         if key.startswith('mask:'):return self.emblems.mask(key[5:])
         if key.startswith('file:'):
             with Image.open(key[5:]) as image:mask=image.convert('RGBA').getchannel('A')

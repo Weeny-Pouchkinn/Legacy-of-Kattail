@@ -1,0 +1,24 @@
+# West Flusion civil war
+
+The timer invokes LOK_WSF.1 on WSF. ZZZ schedules each subsequent event so a defeated federal government cannot stop the second wave. Startup records the original territory with WSF_starting_state. NWG, PRO and KOT never get WSF_claimant.
+
+Inside create_dynamic_country, save THIS as the temporary country WSF_contender and transfer the allocated states before calling the setup effect. Example for the Uststadt Republik:
+
+    set_temp_variable = { WSF_contender = THIS }
+    910 = { transfer_state_to = var:WSF_contender }
+    WSF_set_up_claimant = yes
+    set_politics = { ruling_party = social_liberal elections_allowed = no }
+    set_popularities = { social_liberal = 100 }
+    set_cosmetic_tag = FKN_NEU
+    set_variable = { WSF_claimant_id = 106 }
+    set_capital = { state = 910 remember_old_capital = no }
+    WSF_raise_katzen = yes
+    country_event = { id = LOK_WSF.17 hours = 1 }
+
+Keep political and capital values literal. The engine rejected the former PARTY, COSMETIC and CAPITAL block and skipped subsequent events. Setup grants all original cores, the generic tree and faction rules, and removes inherited disarray. Roqualian claimants receive WSF transfers instead of WSF_raise_katzen.
+
+LOK_WSF.17 runs with the new country as ROOT one hour later. Katzen claimants load their WSF_FKN_* deployments using the shared Katzoshie Infantry template. WSF_enter_war pairs each newcomer with all earlier claimants after setup has flagged it. WSF_raise_guard creates eight infantry divisions for each peaceful secession in country scope.
+
+LOK_WSF.12 sets WSF_war_ready directly. The weekly country hook runs WSF_reunite on the sole independent, uncapitulated claimant controlling eligible starting territory. WSF_claimant_id (101–108) selects the deployment and victory announcement independently of the cosmetic tag. It closes the check, absorbs remaining defeated opponents and its own claimant puppets, moves the capital to Crngrad and unlocks the decisions through WSF_reunified. The victor keeps its cosmetic tag.
+
+Run python tools/validate_wsf.py after changing the schedule, borders, capitals or outcomes.

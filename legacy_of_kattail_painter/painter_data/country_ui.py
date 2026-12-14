@@ -519,7 +519,7 @@ class FlagLibraryPicker(tk.Toplevel):
         self.search=ttk.Entry(top,textvariable=self.query);self.search.pack(side='left',fill='x',expand=True,padx=8)
         self.search.bind('<KeyRelease>',self.schedule_search);self.search.bind('<Return>',self.search_accept)
         if kind=='emblem':
-            self.group_box=ChoiceBox(top,textvariable=self.group,values=['All','Stellaris masks','Native imports','EU4 imports','No emblem'],width=18)
+            self.group_box=ChoiceBox(top,textvariable=self.group,values=['All','Basic shapes','My emblems','Stellaris masks','Native imports','EU4 imports','No emblem'],width=18)
             self.group_box.pack(side='left');self.group_box.bind('<<ComboboxSelected>>',lambda event:self.refresh())
         ttk.Label(self,text='Click a thumbnail to preview. Double-click, press Enter, or use the selection button to apply.',padding=(10,0,10,8)).pack(anchor='w')
         body=ttk.Frame(self,padding=(10,0,10,10));body.pack(fill='both',expand=True)
@@ -547,6 +547,8 @@ class FlagLibraryPicker(tk.Toplevel):
     @staticmethod
     def source(code):
         if not code:return 'No emblem'
+        if code.startswith('shape:'):return 'Basic shapes'
+        if code.startswith('custom:'):return 'My emblems'
         if code.startswith('mask:'):return 'Stellaris masks'
         if code.startswith('file:'):return 'EU4 imports'
         return 'Native imports'

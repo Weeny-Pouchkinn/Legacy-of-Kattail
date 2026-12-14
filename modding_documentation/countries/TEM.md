@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-South Enotita starts in East Hissity (1315), its only owned state. State 1514 belongs to ACR.
+South Enotita owns eight states. Capital 1514. ENO controls eight provinces across 1312 and 1317, retaining cores on both.
 
 <!-- GENERATED BEGIN: tools/country_overview.py, do not edit by hand -->
 

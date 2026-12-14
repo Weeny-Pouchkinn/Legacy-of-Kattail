@@ -1,5 +1,63 @@
 # Decisions
 
+## 2026-12-14 - Restore forced estate redraws - Codex
+
+Keep immediate substate redraws while paused. The repeated continent lookups cover all sea-containing regions during redraw. No map data changes warranted.
+
+## 2026-12-14 - Estate redraws and cooldowns - Codex
+
+House milestones now replace PP penalties at 5%, 10% and 15%. Both assignment types share one 180-day house cooldown after resolution or refusal. Use daily substate redraws to avoid forced per-grant refreshes.
+
+## 2026-12-14 - TAI nobles - Codex
+
+House milestones replace their own PP penalty at 10/20/30 states. Draw a house before choosing a mission to avoid favoring houses with more content. Reserve while the offer is open. Count positive daily siege inventory changes including fielded units. Clatz uses historical KVK cores. Mewtail retains the throne.
+
+## 2026-12-14 - Roquijgrad and the West Flusion claimants
+
+Use the existing KOT for the peaceful eight-state breakaway. It keeps both species ideas and a Katzen leader. No reclamation decision. Claimant IDs select deployments and victory news independently of cosmetics or party changes.
+
+## 2026-12-14 - West Flusion collapse
+
+Eight claimants contest all starting WSF cores. Norwegen and Propania secede peacefully and stay outside the victory check. A full week separates the last Roqualian uprising from the first Katzen uprising. The victor retains its name, moves to Crngrad and may reclaim both secessions or demand Droogian submission. The old Droogian intervention is retired.
+
+## 2026-12-14 - Noble house missions
+
+Draw at most one eligible house per month with equal weights. Cap at three
+active houses and start each 180-day cooldown at resolution. No rerolls or
+refusal. Grant-time farm baselines exclude existing farms. Count national
+fissile production before trade. Only Elated/Outraged moods change on resolution.
+
+## 2026-12-14 - Flusion crossings
+
+Use WWW crossing states and level 5 paths across explicit province chains.
+Either friendly shore reveals a project, both are needed throughout. LAU's
+Driftwood Isles (1905, Mercurian, no culture) must also be friendly and stay
+separate from the six Laurnaise spans. Tunnel bypasses always allow shipping.
+Western Kastra uses 17320 to 7534 and starts NKS-owned. Arlenisk starts WSF-owned.
+
+## 2026-12-13 - Amphibian pockets - Codex
+
+Supersedes the clean November line. NKR needs an owned capital, so use its marked core Shranglien and restore KKN control of the three unmarked provinces there. 1312 and 1317 return to TEM ownership with ENO advances. Locked units get seven days of extra supply grace through country-targeted state modifiers. Prioritize regular coverage of the continuous ACR-FOD line over internal pocket perimeters.
+
+## 2026-12-13 - Amphibian front - Codex
+
+Use c6af924b control across the former ACR footprint, including FOD control of all 42 restored states. ACR cores all of FOD and none of KKN due to colonization. Preserve WAC, ENO and DAW borders. KKN has no enemy frontier and deploys alongside FOD.
+
+## 2026-12-13 - Canal construction
+
+Use Solakean bridge allied control for all states in each canal rule. Both cost
+50 PP and 365 days. Kattenburg uses 50 civs and pays 100 PP, Felindaltenkat
+100 civs and 150 PP. No tolls or gameplay sabotage. Defer visual placement.
+
+## 2026-12-13 - Cat Kingdom houses
+
+Claims follow starting ownership, with CLE cores in SIL specifically included for
+Chameownix. Swap founding grants 78 and 1453 so the five Chameownix development
+states cannot be locked behind Pawlissier. Territorial focuses require the house
+grant plus Kingdom ownership and control. The eight-seat cap defers invitations.
+Summons use the decision cost alone. Ski rewards survive ownership changes as
+a once-paid state flag. Apply wonder upgrades during controller recalculation.
+
 ## 2026-12-13 - Militarist Resistance
 
 Weekly war support stays at -0.20% until resistance is removed. No weekly

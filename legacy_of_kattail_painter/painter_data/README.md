@@ -736,6 +736,13 @@ The country form has seven tabs:
   pickers; existing assignments remain intact. Editing an existing spirit
   changes its shared definition.
 
+**Open emblem folder** opens `painter_data/custom_emblems/`. Drop transparent PNG,
+WebP, TGA, DDS or BMP files there, then reopen **Browse symbols** and select
+**My emblems**. Only opacity is used. Symbols start white on a fresh layer and
+take its tint. Originals stay unchanged. Opaque images appear as rectangles.
+For a solid background use the light/dark import modes below instead.
+**Basic shapes** contains a circle, square, equilateral triangle and regular hexagon.
+
 The emblem selector reuses the white Stellaris masks, existing EU4 imported
 emblems and emblems imported here. **Import reusable emblem** accepts alpha,
 white-on-dark or dark-on-light masks. Imported masks become native DDS assets
@@ -767,7 +774,7 @@ colors and the full symbol stack (including tint, transforms and outlines). Clic
 **Use selected** to apply. Cancel/Escape leaves the design unchanged.
 
 Search matches names and codes, including near matches. The emblem window can
-filter Stellaris masks, native imports, EU4 imports or No emblem. Arrow keys move
+filter basic shapes, My emblems, Stellaris masks, native imports, EU4 imports or No emblem. Arrow keys move
 between tiles and Enter accepts. No emblem is a selectable tile. Only visible
 rows are rendered, with bounded memory caches; no disk thumbnails/data files are
 created. The ordinary entry fields still accept name/ID typing.
@@ -779,6 +786,16 @@ next to their entries. Typing, pasting, choosing a color or changing a numeric
 value automatically updates the preview; invalid/incomplete input shows an error
 and disables **Use design**, then recovers when corrected. RGB hex values may
 include surrounding whitespace. Choose also works after invalid color input.
+
+Select a symbol tab and use **Move backward** or **Move forward** to shift it
+one layer toward the background or foreground. The selected symbol stays active.
+
+Type a name in the box above the background selector and click **Save setup**.
+Choose a saved name from the dropdown and click **Load setup** to replace the
+current design. Save first to keep any unsaved edits. Use a different name to
+save a variation. Each `flag_setups/<name>.json` includes the palette, pattern,
+layer order, settings and copies of the symbol masks. Setups persist independently
+of country drafts. **Use design for selected ideology** still applies the flag.
 
 **Add symbol** creates a tab, up to **Symbol 8**. Each tab independently selects a
 reusable emblem, symbol/outline color, outline enable/thickness, size, horizontal/

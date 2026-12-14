@@ -282,6 +282,31 @@ class CountryTests(unittest.TestCase):
         self.assertIn('GFX_idea_plain_minister',self.store.spirit_icon_catalog())
         self.world.docs.undo();self.assertNotIn('GFX_idea_plain_minister',self.store.spirit_icon_catalog())
 
+    def test_folder_emblems_ignore_rgb_and_preserve_alpha(self):
+        from unittest.mock import patch
+        folder = Path(self.fixture.tmp.name)
+        with patch('country_model.CUSTOM_EMBLEMS', folder):
+            path = folder / 'My crest.PNG'
+            image = Image.new('RGBA', (4, 3), (255, 0, 0, 0))
+            image.putpixel((1, 1), (0, 0, 0, 255))
+            image.putpixel((2, 1), (0, 255, 0, 87))
+            image.save(path)
+            original = path.read_bytes()
+            key = 'custom:' + path.name
+            self.assertIn(key, [c.code for c in self.store.emblem_choices()])
+            self.assertEqual(self.store.emblem_mask(key).tobytes(), bytes([255, 87]))
+            self.assertEqual(path.read_bytes(), original)
+            path.unlink()
+            self.assertNotIn(key, [c.code for c in self.store.emblem_choices()])
+
+    def test_basic_flag_shapes(self):
+        keys = [c.code for c in self.store.emblem_choices() if c.code.startswith('shape:')]
+        self.assertEqual(keys, ['shape:Circle', 'shape:Square', 'shape:Triangle', 'shape:Hexagon'])
+        for key in keys:
+            mask = self.store.emblem_mask(key)
+            self.assertEqual(mask.getpixel((256, 222)), 255)
+            self.assertEqual(mask.getpixel((0, 0)), 255 if key == 'shape:Square' else 0)
+
     def test_imported_emblem_is_native_reusable_and_tintable(self):
         source=Path(self.fixture.tmp.name)/'Source Emblem.png';image=Image.new('RGBA',(20,20),(255,255,255,0));image.paste((255,255,255,255),(7,3,13,17));image.save(source)
         key=self.store.import_emblem(source);mask=self.store.emblem_mask(key)
@@ -475,6 +500,43 @@ class FlagGalleryTests(unittest.TestCase):
         import time
         end=time.perf_counter()+seconds
         while time.perf_counter()<end:self.root.update()
+
+    def test_reorder_and_reopen_flag_setup(self):
+        from unittest.mock import patch
+        d = self.designer
+        d.emblem.set('mask:plantoid_0001')
+        d.tint.set('#ff0000')
+        d.add_symbol()
+        d.emblem.set('mask:plantoid_0002')
+        d.tint.set('#00ff00')
+        d.symbols[1]['outline_width'].set('4')
+        self.assertEqual(d.render().getpixel((164,104)), (0,255,0))
+        d.move_symbol(-1)
+        self.assertEqual(d.active_symbol_index(), 0)
+        self.assertEqual(d.render().getpixel((164,104)), (255,0,0))
+        d.move_symbol(1)
+        self.assertEqual(d.active_symbol_index(), 1)
+        self.assertEqual(d.symbol_tabs.tabs(), tuple(str(r['frame']) for r in d.symbols))
+        d.symbols[1]['angle'].set('32')
+        d.colors[0].set('#987654')
+        expected = d.render().tobytes()
+        with tempfile.TemporaryDirectory() as folder, patch('flag_designer.SETUPS', Path(folder)), patch('flag_designer.messagebox.showerror') as error:
+            d.setup_name.set('Test flag')
+            d.save_setup()
+            d.remove_symbol()
+            d.colors[0].set('#ffffff')
+            d._masks.clear()
+            with patch.object(self.store, 'emblem_mask', side_effect=AssertionError):
+                d.load_setup()
+                error.assert_not_called()
+                self.assertEqual(d.render().tobytes(), expected)
+            self.assertEqual(d.active_symbol_index(), 1)
+            self.assertEqual(d.symbols[1]['outline_width'].get(), '4')
+            d.setup_path().write_text('{}')
+            d.load_setup()
+            error.assert_called_once()
+            self.assertEqual(d.render().tobytes(), expected)
+            self.assertFalse(self.applied)
 
     def test_galleries_are_visual_lazy_searchable_and_bounded(self):
         from country_ui import FlagLibraryPicker

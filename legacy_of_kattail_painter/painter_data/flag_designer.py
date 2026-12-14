@@ -1,10 +1,19 @@
 """Live, eight-layer flag design; only flattened native flags are saved."""
+import base64
+import io
+import json
+from pathlib import Path
+import os
 import tkinter as tk
 from collections import OrderedDict
 from tkinter import ttk, filedialog, messagebox, colorchooser
 from PIL import Image, ImageTk
 from select_ui import ChoiceBox
-from country_model import PATTERNS, render_flag, flag_rgb, symbol_alpha, number
+from country_model import CUSTOM_EMBLEMS, PATTERNS, render_flag, flag_rgb, symbol_alpha, number
+
+
+SETUPS = Path(__file__).resolve().parent / 'flag_setups'
+LIMITS = {'scale':(.05,1.5),'x':(-.5,1.5),'y':(-.5,1.5),'stretch_x':(.1,3),'stretch_y':(.1,3),'angle':(-180,180),'outline_width':(0,8)}
 
 
 class FlagDesigner(ttk.Frame):
@@ -22,6 +31,12 @@ class FlagDesigner(ttk.Frame):
         self.controls_canvas.bind('<Configure>',lambda e:self.controls_canvas.itemconfigure(window,width=e.width))
         self._scroll_tag='FlagControls'+str(id(self));self.bind_class(self._scroll_tag,'<MouseWheel>',self.scroll_controls)
         row=ttk.Frame(self.controls);row.pack(fill='x')
+        self.setup_name = tk.StringVar()
+        self.setup_box = ttk.Combobox(row, textvariable=self.setup_name, width=16, postcommand=self.refresh_setups)
+        self.setup_box.pack(side='left', fill='x', expand=True)
+        ttk.Button(row, text='Save setup', command=self.save_setup).pack(side='left', padx=4)
+        ttk.Button(row, text='Load setup', command=self.load_setup).pack(side='left')
+        row=ttk.Frame(self.controls);row.pack(fill='x',pady=(4,0))
         self.pattern_box=ChoiceBox(row,textvariable=self.pattern,values=PATTERNS);self.pattern_box.pack(side='left',fill='x',expand=True)
         self.pattern_box.arrow.configure(command=lambda:self.browse('background'))
         self.pattern_box.entry.bind('<Double-1>',lambda e:self.browse('background'))
@@ -32,8 +47,13 @@ class FlagDesigner(ttk.Frame):
         line=ttk.Frame(self.controls);line.pack(fill='x',pady=4);ChoiceBox(line,textvariable=self.mask_mode,values=['Alpha','White on dark','Dark on light'],width=18).pack(side='left')
         ttk.Button(line,text='Import reusable emblem…',command=self.import_emblem).pack(side='left',padx=6)
         line=ttk.Frame(self.controls);line.pack(fill='x',pady=4)
+        ttk.Button(line,text='Open emblem folder',command=self.open_emblem_folder).pack(side='right')
         self.add_button=ttk.Button(line,text='Add symbol',command=self.add_symbol);self.add_button.pack(side='left')
         ttk.Button(line,text='Remove selected symbol',command=self.remove_symbol).pack(side='left',padx=6)
+        line = ttk.Frame(self.controls)
+        line.pack(fill='x', pady=(0, 4))
+        ttk.Button(line, text='Move backward', command=lambda: self.move_symbol(-1)).pack(side='left')
+        ttk.Button(line, text='Move forward', command=lambda: self.move_symbol(1)).pack(side='left', padx=6)
         self.symbol_tabs=ttk.Notebook(self.controls);self.symbol_tabs.pack(fill='both',expand=True)
         self.symbol_tabs.bind('<<NotebookTabChanged>>',lambda e:self.schedule_preview())
         self.preview_canvas=tk.Canvas(self,height=164,highlightthickness=0,background=ttk.Style().lookup('TFrame','background'))
@@ -90,6 +110,22 @@ class FlagDesigner(ttk.Frame):
         for key in (*defaults,'outline'):self.watch(layer[key])
         self.add_button.configure(state='disabled' if len(self.symbols)>=8 else 'normal');self.tag_scroll(frame);self.schedule_preview()
 
+    def move_symbol(self, step):
+        index = self.active_symbol_index()
+        target = index + step
+        if not 0 <= target < len(self.symbols):
+            return
+        layer = self.symbols.pop(index)
+        self.symbols.insert(target, layer)
+        self.symbol_tabs.insert(target, layer['frame'])
+        self.symbol_tabs.select(layer['frame'])
+        self.renumber_symbols()
+        self.preview(commit=False)
+
+    def renumber_symbols(self):
+        for i, layer in enumerate(self.symbols, 1):
+            self.symbol_tabs.tab(layer['frame'], text=f'Symbol {i}')
+
     def remove_symbol(self):
         index=self.active_symbol_index()
         if len(self.symbols)==1:self.symbols[0]['emblem'].set('');return
@@ -98,7 +134,7 @@ class FlagDesigner(ttk.Frame):
         for var,token in list(self._traces):
             if any(var is candidate for candidate in variables):var.trace_remove('write',token);self._traces.remove((var,token))
         self.color_controls=[r for r in self.color_controls if r[1].winfo_exists()]
-        for i,layer in enumerate(self.symbols,1):self.symbol_tabs.tab(layer['frame'],text=f'Symbol {i}')
+        self.renumber_symbols()
         self.add_button.configure(state='normal');self.schedule_preview()
 
     def active_symbol_index(self):
@@ -116,12 +152,15 @@ class FlagDesigner(ttk.Frame):
 
     def symbol_specs(self,skip_index=None):
         layers=[]
-        limits={'scale':(.05,1.5),'x':(-.5,1.5),'y':(-.5,1.5),'stretch_x':(.1,3),'stretch_y':(.1,3),'angle':(-180,180),'outline_width':(0,8)}
         for i,layer in enumerate(self.symbols):
-            spec={k:float(number(layer[k].get(),*bounds)) for k,bounds in limits.items()}
+            spec={k:float(number(layer[k].get(),*bounds)) for k,bounds in LIMITS.items()}
             spec.update(tint='#%02x%02x%02x'%flag_rgb(layer['tint'].get()),outline_color='#%02x%02x%02x'%flag_rgb(layer['outline_color'].get()))
             if not layer['outline'].get():spec['outline_width']=0
-            spec['code']=layer['emblem'].get();spec['mask']=None if i==skip_index else self.mask(spec['code'])
+            code = spec['code'] = layer['emblem'].get()
+            spec['mask'] = None
+            if i != skip_index and code:
+                saved = layer.get('snapshot')
+                spec['mask'] = saved[1] if saved and saved[0] == code else self.mask(code)
             layers.append(spec)
         return layers
 
@@ -158,11 +197,102 @@ class FlagDesigner(ttk.Frame):
     def scroll_controls(self,event):
         self.controls_canvas.yview_scroll(-3 if event.delta>0 else 3,'units');return 'break'
 
+    def refresh_setups(self):
+        self.setup_box.configure(values=sorted(p.stem for p in SETUPS.glob('*.json')))
+
+    def setup_path(self):
+        name = self.setup_name.get().strip()
+        if not name or not all(c.isalnum() or c in ' _-' for c in name):
+            raise ValueError('Enter a setup name using letters, numbers, spaces, underscores or hyphens.')
+        return SETUPS / (name + '.json')
+
+    def save_setup(self):
+        try:
+            path = self.setup_path()
+            if path.exists() and not messagebox.askyesno('Flag setup', f'Replace {path.stem}?', parent=self):
+                return
+            self.render()
+            layers = []
+            for layer, spec in zip(self.symbols, self._latest_specs):
+                data = {k: v.get() for k, v in layer.items() if isinstance(v, tk.Variable)}
+                if spec['mask'] is not None:
+                    buffer = io.BytesIO()
+                    spec['mask'].save(buffer, format='PNG')
+                    data['png'] = base64.b64encode(buffer.getvalue()).decode('ascii')
+                layers.append(data)
+            setup = dict(version=1, pattern=self.pattern.get(), colors=[v.get() for v in self.colors],
+                         active=self.active_symbol_index(), layers=layers)
+            SETUPS.mkdir(exist_ok=True)
+            temp = path.with_suffix('.tmp')
+            temp.write_text(json.dumps(setup, indent=2), encoding='utf-8')
+            temp.replace(path)
+            self.refresh_setups()
+            self.setup_box.set(path.stem)
+        except (OSError, ValueError, KeyError) as exc:
+            messagebox.showerror('Save flag setup', str(exc), parent=self)
+
+    def load_setup(self):
+        try:
+            setup = json.loads(self.setup_path().read_text(encoding='utf-8'))
+            layers, colors, active = setup['layers'], setup['colors'], setup['active']
+            if (setup['version'] != 1 or setup['pattern'] not in PATTERNS
+                    or not isinstance(colors, list) or len(colors) != 4
+                    or not isinstance(layers, list) or not 1 <= len(layers) <= 8
+                    or type(active) is not int or not 0 <= active < len(layers)):
+                raise ValueError('Invalid or unsupported flag setup')
+            for color in colors:
+                flag_rgb(color)
+            # Validate the entire design before replacing any live controls.
+            snapshots = []
+            for data in layers:
+                for key, bounds in LIMITS.items():
+                    number(data[key], *bounds)
+                flag_rgb(data['tint'])
+                flag_rgb(data['outline_color'])
+                if not isinstance(data['outline'], bool) or not isinstance(data['emblem'], str):
+                    raise ValueError('Invalid symbol')
+                snapshot = None
+                if data['emblem']:
+                    with Image.open(io.BytesIO(base64.b64decode(data['png'], validate=True)), formats=['PNG']) as image:
+                        if max(image.size) > 256:
+                            raise ValueError('Invalid symbol dimensions')
+                        snapshot = (data['emblem'], image.convert('L'))
+                snapshots.append(snapshot)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, Image.DecompressionBombError) as exc:
+            messagebox.showerror('Load flag setup', str(exc), parent=self)
+            return
+        while len(self.symbols) > len(layers):
+            self.remove_symbol()
+        while len(self.symbols) < len(layers):
+            self.add_symbol()
+        self.pattern.set(setup['pattern'])
+        for var, color in zip(self.colors, colors):
+            var.set(color)
+        for layer, data, snapshot in zip(self.symbols, layers, snapshots):
+            layer['snapshot'] = snapshot
+            for key, var in layer.items():
+                if isinstance(var, tk.Variable):
+                    var.set(data[key])
+        self.symbol_tabs.select(self.symbols[active]['frame'])
+        self.preview(commit=False)
+
+    def open_emblem_folder(self):
+        try:
+            CUSTOM_EMBLEMS.mkdir(exist_ok=True)
+            os.startfile(CUSTOM_EMBLEMS)
+        except OSError as exc:
+            messagebox.showerror('Emblem folder',str(exc),parent=self)
+
     def browse(self,kind):
         from country_ui import FlagLibraryPicker
         previous=self.grab_current();self.pattern_box.hide();self.emblem_box.hide()
         try:
             self.pattern_box.commit();self.emblem_box.commit()
+            if kind == 'emblem':
+                self._masks.clear()
+                choices = self.store.emblem_choices()
+                for layer in self.symbols:
+                    layer['box'].configure(values=choices)
             dialog=FlagLibraryPicker(self,kind);self.wait_window(dialog)
             if dialog.result is not None:(self.pattern if kind=='background' else self.emblem).set(dialog.result);self.preview()
         except (ValueError,OSError) as exc:messagebox.showerror('Flag library',str(exc),parent=self)

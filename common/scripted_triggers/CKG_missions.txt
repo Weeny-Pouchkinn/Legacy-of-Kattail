@@ -1,0 +1,455 @@
+# TAI country scope. The monthly draw and debug decisions share all gates.
+CKG_mission_room = {
+	tag = TAI
+	has_country_flag = forming_cat_kingdom
+	NOT = { has_country_flag = nation_content_ended }
+	check_variable = { var = CKG_active_mission_houses^num value = constant:ckg_nobles.max_active_missions compare = less_than }
+}
+
+# Stop once five buildable levels are found, even if split across estates.
+# Queued farms can still finish during the mission.
+CKG_farms_capacity = {
+	has_tech = lok_hydroponics_lab
+	set_temp_variable = { CKG_mission_farm_slots = 0 }
+	any_owned_state = {
+		check_variable = { substate_id = 101 }
+		is_controlled_by = ROOT
+		if = {
+			limit = { free_building_slots = { building = hydroponics_farm size > 4 } }
+			add_to_temp_variable = { CKG_mission_farm_slots = 5 }
+		}
+		else_if = {
+			limit = { free_building_slots = { building = hydroponics_farm size > 3 } }
+			add_to_temp_variable = { CKG_mission_farm_slots = 4 }
+		}
+		else_if = {
+			limit = { free_building_slots = { building = hydroponics_farm size > 2 } }
+			add_to_temp_variable = { CKG_mission_farm_slots = 3 }
+		}
+		else_if = {
+			limit = { free_building_slots = { building = hydroponics_farm size > 1 } }
+			add_to_temp_variable = { CKG_mission_farm_slots = 2 }
+		}
+		else_if = {
+			limit = { free_building_slots = { building = hydroponics_farm size > 0 } }
+			add_to_temp_variable = { CKG_mission_farm_slots = 1 }
+		}
+		else = { always = yes }
+		check_variable = { var = CKG_mission_farm_slots value = constant:ckg_nobles.pawlissier_farm_goal compare = greater_than_or_equals }
+	}
+}
+
+CKG_radical_warlord = {
+	is_herzlands_warlord = yes
+	OR = { has_government = fascism has_communist_gov_group = yes }
+}
+CKG_valid_campaign_target = {
+	CKG_radical_warlord = yes
+	is_subject = no
+	has_capitulated = no
+	NOT = { is_in_faction_with = ROOT }
+}
+CKG_campaign_valid = {
+	var:CKG_campaign_enemy = {
+		country_exists = THIS
+		CKG_radical_warlord = yes
+	}
+}
+
+CKG_can_issue_101 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 101 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 101 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_101 }
+}
+
+CKG_eligible_101 = {
+	has_character = TAI_Maximilian_von_Pawlissier
+	custom_trigger_tooltip = { tooltip = CKG_mission_capacity_tt CKG_farms_capacity = yes }
+}
+
+CKG_mission_met_101 = {
+	check_variable = { var = CKG_mission_farms_built value = CKG_mission_farm_goal compare = greater_than_or_equals }
+}
+
+CKG_eligible_land_101 = {
+	has_character = TAI_Maximilian_von_Pawlissier
+	check_variable = { noble_house_states_array^101 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_101 = {
+	check_variable = { var = CKG_grants_made^101 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_101 = {
+	CKG_can_issue_101 = yes
+	OR = { CKG_eligible_101 = yes CKG_eligible_land_101 = yes }
+}
+
+CKG_can_issue_102 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 102 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 102 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_102 }
+}
+
+CKG_eligible_land_102 = {
+	check_variable = { noble_house_states_array^102 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_102 = {
+	check_variable = { var = CKG_grants_made^102 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_102 = {
+	CKG_can_issue_102 = yes
+	OR = { CKG_eligible_land_102 = yes }
+}
+
+CKG_can_issue_103 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 103 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 103 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_103 }
+}
+
+CKG_eligible_103 = {
+	always = yes
+}
+
+CKG_mission_met_103 = {
+	check_variable = { var = resource_produced@fissiles value = CKG_mission_fissiles_target compare = greater_than_or_equals }
+}
+
+CKG_eligible_land_103 = {
+	check_variable = { noble_house_states_array^103 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_103 = {
+	check_variable = { var = CKG_grants_made^103 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_103 = {
+	CKG_can_issue_103 = yes
+	OR = { CKG_eligible_103 = yes CKG_eligible_land_103 = yes }
+}
+
+CKG_can_issue_104 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 104 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 104 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_104 }
+}
+
+CKG_eligible_land_104 = {
+	check_variable = { noble_house_states_array^104 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_104 = {
+	check_variable = { var = CKG_grants_made^104 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_104 = {
+	CKG_can_issue_104 = yes
+	OR = { CKG_eligible_land_104 = yes }
+}
+
+CKG_can_issue_105 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 105 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 105 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_105 }
+}
+
+CKG_eligible_land_105 = {
+	check_variable = { noble_house_states_array^105 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_105 = {
+	check_variable = { var = CKG_grants_made^105 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_105 = {
+	CKG_can_issue_105 = yes
+	OR = { CKG_eligible_land_105 = yes }
+}
+
+CKG_can_issue_106 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 106 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 106 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_106 }
+}
+
+CKG_eligible_tech = {
+	has_character = PUR_Frederick_Pawlliam
+	always = yes
+}
+
+CKG_mission_met_tech = {
+	check_variable = { var = num_researched_technologies value = CKG_research_target compare = greater_than_or_equals }
+}
+
+CKG_eligible_mills = {
+	has_character = PUR_Frederick_Pawlliam
+	always = yes
+}
+
+CKG_mission_met_mills = {
+	check_variable = { var = CKG_mills_done value = constant:ckg_nobles.military_goal compare = greater_than_or_equals }
+}
+
+CKG_eligible_land_106 = {
+	has_character = PUR_Frederick_Pawlliam
+	check_variable = { noble_house_states_array^106 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_106 = {
+	check_variable = { var = CKG_grants_made^106 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_106 = {
+	CKG_can_issue_106 = yes
+	OR = { CKG_eligible_tech = yes CKG_eligible_mills = yes CKG_eligible_land_106 = yes }
+}
+
+CKG_can_issue_107 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 107 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 107 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_107 }
+}
+
+CKG_eligible_land_107 = {
+	check_variable = { noble_house_states_array^107 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_107 = {
+	check_variable = { var = CKG_grants_made^107 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_107 = {
+	CKG_can_issue_107 = yes
+	OR = { CKG_eligible_land_107 = yes }
+}
+
+CKG_can_issue_108 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 108 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 108 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_108 }
+}
+
+CKG_eligible_land_108 = {
+	check_variable = { noble_house_states_array^108 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_108 = {
+	check_variable = { var = CKG_grants_made^108 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_108 = {
+	CKG_can_issue_108 = yes
+	OR = { CKG_eligible_land_108 = yes }
+}
+
+CKG_can_issue_109 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 109 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 109 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_109 }
+}
+
+CKG_eligible_land_109 = {
+	check_variable = { noble_house_states_array^109 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_109 = {
+	check_variable = { var = CKG_grants_made^109 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_109 = {
+	CKG_can_issue_109 = yes
+	OR = { CKG_eligible_land_109 = yes }
+}
+
+CKG_can_issue_110 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 110 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 110 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_110 }
+}
+
+CKG_eligible_land_110 = {
+	check_variable = { noble_house_states_array^110 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_110 = {
+	check_variable = { var = CKG_grants_made^110 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_110 = {
+	CKG_can_issue_110 = yes
+	OR = { CKG_eligible_land_110 = yes }
+}
+
+CKG_can_issue_111 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 111 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 111 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_111 }
+}
+
+CKG_eligible_enemy = {
+	has_war = no
+	any_neighbor_country = { CKG_valid_campaign_target = yes }
+}
+
+CKG_mission_met_enemy = {
+	has_country_flag = CKG_campaign_won
+}
+
+CKG_eligible_unity = {
+	NOT = { check_variable = { stability > 0.90 } }
+}
+
+CKG_mission_met_unity = {
+	check_variable = { var = stability value = CKG_unity_target compare = greater_than_or_equals }
+}
+
+CKG_eligible_land_111 = {
+	check_variable = { noble_house_states_array^111 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_111 = {
+	check_variable = { var = CKG_grants_made^111 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_111 = {
+	CKG_can_issue_111 = yes
+	OR = { CKG_eligible_enemy = yes CKG_eligible_unity = yes CKG_eligible_land_111 = yes }
+}
+
+CKG_can_issue_112 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 112 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 112 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_112 }
+}
+
+CKG_eligible_aa = {
+	has_character = LIO_Meorner
+	always = yes
+}
+
+CKG_mission_met_aa = {
+	check_variable = { var = CKG_aa_done value = constant:ckg_nobles.aa_goal compare = greater_than_or_equals }
+}
+
+CKG_eligible_siege = {
+	has_character = LIO_Meorner
+	OR = { has_tech = gwtank_chassis has_tech = basic_heavy_tank_chassis has_tech = improved_heavy_tank_chassis has_tech = advanced_heavy_tank_chassis has_tech = advanced_2_heavy_tank_chassis }
+}
+
+CKG_mission_met_siege = {
+	check_variable = { var = CKG_siege_done value = constant:ckg_nobles.siege_goal compare = greater_than_or_equals }
+}
+
+CKG_eligible_land_112 = {
+	has_character = LIO_Meorner
+	check_variable = { noble_house_states_array^112 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_112 = {
+	check_variable = { var = CKG_grants_made^112 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_112 = {
+	CKG_can_issue_112 = yes
+	OR = { CKG_eligible_aa = yes CKG_eligible_siege = yes CKG_eligible_land_112 = yes }
+}
+
+CKG_can_issue_114 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 114 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 114 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_114 }
+}
+
+CKG_eligible_land_114 = {
+	check_variable = { noble_house_states_array^114 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_114 = {
+	check_variable = { var = CKG_grants_made^114 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_114 = {
+	CKG_can_issue_114 = yes
+	OR = { CKG_eligible_land_114 = yes }
+}
+
+CKG_can_issue_115 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 115 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 115 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_115 }
+}
+
+CKG_eligible_land_115 = {
+	check_variable = { noble_house_states_array^115 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_115 = {
+	check_variable = { var = CKG_grants_made^115 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_115 = {
+	CKG_can_issue_115 = yes
+	OR = { CKG_eligible_land_115 = yes }
+}
+
+CKG_can_issue_116 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 116 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 116 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_116 }
+}
+
+CKG_eligible_land_116 = {
+	check_variable = { noble_house_states_array^116 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_116 = {
+	check_variable = { var = CKG_grants_made^116 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_116 = {
+	CKG_can_issue_116 = yes
+	OR = { CKG_eligible_land_116 = yes }
+}
+
+CKG_can_issue_117 = {
+	is_in_array = { array = CKG_accepted_houses_array value = 117 }
+	NOT = { is_in_array = { array = CKG_active_mission_houses value = 117 } }
+	NOT = { has_country_flag = CKG_mission_cooldown_117 }
+}
+
+CKG_eligible_land_117 = {
+	check_variable = { noble_house_states_array^117 < constant:ckg_nobles.estate_request_limit }
+}
+
+CKG_mission_met_land_117 = {
+	check_variable = { var = CKG_grants_made^117 value = constant:ckg_nobles.estate_request compare = greater_than_or_equals }
+}
+
+CKG_mission_eligible_117 = {
+	CKG_can_issue_117 = yes
+	OR = { CKG_eligible_land_117 = yes }
+}
+
+CKG_any_mission = {
+	OR = {
+		CKG_mission_eligible_101 = yes
+		CKG_mission_eligible_102 = yes
+		CKG_mission_eligible_103 = yes
+		CKG_mission_eligible_104 = yes
+		CKG_mission_eligible_105 = yes
+		CKG_mission_eligible_106 = yes
+		CKG_mission_eligible_107 = yes
+		CKG_mission_eligible_108 = yes
+		CKG_mission_eligible_109 = yes
+		CKG_mission_eligible_110 = yes
+		CKG_mission_eligible_111 = yes
+		CKG_mission_eligible_112 = yes
+		CKG_mission_eligible_114 = yes
+		CKG_mission_eligible_115 = yes
+		CKG_mission_eligible_116 = yes
+		CKG_mission_eligible_117 = yes
+	}
+}

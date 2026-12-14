@@ -176,6 +176,12 @@ the rules, architecture, module map, recipes, testing and pitfalls. Tools in
   scripted effect/trigger, loc key, sprite) with `tools/id_check.py` before
   using it. Duplicate focus IDs are never acceptable, in any tree.
 - Trace ROOT/FROM/PREV/THIS for every effect.
+- For splinter governments, keep shared setup in a parameterless effect and
+  write literal ideology, popularity, cosmetic tag and capital values in each
+  event (see `events/WSF_events.txt`). HOI4 treated `ruling_party = $PARTY$` and
+  `set_popularities = { $PARTY$ = 100 }` as an undefined ideology, parsed the
+  `PARTY`/`COSMETIC`/`CAPITAL` arguments as invalid effects and skipped events
+  `LOK_WSF.6`, `.8` and `.10` despite balanced braces (2026-12-14 game log).
 - Less-known effects that exist: state decisions take `targets = { ... }`;
   `build_railway` takes `start_province`, `target_province`,
   `build_only_on_allied`; `set_compliance`, `set_resistance`.

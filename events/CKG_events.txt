@@ -106,7 +106,7 @@ country_event = {
 	option = { #Calm down
 		name = CKG_event.3.a
 		custom_effect_tooltip = CKG_event.3.a.tt
-		TAI_King_Mewtail = { add_trait = { trait = CKG_Mewtail_Sad } }
+		TAI_King_Mewtail = { add_country_leader_trait = { trait = CKG_Mewtail_Sad } }
 		add_stability = -0.05
 		add_political_power = 50
 	}
@@ -122,7 +122,6 @@ country_event = {
 #Mewtail gets CUCKED
 country_event = {
 	id = CKG_event.4
-	immediate = { log = "[GetDateText]: [Root.GetName]: event CKG_event.4"}
 	title = CKG_event.4.t
 	desc = CKG_event.4.d
 	is_triggered_only = yes
@@ -140,7 +139,7 @@ country_event = {
 	}
 
 	immediate = {
-		set_country_flag = mewtail_got_cucked
+		hidden_effect = { set_country_flag = mewtail_got_cucked }
 	}
 
 	option = { #Undo the wedding.
@@ -177,28 +176,7 @@ country_event = {
 		add_political_power = -100
 	}
 
-	option = { #abdicate
-		name = CKG_event.4.abdicate
-		custom_effect_tooltip = CKG_event.4.abdicate.tt
-		remove_ideas = CKG_queen_alice
-		add_stability = -0.20
-		add_political_power = -200
-		TAI_King_Mewtail = { retire = yes }
-		KVK_Alice_Clatz = {
-			add_country_leader_role = {
-				country_leader = {
-					expire = "1960.1.1"
-					ideology = absolutism
-				}
-				promote_leader = yes
-			}			
-		}
-		set_character_name = {
-			character = KVK_Alice_Clatz
-			name = KVK_Alice_Mewtail
-		}
-		trigger = { has_idea = CKG_constitutional_monarchy }
-	}
+
 }
 
 #Unification

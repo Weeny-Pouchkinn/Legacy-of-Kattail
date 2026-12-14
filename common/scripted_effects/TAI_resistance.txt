@@ -1,24 +1,65 @@
-# Rebel country scope. Omit name so the engine draws from TAI's name pool.
-TAI_recruit_rebel_general = {
-	generate_character = {
-		token_base = TAI_rebel_general_$ID$
-		portraits = { army = { large = GFX_portrait_species_1_military_$ID$ } }
-		corps_commander = {
-			skill = 2
-			attack_skill = $ATTACK$
-			defense_skill = $DEFENSE$
-			planning_skill = $PLANNING$
-			logistics_skill = $LOGISTICS$
-		}
-	}
-}
-
+# Rebel country scope. Input temp TAI_rebel_portrait selects a unique token
+# and portrait. The engine draws a name from the country pool.
 TAI_generate_rebel_general = {
-	random_list = {
-		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 3 DEFENSE = 2 PLANNING = 1 LOGISTICS = 1 } }
-		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 1 DEFENSE = 3 PLANNING = 2 LOGISTICS = 1 } }
-		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 1 DEFENSE = 1 PLANNING = 3 LOGISTICS = 2 } }
-		1 = { TAI_recruit_rebel_general = { ID = $ID$ ATTACK = 2 DEFENSE = 1 PLANNING = 1 LOGISTICS = 3 } }
+	meta_effect = {
+		text = {
+			random_list = {
+				1 = {
+					generate_character = {
+						token_base = TAI_rebel_general_[PORTRAIT]
+						portraits = { army = { large = GFX_portrait_species_1_military_[PORTRAIT] } }
+						corps_commander = {
+							skill = 2
+							attack_skill = 3
+							defense_skill = 2
+							planning_skill = 1
+							logistics_skill = 1
+						}
+					}
+				}
+				1 = {
+					generate_character = {
+						token_base = TAI_rebel_general_[PORTRAIT]
+						portraits = { army = { large = GFX_portrait_species_1_military_[PORTRAIT] } }
+						corps_commander = {
+							skill = 2
+							attack_skill = 1
+							defense_skill = 3
+							planning_skill = 2
+							logistics_skill = 1
+						}
+					}
+				}
+				1 = {
+					generate_character = {
+						token_base = TAI_rebel_general_[PORTRAIT]
+						portraits = { army = { large = GFX_portrait_species_1_military_[PORTRAIT] } }
+						corps_commander = {
+							skill = 2
+							attack_skill = 1
+							defense_skill = 1
+							planning_skill = 3
+							logistics_skill = 2
+						}
+					}
+				}
+				1 = {
+					generate_character = {
+						token_base = TAI_rebel_general_[PORTRAIT]
+						portraits = { army = { large = GFX_portrait_species_1_military_[PORTRAIT] } }
+						corps_commander = {
+							skill = 2
+							attack_skill = 2
+							defense_skill = 1
+							planning_skill = 1
+							logistics_skill = 3
+						}
+					}
+				}
+			}
+		}
+		PORTRAIT = "[?TAI_rebel_portrait|0]"
+		debug = no
 	}
 }
 
@@ -40,9 +81,12 @@ TAI_set_up_purrgundian_state = {
 		limit = { has_ideology = ultranationalism }
 		promote_character = yes
 	}
-	TAI_generate_rebel_general = { ID = 4 }
-	TAI_generate_rebel_general = { ID = 5 }
-	TAI_generate_rebel_general = { ID = 6 }
+	set_temp_variable = { TAI_rebel_portrait = 4 }
+	TAI_generate_rebel_general = yes
+	set_temp_variable = { TAI_rebel_portrait = 5 }
+	TAI_generate_rebel_general = yes
+	set_temp_variable = { TAI_rebel_portrait = 6 }
+	TAI_generate_rebel_general = yes
 	load_focus_tree = generic_focus
 }
 

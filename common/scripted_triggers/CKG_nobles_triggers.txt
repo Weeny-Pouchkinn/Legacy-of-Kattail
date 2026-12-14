@@ -16,16 +16,6 @@ CKG_can_accept_house = {
 	}
 }
 
-# Input temp substate_id_temp.
-CKG_can_summon_house = {
-	is_in_array = { array = CKG_dismissed_houses_array value = substate_id_temp }
-	CKG_can_accept_house = yes
-	custom_trigger_tooltip = {
-		tooltip = CKG_summon_cost_tt
-		NOT = { has_political_power < constant:ckg_nobles.summon_pp_cost }
-	}
-}
-
 # Input temp substate_id_temp. The house holds fewer than the maximum states.
 CKG_house_has_room = {
 	check_variable = { var = noble_house_states_array^substate_id_temp value = constant:ckg_nobles.max_states_per_house compare = less_than }
@@ -43,4 +33,10 @@ CKG_house_is_outraged = {
 # kingdom's houses (conquered states can still carry another country's substate ID).
 CKG_state_is_crown_land = {
 	NOT = { is_in_array = { array = ROOT.CKG_accepted_houses_array value = substate_id } }
+}
+
+CKG_arrival_open = {
+	tag = TAI
+	has_country_flag = forming_cat_kingdom
+	check_variable = { var = CKG_accepted_houses_array^num value = constant:ckg_nobles.max_accepted compare = less_than }
 }
