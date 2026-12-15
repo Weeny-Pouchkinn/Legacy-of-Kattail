@@ -2,6 +2,23 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-15 - Painter national spirit speed - Codex
+
+Incremental Tk icon scan and picker batches, deferred new spirit choices. 65 tests passed. First form 4.03 to 0.92 s in hidden no-Save benchmark. Immediate icon access can still wait for the remaining scan.
+
+## 2026-12-15 - West Flusion reunification - Codex
+
+Added seven victory names and defeated claimant core removal, fixed popularity splits, Arlenisk Bridge for PRO, mixed deployments, models, voices and news art. validate_wsf.py passed. Asset comparison matched 69 voice pools, 112 model aliases and both pictures. Scoped check.py still reports the tooltip newline and WSF_communism flag failures. Verify cosmetic model and voice fallback and eliminated cores after victory in game.
+
+## 2026-12-15 - Indexed mod lookup and static checks - Codex
+
+See tools/lok.md for lookup, editing, generation, audits and benchmarks. Split
+AGENTS.md into task rules, added 11 mechanic notes, refreshed CKG/TAI/TAK.
+Seven fixtures passed, source links current, validate_ckg passed. Targeted
+CKG mission audit found no advisories. Its global tooltip check still flags
+remove_culture_group_18_tt in HEAD. No gameplay changes. Refresh mechanic
+links with tools/mechanic_sources.py --write after moving definitions.
+
 ## 2026-12-14 - Eligible house draws - Codex
 
 Monthly and debug draws now sample explicit eligible lists, skipping singleton rolls. Chameownix uses country events with a generic portrait. Added draw and offer logs. validate_ckg, event references and diff checks passed. Targeted check.py flags existing culture tooltip newline. Verify consecutive founding house offers in game.

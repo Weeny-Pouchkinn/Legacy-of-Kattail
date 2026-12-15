@@ -1,0 +1,59 @@
+## Project facts
+
+- `descriptor.mod` (HOI4 1.17): never touch its versions or `replace_path`
+  entries unless asked. `common/ideas`, `common/decisions`
+  and `common/decisions/categories` are replaced: vanilla ideas/decisions do not
+  exist unless the mod defines them. `interface/` and `gfx/interface` are not
+  replaced, so vanilla sprites work.
+- Save compatibility does not matter (development branch).
+- Game logs: `../../logs/error.log` (the user's HOI4 documents folder).
+  `errors.txt` and `loc_analysis_results.txt` are old snapshots, not current
+  truth.
+- Vanilla engine docs: `C:/Program Files (x86)/Steam/steamapps/common/Hearts of
+  Iron IV/documentation/` (`effects_documentation.md`,
+  `triggers_documentation.md`, `modifiers_documentation.md`; grep the `## name`
+  heading). Vanilla game files: `modding_documentation/vanilla_folders/` or the
+  install. Wiki pages: `modding_documentation/wiki_doc/`. Province neighbours:
+  `modding_documentation/province_adjacencies.csv` (first column = province).
+
+## Core mod systems (use these, do not reinvent)
+
+- **Government groups** (`common/scripted_triggers/lok_scripted_triggers.txt`):
+  `has_democratic_gov_group` = social_democratic/social_liberal/democratic/
+  social_conservative; `has_neutrality_gov_group` = authoritarian_democratic/
+  neutrality; `has_communist_gov_group` = communism/socialism;
+  `has_fascist_gov_group` = fascism. Authoritarian democracy is *not* democratic.
+- **Cultures**: state array `state_cultures` (max 2 entries). Effects in
+  `LOK_culture_effects.txt`: `add_state_culture`, `set_state_culture`,
+  `remove_state_culture`, `remove_all_state_cultures`, all reading temp
+  `culture_temp`. Names: `culture_<N>_name` in
+  `localisation/english/lok_culture_l_english.yml`. Culture-group triggers in
+  `LOK_culture_triggers.txt`. Known IDs: 2 Sudherzlander, 20 Chalsacian,
+  48 Estalai, 49 Divchykishian, 63 Vixenoid, 102 Katzenurkisch.
+- **Species**: state variables `species` (majority) and `minority`; set with
+  `change_state_majority_species` / `change_state_minority_species` and temp
+  `species_temp`. Names: `var_species_<N>` in `species_l_english.yml`
+  (1 Katzen, 12 Loxian, 14 Solakatzen).
+- **Population = state manpower.** `add_manpower` in state scope moves
+  population (and so productivity); read it with `state_population_k`.
+- **Productivity**: `increase_state_productivity` with
+  temp `state_prod_change` (e.g. 0.10 = +10%), feeding the
+  `lok_state_productivity_modifier` state dynamic modifier.
+- **Coring**: a country's `potential_cores_array` plus a state flag
+  `compliance_<XX>_@ROOT` (XX = 0..100 in steps of 10). The weekly loop in
+  `common/on_actions/LOK_on_actions.txt` adds the core when compliance reaches
+  the threshold; per-tag "now cored" hooks sit right after it. Tooltip keys:
+  `state_core_threshold_set_<XX>`. Pattern: `custom_effect_tooltip` + hidden
+  flag and `add_to_array` (see `KUS_add_state_to_coring_array`).
+- **Substates**: state variable `substate_id`; `set_substate` (temp
+  `substate_id_temp`) / `clear_substate`. `LOK_substate_colors_on_startup.txt`
+  sets substates on control change for PRL, KUS and PLR.
+- **State renames**: `rename_state_<suffix>` (KTZ, ROQ, KUS, BASILISK),
+  painter-generated (see below).
+- **Dynamic modifiers driven by focuses**: every value is a variable; focuses
+  `add_to_variable`; tooltip "Modify §Y$NAME$§! by:\n...". See
+  `modding_documentation/how_to_add_a_dynamic_modifier.md`; valid modifier
+  names in `modifiers_list.txt`.
+- **Script constants** live in `common/script_constants/` (per subsystem).
+- Economy laws use vanilla IDs (`tot_economic_mobilisation`...) defined in
+  `common/ideas/_economic.txt`.

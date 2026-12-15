@@ -28,6 +28,9 @@ def main():
         key = scalar(events, node.children, 'id')
         assert key not in blocks, key
         blocks[key] = events[node.start:node.end]
+        if scalar(events, node.children, 'hidden') != 'yes':
+            picture = 'victory' if int(key.split('.')[1]) >= 101 else 'burning_city'
+            assert scalar(events, node.children, 'picture') == 'GFX_news_event_' + picture, key
         if node.key == 'news_event':
             assert scalar(events, node.children, 'major') == 'yes', key
             news.add(key)
@@ -75,7 +78,9 @@ def main():
             assert 'country_event = { id = LOK_WSF.17 hours = 1 }' in block
             assert 'WSF_set_up_claimant = yes' in block
             party = re.search(r'ruling_party = (\w+)', block)[1]
-            assert 'set_popularities = { ' + party + ' = 100 }' in block
+            pie = re.search(r'set_popularities\s*=\s*\{([^}]+)', block)[1]
+            shares = {k: int(v) for k, v in re.findall(r'(\w+)\s*=\s*(\d+)', pie)}
+            assert sum(shares.values()) == 100 and 65 <= shares[party] <= 75 and len(shares) >= 3, tag
             identity = 101 + len(claimants)
             assert 'set_variable = { WSF_claimant_id = ' + str(identity) + ' }' in block
             expected_party = {'WSF_NEU': 'authoritarian_democratic', 'FKN_FAS': 'neutrality',
@@ -98,7 +103,9 @@ def main():
                 units = child(parse(oob), 'units').children
                 locations = [int(scalar(oob, unit.children, 'location')) for unit in units]
                 assert set(locations) <= land
-                assert all(scalar(oob, unit.children, 'division_template').strip('"') == 'Katzoshie Infantry' for unit in units)
+                types = Counter(scalar(oob, u.children, 'division_template').strip('"') for u in units)
+                assert set(types) == {'Katzoshie Infantry', 'Katzoshie Motorized'}
+                assert abs(types['Katzoshie Motorized'] - len(units) / 4) <= 0.5
         else:
             tag = re.search(r'transfer_state_to = (NWG|PRO|KOT)', block)[1]
             assert 'WSF_raise_guard = yes' in block and 'LOK_WSF.17' not in block and 'WSF_claimant' not in block
@@ -119,8 +126,8 @@ def main():
             assert vp[capital] == max(vp[i] for i in owners if owners[i] == country), (key, country)
     assert abs(remaining - 0.1) < 0.001
     assert len(set(claimants)) == 8 and len(pairs) == 28
-    assert [list(owners.values()).count(t) for t in claimants] == [22, 5, 4, 7, 5, 1, 4, 5]
-    assert {i for i in owners if owners[i] == 'PRO'} == pro
+    assert [list(owners.values()).count(t) for t in claimants] == [21, 5, 4, 7, 5, 1, 4, 5]
+    assert {i for i in owners if owners[i] == 'PRO'} == pro | {1907}
     assert {i for i in owners if owners[i] == 'NWG'} == {112, 489, *range(921, 927)}
     assert {i for i in owners if owners[i] == 'KOT'} == {230, 235, *range(1115, 1121)}
     war = child(parse(effects), 'WSF_enter_war')
@@ -135,8 +142,35 @@ def main():
     assert 'clr_global_flag = WSF_war_ready' in effects
     assert 'KJG' not in events + loc + source('common/country_tags/00_countries.txt')
     assert 'KOT_Max_Katzburg' in blocks['LOK_WSF.15']
+    assert 'add_to_array = { array = global.WSF_claimants value = THIS }' in blocks['LOK_WSF.1']
+    assert 'add_to_array = { array = global.WSF_claimants value = THIS }' in effects[:war.start]
+    cleanup = effects.split('every_possible_country = {')[1].split('clear_array = global.WSF_claimants')[0]
+    assert 'NOT = { tag = ROOT }' in cleanup and 'is_in_array = { array = global.WSF_claimants value = THIS }' in cleanup
+    assert 'every_core_state = { remove_core_of = PREV }' in cleanup
+    assert 'WSF_raise_standard_army = yes' in actions
+    for template, kind in [('Standard Infantry', 'infantry'), ('Standard Motorized', 'motorized'),
+                           ('Katzoshie Infantry', 'infantry'), ('Katzoshie Motorized', 'motorized')]:
+        regiments = effects.split('name = "' + template + '"')[1].split('support =')[0]
+        assert set(re.findall(r'(\w+) = \{ x =', regiments)) == {kind}
     for i, tag in enumerate(claimants[1:], 102):
-        assert re.search(r'WSF_claimant_id = ' + str(i) + r'\s*\}\s*\}\s*news_event = \{ id = LOK_WSF\.' + str(i), effects)
+        unified = tag + '_UNITED'
+        branch = effects.split('WSF_claimant_id = ' + str(i) + ' }')[1].split('news_event = ')[0]
+        assert 'set_cosmetic_tag = ' + unified in branch
+        assert 'set_cosmetic_tag = ' + unified + '\n\t\tnews_event = { id = LOK_WSF.' + str(i) in effects
+        assert unified + ':0 "' in loc and unified + '_DEF:0 "' in loc
+    models = source('gfx/entities/zz_WSF_units.asset')
+    voices = source('sound/zz_WSF_voices.asset') + '\n' + source('sound/z_lok_unit_voices.asset')
+    parse(models)
+    for tag in claimants + ['FKN'] + [t + '_UNITED' for t in claimants[1:]]:
+        donor = 'roqualian_infantry_entity' if tag.startswith('WSF') else 'katzen_infantry_1_entity'
+        assert f'clone = "{donor}" name = "{tag}_infantry_1_entity"' in models
+        samples = 'pol_' if tag.startswith('WSF') else 'de_'
+        contexts = ['idle', 'neutral_combat', 'positive_combat', 'retreat']
+        if tag.startswith('FKN'):
+            contexts.append('move_out')
+        for context in contexts:
+            key = f'name = "{tag}_infantry_{context}"'
+            assert voices.count(key) == 1 and 'sound = ' + samples in voices.split(key)[1].split('}')[0], key
     assert 'set_capital = { state = 908' in effects and 'id = LOK_WSF.101' in effects
     assert 'set_country_flag = WSF_reunified' in effects
     assert decisions.count('has_country_flag = WSF_reunified') == 3

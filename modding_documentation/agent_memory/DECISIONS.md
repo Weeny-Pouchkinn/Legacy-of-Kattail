@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-12-15 - West Flusion victory names and cores
+
+Only the eight civil war participants enter global.WSF_claimants. Reunification removes all losing participant cores, including those of annexed countries, while preserving peaceful breakaway cores. The Ordosocialist League becomes the Union on victory. Standard infantry changes are regional.
+
+## 2026-12-15 - Mod lookup and validation - Codex
+
+Cache literal references locally under tools/.lok-cache using file metadata.
+Keep uncertain scope, reachability and asset findings advisory. Tree aliases
+and explicit loads aid discovery without changing selector ownership.
+Generate repetitive script once and keep it hand-editable.
+
 ## 2026-12-14 - Crown Authority - Codex
 
 Authority is uncapped and worth 5% PP per point even when unused. Herzlands Crownland immediately cores. A permanent state flag and separate capacity counter survive lost land. The old crown_land_states counts unassigned estates in legacy code and must not control capacity.

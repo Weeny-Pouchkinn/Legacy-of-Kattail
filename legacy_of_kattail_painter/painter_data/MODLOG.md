@@ -2070,3 +2070,13 @@ Country flag tabs move forward/backward. Named JSON setups embed masks and resto
 all layer settings and selection. All 36 test_countries tests passed, including
 hidden Tk reorder, pixel comparison without source reads and invalid setup
 handling. No manual UI check or game launch.
+
+## 2026-12-15: National spirit editor responsiveness
+
+The National spirits tab scans vanilla and EaW icons in Tk slices. New spirit
+defers icon choices until needed. Picker inserts 200 rows per batch and cancels
+stale work on search or close. Adding existing spirits skips catalog rebuilds.
+65 tests passed across test_performance, test_countries, test_spirit_bonuses,
+test_eaw_icons and test_spirit_icon_import. Hidden real-mod no-Save timing with
+ideas and mod localisation loaded: first form 4.03 to 0.92 s, remaining scan
+2.34 s and first icon field 0.61 s. No manual UI check or game launch.

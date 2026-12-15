@@ -3,6 +3,7 @@
     python tools/check.py                    # every file changed vs HEAD, untracked included
     python tools/check.py FILE ...           # only these files
     python tools/check.py --validators all   # also run every tools/validate_*.py
+    python tools/check.py --audit            # include advisory cross-file analysis
     python tools/check.py -v                 # list pre-existing problems too
 
 Checks, each on the files it applies to:
@@ -20,7 +21,7 @@ Checks, each on the files it applies to:
 
 Where HEAD has the file, a problem it already had is "pre-existing" and does not fail
 the run. Validator failures are not compared with HEAD. Exit 1 on any new problem.
-Read-only.
+Game files are read-only. Literal lookups refresh tools/.lok-cache/.
 """
 from __future__ import annotations
 
@@ -318,6 +319,7 @@ def main():
     parser.add_argument("files", nargs="*", help="files to check (default: all changes vs HEAD)")
     parser.add_argument("--validators", choices=("auto", "all", "none"), default="auto")
     parser.add_argument("-v", "--verbose", action="store_true", help="list pre-existing problems too")
+    parser.add_argument("--audit", action="store_true", help="review literal references and scope hints (see lok.md)")
     args = parser.parse_args()
 
     if args.files:
@@ -372,6 +374,9 @@ def main():
         if out.returncode:
             report.add("localisation", "custom tooltip newlines",
                        "run tools/fix_custom_tooltip_newlines.py for the list")
+
+    import lok_audit
+    lok_audit.check(files, head_bytes, report, args.verbose, args.audit)
 
     val_lines = []
     if args.validators != "none":

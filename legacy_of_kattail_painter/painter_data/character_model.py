@@ -78,7 +78,14 @@ def patch_field(text, parent, key, raw):
 @lru_cache(maxsize=4)
 def inherited_sprites(game_root,prefix=None):
     out = {}
+    for _ in scan_sprite_files(game_root, prefix, out):
+        pass
+    return out
+
+
+def scan_sprite_files(game_root, prefix, out):
     for path in sorted((Path(game_root) / 'interface').glob('*.gfx')):
+        yield
         text = read_text(path)
         if prefix is not None and prefix not in text:continue
         try:
@@ -91,7 +98,6 @@ def inherited_sprites(game_root,prefix=None):
                 if name and (prefix is None or name.startswith(prefix)):
                     out.setdefault(name, []).append({'path': path.name, 'node': node, 'text': text,
                                                      'texture': atom(text, node.children, 'texturefile'), 'inherited': True})
-    return out
 
 
 @lru_cache(maxsize=2)

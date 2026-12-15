@@ -17,7 +17,7 @@ import random
 from PIL import Image, ImageColor, ImageDraw, ImageOps, ImageFilter
 
 from model import FLAG_SIZES, child, parse, value, scalar, walk, read_text
-from character_model import atom, block, quote, LOC, unescape, inherited_sprites, LARGE_SIZE, SMALL_SIZE
+from character_model import atom, block, quote, LOC, unescape, LARGE_SIZE, SMALL_SIZE
 from select_ui import Choice
 from demographics import STARTUP
 from source_io import encode_source
@@ -913,19 +913,50 @@ class CountryStore:
             # Explicit promotion avoids relying on recruitment order; other roles/recruitments remain.
             text += f'\npromote_character = {{ character = {key} ideology = {subtype} }}\n';self.docs.replace(path,text)
 
+    def _scan_icons(self):
+        from character_model import scan_sprite_files
+        vanilla = {}
+        yield from scan_sprite_files(self.characters.game_root, 'GFX_idea_', vanilla)
+        root = self.docs.root / EAW_IDEAS
+        eaw = {}
+        if root.is_dir():
+            for path in asset_files(root):
+                relative = path.relative_to(root).as_posix()
+                code = 'eaw:' + relative
+                eaw[code] = dict(texture=EAW_IDEAS+'/'+relative, origin='EaW', eaw_asset=relative,
+                                 frames='1', choice=Choice(code,'EaW: '+str(Path(relative).with_suffix('')).replace('_',' ')))
+                yield
+        self._vanilla_icons = vanilla
+        self._eaw_icons = dict(sorted(eaw.items()))
+        textures = {rows[0]['texture'].replace('\\', '/') for rows in vanilla.values() if rows}
+        textures.update(row['texture'] for row in eaw.values())
+        for texture in textures:
+            if '/leaders/' not in texture.lower() and '/ministers/' not in texture.lower():
+                self._portrait_size(texture)
+                yield
+
+    def prepare_spirit_icons(self, budget=0.008):
+        """Advance the same scan for idle callbacks and immediate requests."""
+        from time import perf_counter
+        if not hasattr(self, '_icon_scan'):
+            self._icon_scan = self._scan_icons()
+        deadline = perf_counter() + budget
+        for _ in self._icon_scan:
+            if perf_counter() >= deadline:
+                return True
+        return False
+
     def eaw_icon_catalog(self):
-        def build():
-            root=self.docs.root/EAW_IDEAS;out={}
-            for path in sorted(asset_files(root)) if root.is_dir() else []:
-                relative=path.relative_to(root).as_posix();code='eaw:'+relative
-                out[code]={'texture':EAW_IDEAS+'/'+relative,'origin':'EaW','eaw_asset':relative,'frames':'1',
-                           'choice':Choice(code,'EaW: '+str(Path(relative).with_suffix('')).replace('_',' '))}
-            return out
-        return self.cached('eaw_icons',str(self.docs.root),build)
+        if not hasattr(self, '_eaw_icons'):
+            while not hasattr(self, '_eaw_icons'):
+                if not self.prepare_spirit_icons():
+                    break
+        return self._eaw_icons
 
     def icon_catalog(self):
-        mod=self.characters.sprites(); vanilla=inherited_sprites(str(self.characters.game_root),'GFX_idea_')
-        eaw=self.eaw_icon_catalog()
+        mod = self.characters.sprites()
+        eaw = self.eaw_icon_catalog()
+        vanilla = self._vanilla_icons
         credits=self.docs.text(EAW_CREDITS)
         loc=self.characters.trait_store.names();signature=(mod,vanilla,loc,eaw,credits)
         def build():
@@ -973,20 +1004,21 @@ class CountryStore:
         while len(self._icon_previews)>256:self._icon_previews.popitem(last=False)
         return result
 
+    def _portrait_size(self, texture):
+        def read_size():
+            source=self.docs.root/texture
+            if not texture.startswith(EAW_IDEAS+'/') and not source.is_file():source=self.characters.game_root/texture
+            if texture in self.docs.drafts:source=io.BytesIO(self.docs.binary(texture) or b'')
+            try:
+                return image_dimensions(source,Path(texture).suffix) in {SMALL_SIZE,LARGE_SIZE}
+            except (OSError,ValueError):return False
+        return self.cached(('spirit_portrait_size',texture),id(self.docs.drafts.get(texture)),read_size)
+
     def spirit_icon_catalog(self):
         # Portrait sprites also use GFX_idea_. Filter by the image, so aliases
         # cannot reintroduce minister art; retain the full registry for existing
         # assignments, previews and native validation.
         catalog=self.icon_catalog()
-        def portrait_size(texture):
-            def read_size():
-                source=self.docs.root/texture
-                if not source.is_file():source=self.characters.game_root/texture
-                if texture in self.docs.drafts:source=io.BytesIO(self.docs.binary(texture) or b'')
-                try:
-                    return image_dimensions(source,Path(texture).suffix) in {SMALL_SIZE,LARGE_SIZE}
-                except (OSError,ValueError):return False
-            return self.cached(('spirit_portrait_size',texture),id(self.docs.drafts.get(texture)),read_size)
         def build():
             out={}
             for key,row in catalog.items():
@@ -1000,10 +1032,10 @@ class CountryStore:
                 # (e.g. idea_hjalmar_schacht.dds). Check header dimensions only;
                 # do not decode thousands of textures or alter source snapshots.
                 texture=row['texture'].replace('\\','/')
-                if portrait_size(texture):continue
+                if self._portrait_size(texture):continue
                 out[key]=row
             return out
-        signature=(id(catalog),tuple((p,id(b)) for p,b in self.docs.drafts.items() if p.startswith('gfx/')))
+        signature=(id(catalog),tuple((p,id(b)) for p,b in self.docs.drafts.items() if p.startswith(('gfx/', EAW_IDEAS+'/'))))
         return self.cached('spirit_icons',signature,build)
 
     def import_spirit_icon(self,source):

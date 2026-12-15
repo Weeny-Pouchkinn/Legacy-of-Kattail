@@ -245,12 +245,77 @@ def validators(tag, prefixes):
             if any(n in read_text(p) for n in names)]
 
 
+@lru_cache(maxsize=1)
+def tree_routes():
+    """Keep content aliases and load sites separate from actual selectors."""
+    routes = defaultdict(list)
+    loads = defaultdict(list)
+    for folder in ("events", "common/scripted_effects", "common/national_focus",
+                   "common/on_actions", "history/countries", "common/decisions"):
+        for path in sorted((ROOT / folder).rglob("*.txt")):
+            text = read_text(path)
+            if "load_focus_tree" not in text:
+                continue
+
+            def visit(nodes, dynamic=False):
+                for n in nodes:
+                    if n.key == "load_focus_tree":
+                        name = (scalar(text, n.children, "tree") if n.children is not None
+                                else text[n.value_start:n.end].strip('"'))
+                        line = text.count("\n", 0, n.start) + 1
+                        loads[name].append((path, line, dynamic))
+                    if n.children:
+                        visit(n.children, dynamic or n.key == "create_dynamic_country")
+            visit(parse(text))
+    for path in sorted((ROOT / "common/national_focus").glob("*.txt")):
+        text = read_text(path)
+        for tree in lower_keys(parse(text)):
+            if tree.key != "focus_tree" or not tree.children:
+                continue
+            name = scalar(text, tree.children, "id")
+            if path.stem.startswith(SKIP_TREES) and name not in loads:
+                continue
+            country = child(tree.children, "country")
+            tags = {text[n.value_start:n.end].strip('"').upper()
+                    for key, n in walk(country.children if country else [])
+                    if n.key in ("tag", "original_tag") and not negated(key)}
+            counts = defaultdict(int)
+            for focus in tree.children:
+                if focus.key == "focus" and focus.children:
+                    counts[scalar(text, focus.children, "id").partition("_")[0]] += 1
+            related = tags | {k for k, v in counts.items() if v >= MIN_PREFIX_FOCUSES}
+            sites = loads[name]
+            related.update(p.stem[:3] for p, _, _ in sites if re.match(r"[A-Z]{3}[_ -]", p.stem))
+            if not tags and re.match(r"[A-Z]{3}(_|$)", path.stem):
+                related.add(path.stem.partition("_")[0])
+            for key in related:
+                routes[key].append((path, name, tags, sites, counts))
+    return routes
+
+
 def generate(tag):
+    routes = tree_routes()[tag]
+    paths = list(tree_files(tag))
+    for path, name, tags, sites, counts in routes:
+        if path not in paths and (counts.get(tag, 0) >= MIN_PREFIX_FOCUSES or tag in tags):
+            paths.append(path)
     focuses = {}
-    for p in tree_files(tag):
-        focuses.update(read_focuses(p))
+    relevant = {name for _, name, _, _, _ in routes}
+    for p in paths:
+        focuses.update({fid: f for fid, f in read_focuses(p).items() if f["tree"] in relevant})
     pos = absolute(focuses)
     lines = [BEGIN, "", "## Generated overview", ""]
+    for path, name, tags, sites, counts in routes:
+        selector = "selector tags " + ", ".join(sorted(tags)) if tags else "no literal selector tag"
+        lines.append(f"- `{name}` in `{path.name}` has {selector}."
+                     + (f" Includes {counts[tag]} {tag}_ focuses." if tag in counts else ""))
+        for site, line, dynamic in sites:
+            if path not in paths and not site.stem.startswith(tag):
+                continue
+            lines.append(f"  - Loaded at `{site.relative_to(ROOT).as_posix()}:{line}`"
+                         + (" inside create_dynamic_country" if dynamic else ""))
+    if routes:
+        lines.append("")
     if focuses:
         trees = sorted({f["tree"] for f in focuses.values()})
         lines += [f"Focus trees: {', '.join('`' + t + '`' for t in trees)}, {len(focuses)} focuses. "
@@ -281,9 +346,17 @@ def generate(tag):
                 lines.append(f"- `{flag}`: {len(flags[flag])} focuses, x {min(xs)}..{max(xs)}; {where}"
                              + (f" (+{more} more)" if more > 0 else ""))
     else:
-        lines.append("No focus tree runs on this tag.")
+        lines.append("No local focus definitions found. Check explicit loads above.")
     prefixes = content_prefixes(tag, focuses)
+    for route_path, _, _, _, counts in routes:
+        if route_path not in paths:
+            continue
+        for prefix, total in counts.items():
+            if total >= MIN_PREFIX_FOCUSES and re.fullmatch("[A-Z]{3}", prefix) and prefix not in prefixes:
+                prefixes.append(prefix)
     files = files_for(tag, prefixes)
+    if paths:
+        files["Focus trees"] = paths
     lines += ["", "### Files", ""]
     if len(prefixes) > 1:
         lines.append("- Content prefixes: " + ", ".join(f"`{p}_`" for p in prefixes))
@@ -325,7 +398,11 @@ def main():
     parser.add_argument("--all", action="store_true", help="every tag a focus tree runs on")
     parser.add_argument("--write", action="store_true", help="write modding_documentation/countries/<TAG>.md")
     args = parser.parse_args()
-    tags = all_tags() if args.all else [t.upper() for t in args.tags]
+    if args.all:
+        aliases = {t for t in tree_routes() if re.fullmatch("[A-Z]{3}", t) and (DOCS / f"{t}.md").exists()}
+        tags = sorted(set(all_tags()) | aliases)
+    else:
+        tags = [t.upper() for t in args.tags]
     if not tags:
         parser.error("give tags or --all")
     for tag in tags:

@@ -29,6 +29,13 @@ on the Mockingbird.
 
 ## Generated overview
 
+- `TAK_CHARLES_TREE` in `TAK.txt` has no literal selector tag. Includes 83 TAK_ focuses.
+  - Loaded at `events/TAK_events.txt:239`
+  - Loaded at `common/decisions/lok_debug_decisions.txt:79`
+- `TAK_PRETREE` in `TAK.txt` has selector tags TAK. Includes 1 TAK_ focuses.
+- `TAK_BIRD_TREE` in `TAK_BIRD.txt` has no literal selector tag.
+  - Loaded at `events/TAK_events.txt:207`
+
 Focus trees: `TAK_BIRD_TREE`, `TAK_CHARLES_TREE`, `TAK_PRETREE`, 85 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
@@ -51,5 +58,6 @@ Standalone focuses (no prerequisite, nothing follows): 2, e.g. `TAK_all_is_well`
 - History: `history/countries/TAK - Takicardie.txt`
 - Event namespaces: `TAK_event` (46 events, TAK_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAK_painting_cat`, `TAK_automata_cat`
+- Validators: `tools/validate_naval_designer.py`
 
 <!-- GENERATED END -->

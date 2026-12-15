@@ -105,6 +105,58 @@ class PerformanceTests(unittest.TestCase):
             self.assertEqual(index.matching(query),expected)
         self.assertEqual(index.resolve('Ecole nationale'),'GFX_idea_0')
 
+    def test_new_spirit_defers_icons_and_prefetch_respects_drafts(self):
+        from country_ui import SpiritDialog
+        f = self.fixture(test_eaw_icons.EawIconTests)
+        root = tk.Tk()
+        root.attributes('-alpha', 0)
+        errors = []
+        root.report_callback_exception = lambda *exc: errors.append(exc)
+        try:
+            f.store.prepare_spirit_icons()
+            with patch.object(f.store, 'icon_catalog', side_effect=AssertionError('Eager icon scan')):
+                dialog = SpiritDialog(root, f.store)
+                root.update()
+            self.assertFalse(dialog.icon_box.index.source)
+            dialog.icon_box.entry.event_generate('<FocusIn>')
+            root.update()
+            key = 'eaw:EQS/royal_guard.dds'
+            self.assertIn(key, dialog.icon_box.index.by_code)
+            texture = f.store.icon_catalog()[key]['texture']
+            from character_model import SMALL_SIZE
+            blob = io.BytesIO()
+            Image.new('RGBA', SMALL_SIZE).save(blob, format='DDS')
+            f.world.docs.stage_bytes(texture, blob.getvalue())
+            self.assertNotIn(key, f.store.spirit_icon_catalog())
+            f.world.docs.undo()
+            self.assertIn(key, f.store.spirit_icon_catalog())
+            dialog.cancel()
+            self.assertFalse(errors)
+        finally:
+            root.destroy()
+
+    def test_icon_picker_cancels_pending_batches_on_search(self):
+        f = self.fixture(test_eaw_icons.EawIconTests)
+        root = tk.Tk()
+        root.attributes('-alpha', 0)
+        errors = []
+        root.report_callback_exception = lambda *exc: errors.append(exc)
+        try:
+            catalog = {str(i):dict(choice=Choice(str(i), 'Test '+str(i)), origin='Mod', texture='x') for i in range(501)}
+            with patch.object(f.store, 'spirit_icon_catalog', return_value=catalog):
+                picker = IconPicker(root, f.store)
+                self.assertEqual(len(picker.tree.get_children()), 200)
+                picker.query.set('499')
+                picker.refresh()
+                self.assertEqual(picker.tree.get_children(), ('499',))
+                picker.query.set('')
+                picker.refresh()
+                picker.cancel()
+                root.update()
+                self.assertFalse(errors)
+        finally:
+            root.destroy()
+
     def test_icon_search_reuses_index_but_source_filters_rebuild_and_cancel_cleans_jobs(self):
         f=self.fixture(test_eaw_icons.EawIconTests);root=tk.Tk();root.attributes('-alpha',0);errors=[]
         root.report_callback_exception=lambda *exc:errors.append(exc)

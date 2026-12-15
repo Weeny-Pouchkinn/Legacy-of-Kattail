@@ -1,6 +1,7 @@
 # WSF_contender is the newly created country, not the event recipient (ZZZ).
 WSF_set_up_claimant = {
 	set_country_flag = WSF_claimant
+	add_to_array = { array = global.WSF_claimants value = THIS }
 	every_state = {
 		limit = { has_state_flag = WSF_starting_state }
 		add_core_of = var:WSF_contender
@@ -60,6 +61,21 @@ WSF_raise_katzen = {
 	division_template = {
 		name = "Katzoshie Infantry"
 		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 0 y = 2 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+			infantry = { x = 1 y = 2 }
+		}
+		support = {
+			artillery = { x = 0 y = 0 }
+			engineer = { x = 0 y = 1 }
+		}
+	}
+	division_template = {
+		name = "Katzoshie Motorized"
+		regiments = {
 			motorized = { x = 0 y = 0 }
 			motorized = { x = 0 y = 1 }
 			motorized = { x = 0 y = 2 }
@@ -100,34 +116,114 @@ WSF_reunite = {
 			PREV = { annex_country = { target = PREV transfer_troops = yes } }
 		}
 	}
+	# ROOT is the winner. Include eliminated tags, even if annexation cleared their flags.
+	every_possible_country = {
+		limit = {
+			NOT = { tag = ROOT }
+			is_in_array = { array = global.WSF_claimants value = THIS }
+		}
+		every_core_state = { remove_core_of = PREV }
+	}
+	clear_array = global.WSF_claimants
 	set_capital = { state = 908 remember_old_capital = no }
 	if = {
 		limit = { check_variable = { WSF_claimant_id = 102 } }
+		set_cosmetic_tag = WSF_FAS_UNITED
 		news_event = { id = LOK_WSF.102 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 103 } }
+		set_cosmetic_tag = WSF_NEU_UNITED
 		news_event = { id = LOK_WSF.103 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 104 } }
+		set_cosmetic_tag = WSF_DEM_UNITED
 		news_event = { id = LOK_WSF.104 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 105 } }
+		set_cosmetic_tag = FKN_FAS_UNITED
 		news_event = { id = LOK_WSF.105 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 106 } }
+		set_cosmetic_tag = FKN_NEU_UNITED
 		news_event = { id = LOK_WSF.106 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 107 } }
+		set_cosmetic_tag = FKN_DEM_UNITED
 		news_event = { id = LOK_WSF.107 }
 	}
 	else_if = {
 		limit = { check_variable = { WSF_claimant_id = 108 } }
+		set_cosmetic_tag = FKN_COM_UNITED
 		news_event = { id = LOK_WSF.108 }
 	}
 	else = { news_event = { id = LOK_WSF.101 } }
+}
+
+# Two divisions per eligible state, one motorized in every second state.
+WSF_raise_standard_army = {
+	division_template = {
+		name = "Standard Infantry"
+		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 0 y = 2 }
+			infantry = { x = 0 y = 3 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+			infantry = { x = 1 y = 2 }
+			infantry = { x = 1 y = 3 }
+		}
+		support = {
+			artillery = { x = 0 y = 0 }
+			engineer = { x = 0 y = 1 }
+		}
+	}
+	division_template = {
+		name = "Standard Motorized"
+		regiments = {
+			motorized = { x = 0 y = 0 }
+			motorized = { x = 0 y = 1 }
+			motorized = { x = 0 y = 2 }
+			motorized = { x = 0 y = 3 }
+			motorized = { x = 1 y = 0 }
+			motorized = { x = 1 y = 1 }
+			motorized = { x = 1 y = 2 }
+			motorized = { x = 1 y = 3 }
+		}
+		support = {
+			artillery = { x = 0 y = 0 }
+			engineer = { x = 0 y = 1 }
+		}
+	}
+	set_temp_variable = { WSF_motorized_next = 0 }
+	every_controlled_state = {
+		limit = { is_space_state = no impassable = no }
+		if = {
+			limit = { check_variable = { WSF_motorized_next = 1 } }
+			create_unit = {
+				division = "division_template = \"Standard Infantry\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = PREV
+				count = 1
+			}
+			create_unit = {
+				division = "division_template = \"Standard Motorized\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = PREV
+				count = 1
+			}
+			set_temp_variable = { WSF_motorized_next = 0 }
+		}
+		else = {
+			create_unit = {
+				division = "division_template = \"Standard Infantry\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = PREV
+				count = 2
+			}
+			set_temp_variable = { WSF_motorized_next = 1 }
+		}
+	}
 }

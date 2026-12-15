@@ -414,10 +414,10 @@ class CountryDialog(DraftDialog):
         self.spirit_rows.bind('<Double-1>',lambda e:self.edit_spirit());self.spirit_rows.bind('<KeyPress>',lambda e:self.type_choice(e,self.spirit_box))
         ttk.Label(frame,text='Editing a spirit changes its shared native definition for every country using it. Create a new spirit for a country-specific effect.').pack(anchor='w',pady=8);self.refresh_spirits()
 
-    def refresh_spirits(self):
+    def refresh_spirits(self, reload_choices=False):
         self.spirit_rows.delete(*self.spirit_rows.get_children());loc=self.store.localisations()
         for choice in ChoiceIndex(Choice(k,loc.get(k,k)) for k in self.spirit_values).choices:self.spirit_rows.insert('','end',iid=choice.code,text=choice.label)
-        self.spirit_box.configure(values=self.countries.choices('spirits'))
+        if reload_choices:self.spirit_box.configure(values=self.countries.choices('spirits'))
 
     def add_spirit(self):
         self.spirit_box.commit();key=self.spirit.get()
@@ -433,15 +433,32 @@ class CountryDialog(DraftDialog):
 
     def spirit_dialog(self,key=None):
         dialog=SpiritDialog(self,self.countries,key);self.wait_window(dialog);self.grab_set()
-        if dialog.result:self.spirit_values.add(dialog.result)
-        self.refresh_spirits()
+        if dialog.result:
+            self.spirit_values.add(dialog.result)
+            self.refresh_spirits(reload_choices=True)
 
     @staticmethod
     def type_choice(event,box):
         if event.char and event.char.isprintable():box.focus_set();box.display.set(event.char);box.typed();return 'break'
 
+    def destroy(self):
+        if getattr(self, '_icon_timer', None) is not None:
+            self.after_cancel(self._icon_timer)
+            self._icon_timer = None
+        super().destroy()
+
+    def warm_icons(self):
+        self._icon_timer = None
+        if self.tabs.select() == str(self.frames['spirits']) and self.countries.prepare_spirit_icons():
+            self._icon_timer = self.after(1, self.warm_icons)
+        else:
+            self._warming_icons = False
+
     def tab_changed(self,event=None):
         if not hasattr(self,'leader_rows'):return
+        if self.tabs.select()==str(self.frames['spirits']) and not getattr(self, '_warming_icons', False):
+            self._warming_icons = True
+            self._icon_timer = self.after(1, self.warm_icons)
         if self.tabs.select()==str(self.frames['diplomacy']):self.diplomacy_panel.refresh()
         if self.tabs.select()==str(self.frames['summary']):self.refresh_summary()
         if self.tabs.select()==str(self.frames['leaders']) and not self.leaders_loaded:self.refresh_leaders()
@@ -748,11 +765,12 @@ class IconPicker(DraftDialog):
     def import_icon(self):
         key=import_spirit_icon(self,self.country_store)
         if key is not None:
-            self.sources[self.country_store.icon_catalog()[key]['origin']].set(True);self.query.set('');self.refresh()
+            self._imported=key;self.sources[self.country_store.icon_catalog()[key]['origin']].set(True);self.query.set('');self.refresh()
             self.tree.selection_set(key);self.tree.see(key);self.schedule_images()
 
     def refresh(self):
         if self._search_job is not None:self.after_cancel(self._search_job);self._search_job=None
+        self.stop_inserting()
         self.tree.delete(*self.tree.get_children());self.photos={};catalog=self.country_store.spirit_icon_catalog()
         signature=(id(catalog),tuple((source,var.get()) for source,var in self.sources.items()))
         if signature!=self._index_signature:
@@ -760,10 +778,27 @@ class IconPicker(DraftDialog):
             self._search_index=ChoiceIndex(Choice(k,v['choice'].name+' '+v['origin']) for k,v in self._filtered_catalog.items())
             self._index_signature=signature
         catalog=self._filtered_catalog
-        for choice in self._search_index.matching(self.query.get()):
-            item=catalog[choice.code];self.tree.insert('','end',iid=choice.code,text=item['choice'].label,values=(item['origin'],item['texture']))
-        self.count.set(str(len(self.tree.get_children()))+' icons')
+        self.matches = self._search_index.matching(self.query.get())
+        if getattr(self, '_imported', None) in catalog:
+            self.matches.sort(key=lambda c: c.code != self._imported)
+            self._imported = None
+        self.count.set(f'{len(self.matches)} icons')
+        self.insert_icons(0)
         self.schedule_images()
+
+    def insert_icons(self, start):
+        self._insert_job = None
+        for choice in self.matches[start:start+200]:
+            item = self._filtered_catalog[choice.code]
+            self.tree.insert('', 'end', iid=choice.code, text=item['choice'].label,
+                             values=(item['origin'], item['texture']))
+        if start + 200 < len(self.matches):
+            self._insert_job = self.after(1, self.insert_icons, start+200)
+
+    def stop_inserting(self):
+        if getattr(self, '_insert_job', None) is not None:
+            self.after_cancel(self._insert_job)
+            self._insert_job = None
 
     def filter_sources(self):
         self.country_store.spirit_icon_sources={source:variable.get() for source,variable in self.sources.items()}
@@ -780,6 +815,7 @@ class IconPicker(DraftDialog):
         if event.char and event.char.isprintable():self.query.set(event.char);self.search.focus_set();self.search.icursor('end');self.schedule_search();return 'break'
 
     def destroy(self):
+        self.stop_inserting()
         if self._job is not None:self.after_cancel(self._job);self._job=None
         if self._search_job is not None:self.after_cancel(self._search_job);self._search_job=None
         super().destroy()
@@ -815,7 +851,10 @@ class SpiritDialog(DraftDialog):
         for row,(label,var) in enumerate([('Native spirit ID',self.key),('Localized name',self.name),('Icon sprite',self.icon)]):
             ttk.Label(form,text=label).grid(row=row,column=0,sticky='w',pady=5)
             if var is self.icon:
-                box=ChoiceBox(form,textvariable=var,values=spirit_icon_choices(store));box.grid(row=row,column=1,sticky='ew',padx=8);self.icon_box=box
+                box=ChoiceBox(form,textvariable=var,values=() if self.new else spirit_icon_choices(store));box.grid(row=row,column=1,sticky='ew',padx=8);self.icon_box=box
+                if self.new:
+                    box.entry.bind('<FocusIn>', self.ensure_icon_choices, add='+')
+                    box.arrow.configure(command=self.toggle_icon_choices)
                 ttk.Button(form,text='Browse all icons…',command=self.pick_icon).grid(row=row,column=2)
                 ttk.Button(form,text='Import icon…',command=self.import_icon).grid(row=row,column=3,padx=(6,0))
             else:
@@ -928,8 +967,16 @@ class SpiritDialog(DraftDialog):
         self.rows.delete(*self.rows.get_children());catalog=self.countries.characters.trait_store.modifier_catalog()
         for choice in ChoiceIndex(catalog.get(k,{}).get('choice',Choice(k,k)) for k in self.effects).choices:self.rows.insert('','end',iid=choice.code,text=choice.label,values=(self.effects[choice.code],))
 
+    def ensure_icon_choices(self, event=None):
+        if not self.icon_box.index.source:
+            self.icon_box.configure(values=spirit_icon_choices(self.countries))
+
+    def toggle_icon_choices(self):
+        self.ensure_icon_choices()
+        self.icon_box.toggle()
+
     def preview_icon(self):
-        if self.icon.get() in self.countries.icon_catalog():
+        if self.icon.get() and self.icon.get() in self.countries.icon_catalog():
             image=spirit_icon_preview(self.countries,self.icon.get(),(64,64))
             if image is not None:self.photo=ImageTk.PhotoImage(image);self.icon_preview.configure(image=self.photo);return
         self.icon_preview.configure(image='')
