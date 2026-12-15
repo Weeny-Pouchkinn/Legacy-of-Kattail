@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 - Sea province boundaries - Codex
+
+Use Feline Gulf median area (2,122 pixels). Keep tiles up to 3,200 pixels and water_space intact. Redraw within region and terrain boundaries. Keep fleet land IDs, map port exits by original shore contact and protect Duuhr crossing corridors. tools/split_naval_provinces.py targets the pre-split map at 0f817a2fa only. modding_documentation/naval_province_overlap.csv records many-to-many pixel overlaps for redrawn tiles.
+
 ## 2026-12-15 - West Flusion victory names and cores
 
 Only the eight civil war participants enter global.WSF_claimants. Reunification removes all losing participant cores, including those of annexed countries, while preserving peaceful breakaway cores. The Ordosocialist League becomes the Union on victory. Standard infantry changes are regional.

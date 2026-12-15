@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-15 - Planetary sea split - Codex
+
+500 to 2,085 planetary sea provinces. Verified unchanged land, space, small tiles and region masks against 0f817a2fa. All 3,328 port exits and 26 explicit spawns touch their assigned sea, all 45 fleet bases and 49 locations still resolve. Map, WSF and naval designer validators pass. Existing Moon export digest and one tooltip newline still fail. In game check fleet exits, Duuhr crossings, bridge rules, canal routes and speed.
+
 ## 2026-12-15 - Painter national spirit speed - Codex
 
 Incremental Tk icon scan and picker batches, deferred new spirit choices. 65 tests passed. First form 4.03 to 0.92 s in hidden no-Save benchmark. Immediate icon access can still wait for the remaining scan.
