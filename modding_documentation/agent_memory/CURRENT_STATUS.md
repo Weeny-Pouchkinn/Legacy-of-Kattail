@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-15 - Land and northern sea consolidation - Codex
+
+Applied Land_Exclusions preview to 765c5e1b4. 21,384 provinces, 63,968 unique borders. Kept all 1,476 active VP provinces and 44 fleet home bases. Reassigned 43 unit locations, rebuilt affected model slots, verified 3,223 port exits, rerouted 15 railway links and remapped crossing scripts. Map validator and 12 tests passed. Checks retain prior Moon export digest and tooltip failures. Startup validator also flags unchanged TEM capital 1514 owned by KKN. In game verify border rendering, unit models, ports and crossing routes. See DECISIONS for ID mapping.
+
 ## 2026-12-15 - Planetary sea split - Codex
 
 500 to 2,085 planetary sea provinces. Verified unchanged land, space, small tiles and region masks against 0f817a2fa. All 3,328 port exits and 26 explicit spawns touch their assigned sea, all 45 fleet bases and 49 locations still resolve. Map, WSF and naval designer validators pass. Existing Moon export digest and one tooltip newline still fail. In game check fleet exits, Duuhr crossings, bridge rules, canal routes and speed.

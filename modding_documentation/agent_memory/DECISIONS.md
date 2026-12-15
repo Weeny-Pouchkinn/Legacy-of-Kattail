@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-15 - Consolidated province IDs - Codex
+
+Land eligibility starts at 48 S and 45 N with northern LAU priority. Exclude continent 5, ALK, KEP, FST, SLR and state 388. Northern naval enlargement starts at 60 N including coasts. Preserve actual VP locations and state borders. 65,536 is a suspected rendering threshold. validate_map.py reports the physical border count including the wrap seam and checks port adjacency.
+
+modding_documentation/province_consolidation.csv maps affected IDs from 765c5e1b4 to current IDs by pixel overlap. A row is an overlap, not necessarily a whole replacement. Unlisted IDs are unchanged. IDs above 21384 were compacted into vacant slots, including Moon units and bridge IDs. Norweskian is now 20057, Arlenisk 20035, Western Kastran 20032. naval_province_overlap.csv now maps the original pre-split ocean tiles to this layout. Do not rerun historical migration scripts against this map.
+
 ## 2026-12-15 - Sea province boundaries - Codex
 
 Use Feline Gulf median area (2,122 pixels). Keep tiles up to 3,200 pixels and water_space intact. Redraw within region and terrain boundaries. Keep fleet land IDs, map port exits by original shore contact and protect Duuhr crossing corridors. tools/split_naval_provinces.py targets the pre-split map at 0f817a2fa only. modding_documentation/naval_province_overlap.csv records many-to-many pixel overlaps for redrawn tiles.

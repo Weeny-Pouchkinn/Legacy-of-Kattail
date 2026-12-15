@@ -288,7 +288,10 @@ def main() -> int:
                 )
             x = max(0, min(width - 1, round(float(fields[2]))))
             y = max(0, min(height - 1, height - 1 - round(float(fields[4]))))
-            placed_ports.add(reverse_colors[int(packed[y, x])])
+            land_id = reverse_colors[int(packed[y, x])]
+            if sea_id and (land_id, sea_id) not in adjacency:
+                error(f"buildings.txt:{line_number} port {land_id} does not border sea {sea_id}")
+            placed_ports.add(land_id)
 
     # The engine needs a nudger port position on every coastal land province,
     # even with no built naval base or in an impassable state.
@@ -308,7 +311,7 @@ def main() -> int:
         return 1
 
     print(
-        f"Map validation passed: {ids[-1]} provinces, "
+        f"Map validation passed: {ids[-1]} provinces, {len(adjacency) // 2} unique borders, "
         f"{len(state_membership)} state-assigned provinces, "
         f"{len(list((ROOT / 'map' / 'strategicregions').glob('*.txt')))} "
         "strategic regions, no X crossings."
