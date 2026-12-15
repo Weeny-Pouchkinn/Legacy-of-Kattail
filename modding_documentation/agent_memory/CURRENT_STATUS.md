@@ -2,6 +2,18 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-14 - Eligible house draws - Codex
+
+Monthly and debug draws now sample explicit eligible lists, skipping singleton rolls. Chameownix uses country events with a generic portrait. Added draw and offer logs. validate_ckg, event references and diff checks passed. Targeted check.py flags existing culture tooltip newline. Verify consecutive founding house offers in game.
+
+## 2026-12-14 - Shared mission dispatcher - Codex
+
+Removed 24 debug demand buttons and ten debug events. CKG_debug_dispatch uses the monthly draw and normal offers. Three Alice fallbacks remain. validate_ckg, event references and diff checks passed. Targeted check.py still flags the unrelated tooltip newline.
+
+## 2026-12-14 - Crown Authority - Codex
+
+TAI starts with 84 as Crownland. Manage Crownland reuses state actions and ID 113. CKG_increase_crown_authority is called by CKG_event.1.b and .4.c. Restored constitution offer at the Heart focus. Updated Borehole and AA eligibility. TAI overview regenerated. validate_ckg and diff check passed. Targeted check.py flagged only the unrelated culture tooltip at line 541. Verify the category display and state action in game.
+
 ## 2026-12-14 - Direct debug mission offers - Codex
 
 Individual debug decisions call country events directly. Random debug draw also uses country offers. Monthly leader offers unchanged in normal play. validate_ckg and 24 offer checks passed. Targeted check.py flagged the existing culture tooltip newline. Confirm actual window in game with CKG_debug_mission_101 or event CKG_missions.3101 TAI.

@@ -23,16 +23,29 @@ CKG_estate_action_enabled = {
 	CKG_estate_action_visible = yes
 	custom_trigger_tooltip = {
 		tooltip = CKG_state_is_crown_land_tt
-		CKG_state_is_crown_land = yes
+		CKG_state_unassigned = yes
 	}
-	ROOT = {
+	if = {
+		limit = { ROOT = { check_variable = { currently_managing_noble_house = 113 } } }
 		custom_trigger_tooltip = {
-			tooltip = CKG_select_estate_tt
-			is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
+			tooltip = CKG_crown_herzlands_tt
+			is_in_array = { array = global.herzlands_states_array value = THIS }
 		}
 		custom_trigger_tooltip = {
-			tooltip = CKG_house_full_tt
-			check_variable = { var = CKG_selected_house_states value = constant:ckg_nobles.max_states_per_house compare = less_than }
+			tooltip = CKG_crown_capacity_tt
+			ROOT = { check_variable = { CKG_crown_slots_used < CKG_crown_authority } }
+		}
+	}
+	else = {
+		ROOT = {
+			custom_trigger_tooltip = {
+				tooltip = CKG_select_estate_tt
+				is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
+			}
+			custom_trigger_tooltip = {
+				tooltip = CKG_house_full_tt
+				check_variable = { var = CKG_selected_house_states value = constant:ckg_nobles.max_states_per_house compare = less_than }
+			}
 		}
 	}
 }

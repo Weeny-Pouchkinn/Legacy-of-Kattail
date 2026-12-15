@@ -108,14 +108,16 @@ defined_text = {
 
 defined_text = {
 	name = CKGGetEstateHolder
-	text = { trigger = { CKG_state_is_crown_land = yes ROOT = { check_variable = { currently_managing_noble_house = 0 } } } localization_key = CKG_select_estate_tt }
-	text = { trigger = { CKG_state_is_crown_land = yes } localization_key = CKG_estate_action_grant }
+	text = { trigger = { has_state_flag = CKG_permanent_crownland } localization_key = CKG_crown_held }
+	text = { trigger = { CKG_state_unassigned = yes ROOT = { check_variable = { currently_managing_noble_house = 113 } } } localization_key = CKG_crown_action }
+	text = { trigger = { CKG_state_unassigned = yes ROOT = { check_variable = { currently_managing_noble_house = 0 } } } localization_key = CKG_select_estate_tt }
+	text = { trigger = { CKG_state_unassigned = yes } localization_key = CKG_estate_action_grant }
 	text = { localization_key = CKG_estate_action_held }
 }
 
 defined_text = {
 	name = CKGGetOvermightyWarning
-	text = { trigger = { CKG_state_is_crown_land = yes ROOT = { has_country_flag = CKG_grant_makes_overmighty } } localization_key = CKG_overmighty_grant_warning }
+	text = { trigger = { CKG_state_unassigned = yes ROOT = { has_country_flag = CKG_grant_makes_overmighty } } localization_key = CKG_overmighty_grant_warning }
 	text = { localization_key = CKG_empty }
 }
 
@@ -240,4 +242,16 @@ defined_text = {
 	name = CKG_knight_oath
 	text = { trigger = { has_country_flag = CKG_direct_lionita } localization_key = CKG_oath_direct }
 	text = { localization_key = CKG_oath_indirect }
+}
+
+defined_text = {
+	name = CKGGetCrownAuthority
+	text = { trigger = { has_country_flag = CKG_nobles_initialized } localization_key = CKG_crown_summary }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGGetCrownAction
+	text = { trigger = { check_variable = { currently_managing_noble_house = 113 } } localization_key = CKG_stop_label }
+	text = { localization_key = CKG_manage_label }
 }

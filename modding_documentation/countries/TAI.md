@@ -36,8 +36,8 @@ cliques are competing for control of the countryside.
     (either B or C). Reuses the old conquest focuses; their coring-threshold
     and direct-core effects were removed.
   - Eight house slots at x2/8/14/20, y6/13. Branches move by offset on acceptance.
-    Pawlissier (101) and Chameownix (103) start with five states each. Reserve 84
-    for Chameownix and 1460 for Purrssen to unlock their wonder focuses.
+    Pawlissier (101) and Chameownix (103) start with five states each. State 84 starts as permanent
+    Crownland for the Borehole focus. Reserve 1460 for Purrssen.
   - Debug arrivals: event CKG_nobles.<house ID> (101-117 except Crown 113).
     Purrssen (106) and Knights (112, internal Meorner) arrive 30 days after
     qualifying FRA/NKB or Lionita acquisitions. Dismissed houses cost 150 PP
@@ -51,7 +51,10 @@ cliques are competing for control of the countryside.
     needs +30 national fissile production in 270 days (CKG_missions namespace).
   - 23 economy focuses parked in `CKG_parked_focuses.txt` (never loaded), to be
     moved into house trees. PM decisions for Elliaw Brawnner and Loris require parked focuses.
-- Coring: only noble grants core (State Action, grant only). Grant = coring array
+- Crown Authority starts at 1. Each point gives +5% PP and one permanent
+  Herzlands Crownland slot. State Action 113 cores immediately. The opening
+  focus offers the constitution. CKG_event.1.b and .4.c each add one point.
+- Coring via noble grants uses the coring array
   at 60%, 40% if the house claims the state (`CKG_init_house_claims`).
 - Systems: `CKG_nobles_effects.txt` (+ `.md`). Parliament trigger neutered,
   agendas/opinions/revocation disconnected; deleted in the cleanup phase. PMs and
@@ -90,13 +93,13 @@ Standalone focuses (no prerequisite, nothing follows): 8, e.g. `CKG_unrevealed_h
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
+- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
-- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:485 (CKG_pretree.2)
-- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:479 (CKG_pretree.2)
+- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:487 (CKG_pretree.2)
+- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:481 (CKG_pretree.2)
 
 ### Files
 

@@ -204,7 +204,25 @@ def check_nobles():
         unl = block(eff, 'CKG_unlock_house_%s' % name.lower())
         assert 'substate_id_temp = %d' % hid in unl and 'CKG_can_accept_house = yes' in unl, name
     assert 'previous_owner = owner' in grant
-    assert 'CKG_state_is_crown_land = yes' in block(trig, 'CKG_estate_action_enabled')
+    action = block(trig, 'CKG_estate_action_enabled')
+    assert all(x in action for x in ('CKG_state_unassigned = yes', 'global.herzlands_states_array',
+                                     'CKG_crown_slots_used < CKG_crown_authority'))
+    assert 'CKG_designate_crownland = yes' in click
+    setup = block(eff, 'CKG_nobles_setup')
+    assert '84 = { CKG_designate_crownland = yes }' in setup and 'CKG_increase_crown_authority = yes' in setup
+    assert 'add_core_of = ROOT' in block(eff, 'CKG_designate_crownland')
+    assert 'CKG_crown_pp = 0.05' in block(eff, 'CKG_increase_crown_authority')
+    assert 'CKG_crown_slots_used =' not in block(eff, 'CKG_refresh_houses')
+    assert 'CKG_offer_constitution = yes' in focus_blocks(load(TREE)[0])[HEART]
+    mods = load('common/dynamic_modifiers/CKG_dynamic_modifiers.txt')[0]
+    assert 'political_power_factor = CKG_crown_pp' in block(mods, 'CKG_crown_power')
+    assert all(x + ' = 0.25' in block(mods, 'CKG_crownland') for x in ('local_factories', 'local_manpower'))
+    assert 'clr_state_flag = CKG_permanent_crownland' not in eff
+    assert 'NOT = { has_state_flag = CKG_permanent_crownland }' in block(
+        load('common/scripted_triggers/CKG_nobles_triggers.txt')[0], 'CKG_state_unassigned')
+    assert 'CKG_permanent_crownland' in focus_blocks(load(TREE)[0])['CKG_Chameownix_31']
+    for option in ('1.b', '4.c'):
+        assert 'name = CKG_event.' + option + '\n\t\tCKG_increase_crown_authority = yes' in load('events/CKG_events.txt')[0]
     assert 'CKG_grant_makes_overmighty' in block(eff, 'CKG_refresh_houses')
     decisions, _ = load('common/decisions/TAI_estates_decisions.txt')
     categories, _ = load('common/decisions/categories/lok_general_decision_categories.txt')
@@ -218,8 +236,25 @@ def check_nobles():
     draw = block(dispatch, 'CKG_dispatch_mission')
     assert 'CKG_mission_room = yes' in draw
     assert 'trigger =' not in draw and 'recruit_character =' not in dispatch
-    weights = re.findall(r'modifier = \{ factor = 0 (CKG_(?:mission_)?eligible_\w+) = no \}', draw)
-    assert len(set(weights)) == 40 and all(key + ' = {' in gates for key in weights)
+    assert 'random_list =' not in draw
+    candidates = re.findall(r'CKG_mission_eligible_(\d+) = yes \} add_to_temp_array = \{ array = CKG_draw_houses value = (\d+)', draw)
+    assert sorted((int(h), int(v)) for h, v in candidates) == [(h, h) for h in ALL_HOUSES]
+    assert [int(v) for h, v in candidates if h in ('101', '103') and h != '101'] == [103]
+    assert draw.count('set_temp_variable = { CKG_draw_index = 0 }') == 2
+    assert draw.count('check_variable = { CKG_draw_count > 1 }') == 2
+    pools = re.findall(r'CKG_draw_house = (\d+) \} \}\n(.*?)^\t\t\t\}', draw, re.M | re.S)
+    assert len(pools) == 16
+    for h, pool in pools:
+        requests = re.findall(r'CKG_eligible_(\w+) = yes \} add_to_temp_array = \{ array = CKG_draw_requests value = (\d+)', pool)
+        assert requests and ('land_' + h) in dict(requests)
+        assert set(dict(requests)) == set(re.findall(r'CKG_eligible_(\w+) = yes', block(gates, 'CKG_mission_eligible_' + h)))
+        for key, eid in requests:
+            assert 'CKG_draw_request = %s } } CKG_issue_%s = yes' % (eid, key) in draw
+            issue = block(dispatch, 'CKG_issue_' + key)
+            assert 'CKG_can_issue_%s = yes' % h in issue
+            assert 'id = CKG_missions.%s }' % eid in issue
+            if h == '103':
+                assert 'country_event = { id = CKG_missions.%s }' % eid in issue
     assert 'recruit_character = TAI_Klaus_Chameownix' in load('history/countries/TAI - Tailsbaden.txt')[0]
     for h, mission in [(101, 'CKG_modernize_royal_agriculture'), (103, 'CKG_secure_fissiles')]:
         body = block(missions, '\t' + mission)
@@ -228,7 +263,6 @@ def check_nobles():
         assert 'activate_mission = ' + mission in load('events/CKG_missions.txt')[0]
         gate = block(gates, 'CKG_can_issue_%d' % h)
         assert 'CKG_active_mission_houses' in gate and 'CKG_mission_cooldown_%d' % h in gate
-        assert 'is_debug = yes' in block(missions, '\tCKG_debug_mission_%d' % h)
     popups = load('events/CKG_missions.txt')[0]
     debug = block(missions, 'debug_decisions')
     assert 'activate_mission =' not in debug + dispatch
@@ -242,16 +276,13 @@ def check_nobles():
             assert 'CKG_refuse_diplomatically = yes' in options[1]
             assert 'CKG_refuse_forcefully = yes' in options[2]
             offered[re.search(r'id = (CKG_missions\.\d+)', offer).group(1)] = offer
-    assert len(offered) == 37
-    buttons = re.findall(r'^\tCKG_debug_mission_(\w+) =', debug, re.M)
-    assert len(set(buttons)) == 24
-    for suffix in buttons:
-        decision = block(debug, '\tCKG_debug_mission_' + suffix)
-        event_id = re.search(r'country_event = \{ id = (CKG_missions\.\d+) \}', decision).group(1)
-        assert event_id in offered and 'country_event = {\n\tid = ' + event_id + '\n' in popups
-        assert 'CKG_active_mission_houses' in decision
-        button = 'CKG_issue_' + suffix
-        assert event_id in block(dispatch, button)
+    assert len(offered) == 27  # 24 demands and three Alice fallbacks
+    assert re.findall(r'^\t(\w+) = \{', debug, re.M) == ['CKG_debug_dispatch']
+    assert 'CKG_dispatch_mission = yes' in debug and 'is_debug = yes' in debug
+    assert 'CKG_debug_offer_mode' not in debug + dispatch
+    issues = set(re.findall(r'(CKG_issue_\w+) = yes', draw))
+    assert len(issues) == 24
+    for button in issues:
         issue = block(dispatch, button)
         ids = re.findall(r'id = (CKG_missions\.\d+)', issue)
         assert ids and all(event in offered for event in ids), button

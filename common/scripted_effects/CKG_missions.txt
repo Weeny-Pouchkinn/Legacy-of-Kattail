@@ -1,13 +1,3 @@
-CKG_prepare_chameownix = {
-	# Roleless house representative. No commander or advisor role is created.
-	TAI_Klaus_Chameownix = {
-		set_portraits = {
-			army = { large = GFX_portrait_species_1_military_1 small = GFX_portrait_species_1_military_1_small }
-			civilian = { large = GFX_portrait_species_1_military_1 small = GFX_portrait_species_1_military_1_small }
-		}
-	}
-}
-
 # All accepted, refused and cancelled assignments release the same reservation.
 # Input: temp substate_id_temp.
 CKG_close_request = {
@@ -164,13 +154,7 @@ CKG_issue_101 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_101 = yes CKG_eligible_101 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 101 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3101 }
-		}
-		else = {
-			TAI_Maximilian_von_Pawlissier = { unit_leader_event = { id = CKG_missions.101 } }
-		}
+		TAI_Maximilian_von_Pawlissier = { unit_leader_event = { id = CKG_missions.101 } }
 	}
 }
 
@@ -195,13 +179,7 @@ CKG_issue_land_101 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_101 = yes CKG_eligible_land_101 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 101 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.4010 }
-		}
-		else = {
-			TAI_Maximilian_von_Pawlissier = { unit_leader_event = { id = CKG_missions.1010 } }
-		}
+		TAI_Maximilian_von_Pawlissier = { unit_leader_event = { id = CKG_missions.1010 } }
 	}
 }
 
@@ -251,14 +229,7 @@ CKG_issue_103 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_103 = yes CKG_eligible_103 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 103 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3201 }
-		}
-		else = {
-			CKG_prepare_chameownix = yes
-			TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.201 } }
-		}
+		country_event = { id = CKG_missions.201 }
 	}
 }
 
@@ -269,13 +240,13 @@ CKG_resolve_103 = {
 		CKG_close_request = yes
 		set_temp_variable = { ckg_mood_temp = 1 }
 		CKG_set_house_mood = yes
-		TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.202 } }
+		country_event = { id = CKG_missions.202 }
 	}
 	else = {
 		CKG_close_request = yes
 		set_temp_variable = { ckg_mood_temp = -1 }
 		CKG_set_house_mood = yes
-		TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.203 } }
+		country_event = { id = CKG_missions.203 }
 	}
 }
 
@@ -283,14 +254,7 @@ CKG_issue_land_103 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_103 = yes CKG_eligible_land_103 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 103 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.4030 }
-		}
-		else = {
-			CKG_prepare_chameownix = yes
-			TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.1030 } }
-		}
+		country_event = { id = CKG_missions.1030 }
 	}
 }
 
@@ -301,13 +265,13 @@ CKG_resolve_land_103 = {
 		CKG_close_request = yes
 		set_temp_variable = { ckg_mood_temp = 1 }
 		CKG_set_house_mood = yes
-		TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.1031 } }
+		country_event = { id = CKG_missions.1031 }
 	}
 	else = {
 		CKG_close_request = yes
 		set_temp_variable = { ckg_mood_temp = -1 }
 		CKG_set_house_mood = yes
-		TAI_Klaus_Chameownix = { unit_leader_event = { id = CKG_missions.1032 } }
+		country_event = { id = CKG_missions.1032 }
 	}
 }
 
@@ -365,18 +329,12 @@ CKG_issue_tech = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_106 = yes CKG_eligible_tech = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 106 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3301 }
-		}
-		else = {
-			PUR_Frederick_Pawlliam = {
-				set_portraits = {
-					army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-					civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-				}
-				unit_leader_event = { id = CKG_missions.301 }
+		PUR_Frederick_Pawlliam = {
+			set_portraits = {
+				army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
+				civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
 			}
+			unit_leader_event = { id = CKG_missions.301 }
 		}
 	}
 }
@@ -402,18 +360,12 @@ CKG_issue_mills = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_106 = yes CKG_eligible_mills = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 106 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3311 }
-		}
-		else = {
-			PUR_Frederick_Pawlliam = {
-				set_portraits = {
-					army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-					civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-				}
-				unit_leader_event = { id = CKG_missions.311 }
+		PUR_Frederick_Pawlliam = {
+			set_portraits = {
+				army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
+				civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
 			}
+			unit_leader_event = { id = CKG_missions.311 }
 		}
 	}
 }
@@ -439,18 +391,12 @@ CKG_issue_land_106 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_106 = yes CKG_eligible_land_106 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 106 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.4060 }
-		}
-		else = {
-			PUR_Frederick_Pawlliam = {
-				set_portraits = {
-					army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-					civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
-				}
-				unit_leader_event = { id = CKG_missions.1060 }
+		PUR_Frederick_Pawlliam = {
+			set_portraits = {
+				army = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
+				civilian = { large = GFX_portrait_FRA_Frederick_Pawlliam small = GFX_portrait_FRA_Frederick_Pawlliam_Small }
 			}
+			unit_leader_event = { id = CKG_missions.1060 }
 		}
 	}
 }
@@ -582,7 +528,7 @@ CKG_issue_enemy = {
 			ROOT = { set_variable = { CKG_campaign_enemy = PREV } }
 		}
 		if = {
-			limit = { has_character = KVK_Alice_Clatz NOT = { check_variable = { CKG_debug_offer_mode = 1 } } }
+			limit = { has_character = KVK_Alice_Clatz }
 			KVK_Alice_Clatz = {
 				set_portraits = {
 					army = { large = GFX_portrait_KVK_Alice_Clatz small = GFX_portrait_KVK_Alice_Clatz_Small }
@@ -619,7 +565,7 @@ CKG_issue_unity = {
 		limit = { CKG_mission_room = yes CKG_can_issue_111 = yes CKG_eligible_unity = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 111 }
 		if = {
-			limit = { has_character = KVK_Alice_Clatz NOT = { check_variable = { CKG_debug_offer_mode = 1 } } }
+			limit = { has_character = KVK_Alice_Clatz }
 			KVK_Alice_Clatz = {
 				set_portraits = {
 					army = { large = GFX_portrait_KVK_Alice_Clatz small = GFX_portrait_KVK_Alice_Clatz_Small }
@@ -656,7 +602,7 @@ CKG_issue_land_111 = {
 		limit = { CKG_mission_room = yes CKG_can_issue_111 = yes CKG_eligible_land_111 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 111 }
 		if = {
-			limit = { has_character = KVK_Alice_Clatz NOT = { check_variable = { CKG_debug_offer_mode = 1 } } }
+			limit = { has_character = KVK_Alice_Clatz }
 			KVK_Alice_Clatz = {
 				set_portraits = {
 					army = { large = GFX_portrait_KVK_Alice_Clatz small = GFX_portrait_KVK_Alice_Clatz_Small }
@@ -692,18 +638,12 @@ CKG_issue_aa = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_112 = yes CKG_eligible_aa = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 112 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3501 }
-		}
-		else = {
-			LIO_Meorner = {
-				set_portraits = {
-					army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-					civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-				}
-				unit_leader_event = { id = CKG_missions.501 }
+		LIO_Meorner = {
+			set_portraits = {
+				army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
+				civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
 			}
+			unit_leader_event = { id = CKG_missions.501 }
 		}
 	}
 }
@@ -729,18 +669,12 @@ CKG_issue_siege = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_112 = yes CKG_eligible_siege = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 112 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.3511 }
-		}
-		else = {
-			LIO_Meorner = {
-				set_portraits = {
-					army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-					civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-				}
-				unit_leader_event = { id = CKG_missions.511 }
+		LIO_Meorner = {
+			set_portraits = {
+				army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
+				civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
 			}
+			unit_leader_event = { id = CKG_missions.511 }
 		}
 	}
 }
@@ -766,18 +700,12 @@ CKG_issue_land_112 = {
 	if = {
 		limit = { CKG_mission_room = yes CKG_can_issue_112 = yes CKG_eligible_land_112 = yes }
 		add_to_array = { array = CKG_active_mission_houses value = 112 }
-		if = {
-			limit = { check_variable = { CKG_debug_offer_mode = 1 } }
-			country_event = { id = CKG_missions.4120 }
-		}
-		else = {
-			LIO_Meorner = {
-				set_portraits = {
-					army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-					civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
-				}
-				unit_leader_event = { id = CKG_missions.1120 }
+		LIO_Meorner = {
+			set_portraits = {
+				army = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
+				civilian = { large = GFX_portrait_LIO_Meorner small = GFX_portrait_LIO_Meorner_Small }
 			}
+			unit_leader_event = { id = CKG_missions.1120 }
 		}
 	}
 }
@@ -899,114 +827,143 @@ CKG_resolve_land_117 = {
 	}
 }
 
-# Roll houses first, then one eligible request for the winning house.
+# Draw only from eligible entries. A single candidate always uses index zero.
 CKG_dispatch_mission = {
 	if = {
-		limit = { CKG_mission_room = yes CKG_any_mission = yes }
-		random_list = {
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_101 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_101 = no } CKG_issue_101 = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_land_101 = no } CKG_issue_land_101 = yes }
-				}
+		limit = { CKG_mission_room = yes }
+		clear_temp_array = CKG_draw_houses
+		if = { limit = { CKG_mission_eligible_101 = yes } add_to_temp_array = { array = CKG_draw_houses value = 101 } }
+		if = { limit = { CKG_mission_eligible_102 = yes } add_to_temp_array = { array = CKG_draw_houses value = 102 } }
+		if = { limit = { CKG_mission_eligible_103 = yes } add_to_temp_array = { array = CKG_draw_houses value = 103 } }
+		if = { limit = { CKG_mission_eligible_104 = yes } add_to_temp_array = { array = CKG_draw_houses value = 104 } }
+		if = { limit = { CKG_mission_eligible_105 = yes } add_to_temp_array = { array = CKG_draw_houses value = 105 } }
+		if = { limit = { CKG_mission_eligible_106 = yes } add_to_temp_array = { array = CKG_draw_houses value = 106 } }
+		if = { limit = { CKG_mission_eligible_107 = yes } add_to_temp_array = { array = CKG_draw_houses value = 107 } }
+		if = { limit = { CKG_mission_eligible_108 = yes } add_to_temp_array = { array = CKG_draw_houses value = 108 } }
+		if = { limit = { CKG_mission_eligible_109 = yes } add_to_temp_array = { array = CKG_draw_houses value = 109 } }
+		if = { limit = { CKG_mission_eligible_110 = yes } add_to_temp_array = { array = CKG_draw_houses value = 110 } }
+		if = { limit = { CKG_mission_eligible_111 = yes } add_to_temp_array = { array = CKG_draw_houses value = 111 } }
+		if = { limit = { CKG_mission_eligible_112 = yes } add_to_temp_array = { array = CKG_draw_houses value = 112 } }
+		if = { limit = { CKG_mission_eligible_114 = yes } add_to_temp_array = { array = CKG_draw_houses value = 114 } }
+		if = { limit = { CKG_mission_eligible_115 = yes } add_to_temp_array = { array = CKG_draw_houses value = 115 } }
+		if = { limit = { CKG_mission_eligible_116 = yes } add_to_temp_array = { array = CKG_draw_houses value = 116 } }
+		if = { limit = { CKG_mission_eligible_117 = yes } add_to_temp_array = { array = CKG_draw_houses value = 117 } }
+		if = {
+			limit = { check_variable = { CKG_draw_houses^num > 0 } }
+			set_temp_variable = { CKG_draw_count = CKG_draw_houses^num }
+			set_temp_variable = { CKG_draw_index = 0 }
+			if = {
+				limit = { check_variable = { CKG_draw_count > 1 } }
+				set_temp_variable_to_random = { var = CKG_draw_index min = 0 max = CKG_draw_count integer = yes }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_102 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_102 = no } CKG_issue_land_102 = yes }
-				}
+			set_temp_variable = { CKG_draw_house = CKG_draw_houses^CKG_draw_index }
+			clear_temp_array = CKG_draw_requests
+			if = {
+				limit = { check_variable = { CKG_draw_house = 101 } }
+				if = { limit = { CKG_eligible_101 = yes } add_to_temp_array = { array = CKG_draw_requests value = 101 } }
+				if = { limit = { CKG_eligible_land_101 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1010 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_103 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_103 = no } CKG_issue_103 = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_land_103 = no } CKG_issue_land_103 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 102 } }
+				if = { limit = { CKG_eligible_land_102 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1020 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_104 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_104 = no } CKG_issue_land_104 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 103 } }
+				if = { limit = { CKG_eligible_103 = yes } add_to_temp_array = { array = CKG_draw_requests value = 201 } }
+				if = { limit = { CKG_eligible_land_103 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1030 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_105 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_105 = no } CKG_issue_land_105 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 104 } }
+				if = { limit = { CKG_eligible_land_104 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1040 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_106 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_tech = no } CKG_issue_tech = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_mills = no } CKG_issue_mills = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_land_106 = no } CKG_issue_land_106 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 105 } }
+				if = { limit = { CKG_eligible_land_105 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1050 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_107 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_107 = no } CKG_issue_land_107 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 106 } }
+				if = { limit = { CKG_eligible_tech = yes } add_to_temp_array = { array = CKG_draw_requests value = 301 } }
+				if = { limit = { CKG_eligible_mills = yes } add_to_temp_array = { array = CKG_draw_requests value = 311 } }
+				if = { limit = { CKG_eligible_land_106 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1060 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_108 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_108 = no } CKG_issue_land_108 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 107 } }
+				if = { limit = { CKG_eligible_land_107 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1070 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_109 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_109 = no } CKG_issue_land_109 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 108 } }
+				if = { limit = { CKG_eligible_land_108 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1080 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_110 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_110 = no } CKG_issue_land_110 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 109 } }
+				if = { limit = { CKG_eligible_land_109 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1090 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_111 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_enemy = no } CKG_issue_enemy = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_unity = no } CKG_issue_unity = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_land_111 = no } CKG_issue_land_111 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 110 } }
+				if = { limit = { CKG_eligible_land_110 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1100 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_112 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_aa = no } CKG_issue_aa = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_siege = no } CKG_issue_siege = yes }
-					1 = { modifier = { factor = 0 CKG_eligible_land_112 = no } CKG_issue_land_112 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 111 } }
+				if = { limit = { CKG_eligible_enemy = yes } add_to_temp_array = { array = CKG_draw_requests value = 401 } }
+				if = { limit = { CKG_eligible_unity = yes } add_to_temp_array = { array = CKG_draw_requests value = 411 } }
+				if = { limit = { CKG_eligible_land_111 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1110 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_114 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_114 = no } CKG_issue_land_114 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 112 } }
+				if = { limit = { CKG_eligible_aa = yes } add_to_temp_array = { array = CKG_draw_requests value = 501 } }
+				if = { limit = { CKG_eligible_siege = yes } add_to_temp_array = { array = CKG_draw_requests value = 511 } }
+				if = { limit = { CKG_eligible_land_112 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1120 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_115 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_115 = no } CKG_issue_land_115 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 114 } }
+				if = { limit = { CKG_eligible_land_114 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1140 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_116 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_116 = no } CKG_issue_land_116 = yes }
-				}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 115 } }
+				if = { limit = { CKG_eligible_land_115 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1150 } }
 			}
-			1 = {
-				modifier = { factor = 0 CKG_mission_eligible_117 = no }
-				random_list = {
-					1 = { modifier = { factor = 0 CKG_eligible_land_117 = no } CKG_issue_land_117 = yes }
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 116 } }
+				if = { limit = { CKG_eligible_land_116 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1160 } }
+			}
+			else_if = {
+				limit = { check_variable = { CKG_draw_house = 117 } }
+				if = { limit = { CKG_eligible_land_117 = yes } add_to_temp_array = { array = CKG_draw_requests value = 1170 } }
+			}
+			if = {
+				limit = { check_variable = { CKG_draw_requests^num > 0 } }
+				set_temp_variable = { CKG_draw_count = CKG_draw_requests^num }
+				set_temp_variable = { CKG_draw_index = 0 }
+				if = {
+					limit = { check_variable = { CKG_draw_count > 1 } }
+					set_temp_variable_to_random = { var = CKG_draw_index min = 0 max = CKG_draw_count integer = yes }
 				}
+				set_temp_variable = { CKG_draw_request = CKG_draw_requests^CKG_draw_index }
+				log = "[GetDateText]: CKG mission draw house [?CKG_draw_house|0] offer [?CKG_draw_request|0]"
+				if = { limit = { check_variable = { CKG_draw_request = 101 } } CKG_issue_101 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1010 } } CKG_issue_land_101 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1020 } } CKG_issue_land_102 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 201 } } CKG_issue_103 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1030 } } CKG_issue_land_103 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1040 } } CKG_issue_land_104 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1050 } } CKG_issue_land_105 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 301 } } CKG_issue_tech = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 311 } } CKG_issue_mills = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1060 } } CKG_issue_land_106 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1070 } } CKG_issue_land_107 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1080 } } CKG_issue_land_108 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1090 } } CKG_issue_land_109 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1100 } } CKG_issue_land_110 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 401 } } CKG_issue_enemy = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 411 } } CKG_issue_unity = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1110 } } CKG_issue_land_111 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 501 } } CKG_issue_aa = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 511 } } CKG_issue_siege = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1120 } } CKG_issue_land_112 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1140 } } CKG_issue_land_114 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1150 } } CKG_issue_land_115 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1160 } } CKG_issue_land_116 = yes }
+				else_if = { limit = { check_variable = { CKG_draw_request = 1170 } } CKG_issue_land_117 = yes }
 			}
 		}
 	}

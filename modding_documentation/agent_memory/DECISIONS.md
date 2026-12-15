@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-14 - Crown Authority - Codex
+
+Authority is uncapped and worth 5% PP per point even when unused. Herzlands Crownland immediately cores. A permanent state flag and separate capacity counter survive lost land. The old crown_land_states counts unassigned estates in legacy code and must not control capacity.
+
 ## 2026-12-14 - Restore forced estate redraws - Codex
 
 Keep immediate substate redraws while paused. The repeated continent lookups cover all sea-containing regions during redraw. No map data changes warranted.

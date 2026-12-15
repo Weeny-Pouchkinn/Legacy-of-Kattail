@@ -17,6 +17,7 @@ focus_tree = {
 	# Every Königplan root is placed relative to this focus: move it to move them all.
 	focus = {
 		id = CKG_at_the_heart_of_the_herzlands
+		completion_reward = { CKG_offer_constitution = yes }
 		icon = GFX_goal_generic_territory_or_war
 		x = 20
 		y = 0
@@ -1906,7 +1907,7 @@ focus_tree = {
 		prerequisite = { focus = CKG_Chameownix_2 }
 		cost = 5
 		available = {
-			84 = { custom_trigger_tooltip = { tooltip = CKG_estate_103_tt is_owned_by = ROOT is_controlled_by = ROOT check_variable = { substate_id = 103 } } }
+			84 = { custom_trigger_tooltip = { tooltip = CKG_crown_borehole_tt is_owned_by = ROOT is_controlled_by = ROOT has_state_flag = CKG_permanent_crownland } }
 		}
 		cancel_if_invalid = yes
 		completion_reward = {
@@ -3808,7 +3809,7 @@ focus_tree = {
 			custom_effect_tooltip = CKG_aa_tt
 			hidden_effect = {
 				every_owned_state = {
-					limit = { CKG_state_is_crown_land = no }
+					limit = { is_in_array = { array = ROOT.CKG_accepted_houses_array value = substate_id } }
 					add_dynamic_modifier = { modifier = CKG_noble_aa }
 				}
 			}

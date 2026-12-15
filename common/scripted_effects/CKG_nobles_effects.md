@@ -16,7 +16,7 @@ Triggers: `common/scripted_triggers/CKG_nobles_triggers.txt`.
 | `noble_house_states_array^<house>` | array | states held, rebuilt by `CKG_refresh_houses` |
 | `currently_managing_noble_house` | var | house selected in the list for State Action grants |
 | `CKG_selected_house_states` | var | states of the selected house (for triggers/tooltips) |
-| `CKG_kingdom_states`, `crown_land_states` | var | owned states / Crown states |
+| `CKG_kingdom_states`, `CKG_crown_slots_used` | var | owned states / permanent Crownland designations |
 | `CKG_overmighty_house` | var | house above `overmighty_share`, or 0 |
 | `CKG_overmighty_event_house` | var | house named by events CKG_nobles.1/.2 |
 | `CKG_house_share_array^<house>` | array | share of owned states (0..1), house list |
@@ -24,8 +24,8 @@ Triggers: `common/scripted_triggers/CKG_nobles_triggers.txt`.
 | `CKG_stewards_houses_array` | array | houses whose states get `CKG_noble_stewards_state` |
 | `CKG_farm_productivity_houses_array` | array | houses whose states gain prod per new farm |
 
-State data: `substate_id` (house ID; any value that is not an accepted house = Crown land,
-see trigger `CKG_state_is_crown_land`; conquered states may keep another country's ID), array `CKG_claiming_houses`, flags
+State data: `substate_id` (house ID or 113 for Crownland,
+see trigger `CKG_state_unassigned`; conquered states may keep another country's ID), array `CKG_claiming_houses`, flags
 `CKG_noble_coring` (state put in the coring array by a grant), `CKG_wonder_monopoly`,
 `CKG_farm_baseline_set` + var `CKG_farm_baseline`.
 
@@ -102,3 +102,14 @@ CKG_record_accessions snapshots eligible TAI land at setup and after settlements
 CKG_check_accessions (TAI on peace or annexation) schedules .206/.212 for new
 qualifying land. They check ownership and capacity before .106/.112.
 Console arrival IDs are the house numbers above. No debug event for the Crown.
+
+## Crown Authority
+
+Country scope. Use CKG_increase_crown_authority = yes once per point.
+CKG_crown_pp stores 0.05 times authority, even with unused capacity.
+CKG_designate_crownland runs on the selected state with the kingdom as ROOT.
+It immediately cores the state and permanently consumes one slot. The
+CKG_permanent_crownland flag survives ownership changes. CKG_restore_crownland
+restores the map color and modifier on owned estates during the house refresh.
+The list percentage uses currently owned Crownland, while the capacity
+counter includes all designations. The debug decision adds one point.

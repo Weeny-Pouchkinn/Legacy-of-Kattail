@@ -48,6 +48,10 @@ CKG_nobles_setup = {
 			CKG_accept_house_silent = yes
 			set_temp_variable = { substate_id_temp = 103 }
 			CKG_accept_house_silent = yes
+			set_variable = { CKG_crown_slots_used = 0 }
+			set_variable = { CKG_crown_authority = 0 }
+			CKG_increase_crown_authority = yes
+			84 = { CKG_designate_crownland = yes }
 			CKG_found_house_lands = yes
 			set_variable = { currently_managing_noble_house = 101 }
 		}
@@ -77,7 +81,7 @@ CKG_found_house_lands = {
 	for_each_scope_loop = {
 		array = CKG_starting_estate_states
 		if = {
-			limit = { is_owned_by = ROOT }
+			limit = { is_owned_by = ROOT CKG_state_unassigned = yes }
 			if = {
 				limit = { check_variable = { ckg_founding_given < ckg_founding_quota } }
 				set_temp_variable = { substate_id_temp = 101 }
@@ -620,7 +624,7 @@ CKG_refresh_houses = {
 	clear_array = noble_house_states_array
 	resize_array = { array = noble_house_states_array value = 0 size = ckg_array_size }
 	set_variable = { CKG_kingdom_states = 0 }
-	set_variable = { crown_land_states = 0 }
+	set_variable = { CKG_crown_owned = 0 }
 	every_owned_state = {
 		add_to_variable = { PREV.CKG_kingdom_states = 1 }
 		set_temp_variable = { ckg_house_check = substate_id }
@@ -632,7 +636,16 @@ CKG_refresh_houses = {
 			add_to_variable = { PREV.noble_house_states_array^ckg_house_check = 1 }
 			CKG_sync_estate_mood = yes
 		}
-		else = { add_to_variable = { PREV.crown_land_states = 1 } }
+		else_if = {
+			limit = { has_state_flag = CKG_permanent_crownland }
+			add_to_variable = { PREV.CKG_crown_owned = 1 }
+			CKG_restore_crownland = yes
+		}
+	}
+	set_variable = { CKG_crown_share = CKG_crown_owned }
+	if = {
+		limit = { check_variable = { CKG_kingdom_states > 0 } }
+		divide_variable = { CKG_crown_share = CKG_kingdom_states }
 	}
 	# Share of the kingdom's owned states per house (0..1), shown in the house list.
 	clear_array = CKG_house_share_array
@@ -656,7 +669,7 @@ CKG_refresh_houses = {
 	clr_country_flag = CKG_grant_makes_overmighty
 	if = {
 		limit = {
-			check_variable = { currently_managing_noble_house > 0 }
+			is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
 			check_variable = { var = CKG_kingdom_states value = constant:ckg_nobles.overmighty_min_states compare = greater_than_or_equals }
 		}
 		set_temp_variable = { ckg_after_grant = CKG_selected_house_states }
@@ -1488,6 +1501,49 @@ CKG_receive_house_head = {
 				set_nationality = ROOT
 				lok_khc_record_current_member = yes
 			}
+		}
+	}
+}
+
+# Country scope. Capacity counts permanent designations, including lost land.
+CKG_increase_crown_authority = {
+	custom_effect_tooltip = CKG_crown_gain_tt
+	hidden_effect = {
+		add_to_variable = { CKG_crown_authority = 1 }
+		set_variable = { CKG_crown_pp = CKG_crown_authority }
+		multiply_variable = { CKG_crown_pp = 0.05 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = CKG_crown_power } } }
+			add_dynamic_modifier = { modifier = CKG_crown_power }
+		}
+	}
+}
+
+# State scope. Ownership changes can reset the map color but never release a slot.
+CKG_restore_crownland = {
+	set_variable = { substate_id = constant:ckg_nobles.crown_id }
+	set_variable = { previous_owner = owner }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = CKG_crownland } } }
+		add_dynamic_modifier = { modifier = CKG_crownland }
+	}
+}
+
+# State scope, ROOT is the kingdom. The action checks geography and capacity.
+CKG_designate_crownland = {
+	if = {
+		limit = { is_owned_by = ROOT CKG_state_unassigned = yes }
+		set_state_flag = CKG_permanent_crownland
+		add_to_variable = { ROOT.CKG_crown_slots_used = 1 }
+		CKG_restore_crownland = yes
+		if = {
+			limit = { ROOT = { is_in_array = { array = potential_cores_array value = PREV } } }
+			ROOT = { remove_from_array = { array = potential_cores_array value = PREV } }
+			CKG_clear_compliance_flags = yes
+		}
+		if = {
+			limit = { NOT = { is_core_of = ROOT } }
+			add_core_of = ROOT
 		}
 	}
 }

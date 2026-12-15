@@ -1,4 +1,18 @@
 CKG_politics_cat = {
+	CKG_manage_crownland = {
+		icon = GFX_decision_generic_monarchy
+		visible = { has_country_flag = CKG_nobles_initialized }
+		highlight_states = {
+			highlight_states_trigger = { has_state_flag = CKG_permanent_crownland }
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			set_temp_variable = { substate_id_temp = 113 }
+			CKG_toggle_estate = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
 	CKG_manage_101 = {
 		icon = GFX_decision_generic_monarchy
 		visible = {
@@ -525,6 +539,17 @@ CKG_politics_cat = {
 			set_temp_variable = { substate_id_temp = 117 }
 			CKG_accept_house = yes
 		}
+		ai_will_do = { factor = 0 }
+	}
+}
+
+debug_decisions = {
+	CKG_debug_crown_authority = {
+		icon = GFX_decision_generic_monarchy
+		visible = { is_debug = yes is_ai = no has_global_flag = show_debug_decisions_flag has_country_flag = CKG_nobles_initialized }
+		cost = 0
+		fire_only_once = no
+		complete_effect = { CKG_increase_crown_authority = yes }
 		ai_will_do = { factor = 0 }
 	}
 }

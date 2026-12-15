@@ -2,9 +2,12 @@
 
 In TAI country scope, CKG_dispatch_mission = yes draws one eligible house
 and then one eligible request. The monthly hook and CKG_debug_dispatch use
-the same gates. The debug draw sets CKG_debug_offer_mode for country popups.
-Specific debug buttons reserve the slot and fire a country event directly.
-For leader offers the country variant uses the original ID plus 3000. CKG_issue_101 = yes reserves Pawlissier before the popup.
+the same gates and offer events. Only the dispatcher has a debug decision.
+The draw builds temporary lists of eligible house IDs and then offer IDs.
+A single candidate skips the random roll. Chameownix uses country events
+with the generic portrait. Search game.log for CKG mission draw and CKG
+mission offer to compare selection and event delivery.
+CKG_issue_101 = yes reserves Pawlissier before the popup.
 Acceptance starts the timer and records baselines. Both refusals and all
 outcomes call CKG_close_request with temp substate_id_temp set to the house ID.
 It releases the slot and applies the 180-day cooldown.
