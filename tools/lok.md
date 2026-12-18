@@ -74,7 +74,7 @@ runtime dependency on Python. The generator never writes game files.
 
 - python -B tools/check.py checks new literal event calls in known mod namespaces
   and duplicate definitions in changed script. It retains existing country validators,
-  including validate_ckg.py for mission eligibility, dispatch and cleanup.
+  including validate_ckg.py for the Herzlands focus map, house recruitment and Estates General.
 - python -B tools/check.py --audit adds advisory checks. Pass script paths to focus
   the output. With no changed script it reviews the entire index. Use -v for all.
   It flags missing literal event callers, flag/variable writes, unresolved pictures

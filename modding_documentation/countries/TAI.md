@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+Investment focuses display each state’s effects directly. The entrustment line identifies the receiving house.
+
 Elliaw Brawnner starts in Tailsbaden (84) under authoritarian democracy.
 Her character token remains `TAI_Eliaw_Brawnner`. The nobles and the military
 cliques are competing for control of the countryside.
@@ -29,36 +31,35 @@ cliques are competing for control of the countryside.
 - All civil-war unit transfers keep every commander in the sending country.
   Only Mewry explicitly changes nationality in the three-way split. Each
   splinter recruits three new generals. The two-way revolt leaves Mewry in TAI.
-- Cat Kingdom tree (`CAT_KINGDOM_TREE`, TAI with `forming_cat_kingdom`), noble
-  houses rework (2026-12-06, `plans/ckg-noble-houses-rework.md`):
-  - y0-4: six Königplans (Schlussfaschism x2, Ost x7, Westen x12, Sud x17,
-    Feline x22, Ezikanien x27): root (7 days) -> A -> B/C side by side -> D
-    (either B or C). Reuses the old conquest focuses; their coring-threshold
-    and direct-core effects were removed.
-  - Eight house slots at x2/8/14/20, y6/13. Branches move by offset on acceptance.
-    Pawlissier (101) and Chameownix (103) start with five states each. State 84 starts as permanent
-    Crownland for the Borehole focus. Reserve 1460 for Purrssen.
-  - Debug arrivals: event CKG_nobles.<house ID> (101-117 except Crown 113).
-    Purrssen (106) and Knights (112, internal Meorner) arrive 30 days after
-    qualifying FRA/NKB or Lionita acquisitions. Dismissed houses cost 150 PP
-    to summon. Manage a house by decision before granting land via State Actions.
-  - Clatz (111) uses starting KVK cores, with arrival after KVK annexation
-    or acquisition of 29 with KVK gone. The marriage follow-up retains Mewtail.
-    All houses auto-upgrade at 10/20/30 states for -5/-10/-15% PP gain.
-  - CKG_politics_cat includes paid mission refusals. Monthly draw after coronation,
-    one per house, three concurrent maximum, 180 days off after resolution.
-    Pawlissier .101-.103 counts five new farms in 180 days. Chameownix .201-.203
-    needs +30 national fissile production in 270 days (CKG_missions namespace).
-  - 23 economy focuses parked in `CKG_parked_focuses.txt` (never loaded), to be
-    moved into house trees. PM decisions for Elliaw Brawnner and Loris require parked focuses.
-- Crown Authority starts at 1. Each point gives +5% PP and one permanent
-  Herzlands Crownland slot. State Action 113 cores immediately. The opening
-  focus offers the constitution. CKG_event.1.b and .4.c each add one point.
-- Coring via noble grants uses the coring array
-  at 60%, 40% if the house claims the state (`CKG_init_house_claims`).
-- Systems: `CKG_nobles_effects.txt` (+ `.md`). Parliament trigger neutered,
-  agendas/opinions/revocation disconnected; deleted in the cleanup phase. PMs and
-  absolute/constitutional monarchy unchanged.
+- Coronation initializes the Estates General, offers the constitution and loads
+  CAT_KINGDOM_TREE. The 27 coordinates each show one stage. TAI begins integrated.
+  Conquest takes 35 days, integration and investment each take 70 days.
+  Conquest bypasses on full ownership or disappearance of a single-country target.
+  The three composite SIL regions check ownership only. CKG_event.9 refreshes
+  the stacked stage one game hour after normal completion only. Bypasses schedule no refresh.
+  Western SIL offers Kattensbach. Greater Katown (strategic region 2) offers Clatz.
+  Potkin is on the map. WAC, SOB, NMI and ZUS are yellow peripheral outlines only.
+  Conquests use control of bordering states. MEC uses 283, 577, 90, 584 or 1447.
+  Coronation switches TAI from independentist to uniter, claims the global Herzlands
+  list and removes those entries from pending coring. Other coring projects survive.
+- Tailsbaden (84) starts as Crownland. Pawlissier receives 535, 536 and 1453. Chameownix receives 78, 1452 and 1454.
+  Other local states remain unallocated. All houses enter at 50% opinion. Integration offers the other houses once. Debug events use
+  CKG_nobles.<house ID> for 101 through 117, except 113. Summons cost 150 PP.
+- Manage a delegation by decision, then transfer integrated land by state action.
+  House coring uses 60% compliance or 40% for claims. Crownland costs 50 PP
+  and uses 40%. Authority starts at one. Absolute monarchy and exile add one each.
+  Investment pays each holder and entrusts noble land until reassigned.
+- Starting a focus or changing laws requires more than half of total weight in support.
+  A house above half the weight triggers the Overmighty spirit and costs each other
+  house one opinion point weekly. Crownland is exempt.
+- PP and stability use weighted approval. The chart rounds separately to 300 seats.
+  Manage and seat tooltips share CKG_delegate_<ID>. The center shows CKG_support.
+  The line below shows the dominant delegation or reports no majority.
+  A hidden idea offsets the 50% coronation stability anchor and standard +2 PP.
+  Estates General displays the full approval fraction and three times that in PP.
+  After editing the master DDS, run python tools/ckg_inlay.py --split-only to update
+  the six game textures without rebuilding the art from province data.
+  See common/scripted_effects/CKG_nobles_effects.md for the weekly update.
 
 <!-- GENERATED BEGIN: tools/country_overview.py, do not edit by hand -->
 
@@ -71,56 +72,39 @@ cliques are competing for control of the countryside.
   - Loaded at `common/scripted_effects/TAI_resistance.txt:90`
 - `TAI_TREE` in `TAI.txt` has selector tags TAI. Includes 17 TAI_ focuses.
 
-Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 252 focuses. Coordinates are absolute (relative chains resolved).
+Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 96 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
 
 | root | focuses | x | y | gate |
 |---|---|---|---|---|
-| `CKG_Bayarn_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Beumien_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Catburg_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Chameownix_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Clatz_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Glong_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Goridolf_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Highclaw_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Kattensbach_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Kibbles_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Krallenzollern_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Ludenclaw_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Meorner_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Pawlissier_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Purrsen_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_Verratel_0` | 12 | 0..4 | 6..11 | - |
-| `CKG_at_the_heart_of_the_herzlands` | 35 | 7..31 | 0..4 | - |
 | `TAI_state_of_tailsbaden` | 17 | 8..14 | 0..9 | - |
 
-Standalone focuses (no prerequisite, nothing follows): 8, e.g. `CKG_unrevealed_house_1`, `CKG_unrevealed_house_5`, `CKG_unrevealed_house_2`, `CKG_unrevealed_house_6`, `CKG_unrevealed_house_3`, `CKG_unrevealed_house_7`
+Standalone focuses (no prerequisite, nothing follows): 79, e.g. `CKG_cross_high_sea`, `CKG_integrate_MEC`, `CKG_invest_MEC`, `CKG_conquer_WSIL`, `CKG_eastern_purrgundy`, `CKG_integrate_ELO`
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
+- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
-- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:487 (CKG_pretree.2)
-- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:481 (CKG_pretree.2)
+- `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:485 (CKG_pretree.2)
+- `doing_cat_kingdom_path_mewtail`: 1 focuses, x 11..11; set in events/CKG_events.txt:479 (CKG_pretree.2)
 
 ### Files
 
 - Content prefixes: `TAI_`, `CKG_`
 - Focus trees: `common/national_focus/CAT_KINGDOM.txt`, `common/national_focus/TAI.txt`
-- Events: `events/CKG_estates_events.txt`, `events/CKG_events.txt`, `events/CKG_missions.txt`, `events/CKG_nobles_events.txt`, `events/TAI_opening_events.txt`
-- Decisions: `common/decisions/CKG_decisions.txt`, `common/decisions/CKG_missions.txt`, `common/decisions/TAI_estates_decisions.txt`, `common/decisions/TAI_resistance.txt`
-- Scripted effects: `common/scripted_effects/CKG_agendas_effects.txt`, `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_missions.md`, `common/scripted_effects/CKG_missions.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
-- Scripted triggers: `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_missions.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`
+- Events: `events/CKG_events.txt`, `events/CKG_nobles_events.txt`, `events/TAI_opening_events.txt`
+- Decisions: `common/decisions/CKG_decisions.txt`, `common/decisions/TAI_estates_decisions.txt`, `common/decisions/TAI_resistance.txt`
+- Scripted effects: `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
+- Scripted triggers: `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/CKG_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_CKG_ideas.txt`, `common/ideas/lok_CKG_nobles_ideas.txt`, `common/ideas/lok_TAI_ideas.txt`
-- Localisation: `localisation/english/CKG_agendas_l_english.yml`, `localisation/english/CKG_estates_l_english.yml`, `localisation/english/CKG_l_english.yml`, `localisation/english/CKG_missions_l_english.yml`, `localisation/english/CKG_nobles_l_english.yml`, `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
+- Localisation: `localisation/english/CKG_agendas_l_english.yml`, `localisation/english/CKG_estates_l_english.yml`, `localisation/english/CKG_l_english.yml`, `localisation/english/CKG_nobles_l_english.yml`, `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
-- Event namespaces: `CKG_estates` (4 events, CKG_estates_events.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (28 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_missions` (81 events, CKG_missions.txt), `CKG_nobles` (25 events, CKG_nobles_events.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
+- Event namespaces: `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (28 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_nobles` (17 events, CKG_nobles_events.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`
 - Validators: `tools/validate_ckg.py`
 

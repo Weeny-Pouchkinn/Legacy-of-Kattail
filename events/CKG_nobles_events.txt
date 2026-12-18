@@ -1,37 +1,5 @@
 add_namespace = CKG_nobles
 
-# A house becomes overmighty (CKG_check_overmighty).
-country_event = {
-	id = CKG_nobles.1
-	title = CKG_nobles.1.t
-	desc = CKG_nobles.1.d
-	picture = GFX_report_event_kattail
-	is_triggered_only = yes
-
-	option = {
-		name = CKG_nobles.1.a
-		show_ideas_tooltip = CKG_overmighty_house
-		ai_chance = { base = 1 }
-	}
-}
-
-# No house is overmighty any more (CKG_check_overmighty).
-country_event = {
-	id = CKG_nobles.2
-	title = CKG_nobles.2.t
-	desc = CKG_nobles.2.d
-	picture = GFX_report_event_kattail
-	is_triggered_only = yes
-
-	option = {
-		name = CKG_nobles.2.a
-		custom_effect_tooltip = CKG_overmighty_lifted_tt
-		ai_chance = { base = 1 }
-	}
-}
-
-# Console: event CKG_nobles.<house ID>. 113 belongs to the Crown.
-
 country_event = {
 	id = CKG_nobles.101
 	title = CKG_nobles.101.t
@@ -397,77 +365,6 @@ country_event = {
 		set_temp_variable = { substate_id_temp = 117 }
 		CKG_dismiss_house = yes
 		ai_chance = { base = 1 }
-	}
-}
-
-# The invitation waits while the court is full.
-country_event = {
-	id = CKG_nobles.206
-	hidden = yes
-	is_triggered_only = yes
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = forming_cat_kingdom
-					NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 106 } }
-					any_owned_state = { has_state_flag = CKG_new_purrsen_land OR = { is_core_of = FRA is_core_of = NKB } }
-				}
-				if = {
-					limit = { CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 106 } } }
-					country_event = { id = CKG_nobles.106 }
-				}
-				else = { set_country_flag = CKG_arrival_ready_106 }
-			}
-			else = { clr_country_flag = CKG_arrival_pending_106 }
-		}
-	}
-}
-
-# The invitation waits while the court is full.
-country_event = {
-	id = CKG_nobles.212
-	hidden = yes
-	is_triggered_only = yes
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = forming_cat_kingdom
-					NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 112 } }
-					OR = { has_country_flag = CKG_direct_lionita AND = { NOT = { country_exists = LIO } owns_state = 1469 } }
-				}
-				if = {
-					limit = { CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 112 } } }
-					country_event = { id = CKG_nobles.112 }
-				}
-				else = { set_country_flag = CKG_arrival_ready_112 }
-			}
-			else = { clr_country_flag = CKG_arrival_pending_112 }
-		}
-	}
-}
-
-country_event = {
-	id = CKG_nobles.211
-	hidden = yes
-	is_triggered_only = yes
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = forming_cat_kingdom
-					NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 111 } }
-					OR = { has_country_flag = CKG_direct_kvk AND = { NOT = { country_exists = KVK } owns_state = 29 } }
-				}
-				if = {
-					limit = { CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 111 } } }
-					country_event = { id = CKG_nobles.111 }
-				}
-				else = { set_country_flag = CKG_arrival_ready_111 }
-			}
-			else = { clr_country_flag = CKG_arrival_pending_111 }
-		}
 	}
 }
 

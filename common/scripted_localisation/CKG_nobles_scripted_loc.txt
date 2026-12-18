@@ -108,38 +108,12 @@ defined_text = {
 
 defined_text = {
 	name = CKGGetEstateHolder
-	text = { trigger = { has_state_flag = CKG_permanent_crownland } localization_key = CKG_crown_held }
-	text = { trigger = { CKG_state_unassigned = yes ROOT = { check_variable = { currently_managing_noble_house = 113 } } } localization_key = CKG_crown_action }
-	text = { trigger = { CKG_state_unassigned = yes ROOT = { check_variable = { currently_managing_noble_house = 0 } } } localization_key = CKG_select_estate_tt }
-	text = { trigger = { CKG_state_unassigned = yes } localization_key = CKG_estate_action_grant }
-	text = { localization_key = CKG_estate_action_held }
-}
-
-defined_text = {
-	name = CKGGetOvermightyWarning
-	text = { trigger = { CKG_state_unassigned = yes ROOT = { has_country_flag = CKG_grant_makes_overmighty } } localization_key = CKG_overmighty_grant_warning }
-	text = { localization_key = CKG_empty }
-}
-
-defined_text = {
-	name = CKGGetOvermightyHouseName
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 101 } } localization_key = substate_id_name_101 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 102 } } localization_key = substate_id_name_102 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 103 } } localization_key = substate_id_name_103 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 104 } } localization_key = substate_id_name_104 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 105 } } localization_key = substate_id_name_105 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 106 } } localization_key = substate_id_name_106 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 107 } } localization_key = substate_id_name_107 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 108 } } localization_key = substate_id_name_108 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 109 } } localization_key = substate_id_name_109 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 110 } } localization_key = substate_id_name_110 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 111 } } localization_key = substate_id_name_111 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 112 } } localization_key = substate_id_name_112 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 114 } } localization_key = substate_id_name_114 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 115 } } localization_key = substate_id_name_115 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 116 } } localization_key = substate_id_name_116 }
-	text = { trigger = { check_variable = { CKG_overmighty_event_house = 117 } } localization_key = substate_id_name_117 }
-	text = { localization_key = CKG_empty }
+	text = { trigger = { NOT = { has_state_flag = CKG_integrated } } localization_key = CKG_need_integration }
+	text = { trigger = { has_state_flag = CKG_recent_transfer } localization_key = CKG_transfer_locked }
+	text = { trigger = { check_variable = { substate_id = ROOT.currently_managing_noble_house } has_state_flag = CKG_allocated } localization_key = CKG_same_holder }
+	text = { trigger = { ROOT = { check_variable = { currently_managing_noble_house = 113 } } } localization_key = CKG_crown_action }
+	text = { trigger = { ROOT = { check_variable = { currently_managing_noble_house = 0 } } } localization_key = CKG_select_estate_tt }
+	text = { localization_key = CKG_estate_action_grant }
 }
 
 defined_text = {
@@ -254,4 +228,488 @@ defined_text = {
 	name = CKGGetCrownAction
 	text = { trigger = { check_variable = { currently_managing_noble_house = 113 } } localization_key = CKG_stop_label }
 	text = { localization_key = CKG_manage_label }
+}
+
+defined_text = {
+	name = CKGRevocation
+	text = { trigger = { has_state_flag = CKG_entrusted } localization_key = CKG_entrusted_warning }
+	text = { trigger = { has_state_flag = CKG_allocated NOT = { check_variable = { substate_id = 113 } } } localization_key = CKG_ordinary_warning }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGDelegate
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 101 } } localization_key = CKG_delegate_101 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 102 } } localization_key = CKG_delegate_102 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 103 } } localization_key = CKG_delegate_103 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 104 } } localization_key = CKG_delegate_104 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 105 } } localization_key = CKG_delegate_105 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 106 } } localization_key = CKG_delegate_106 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 107 } } localization_key = CKG_delegate_107 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 108 } } localization_key = CKG_delegate_108 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 109 } } localization_key = CKG_delegate_109 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 110 } } localization_key = CKG_delegate_110 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 111 } } localization_key = CKG_delegate_111 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 112 } } localization_key = CKG_delegate_112 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 113 } } localization_key = CKG_delegate_113 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 114 } } localization_key = CKG_delegate_114 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 115 } } localization_key = CKG_delegate_115 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 116 } } localization_key = CKG_delegate_116 }
+	text = { trigger = { check_variable = { CKG_seat_owner^seat_idx = 117 } } localization_key = CKG_delegate_117 }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGInvestment
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 101 } } localization_key = CKG_reward_101 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 102 } } localization_key = CKG_reward_102 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 103 } } localization_key = CKG_reward_103 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 104 } } localization_key = CKG_reward_104 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 105 } } localization_key = CKG_reward_105 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 106 } } localization_key = CKG_reward_106 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 107 } } localization_key = CKG_reward_107 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 108 } } localization_key = CKG_reward_108 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 109 } } localization_key = CKG_reward_109 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 110 } } localization_key = CKG_reward_110 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 111 } } localization_key = CKG_reward_111 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 112 } } localization_key = CKG_reward_112 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 113 } } localization_key = CKG_reward_113 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 114 } } localization_key = CKG_reward_114 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 115 } } localization_key = CKG_reward_115 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 116 } } localization_key = CKG_reward_116 }
+	text = { trigger = { has_state_flag = CKG_allocated check_variable = { substate_id = 117 } } localization_key = CKG_reward_117 }
+	text = { localization_key = CKG_unassigned }
+}
+
+defined_text = {
+	name = CKGOvermightyAlert
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } } localization_key = CKG_dominance_banner }
+	text = { localization_key = CKG_no_house_majority }
+}
+
+defined_text = {
+	name = CKGCrownDecay
+	text = { trigger = { check_variable = { CKG_excess > 0 } } localization_key = CKG_excess_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly101
+	text = { trigger = { check_variable = { CKG_weekly^101 > 0 } } localization_key = CKG_gain_101 }
+	text = { trigger = { check_variable = { CKG_weekly^101 < 0 } } localization_key = CKG_loss_101 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort101
+	text = { trigger = { check_variable = { noble_house_states_array^101 < noble_house_expected_states_array^101 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed101
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 101 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady101
+	text = { trigger = { check_variable = { CKG_weekly^101 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly102
+	text = { trigger = { check_variable = { CKG_weekly^102 > 0 } } localization_key = CKG_gain_102 }
+	text = { trigger = { check_variable = { CKG_weekly^102 < 0 } } localization_key = CKG_loss_102 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort102
+	text = { trigger = { check_variable = { noble_house_states_array^102 < noble_house_expected_states_array^102 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed102
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 102 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady102
+	text = { trigger = { check_variable = { CKG_weekly^102 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly103
+	text = { trigger = { check_variable = { CKG_weekly^103 > 0 } } localization_key = CKG_gain_103 }
+	text = { trigger = { check_variable = { CKG_weekly^103 < 0 } } localization_key = CKG_loss_103 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort103
+	text = { trigger = { check_variable = { noble_house_states_array^103 < noble_house_expected_states_array^103 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed103
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 103 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady103
+	text = { trigger = { check_variable = { CKG_weekly^103 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly104
+	text = { trigger = { check_variable = { CKG_weekly^104 > 0 } } localization_key = CKG_gain_104 }
+	text = { trigger = { check_variable = { CKG_weekly^104 < 0 } } localization_key = CKG_loss_104 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort104
+	text = { trigger = { check_variable = { noble_house_states_array^104 < noble_house_expected_states_array^104 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed104
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 104 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady104
+	text = { trigger = { check_variable = { CKG_weekly^104 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly105
+	text = { trigger = { check_variable = { CKG_weekly^105 > 0 } } localization_key = CKG_gain_105 }
+	text = { trigger = { check_variable = { CKG_weekly^105 < 0 } } localization_key = CKG_loss_105 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort105
+	text = { trigger = { check_variable = { noble_house_states_array^105 < noble_house_expected_states_array^105 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed105
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 105 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady105
+	text = { trigger = { check_variable = { CKG_weekly^105 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly106
+	text = { trigger = { check_variable = { CKG_weekly^106 > 0 } } localization_key = CKG_gain_106 }
+	text = { trigger = { check_variable = { CKG_weekly^106 < 0 } } localization_key = CKG_loss_106 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort106
+	text = { trigger = { check_variable = { noble_house_states_array^106 < noble_house_expected_states_array^106 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed106
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 106 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady106
+	text = { trigger = { check_variable = { CKG_weekly^106 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly107
+	text = { trigger = { check_variable = { CKG_weekly^107 > 0 } } localization_key = CKG_gain_107 }
+	text = { trigger = { check_variable = { CKG_weekly^107 < 0 } } localization_key = CKG_loss_107 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort107
+	text = { trigger = { check_variable = { noble_house_states_array^107 < noble_house_expected_states_array^107 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed107
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 107 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady107
+	text = { trigger = { check_variable = { CKG_weekly^107 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly108
+	text = { trigger = { check_variable = { CKG_weekly^108 > 0 } } localization_key = CKG_gain_108 }
+	text = { trigger = { check_variable = { CKG_weekly^108 < 0 } } localization_key = CKG_loss_108 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort108
+	text = { trigger = { check_variable = { noble_house_states_array^108 < noble_house_expected_states_array^108 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed108
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 108 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady108
+	text = { trigger = { check_variable = { CKG_weekly^108 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly109
+	text = { trigger = { check_variable = { CKG_weekly^109 > 0 } } localization_key = CKG_gain_109 }
+	text = { trigger = { check_variable = { CKG_weekly^109 < 0 } } localization_key = CKG_loss_109 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort109
+	text = { trigger = { check_variable = { noble_house_states_array^109 < noble_house_expected_states_array^109 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed109
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 109 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady109
+	text = { trigger = { check_variable = { CKG_weekly^109 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly110
+	text = { trigger = { check_variable = { CKG_weekly^110 > 0 } } localization_key = CKG_gain_110 }
+	text = { trigger = { check_variable = { CKG_weekly^110 < 0 } } localization_key = CKG_loss_110 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort110
+	text = { trigger = { check_variable = { noble_house_states_array^110 < noble_house_expected_states_array^110 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed110
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 110 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady110
+	text = { trigger = { check_variable = { CKG_weekly^110 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly111
+	text = { trigger = { check_variable = { CKG_weekly^111 > 0 } } localization_key = CKG_gain_111 }
+	text = { trigger = { check_variable = { CKG_weekly^111 < 0 } } localization_key = CKG_loss_111 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort111
+	text = { trigger = { check_variable = { noble_house_states_array^111 < noble_house_expected_states_array^111 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed111
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 111 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady111
+	text = { trigger = { check_variable = { CKG_weekly^111 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly112
+	text = { trigger = { check_variable = { CKG_weekly^112 > 0 } } localization_key = CKG_gain_112 }
+	text = { trigger = { check_variable = { CKG_weekly^112 < 0 } } localization_key = CKG_loss_112 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort112
+	text = { trigger = { check_variable = { noble_house_states_array^112 < noble_house_expected_states_array^112 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed112
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 112 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady112
+	text = { trigger = { check_variable = { CKG_weekly^112 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly114
+	text = { trigger = { check_variable = { CKG_weekly^114 > 0 } } localization_key = CKG_gain_114 }
+	text = { trigger = { check_variable = { CKG_weekly^114 < 0 } } localization_key = CKG_loss_114 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort114
+	text = { trigger = { check_variable = { noble_house_states_array^114 < noble_house_expected_states_array^114 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed114
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 114 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady114
+	text = { trigger = { check_variable = { CKG_weekly^114 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly115
+	text = { trigger = { check_variable = { CKG_weekly^115 > 0 } } localization_key = CKG_gain_115 }
+	text = { trigger = { check_variable = { CKG_weekly^115 < 0 } } localization_key = CKG_loss_115 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort115
+	text = { trigger = { check_variable = { noble_house_states_array^115 < noble_house_expected_states_array^115 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed115
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 115 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady115
+	text = { trigger = { check_variable = { CKG_weekly^115 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly116
+	text = { trigger = { check_variable = { CKG_weekly^116 > 0 } } localization_key = CKG_gain_116 }
+	text = { trigger = { check_variable = { CKG_weekly^116 < 0 } } localization_key = CKG_loss_116 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort116
+	text = { trigger = { check_variable = { noble_house_states_array^116 < noble_house_expected_states_array^116 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed116
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 116 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady116
+	text = { trigger = { check_variable = { CKG_weekly^116 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGWeekly117
+	text = { trigger = { check_variable = { CKG_weekly^117 > 0 } } localization_key = CKG_gain_117 }
+	text = { trigger = { check_variable = { CKG_weekly^117 < 0 } } localization_key = CKG_loss_117 }
+	text = { localization_key = CKG_drift_stable }
+}
+
+defined_text = {
+	name = CKGShort117
+	text = { trigger = { check_variable = { noble_house_states_array^117 < noble_house_expected_states_array^117 } } localization_key = CKG_unmet_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGOvershadowed117
+	text = { trigger = { check_variable = { CKG_overmighty_house_id > 0 } NOT = { check_variable = { CKG_overmighty_house_id = 117 } } } localization_key = CKG_dominance_line }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGSteady117
+	text = { trigger = { check_variable = { CKG_weekly^117 = 0 } } localization_key = CKG_opinion_steady }
+	text = { localization_key = CKG_empty }
+}
+
+defined_text = {
+	name = CKGDominantName
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 101 } } localization_key = CKG_Pawlissier_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 102 } } localization_key = CKG_Catburg_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 103 } } localization_key = CKG_Chameownix_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 104 } } localization_key = CKG_Kibbles_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 105 } } localization_key = CKG_Kattensbach_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 106 } } localization_key = CKG_Purrsen_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 107 } } localization_key = CKG_Bayarn_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 108 } } localization_key = CKG_Ludenclaw_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 109 } } localization_key = CKG_Goridolf_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 110 } } localization_key = CKG_Highclaw_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 111 } } localization_key = CKG_Clatz_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 112 } } localization_key = CKG_Meorner_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 114 } } localization_key = CKG_Beumien_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 115 } } localization_key = CKG_Glong_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 116 } } localization_key = CKG_Krallenzollern_0 }
+	text = { trigger = { check_variable = { CKG_overmighty_house_id = 117 } } localization_key = CKG_Verratel_0 }
+	text = { localization_key = CKG_empty }
 }

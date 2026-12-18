@@ -1,18 +1,14 @@
-# Disconnected by the noble houses rework (2026-12-06): Parliament no longer gates
-# anything. References are removed in the cleanup phase.
+# Only the crowned kingdom needs a majority to enact laws or start a focus.
 CKG_has_parliamentary_support = {
-	hidden_trigger = { always = yes }
-}
-
-# Country scope; counts Crown states, not controlled foreign land.
-CKG_can_establish_house = {
-	custom_trigger_tooltip = {
-		tooltip = CKG_two_crown_states_required_tt
-		any_owned_state = { count = 2 check_variable = { substate_id = 0 } }
+	if = {
+		limit = { has_country_flag = CKG_nobles_initialized }
+		custom_trigger_tooltip = {
+			tooltip = CKG_majority_required
+			check_variable = { CKG_support_weight > CKG_half_weight }
+		}
 	}
 }
 
-# Selected-state scope. ROOT is the player, as in the other State Actions.
 CKG_estate_action_visible = {
 	is_owned_by = ROOT
 	is_space_state = no
@@ -21,64 +17,19 @@ CKG_estate_action_visible = {
 
 CKG_estate_action_enabled = {
 	CKG_estate_action_visible = yes
-	custom_trigger_tooltip = {
-		tooltip = CKG_state_is_crown_land_tt
-		CKG_state_unassigned = yes
-	}
-	if = {
-		limit = { ROOT = { check_variable = { currently_managing_noble_house = 113 } } }
-		custom_trigger_tooltip = {
-			tooltip = CKG_crown_herzlands_tt
-			is_in_array = { array = global.herzlands_states_array value = THIS }
-		}
-		custom_trigger_tooltip = {
-			tooltip = CKG_crown_capacity_tt
-			ROOT = { check_variable = { CKG_crown_slots_used < CKG_crown_authority } }
-		}
-	}
-	else = {
-		ROOT = {
-			custom_trigger_tooltip = {
-				tooltip = CKG_select_estate_tt
-				is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
-			}
-			custom_trigger_tooltip = {
-				tooltip = CKG_house_full_tt
-				check_variable = { var = CKG_selected_house_states value = constant:ckg_nobles.max_states_per_house compare = less_than }
+	has_state_flag = CKG_integrated
+	NOT = { has_state_flag = CKG_recent_transfer }
+	NOT = { check_variable = { substate_id = ROOT.currently_managing_noble_house } }
+	ROOT = {
+		OR = {
+			is_in_array = { array = CKG_accepted_houses_array value = currently_managing_noble_house }
+			AND = {
+				check_variable = { currently_managing_noble_house = 113 }
+				NOT = { has_political_power < 50 }
 			}
 		}
 	}
 }
-
-CKG_can_release_bayarn_puppet = {
-	custom_trigger_tooltip = {
-		tooltip = CKG_bayarn_puppet_land_tt
-		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = STR state = 113 state = 558 state = 548 state = 614 state = 117 state = 615 state = 108 state = 616 state = 563 } }
-	}
-}
-
-CKG_can_release_ludenclaw_puppet = {
-	custom_trigger_tooltip = {
-		tooltip = CKG_ludenclaw_puppet_land_tt
-		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = PTQ } }
-	}
-}
-
-CKG_can_release_highclaw_puppet = {
-	custom_trigger_tooltip = {
-		tooltip = CKG_highclaw_puppet_land_tt
-		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = MEO state = 206 state = 532 } }
-	}
-}
-
-CKG_can_release_purrsen_puppet = {
-	custom_trigger_tooltip = {
-		tooltip = CKG_purrsen_puppet_land_tt
-		any_owned_state = { check_variable = { substate_id = 0 } OR = { is_core_of = NKB is_core_of = FRA state = 475 state = 649 } }
-	}
-}
-
-
 
 # TAI_Eliaw_Brawnner: inspect the original owner, the kingdom, then active refuges.
 CKG_pm_eliaw_brawnner_available = {

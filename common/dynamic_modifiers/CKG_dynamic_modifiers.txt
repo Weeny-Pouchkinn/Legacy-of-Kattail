@@ -1,66 +1,20 @@
-# Cat Kingdom noble houses (CKG_nobles_effects.txt).
-
-# Shared by every noble house: house focuses add to these variables.
-CKG_nobles_provide = {
-	enable = { always = yes }
-	icon = GFX_idea_junkers
-
-	army_leader_start_level = CKG_np_army_leader_start_level
-	max_command_power = CKG_np_max_command_power
-	max_dig_in_factor = CKG_np_max_dig_in_factor
-	war_support_weekly = CKG_np_war_support_weekly
-	weekly_casualties_war_support = CKG_np_weekly_casualties_war_support
-	command_abilities_cost_factor = CKG_np_command_abilities_cost_factor
-	local_resources_chromium_factor = CKG_np_local_resources_chromium_factor
-	acclimatization_cold_climate_gain_factor = CKG_np_acclimatization_cold_climate_gain_factor
-	land_doctrine_cost_factor = CKG_np_land_doctrine_cost_factor
-	production_speed_industrial_complex_factor = CKG_np_production_speed_industrial_complex_factor
-	production_speed_arms_factory_factor = CKG_np_production_speed_arms_factory_factor
-	trade_opinion_factor = CKG_np_trade_opinion_factor
-	resource_trade_cost_bonus_per_factory = CKG_np_resource_trade_cost_bonus_per_factory
-	political_advisor_cost_factor = CKG_np_political_advisor_cost_factor
-	resistance_target = CKG_np_resistance_target
-	monthly_population = CKG_np_monthly_population
-	local_resources_food_factor = CKG_np_food_resources_factor
-	production_speed_hydroponics_farm_factor = CKG_np_hydroponics_farm_speed
-}
-
-# State modifier: Noble Farm Stewards on every state of a house with that focus.
-CKG_noble_stewards_state = {
-	enable = { always = yes }
-	icon = GFX_idea_gre_agricultural_communes
-
-	compliance_growth = 0.10
-}
-
-CKG_noble_aa = {
-	enable = { always = yes }
-	icon = GFX_idea_junkers
-	state_production_speed_anti_air_building_factor = 0.30
-}
-
-CKG_estate_elated = {
-	enable = { always = yes }
-	icon = GFX_idea_junkers
-	local_factories = 0.25
-	local_manpower = 0.25
-}
-
-CKG_estate_outraged = {
-	enable = { always = yes }
-	icon = GFX_idea_junkers
-	local_factories = -0.75
-	local_manpower = -0.75
-}
-
 CKG_crown_power = {
 	enable = { always = yes }
 	icon = GFX_idea_junkers
-	political_power_factor = CKG_crown_pp
+	political_power_gain = CKG_base_pp
+	stability_factor = CKG_support
+}
+
+CKG_overreach = {
+	enable = { always = yes }
+	icon = GFX_idea_junkers
+	political_power_factor = CKG_penalty
+	stability_factor = CKG_penalty
+	war_support_factor = CKG_penalty
 }
 
 CKG_crownland = {
-	enable = { is_owned_by = TAI }
+	enable = { has_state_flag = CKG_allocated check_variable = { substate_id = 113 } }
 	icon = GFX_idea_junkers
 	local_factories = 0.25
 	local_manpower = 0.25

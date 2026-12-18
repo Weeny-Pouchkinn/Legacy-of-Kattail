@@ -6346,10 +6346,7 @@ on_actions = {
 	on_peaceconference_ended = {
 		#If noncore state owned by an USSF puppet, give it to Purrlin
 		effect = {
-			if = {
-				limit = { tag = TAI has_country_flag = forming_cat_kingdom }
-				CKG_check_accessions = yes
-			}
+			if = { limit = { has_country_flag = CKG_nobles_initialized } set_country_flag = CKG_map_changed }
 			if = {
 				limit = { ROOT = { is_puppet_of = event_target:ussf_leader } }
 				ROOT = {
@@ -6392,13 +6389,13 @@ on_actions = {
 					limit = {
 						NOT = { check_variable = { previous_owner = current_owner_var } }
 					}
-					CKG_on_noble_state_lost = yes
+					if = { limit = { has_state_flag = CKG_allocated } CKG_on_noble_state_lost = yes }
 					set_variable = { substate_id = 0 }
 					set_variable = { substate_type = 0 }
 					set_variable = { previous_owner = owner }
 					if = {
 						limit = { owner = { has_country_flag = forming_cat_kingdom } }
-						CKG_snapshot_farm_agenda_state = yes
+						owner = { set_country_flag = CKG_map_changed }
 					}
 				}
 			}
@@ -7474,32 +7471,8 @@ on_actions = {
 	on_weekly_TAI = {
 		effect = {
 			if = {
-				limit = { has_focus_tree = CAT_KINGDOM_TREE }
-				CKG_refresh_houses = yes
-				if = {
-					limit = {
-						has_country_flag = CKG_arrival_ready_106
-						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 106 } }
-					}
-					clr_country_flag = CKG_arrival_ready_106
-					country_event = { id = CKG_nobles.206 }
-				}
-				if = {
-					limit = {
-						has_country_flag = CKG_arrival_ready_111
-						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 111 } }
-					}
-					clr_country_flag = CKG_arrival_ready_111
-					country_event = { id = CKG_nobles.211 }
-				}
-				if = {
-					limit = {
-						has_country_flag = CKG_arrival_ready_112
-						CKG_arrival_open = yes NOT = { is_in_array = { array = TAI_unlocked_noble_house_array value = 112 } }
-					}
-					clr_country_flag = CKG_arrival_ready_112
-					country_event = { id = CKG_nobles.212 }
-				}
+				limit = { has_focus_tree = CAT_KINGDOM_TREE has_country_flag = CKG_nobles_initialized }
+				CKG_weekly_estates = yes
 				if = {
 					limit = {
 						has_idea = CKG_queen_alice
@@ -7608,6 +7581,7 @@ on_actions = {
 		effect = {
 			if = {
 				limit = { tag = TAI has_country_flag = forming_cat_kingdom }
+				set_country_flag = CKG_map_changed
 				if = {
 					limit = { FROM = { tag = LIO } }
 					set_country_flag = CKG_direct_lionita
@@ -7616,14 +7590,6 @@ on_actions = {
 					limit = { FROM = { tag = KVK } }
 					set_country_flag = CKG_direct_kvk
 				}
-				if = {
-					limit = {
-						has_active_mission = CKG_crush_extremes
-						FROM = { tag = var:TAI.CKG_campaign_enemy }
-					}
-					set_country_flag = CKG_campaign_won
-				}
-				CKG_check_accessions = yes
 			}
 			# Extremadoughria Victory Detection (KOA/PGN death war)
 			if = {

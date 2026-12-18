@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-18 - Cat Kingdom Estates General - Codex
+
+Keep investment amounts in CKG_invest_state. CKGInvestment supplies only the colored recipient name so reward previews follow balance changes.
+
+Use 282 distinct states across the Herzlands and POT. Greater Katown uses all of strategic region 2. Conquest bypasses on full ownership or a missing single-country target. Avoid per-bypass layout refreshes after reported tree resets. Keep ordinary completion and map-change updates. One coordinate per region, three successive stages except integrated TAI. Use the master DDS for editing and tools/ckg_inlay.py --split-only to export six 1008 x 1010 tiles. The export masks symbols and nameplates while preserving the original art. Only allocated land votes. Support uses weights before visual seat rounding. Mission and treelet sources remain in Git at f20d19d3e.
+
 ## 2026-12-15 - Consolidated province IDs - Codex
 
 Land eligibility starts at 48 S and 45 N with northern LAU priority. Exclude continent 5, ALK, KEP, FST, SLR and state 388. Northern naval enlargement starts at 60 N including coasts. Preserve actual VP locations and state borders. 65,536 is a suspected rendering threshold. validate_map.py reports the physical border count including the wrap seam and checks port adjacency.

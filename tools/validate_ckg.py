@@ -1,11 +1,6 @@
-"""Read-only contract checks for the Cat Kingdom noble houses rework (2026-12-06).
-
-Source regressions only, not an emulation of HOI4.
-Run from any directory with: python tools/validate_ckg.py
-Plan: modding_documentation/agent_memory/plans/ckg-noble-houses-rework.md
-"""
-from __future__ import annotations
-
+"""Source contracts for the Estates General and the Herzlands inlay."""
+import csv
+import struct
 from pathlib import Path
 import re
 import sys
@@ -15,32 +10,6 @@ sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import child, parse, scalar, walk  # noqa: E402,F401  (re-exported for older tests)
 
 TREE = 'common/national_focus/CAT_KINGDOM.txt'
-PARKED = 'common/national_focus/CKG_parked_focuses.txt'
-EFFECTS = 'common/scripted_effects/CKG_nobles_effects.txt'
-HOUSES_WITH_TREES = {101: 'Pawlissier', 102: 'Catburg', 103: 'Chameownix', 104: 'Kibbles', 105: 'Kattensbach',
-                     106: 'Purrsen', 107: 'Bayarn', 108: 'Ludenclaw', 109: 'Goridolf', 110: 'Highclaw',
-                     111: 'Clatz', 112: 'Meorner', 114: 'Beumien', 115: 'Glong', 116: 'Krallenzollern',
-                     117: 'Verratel'}
-ALL_HOUSES = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 114, 115, 116, 117]
-# 0 root, 1/2 Bolster/Elevate (10/20 states), 3 Ascendant (30 states), the rest house content.
-SUFFIXES = ['0', '1', '2', '3', '11', '12', '21', '22', '23', '24', '31', '32']
-HEART = 'CKG_at_the_heart_of_the_herzlands'
-SLOTS = 8
-KONIGPLANS = {
-    'CKG_konigplan_schlussfaschism': 'CKG_northern_purrgundy',
-    'CKG_konigplan_ost': 'CKG_march_to_purrsia',
-    'CKG_konigplan_westen': 'CKG_integrate_the_rattish',
-    'CKG_konigplan_sud': 'CKG_down_south_in_capitalism_land',
-    'CKG_konigplan_feline': 'CKG_royal_logistics_clique',
-    'CKG_konigplan_ezikanien': 'CKG_our_lifeblood',
-}
-# D focuses need either of their B/C focuses (one OR prerequisite).
-EITHER = {
-    'CKG_crush_silly_mechanists': 4, 'CKG_our_loyal_fleet': 2, 'CKG_cross_high_sea': 2,
-    'CKG_strike_at_himezulte': 2, 'CKG_restore_order_to_the_east': 2,
-}
-
-
 def load(relative):
     t = (ROOT / relative).read_text(encoding='utf-8-sig')
     plain = re.sub(r'"(?:\\.|[^"\\])*"|#[^\n]*', '', t)
@@ -90,248 +59,184 @@ def block(text, name):
         j += 1
 
 
-def check_constants():
-    t, _ = load('common/script_constants/CKG_nobles_constants.txt')
-    want = {'max_accepted': SLOTS, 'slot_array_size': SLOTS + 1,'max_states_per_house': 30, 'founding_states_per_house': 5,
-            'tier_1': 10, 'tier_2': 20, 'tier_3': 30, 'grant_compliance': 60, 'claim_compliance': 40,
-            'summon_pp_cost': 150, 'crown_id': 113, 'last_house_id': 117}
-    for k, v in want.items():
-        m = re.search(r'\n\t%s = ([\d.]+)' % k, t)
-        assert m and float(m.group(1)) == v, ('constant', k)
 
+def check_estate_ui():
+    from PIL import Image, ImageDraw
+    gfx = (ROOT / 'interface/ckg_herzlands.gfx').read_text(encoding='utf8')
+    gui = (ROOT / 'interface/ckg_herzlands.gui').read_text(encoding='utf8')
+    tiles = ROOT / 'gfx/interface/focus_inlay_windows'
+    with Image.open(tiles / 'ckg_herzlands.dds') as master:
+        assert 'ckg_herzlands.dds' not in gfx
+        expected = master.convert('RGBA')
+        draw = ImageDraw.Draw(expected)
+        with (ROOT / 'modding_documentation/agent_memory/plans/ckg-herzlands-grid.csv').open(encoding='utf-8-sig') as file:
+            for row in csv.DictReader(file):
+                x, y = int(row['pixel_x']), int(row['pixel_y'])
+                for box, radius in [((x-52,y-51,x+52,y+43),15), ((x-87,y+23,x+87,y+75),10)]:
+                    draw.rounded_rectangle(box, radius, fill=(0,0,0,0))
+        for i in range(6):
+            name = f'ckg_herzlands_{i}'
+            x, y = i % 3 * 1008, i // 3 * 1010
+            assert f'GFX_{name}"' in gfx and f'{name}.dds' in gfx
+            component = gui.split(f'GFX_{name}"')[1].split('iconType')[0]
+            assert f'position = {{ x = {x} y = {y} }}' in component
+            with Image.open(tiles / (name + '.dds')) as tile:
+                assert tile.size == (1008, 1010)
+                assert tile.tobytes() == expected.crop((x, y, x + 1008, y + 1010)).tobytes()
+    loc = (ROOT / 'localisation/english/CKG_nobles_l_english.yml').read_text(encoding='utf-8-sig')
+    script = (ROOT / 'common/scripted_localisation/CKG_nobles_scripted_loc.txt').read_text(encoding='utf-8-sig')
+    icons = (ROOT / 'interface/TAI_estates.gfx').read_text(encoding='utf-8-sig')
+    for kind in ('opinion', 'approval', 'power'):
+        token = f'house_{kind}_texticon'
+        sprite = icons.split(f'GFX_{token}"')[1].split('}')[0]
+        assert 'legacy_lazy_load = no' in sprite and token + '.dds' in sprite
+        assert (ROOT / 'gfx/interface/texticons' / (token + '.dds')).is_file()
+    assert 'CKG_chamber_rating:0 "' in loc and '[?CKG_support|%1]' in loc.split('CKG_chamber_rating:0 "')[1].split('"')[0]
+    chamber = (ROOT / 'interface/TAI_estates.gui').read_text(encoding='utf-8-sig')
+    assert 'text = "CKG_chamber_majority"' in chamber
+    assert 'CKG_chamber_majority:0 "[CKGOvermightyAlert]"' in loc
+    assert 'localization_key = CKG_no_house_majority' in script
 
-def check_tree():
-    t, _ = load(TREE)
-    p, _ = load(PARKED)
-    tree, parked = focus_blocks(t), focus_blocks(p)
-    assert not set(tree) & set(parked), 'focus in both trees'
-    assert len(parked) == 38, len(parked)
-    assert re.search(r'id = CKG_PARKED_TREE\s*country = \{\s*factor = 0\s*\}', p), 'parked tree must never load'
-    for fid, body in tree.items():
-        for bad in ('CKG_has_parliamentary_support', 'state_core_threshold', 'reduce_compliance_coring',
-                    'CKG_establish_', 'CKG_estates.', 'CKG_can_establish_house', 'add_core_of = ROOT'):
-            assert bad not in body, (fid, bad)
-        assert 'ai_will_do' in body, (fid, 'ai_will_do')
-    assert HEART in tree and 'relative_position_id' not in tree[HEART], 'the Heart is the absolute anchor'
-    for root, a in KONIGPLANS.items():
-        assert root in tree and 'cost = 1' in tree[root], root
-        assert 'relative_position_id = %s' % HEART in tree[root], (root, 'placed relative to the Heart')
-        assert 'prerequisite = { focus = %s }' % HEART in tree[root], (root, 'needs the Heart')
-        assert 'prerequisite = { focus = %s }' % root in tree[a], (a, root)
-    for fid, body in tree.items():
-        if fid != HEART and not fid.startswith(('CKG_unrevealed_house_',)) and not re.match(
-                r'CKG_(%s)_0$' % '|'.join(HOUSES_WITH_TREES.values()), fid):
-            assert 'relative_position_id' in body, (fid, 'Königplan/house focus must be relative')
-    for fid, n in EITHER.items():
-        pre = re.findall(r'prerequisite = \{([^}]*)\}', tree[fid])
-        assert len(pre) == 1 and pre[0].count('focus =') == n, (fid, 'needs either B or C')
-    assert re.search(r'mutually_exclusive = \{\s*focus = CKG_an_alliance_with_the_zuspri\s*\}', tree['CKG_the_zuspri_march'])
-    for k in range(1, SLOTS + 1):
-        body = tree['CKG_unrevealed_house_%d' % k]
-        assert 'CKG_slot_house_array^%d = 0' % k in body and 'always = no' in body, k
-    assert 'CKG_unrevealed_house_%d' % (SLOTS + 1) not in tree
-    eff, _ = load(EFFECTS)
-    tiers = block(eff, 'CKG_complete_house_focuses')
-    for hid, name in HOUSES_WITH_TREES.items():
-        for s in SUFFIXES:
-            assert 'CKG_%s_%s' % (name, s) in tree, ('missing house focus', name, s)
-        rootb = tree['CKG_%s_0' % name]
-        assert 'value = %d' % hid in rootb and rootb.count('offset = {') == SLOTS - 1, (name, 'slot offsets')
-        assert 'CKG_%s_4' % name not in tree, (name, 'Ascendant is _3 now')
-        for s in SUFFIXES[1:]:
-            assert 'relative_position_id = CKG_%s_0' % name in tree['CKG_%s_%s' % (name, s)], (name, s)
-        asc = tree['CKG_%s_3' % name]
-        assert 'prerequisite = { focus = CKG_%s_2 }' % name in asc, name
-        ideas = load('common/ideas/lok_CKG_nobles_ideas.txt')[0]
-        previous = None
-        for level, penalty in enumerate(('-0.05', '-0.10', '-0.15'), 1):
-            idea = 'CKG_%s_tier_%d' % (name, level)
-            if hid == 101:
-                idea = 'CKG_pawlissier_' + ('tier_%d' % level if level < 3 else 'ascendant')
-            spirit = block(ideas, '\t\t' + idea)
-            assert re.findall(r'political_power_factor = ([-.0-9]+)', spirit) == [penalty], idea
-            assert 'political_power_gain =' not in spirit, idea
-            reward = tree['CKG_%s_%d' % (name, level)]
-            assert idea in reward, idea
-            if previous:
-                assert 'remove_idea = ' + previous in reward, idea
-            previous = idea
-        for s, n in (('1', 1), ('2', 2), ('3', 3)):
-            assert 'tooltip = CKG_house_tier_%d_tt' % n in tree['CKG_%s_%s' % (name, s)], (name, s, 'state requirement')
-        # Roots and all three state milestones complete automatically.
-        assert 'complete_national_focus = CKG_%s_0' % name in tiers, (name, 'root auto')
-        for s in ('1', '2', '3'):
-            assert 'complete_national_focus = CKG_%s_%s' % (name, s) in tiers, (name, 'auto', s)
+    def normalized(prefix, i):
+        value = loc.split(f'{prefix}{i}:0 "')[1].split('"')[0]
+        return re.sub(r'\u00a7.\$CKG_\w+_0\$', 'HOUSE', value).replace(str(i), 'ID')
 
-
-def check_nobles():
-    eff, _ = load(EFFECTS)
-    setup = block(eff, 'CKG_nobles_setup')
-    assert 'CKG_clear_kingdom_coring = yes' in setup and 'CKG_found_house_lands = yes' in setup
-    assert 'clear_array = potential_cores_array' in block(eff, 'CKG_clear_kingdom_coring')
-    grant = block(eff, 'CKG_grant_state_to_house')
-    assert 'CKG_set_noble_coring_threshold = yes' in grant
-    thr = block(eff, 'CKG_set_noble_coring_threshold')
-    assert 'claim_compliance' in thr and 'grant_compliance' in thr and 'KUS_add_state_to_coring_array' in thr
-    old, _ = load('common/scripted_effects/CKG_estates_effects.txt')
-    click = block(old, 'CKG_state_estate_click')
-    assert 'CKG_grant_state_to_house = yes' in click
-    assert 'add_political_power' not in click and 'substate_id = 0' not in click, 'no revocation'
-    tai, _ = load('common/national_focus/TAI.txt')
-    i, j = tai.index('CKG_nobles_setup = yes'), tai.index('load_focus_tree = CAT_KINGDOM_TREE')
-    assert i < j < tai.index('CKG_refresh_houses = yes'), 'setup before tree load, refresh after'
-    assert 'CKG_found_estates = yes' not in tai
-    on, _ = load('common/on_actions/LOK_on_actions.txt')
-    assert 'CKG_advance_estate_opinions = yes' not in on and 'CKG_on_noble_state_lost = yes' in on
-    trig, _ = load('common/scripted_triggers/CKG_estates_triggers.txt')
-    assert 'hidden_trigger = { always = yes }' in block(trig, 'CKG_has_parliamentary_support')
-    ideas, _ = load('common/ideas/lok_CKG_nobles_ideas.txt')
-    for h in ALL_HOUSES:
-        assert 'CKG_house_%d_elated = {' % h in ideas and 'CKG_house_%d_outraged = {' % h in ideas, h
-    ev, _ = load('events/CKG_nobles_events.txt')
-    for h in [1, 2] + ALL_HOUSES:
-        assert 'id = CKG_nobles.%d' % h in ev, h
-    om = block(eff, 'CKG_check_overmighty')
-    assert 'CKG_set_house_mood' not in om, 'overmighty no longer outrages houses'
-    assert 'id = CKG_nobles.1 }' in om and 'id = CKG_nobles.2 }' in om
-    om_idea = ideas[ideas.index('CKG_overmighty_house = {'):]
-    om_idea = om_idea[:om_idea.index('\n\t\t}')]
-    for m in ('stability_weekly = -0.001', 'war_support_weekly = -0.001', 'stability_factor = -0.25',
-              'industrial_capacity_factory = -0.25', 'industrial_capacity_dockyard = -0.25',
-              'production_speed_buildings_factor = -0.25', 'compliance_growth = -0.20', 'resistance_growth = 0.20'):
-        assert m in om_idea, ('overmighty modifier', m)
-    for hid, name in HOUSES_WITH_TREES.items():
-        unl = block(eff, 'CKG_unlock_house_%s' % name.lower())
-        assert 'substate_id_temp = %d' % hid in unl and 'CKG_can_accept_house = yes' in unl, name
-    assert 'previous_owner = owner' in grant
-    action = block(trig, 'CKG_estate_action_enabled')
-    assert all(x in action for x in ('CKG_state_unassigned = yes', 'global.herzlands_states_array',
-                                     'CKG_crown_slots_used < CKG_crown_authority'))
-    assert 'CKG_designate_crownland = yes' in click
-    setup = block(eff, 'CKG_nobles_setup')
-    assert '84 = { CKG_designate_crownland = yes }' in setup and 'CKG_increase_crown_authority = yes' in setup
-    assert 'add_core_of = ROOT' in block(eff, 'CKG_designate_crownland')
-    assert 'CKG_crown_pp = 0.05' in block(eff, 'CKG_increase_crown_authority')
-    assert 'CKG_crown_slots_used =' not in block(eff, 'CKG_refresh_houses')
-    assert 'CKG_offer_constitution = yes' in focus_blocks(load(TREE)[0])[HEART]
-    mods = load('common/dynamic_modifiers/CKG_dynamic_modifiers.txt')[0]
-    assert 'political_power_factor = CKG_crown_pp' in block(mods, 'CKG_crown_power')
-    assert all(x + ' = 0.25' in block(mods, 'CKG_crownland') for x in ('local_factories', 'local_manpower'))
-    assert 'clr_state_flag = CKG_permanent_crownland' not in eff
-    assert 'NOT = { has_state_flag = CKG_permanent_crownland }' in block(
-        load('common/scripted_triggers/CKG_nobles_triggers.txt')[0], 'CKG_state_unassigned')
-    assert 'CKG_permanent_crownland' in focus_blocks(load(TREE)[0])['CKG_Chameownix_31']
-    for option in ('1.b', '4.c'):
-        assert 'name = CKG_event.' + option + '\n\t\tCKG_increase_crown_authority = yes' in load('events/CKG_events.txt')[0]
-    assert 'CKG_grant_makes_overmighty' in block(eff, 'CKG_refresh_houses')
-    decisions, _ = load('common/decisions/TAI_estates_decisions.txt')
-    categories, _ = load('common/decisions/categories/lok_general_decision_categories.txt')
-    category = block(categories, 'CKG_politics_cat')
-    assert 'scripted_gui =' not in category and 'CAT_KINGDOM_TREE' in category
-    missions, _ = load('common/decisions/CKG_missions.txt')
-    assert decisions.startswith('CKG_politics_cat = {') and missions.startswith('CKG_politics_cat = {')
-    dispatch, _ = load('common/scripted_effects/CKG_missions.txt')
-    gates, _ = load('common/scripted_triggers/CKG_missions.txt')
-    assert 'max_active_missions' in block(gates, 'CKG_mission_room')
-    draw = block(dispatch, 'CKG_dispatch_mission')
-    assert 'CKG_mission_room = yes' in draw
-    assert 'trigger =' not in draw and 'recruit_character =' not in dispatch
-    assert 'random_list =' not in draw
-    candidates = re.findall(r'CKG_mission_eligible_(\d+) = yes \} add_to_temp_array = \{ array = CKG_draw_houses value = (\d+)', draw)
-    assert sorted((int(h), int(v)) for h, v in candidates) == [(h, h) for h in ALL_HOUSES]
-    assert [int(v) for h, v in candidates if h in ('101', '103') and h != '101'] == [103]
-    assert draw.count('set_temp_variable = { CKG_draw_index = 0 }') == 2
-    assert draw.count('check_variable = { CKG_draw_count > 1 }') == 2
-    pools = re.findall(r'CKG_draw_house = (\d+) \} \}\n(.*?)^\t\t\t\}', draw, re.M | re.S)
-    assert len(pools) == 16
-    for h, pool in pools:
-        requests = re.findall(r'CKG_eligible_(\w+) = yes \} add_to_temp_array = \{ array = CKG_draw_requests value = (\d+)', pool)
-        assert requests and ('land_' + h) in dict(requests)
-        assert set(dict(requests)) == set(re.findall(r'CKG_eligible_(\w+) = yes', block(gates, 'CKG_mission_eligible_' + h)))
-        for key, eid in requests:
-            assert 'CKG_draw_request = %s } } CKG_issue_%s = yes' % (eid, key) in draw
-            issue = block(dispatch, 'CKG_issue_' + key)
-            assert 'CKG_can_issue_%s = yes' % h in issue
-            assert 'id = CKG_missions.%s }' % eid in issue
-            if h == '103':
-                assert 'country_event = { id = CKG_missions.%s }' % eid in issue
-    assert 'recruit_character = TAI_Klaus_Chameownix' in load('history/countries/TAI - Tailsbaden.txt')[0]
-    for h, mission in [(101, 'CKG_modernize_royal_agriculture'), (103, 'CKG_secure_fissiles')]:
-        body = block(missions, '\t' + mission)
-        assert 'selectable_mission = no' in body and 'fire_only_once = no' in body
-        assert body.count('CKG_resolve_%d = yes' % h) == 2
-        assert 'activate_mission = ' + mission in load('events/CKG_missions.txt')[0]
-        gate = block(gates, 'CKG_can_issue_%d' % h)
-        assert 'CKG_active_mission_houses' in gate and 'CKG_mission_cooldown_%d' % h in gate
-    popups = load('events/CKG_missions.txt')[0]
-    debug = block(missions, 'debug_decisions')
-    assert 'activate_mission =' not in debug + dispatch
-    assert 'has_manpower' not in popups and 'has_political_power' not in popups
-    offers = re.findall(r'^(?:unit_leader|country)_event = \{(.*?)^\}', popups, re.M | re.S)
-    offered = {}
-    for offer in offers:
-        if 'activate_mission =' in offer:
-            options = offer.split('\n\toption = {')[1:]
-            assert len(options) == 3 and 'activate_mission =' in options[0]
-            assert 'CKG_refuse_diplomatically = yes' in options[1]
-            assert 'CKG_refuse_forcefully = yes' in options[2]
-            offered[re.search(r'id = (CKG_missions\.\d+)', offer).group(1)] = offer
-    assert len(offered) == 27  # 24 demands and three Alice fallbacks
-    assert re.findall(r'^\t(\w+) = \{', debug, re.M) == ['CKG_debug_dispatch']
-    assert 'CKG_dispatch_mission = yes' in debug and 'is_debug = yes' in debug
-    assert 'CKG_debug_offer_mode' not in debug + dispatch
-    issues = set(re.findall(r'(CKG_issue_\w+) = yes', draw))
-    assert len(issues) == 24
-    for button in issues:
-        issue = block(dispatch, button)
-        ids = re.findall(r'id = (CKG_missions\.\d+)', issue)
-        assert ids and all(event in offered for event in ids), button
-        for house, portrait in [(106, 'FRA_Frederick_Pawlliam'), (111, 'KVK_Alice_Clatz'), (112, 'LIO_Meorner')]:
-            if 'CKG_can_issue_%d = yes' % house in issue:
-                assert 'large = GFX_portrait_' + portrait in issue, button
-    close = block(dispatch, 'CKG_close_request')
-    for h in ALL_HOUSES:
-        assert 'flag = CKG_mission_cooldown_%d days = 180' % h in close
-        assert 'NOT = { has_country_flag = CKG_mission_cooldown_%d }' % h in block(gates, 'CKG_can_issue_%d' % h)
-    for key in re.findall(r'^(CKG_issue_\w+) =', dispatch, re.M):
-        issue = block(dispatch, key)
-        house = re.search(r'CKG_active_mission_houses value = (\d+)', issue).group(1)
-        assert 'CKG_can_issue_%s = yes' % house in issue
-    assert 'CKG_refresh_houses = yes' in block(eff, 'CKG_toggle_estate')
-    for h in ALL_HOUSES:
-        manage = block(decisions, '\tCKG_manage_%d' % h)
-        summon = block(decisions, '\tCKG_summon_%d' % h)
-        assert 'CKG_toggle_estate = yes' in manage and 'cost = 0' in manage
-        assert 'CKG_dismissed_houses_array' in summon and 'max_accepted' in summon
-        assert 'cost = constant:ckg_nobles.summon_pp_cost' in summon and 'CKG_accept_house = yes' in summon
-        for action in (manage, summon):
-            assert 'CKG_claiming_houses value = %d' % h in action
-            assert 'substate_id_temp = %d' % h in action
-        arrival = ev.split('id = CKG_nobles.%d\n' % h, 1)[1].split('\n}', 1)[0]
-        assert 'CKG_arrival_open = yes' in arrival
-        assert 'TAI_unlocked_noble_house_array value = %d' % h in arrival
-    assert 'CKG_arrival_open = {' not in ev and 'CKG_requires_estate = {' not in load(TREE)[0]
-    assert 'is_in_array = { array = CKG_dismissed_houses_array' in block(eff, 'CKG_accept_house_silent')
-    tree = focus_blocks(load(TREE)[0])
-    for h in (103, 106, 111, 112):
-        for suffix in SUFFIXES[1:]:
-            fid = 'CKG_%s_%s' % (HOUSES_WITH_TREES[h], suffix)
-            assert 'completion_reward = {' in tree[fid], fid
-    assert 'add_political_power = -250' in tree['CKG_Purrsen_32'] and 'available =' not in tree['CKG_Purrsen_32']
-    assert 'CKG_np_war_support_weekly = 0.001' in tree['CKG_Meorner_21']
-    starting = re.findall(r'CKG_starting_estate_states value = (\d+)', block(eff, 'CKG_found_house_lands'))
-    assert set(starting[5:10]) == {'78', '1452', '538', '1454', '1455'}
-    tags = (ROOT / 'common/technology_tags/00_technology.txt').read_text(encoding='utf-8')
-    assert '\tcat_food' in tags
-    ind = (ROOT / 'common/technologies/industry.txt').read_text(encoding='utf-8')
-    assert ind.count('\t\t\tcat_food') == 23
+    for h in range(101, 118):
+        decision = 'crownland' if h == 113 else str(h)
+        key = f'CKG_delegate_{h}'
+        assert f'CKG_manage_{decision}_desc:0 "${key}$"' in loc
+        assert f'CKG_seat_owner^seat_idx = {h} }} }} localization_key = {key} }}' in script
+        detail = loc.split(key + ':0 "')[1].split('"')[0]
+        for field in ('CKG_people', 'CKG_industry', 'CKG_weight', 'CKG_influence', 'CKG_votes'):
+            assert f'{field}^{h}|' in detail
+        if h != 113:
+            for prefix in ('CKG_manage_', 'CKG_delegate_'):
+                assert normalized(prefix, h) == normalized(prefix, 101), (prefix, h)
+            assert f'[CKGWeekly{h}]' in detail and f'[CKGOvershadowed{h}]' in detail
 
 
 def main():
-    check_constants()
-    check_tree()
-    check_nobles()
-    print('validate_ckg.py: PASS (noble houses contracts)')
+    check_estate_ui()
+    plan = ROOT / 'modding_documentation/agent_memory/plans'
+    with (plan / 'ckg-herzlands-grid.csv').open(encoding='utf-8-sig') as f:
+        rows = list(csv.DictReader(f))
+    tree, _ = load(TREE)
+    focuses = focus_blocks(tree)
+    refresh = 'country_event = { id = CKG_event.9 hours = 1 }'
+    kingdom_events, _ = load('events/CKG_events.txt')
+    assert kingdom_events.count('id = CKG_event.9\n') == 1
+    event = kingdom_events.split('id = CKG_event.9\n')[1].split('\n}')[0]
+    assert 'hidden = yes' in event and 'mark_focus_tree_layout_dirty = yes' in event
+    effects, _ = load('common/scripted_effects/CKG_nobles_effects.txt')
+    constants, _ = load('common/script_constants/CKG_nobles_constants.txt')
+    assert re.search(r'(?m)^\s*initial_approval = 0\.5\s*$', constants)
+    founding = effects.split('CKG_found_house_lands = {')[1].split('CKG_init_house_claims = {')[0]
+    for house, expected in [(101, {'535','536','1453'}), (103, {'78','1452','1454'})]:
+        grants = founding.split(f'substate_id_temp = {house} }}')[1].split('set_temp_variable')[0]
+        assert set(re.findall(r'(\d+) = \{ if = ', grants)) == expected
+        claims = effects.split(f'ckg_claim_house = {house} }}')[1].split('ckg_claim_house =')[0]
+        local = set(re.findall(r'(\d+) = \{ CKG_add_house_claim', claims))
+        assert local.intersection(re.findall(r'(\d+) = \{ add_to_array = \{ array = ROOT.CKG_region_TAI ', effects)) == expected
+    events, _ = load('events/CKG_nobles_events.txt')
+    decisions, _ = load('common/decisions/TAI_estates_decisions.txt')
+    coords, _ = load('common/scripted_effects/TAI_estates_scripted_effects.txt')
+    for axis in 'xy':
+        assert coords.count(f'add_to_array = {{ TAI_estates_seat_{axis} = ') == 300
+    for file, size in [('focus_inlay_windows/ckg_herzlands', (2020, 3024)), ('TAI_estates/CKG_delegations', (18, 612))]:
+        with (ROOT / f'gfx/interface/{file}.dds').open('rb') as f:
+            assert f.read(4) == b'DDS '
+            f.seek(12)
+            assert struct.unpack('<II', f.read(8)) == size
+    assert len(rows) == 27 and len(focuses) == 79
+    assert 'prerequisite =' not in tree and 'relative_position_id =' not in tree
+    assert 'inlay_window = { id = ckg_herzlands position = { x = 135 y = 68 }' in tree
+    assert effects.count('add_ideas = CKG_estates_baseline') == 1
+    assert 'set_stability = 0.50' in effects
+    baseline = (ROOT / 'common/ideas/lok_CKG_nobles_ideas.txt').read_text(encoding='utf-8-sig').split('country = {')[0]
+    assert 'hidden_ideas' in baseline and 'political_power_gain = -2' in baseline and 'stability_factor = -0.50' in baseline
+    visible = (ROOT / 'common/dynamic_modifiers/CKG_dynamic_modifiers.txt').read_text(encoding='utf-8-sig')
+    assert 'political_power_gain = CKG_base_pp' in visible and 'stability_factor = CKG_support' in visible
+    assert 'CKG_unlock_initial_houses' not in (ROOT / 'history/countries/TAI - Tailsbaden.txt').read_text(encoding='utf-8-sig')
+    assert 'CKG_nobles.111' in focuses['CKG_integrate_KTW']
+    assert 'CKG_nobles.105' in focuses['CKG_integrate_WSIL']
+    from ckg_inlay import geography
+    _, borders, links = geography(rows)
+    assert not {'SOB', 'WAC', 'ZUS', 'NMI'}.intersection(borders)
+    assert borders['MEC'] == {283, 577, 90, 584, 1447}
+    assert {('ELO', 'TAI'), ('AUR', 'PRL'), ('AUR', 'ELO'), ('AUR', 'OST')} <= links
+    assert 'clr_country_flag = herzlands_warlord_independentist' in effects
+    assert 'set_country_flag = herzlands_warlord_uniter' in effects
+    cleanup = block(effects, 'CKG_clear_kingdom_coring')
+    for token in ('array = global.herzlands_states_array', 'add_claim_by = ROOT',
+                  'remove_from_array = { array = potential_cores_array'):
+        assert token in cleanup
+    assert 'clear_array = potential_cores_array' not in cleanup
+    seen, grid = set(), set()
+    for row in rows:
+        tag = row['tag']
+        ids = row['provisional_state_ids'].split()
+        assert ids and not seen.intersection(ids), tag
+        seen.update(ids)
+        if tag == 'KTW':
+            assert set(map(int, ids)) == {27, 29, 30, 34, 36, 39, 42, 44, 45, 50, 509}
+        assert set(row['dashed_neighbors'].split()) == {v if u == tag else u for u,v in links if tag in (u,v)}
+        if tag == 'POT':
+            assert set(ids) == {'15', '600', '1465'}
+        arr = 'CKG_region_' + tag
+        actual = re.findall(r'(\d+) = \{ add_to_array = \{ array = ROOT\.' + arr + r' \}', effects)
+        assert actual == ids, tag
+        xy = (int(row['grid_x']), int(row['grid_y']))
+        assert xy not in grid
+        grid.add(xy)
+        assert (xy[0]*96, xy[1]*130) == (int(row['pixel_x']), int(row['pixel_y']))
+        stages = [(k, v) for k, v in focuses.items() if f'array = {arr} ' in v]
+        assert [int(re.search(r'cost = (\d+)', b)[1]) for _, b in stages] == ([10] if tag == 'TAI' else [5, 10, 10]), tag
+        for i, (key, body) in enumerate(stages):
+            assert f'x = {xy[0]}\n\t\ty = {xy[1]}\n' in body
+            assert 'CKG_has_parliamentary_support = yes' in body
+            assert 'focus_progress = { focus = ' + key + ' progress > 0 }' in body
+            if i < len(stages)-1:
+                assert refresh in body.split('completion_reward = {')[1]
+            if i:
+                assert 'has_completed_focus = ' + stages[i-1][0] in body
+            if i < len(stages)-1:
+                assert 'NOT = { has_completed_focus = ' + key + ' }' in body
+            if i == 0 and tag != 'TAI':
+                gate = body.split('bypass = {')[1].split('completion_reward = {')[0]
+                owned = 'all_of_scopes = { array = ' + arr + ' is_owned_by = ROOT }'
+                assert owned in gate
+                if tag in ('WSIL', 'ESIL', 'KTW'):
+                    assert 'country_exists' not in gate
+                else:
+                    assert gate.split() == ('OR = { NOT = { country_exists = ' + tag + ' } ' + owned + ' } }').split()
+                assert 'bypass_effect' not in body and body.count(refresh) == 1
+                assert 'has_completed_focus = ' + key in stages[1][1].split('available = {')[0]
+                available = body.split('available = {')[1].split('bypass = {')[0]
+                assert {int(x) for x in re.findall(r'controls_state = (\d+)', available)} == borders[tag], tag
+                assert 'is_coastal' not in available and 'is_owned_by' not in available
+            else:
+                assert 'is_owned_by = ROOT is_controlled_by = ROOT' in body
+        assert 'has_state_flag = CKG_allocated' in stages[-1][1]
+        reward = stages[-1][1].split('completion_reward = {', 1)[1]
+        visible = reward.split('hidden_effect = {', 1)[0]
+        assert re.findall(r'(\d+) = \{ CKG_invest_state = yes \}', visible) == ids, tag
+        assert reward.count('CKG_invest_state = yes') == len(ids), tag
+        assert 'custom_effect_tooltip' not in visible, tag
+    assert len(seen) == 282
+    houses = set(range(101, 118)) - {113}
+    offers = re.findall(r'country_event = \{ id = CKG_nobles\.(\d+)', tree)
+    assert sorted(map(int, offers)) == sorted(houses - {101, 103})
+    for h in houses:
+        assert events.count(f'id = CKG_nobles.{h}\n') == 1
+        for action in ['manage', 'summon']:
+            assert decisions.count(f'CKG_{action}_{h} = ') == 1
+    assert 'max_accepted' not in decisions
+    assert 'CKG_dispatch_mission' not in (ROOT / 'common/on_actions/LOK_on_actions.txt').read_text(encoding='utf-8-sig')
+    assert 'CKG_receive_house_head = yes' in effects and effects.count('id = CKG_event.3 ') == 1
+    assert 'set_state_flag = { flag = CKG_recent_transfer days = 30 }' in effects
+    assert 'CKG_entrusted' in block(effects, 'CKG_transfer_estate')
+    assert 'add_political_power = -50' in effects
+    print('Estates General: 27 regions, 282 unique states, 79 focuses, 16 houses, 300 seats verified.')
 
 
 if __name__ == '__main__':

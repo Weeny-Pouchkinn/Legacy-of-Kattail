@@ -2,6 +2,12 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-18 - Cat Kingdom Estates General - Codex
+
+All 27 investment focuses now expose the actual rewards in explicit state scopes.
+
+Implemented the Estates General, transferable Crownland, 16 houses and 27 regional positions. CKG_event.9 refreshes stages one hour after ordinary conquest/integration completion only. Removed the bypass and save recovery refreshes. All houses enter at 50% opinion. Founders get three local estates each. Thinned all 34 seat outlines. The chart groups supporters and opponents. Strict majorities for laws and new focuses, Overmighty penalties and weekly opinion tooltips are active. Removed the obsolete pre-coronation history call. The blue core and yellow periphery use starting state borders. Conquest checks and dashed links derive from tools/ckg_inlay.py. Coronation claims the global Herzlands states and changes TAI to uniter. Only six smaller tiles load in game because the full DDS exceeded MAX_TEXTURE_SIZE. Manage and seat tooltips share delegation strings. House decisions follow Pawlissier formatting. A separate majority line sits below the chamber. The hidden baseline cancels default PP and the coronation stability anchor. Verify the screenshot-derived inlay offset in game. Run tools/ckg_inlay.py to rebuild. Check in-game focus transitions, chart placement and economy on a fresh coronation.
+
 ## 2026-12-16 - Startup log repairs - Codex
 
 Restored TEM capital 1315 and faction_members, synchronized siegebreaker_walker_chassis, removed the buildings EOF blank and widened bridges 20032/20035/20036/20056 without changing borders. Map validator passed. Existing Moon digest, tooltip newline and WSF_communism alpha failures remain. Verify on fresh launch against local error.log.

@@ -1,30 +1,30 @@
 # The Cat Kingdom · Estates General and Herzlands focus map
 
-Design proposal, 18 December 2026. No gameplay files changed.
+Implemented 18 December 2026. In-game placement and pacing still need playtesting.
 
 [![Regional focus positions](ckg-herzlands-overview.png)](ckg-herzlands-preview.png)
 
 ## Map and navigation
 
-The framed map uses the outline of the selected territories and relief sampled from map/heightmap.bmp. It has no internal borders. Dashed routes are artwork. They do not impose prerequisites or imply land adjacency. The labeled circles and the gold TAI marker are placement guides. Export the final inlay without those markers. Use the existing KTZ focus inlay pattern, gated to CAT_KINGDOM_TREE, and start the camera at TAI.
+The transparent inlay uses a simple outline traced from the province mask and dashed links. Rebuild with python tools/ckg_inlay.py. It has no internal borders. Dashed routes are artwork. They trace state adjacency and explicit crossings. MEC instead connects to the two regions containing its five eligible approach states. The labeled circles are placement guides. Export the final inlay without those markers. Use the existing KTZ focus inlay pattern, gated to CAT_KINGDOM_TREE, and start the camera at TAI.
 
 Each territory has one position. Conquest, integration and investment occupy exactly the same x and y. After completion or bypass, hide the old stage and show its successor. Keep the final investment visible as completed. Use explicit visibility and availability checks plus a layout refresh. Avoid native prerequisite lines. Check the transition after a bypass, a save reload and a change of ownership. Test a two-region prototype before expanding to the whole map.
 
 The preview uses 96 px per x and 130 px per y from nationalfocusview.gui, lines 718–721. Coordinates in the accompanying CSV are grid positions relative to the preview's upper left. Multiply x by 96 and y by 130 to obtain each circle center. Register the inlay against actual focus centers in game. The game window may have an additional origin offset. The preview does not verify label clearance at all zoom levels.
 
-The provisional footprint combines 31 territorial targets from the Herzlands warlord list, including TAI and six releasable tags, with WAC and ZUS from the existing campaigns. PLI is listed but has no starting states or cores. State 12, Western Pawldrininsel, belongs to IMF. Use one fixed state list per region across all three stages so overlapping cores never award two investments. Releasable tags use their starting cores. The grid places KTW just outside tiny state 509 on neighboring SIL land. Audit KTW's other cores in SIL before settling the final boundaries. Apply the same geographic eligibility to integration, grants and Crownland, including WAC and ZUS if retained. The current global Herzlands array alone would exclude those extensions.
+The 27 positions include Potkin. WAC, SOB, NMI and ZUS are yellow outlines only. The three SIL-area groups are Western SIL (12 states), Greater Katown (all 11 states in strategic region 2) and Eastern SIL (12 states). Western SIL offers Kattensbach and Greater Katown offers Clatz. Fixed membership avoids double investments.
 
 ## Regional progression
 
 | Stage | Time | Rules |
 |---|---:|---|
-| Conquest | 35 days | Retain historical conquest focuses, adjacency checks and diplomacy. Bypass on ownership of the full region. |
+| Conquest | 35 days | Retain historical conquest focuses, adjacency checks and diplomacy. Bypass on ownership of the full region or disappearance of a single-country target. The two SIL sectors and Greater Katown require full ownership for bypass. |
 | Integration | 70 days | Require every regional state to be owned and controlled. On completion open administration and offer the associated house if new. |
 | Investment | 70 days | Require continued ownership and control plus allocation of every state. Cores are optional. Resolve each state using its administrator on completion. |
 
-Start TAI integrated, with state 84 as Crownland, five states each for Pawlissier and Chameownix and two unassigned. TAI displays investment immediately. Its two remaining states must be allocated before starting that focus. With all 33 proposed positions, the map has 97 regional focuses, 5,670 focus days before bypasses. Keep the one-time constitution choice at coronation if the central opening focus is removed.
+Start TAI integrated, with state 84 as Crownland, five states each for Pawlissier and Chameownix and two unassigned. TAI displays investment immediately. Its two remaining states must be allocated before starting that focus. With 27 positions, the map has 79 regional focuses, 4,620 focus days before bypasses. Keep the one-time constitution choice at coronation if the central opening focus is removed.
 
-Shelve the six Königplans, noble treelets, milestones and penalties, house count and size caps, missions and their dispatcher, timed moods, overmighty penalties and wonder upgrades. Preserve existing recruitment writing, head transfers and paid summons. Cover all 16 houses with at least one route, reusing existing events and brief placeholders where needed. Assign one primary recruitment region per house, with no repeat offers. Move Alice's marriage chain to her acceptance, including later summons, once only. Preserve exile and the no-abdication rule.
+Shelve the six Königplans, noble treelets, milestones and penalties, house count and size caps, missions and their dispatcher, timed moods and wonder upgrades. Preserve existing recruitment writing, head transfers and paid summons. Cover all 16 houses with at least one route, reusing existing events and brief placeholders where needed. Assign one primary recruitment region per house, with no repeat offers. Move Alice's marriage chain to her acceptance, including later summons, once only. Preserve exile and the no-abdication rule.
 
 ## Land, demands and approval
 
@@ -49,9 +49,11 @@ Show a live preview and settle once at completion. Every noble-held state become
 
 ## Estates General
 
-Restore the historical 300-seat semicircle above management decisions. For each allocated state count civilian factories, military factories, dockyards and fractional millions of inhabitants. Unallocated land has no influence. Use the largest-remainder method for the displayed seats. Split each delegation into bright supporting and dark opposing seats. Calculate actual support from unrounded influence, including full Crown support. Show a seat tooltip with held, demanded and Entrusted states, influence breakdown, support and projected weekly change.
+Restore the historical 300-seat semicircle above management decisions. For each allocated state count civilian factories, military factories, dockyards and fractional millions of inhabitants. Unallocated land has no influence. Use the largest-remainder method for the displayed seats. Keep house fill colors. Place Crownland and supporters first with green outlines, then opponents with red outlines. Calculate actual support from unrounded influence, including full Crown support. Show a seat tooltip with held, demanded and Entrusted states, influence breakdown, support and projected weekly change.
 
-The two-line management decision uses Manage or Stop Managing followed by the house name colored to match its substate, lightened where necessary for contrast. The second line reads owned/wanted – approval [approval icon] / influence [political power icon] / weighted contribution [Crown support icon]. Use temporary text for the last two until the supplied icons arrive. Display the contribution as a share of the entire parliament. At 50% approval and 50% influence, display 25%. At 57% approval and 50% influence, display 28.5%. Round only for display. Hover highlights claims.
+The two-line management decision uses Manage or Stop Managing followed by the house name colored to match its substate, lightened where necessary for contrast. The second line reads owned/wanted – opinion (weekly change) [opinion icon] / influence [power icon] / weighted contribution [approval icon]. Hover lists active weekly changes. Display the contribution as a share of the entire parliament. At 50% approval and 50% influence, display 25%. At 57% approval and 50% influence, display 28.5%. Round only for display. Hover highlights claims.
+
+Laws and new focuses require strictly more than 50% weighted support. A noble house above 50% influence activates CKG_overmighty_house and costs other houses one opinion point weekly. Crownland never triggers dominance.
 
 Daily base PP is three times the overall support fraction. Base stability is the support percentage. Preserve permanent stability changes separately, including investments, and audit event and focus rewards to avoid overwriting them or double counting. Keep other PP costs and modifiers. If no estate has positive weight, avoid division by zero and show a vacant chamber until recalculation.
 
