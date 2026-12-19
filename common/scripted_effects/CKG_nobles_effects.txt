@@ -1,5 +1,10 @@
 CKG_nobles_setup = {
 	custom_effect_tooltip = CKG_nobles_setup_tt
+	if = {
+		limit = { has_character = TAI_Maximilian_von_Pawlissier }
+		custom_effect_tooltip = CKG_mewry_tt
+		show_ideas_tooltip = TAI_Maximilian_von_Pawlissier
+	}
 	hidden_effect = {
 		if = {
 			limit = { NOT = { has_country_flag = CKG_nobles_initialized } }
@@ -16,6 +21,8 @@ CKG_nobles_setup = {
 			resize_array = { array = noble_house_opinion_array size = 118 value = 0 }
 			resize_array = { array = CKG_people size = 118 value = 0 }
 			resize_array = { array = CKG_industry size = 118 value = 0 }
+			resize_array = { array = CKG_influence_bonus size = 118 value = 0 }
+			resize_array = { array = CKG_base_weight size = 118 value = 0 }
 			resize_array = { array = CKG_weight size = 118 value = 0 }
 			resize_array = { array = CKG_influence size = 118 value = 0 }
 			resize_array = { array = CKG_votes size = 118 value = 0 }
@@ -46,6 +53,14 @@ CKG_nobles_setup = {
 			set_temp_variable = { substate_id_temp = 113 }
 			84 = { CKG_grant_state_to_house = yes }
 			CKG_found_house_lands = yes
+			if = {
+				limit = { has_character = TAI_Maximilian_von_Pawlissier }
+				TAI_Maximilian_von_Pawlissier = {
+					add_trait = { slot = army_chief trait = CKG_minister_pawlissier }
+					add_unit_leader_trait = CKG_general_pawlissier
+				}
+			}
+			activate_mission = CKG_petitions
 			set_variable = { currently_managing_noble_house = 101 }
 		}
 	}
@@ -648,6 +663,10 @@ CKG_set_noble_coring_threshold = {
 
 CKG_accept_house = {
 	custom_effect_tooltip = CKG_accept_house_tt
+	if = {
+		limit = { check_variable = { substate_id_temp = 101 } has_character = TAI_Maximilian_von_Pawlissier }
+		show_ideas_tooltip = TAI_Maximilian_von_Pawlissier
+	}
 	hidden_effect = {
 		CKG_accept_house_silent = yes
 		mark_focus_tree_layout_dirty = yes
@@ -958,7 +977,20 @@ CKG_transfer_estate = {
 		limit = { check_variable = { substate_id_temp = 113 } }
 		ROOT = { add_political_power = -50 }
 	}
-	else = { ROOT = { add_to_variable = { noble_house_opinion_array^substate_id_temp = constant:ckg_nobles.grant_gain } } }
+	else = {
+		ROOT = {
+			# Test the old count. Founding grants bypass this effect.
+			if = {
+				limit = { NOT = { check_variable = { noble_house_states_array^substate_id_temp < noble_house_expected_states_array^substate_id_temp } } }
+				add_to_variable = { noble_house_expected_states_array^substate_id_temp = 1 }
+				if = {
+					limit = { has_country_flag = CKG_petition_pending check_variable = { substate_id_temp = CKG_petition_a } }
+					add_to_variable = { CKG_petition_target = 1 }
+				}
+			}
+			add_to_variable = { noble_house_opinion_array^substate_id_temp = constant:ckg_nobles.grant_gain }
+		}
+	}
 	CKG_grant_state_to_house = yes
 	set_state_flag = { flag = CKG_recent_transfer days = 30 }
 }
@@ -1078,12 +1110,34 @@ CKG_measure_estates = {
 		limit = { check_variable = { CKG_excess = 0 } has_dynamic_modifier = { modifier = CKG_overreach } }
 		remove_dynamic_modifier = { modifier = CKG_overreach }
 	}
+	# Influence affects political weight only. The Crown has no multiplier.
+	set_variable = { CKG_influence_bonus^101 = modifier@CKG_pawlissier_influence_factor }
+	set_variable = { CKG_influence_bonus^102 = modifier@CKG_catburg_influence_factor }
+	set_variable = { CKG_influence_bonus^103 = modifier@CKG_chameownix_influence_factor }
+	set_variable = { CKG_influence_bonus^104 = modifier@CKG_kibbles_influence_factor }
+	set_variable = { CKG_influence_bonus^105 = modifier@CKG_kattensbach_influence_factor }
+	set_variable = { CKG_influence_bonus^106 = modifier@CKG_purrsen_influence_factor }
+	set_variable = { CKG_influence_bonus^107 = modifier@CKG_bayarn_influence_factor }
+	set_variable = { CKG_influence_bonus^108 = modifier@CKG_ludenclaw_influence_factor }
+	set_variable = { CKG_influence_bonus^109 = modifier@CKG_goridolf_influence_factor }
+	set_variable = { CKG_influence_bonus^110 = modifier@CKG_highclaw_influence_factor }
+	set_variable = { CKG_influence_bonus^111 = modifier@CKG_clatz_influence_factor }
+	set_variable = { CKG_influence_bonus^112 = modifier@CKG_meorner_influence_factor }
+	set_variable = { CKG_influence_bonus^114 = modifier@CKG_beumien_influence_factor }
+	set_variable = { CKG_influence_bonus^115 = modifier@CKG_glong_influence_factor }
+	set_variable = { CKG_influence_bonus^116 = modifier@CKG_krallenzollern_influence_factor }
+	set_variable = { CKG_influence_bonus^117 = modifier@CKG_verratel_influence_factor }
 	set_variable = { CKG_total = 0 }
 	for_each_loop = {
 		array = CKG_delegations
 		value = ckg_h
 		set_variable = { CKG_weight^ckg_h = CKG_industry^ckg_h }
 		add_to_variable = { CKG_weight^ckg_h = CKG_people^ckg_h }
+		set_variable = { CKG_base_weight^ckg_h = CKG_weight^ckg_h }
+		set_temp_variable = { ckg_scale = 1 }
+		add_to_temp_variable = { ckg_scale = CKG_influence_bonus^ckg_h }
+		clamp_temp_variable = { var = ckg_scale min = 0 }
+		multiply_variable = { CKG_weight^ckg_h = ckg_scale }
 		add_to_variable = { CKG_total = CKG_weight^ckg_h }
 	}
 	set_variable = { CKG_half_weight = CKG_total }

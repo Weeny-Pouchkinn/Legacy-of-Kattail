@@ -102,6 +102,32 @@ characters = {
 				original_tag = TAI
 			}
 			traits = { army_chief_offensive_2 }
+			on_add = {
+				TAI = {
+					if = {
+						limit = { has_country_flag = CKG_nobles_initialized }
+						custom_effect_tooltip = CKG_minister_gain_tt
+						hidden_effect = {
+							add_to_variable = { noble_house_opinion_array^101 = constant:ckg_nobles.minister_opinion }
+							clamp_variable = { var = noble_house_opinion_array^101 min = 0 max = 1 }
+							country_event = { id = CKG_petition.5 hours = 1 }
+						}
+					}
+				}
+			}
+			on_remove = {
+				TAI = {
+					if = {
+						limit = { has_country_flag = CKG_nobles_initialized }
+						if = {
+							limit = { NOT = { has_country_flag = CKG_skip_dismissal } }
+							custom_effect_tooltip = CKG_minister_loss_tt
+							hidden_effect = { country_event = { id = CKG_petition.6 hours = 1 } }
+						}
+						else = { hidden_effect = { country_event = { id = CKG_petition.5 hours = 1 } } }
+					}
+				}
+			}
 		}
 		gender = male
 	}

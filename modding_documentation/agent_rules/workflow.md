@@ -65,6 +65,17 @@ Report exactly what ran.
 
 ## Project memory
 
+- Promote reusable lessons into instructions before handing off. Ask what a future
+  agent working on another country would need to do differently. State when the
+  rule applies, the safe pattern, the failure it prevents and how to verify it.
+- Treat explicit user preferences as project conventions. For engine behavior,
+  cite a log, working example or test and record the game version when relevant.
+  Distinguish the observed error from a proposed remedy. Keep unconfirmed theories
+  in task notes until verified. Static success alone cannot establish runtime behavior.
+- Edit the existing rule where possible. Keep universal requirements in AGENTS.md,
+  implementation patterns in the relevant agent_rules guide and country details
+  in the country notes. Resolve contradictions, deduplicate and remove stale advice.
+  When a checker missed the bug, exercise the failing case and a valid control.
 - `modding_documentation/agent_memory/CURRENT_STATUS.md` is newest-first. Read
   only the top few sections, or grep for the subsystem. Do not read it whole.
   Entries before 2026-12-01 are in `CURRENT_STATUS_ARCHIVE.md` (grep only).

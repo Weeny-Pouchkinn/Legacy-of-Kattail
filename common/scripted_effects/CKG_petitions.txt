@@ -1,0 +1,209 @@
+# Equal weights among numeric IDs in the current candidate array.
+CKG_select_petitioner = {
+	set_temp_variable = { CKG_pick = 0 }
+	random_list = {
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 101 } } } set_temp_variable = { CKG_pick = 101 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 102 } } } set_temp_variable = { CKG_pick = 102 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 103 } } } set_temp_variable = { CKG_pick = 103 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 104 } } } set_temp_variable = { CKG_pick = 104 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 105 } } } set_temp_variable = { CKG_pick = 105 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 106 } } } set_temp_variable = { CKG_pick = 106 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 107 } } } set_temp_variable = { CKG_pick = 107 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 108 } } } set_temp_variable = { CKG_pick = 108 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 109 } } } set_temp_variable = { CKG_pick = 109 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 110 } } } set_temp_variable = { CKG_pick = 110 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 111 } } } set_temp_variable = { CKG_pick = 111 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 112 } } } set_temp_variable = { CKG_pick = 112 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 114 } } } set_temp_variable = { CKG_pick = 114 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 115 } } } set_temp_variable = { CKG_pick = 115 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 116 } } } set_temp_variable = { CKG_pick = 116 } }
+		1 = { modifier = { factor = 0 NOT = { is_in_array = { array = CKG_candidates value = 117 } } } set_temp_variable = { CKG_pick = 117 } }
+	}
+}
+
+# A single pending event owns both saved IDs. A debug dispatch cannot overwrite them.
+CKG_dispatch_petition = {
+	if = {
+		limit = { has_country_flag = CKG_nobles_initialized NOT = { has_country_flag = CKG_petition_pending } }
+		clear_array = CKG_requests
+		clear_array = CKG_gifts
+		clear_array = CKG_candidates
+		for_each_loop = {
+			array = CKG_accepted_houses_array
+			value = ckg_h
+			add_to_array = { array = CKG_candidates value = ckg_h }
+			if = {
+				limit = {
+					check_variable = { noble_house_opinion_array^ckg_h > 0.75 }
+					NOT = { is_in_array = { array = CKG_petition_rewarded value = ckg_h } }
+				}
+				add_to_array = { array = CKG_gifts value = ckg_h }
+			}
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 101 } NOT = { has_country_flag = CKG_land_wait_101 } }
+			add_to_array = { array = CKG_requests value = 101 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 102 } NOT = { has_country_flag = CKG_land_wait_102 } }
+			add_to_array = { array = CKG_requests value = 102 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 103 } NOT = { has_country_flag = CKG_land_wait_103 } }
+			add_to_array = { array = CKG_requests value = 103 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 104 } NOT = { has_country_flag = CKG_land_wait_104 } }
+			add_to_array = { array = CKG_requests value = 104 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 105 } NOT = { has_country_flag = CKG_land_wait_105 } }
+			add_to_array = { array = CKG_requests value = 105 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 106 } NOT = { has_country_flag = CKG_land_wait_106 } }
+			add_to_array = { array = CKG_requests value = 106 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 107 } NOT = { has_country_flag = CKG_land_wait_107 } }
+			add_to_array = { array = CKG_requests value = 107 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 108 } NOT = { has_country_flag = CKG_land_wait_108 } }
+			add_to_array = { array = CKG_requests value = 108 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 109 } NOT = { has_country_flag = CKG_land_wait_109 } }
+			add_to_array = { array = CKG_requests value = 109 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 110 } NOT = { has_country_flag = CKG_land_wait_110 } }
+			add_to_array = { array = CKG_requests value = 110 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 111 } NOT = { has_country_flag = CKG_land_wait_111 } }
+			add_to_array = { array = CKG_requests value = 111 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 112 } NOT = { has_country_flag = CKG_land_wait_112 } }
+			add_to_array = { array = CKG_requests value = 112 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 114 } NOT = { has_country_flag = CKG_land_wait_114 } }
+			add_to_array = { array = CKG_requests value = 114 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 115 } NOT = { has_country_flag = CKG_land_wait_115 } }
+			add_to_array = { array = CKG_requests value = 115 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 116 } NOT = { has_country_flag = CKG_land_wait_116 } }
+			add_to_array = { array = CKG_requests value = 116 }
+		}
+		if = {
+			limit = { is_in_array = { array = CKG_candidates value = 117 } NOT = { has_country_flag = CKG_land_wait_117 } }
+			add_to_array = { array = CKG_requests value = 117 }
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = { check_variable = { CKG_candidates^num > 1 } NOT = { has_country_flag = CKG_feud_wait } }
+					check_variable = { CKG_requests^num > 0 }
+					check_variable = { CKG_gifts^num > 0 }
+				}
+			}
+			random_list = {
+				1 = {
+					modifier = { factor = 0 OR = { check_variable = { CKG_candidates^num < 2 } has_country_flag = CKG_feud_wait } }
+					CKG_select_petitioner = yes
+					set_variable = { CKG_petition_a = CKG_pick }
+					remove_from_array = { array = CKG_candidates value = CKG_petition_a }
+					CKG_select_petitioner = yes
+					set_variable = { CKG_petition_b = CKG_pick }
+					if = {
+						limit = {
+							is_in_array = { array = CKG_accepted_houses_array value = CKG_petition_a }
+							is_in_array = { array = CKG_accepted_houses_array value = CKG_petition_b }
+							is_in_array = { array = CKG_candidates value = CKG_petition_b }
+							NOT = { check_variable = { CKG_petition_a = CKG_petition_b } }
+							NOT = { has_country_flag = CKG_feud_wait }
+						}
+						set_country_flag = CKG_petition_pending
+						set_country_flag = { flag = CKG_feud_wait days = 90 }
+						country_event = { id = CKG_petition.1 }
+					}
+				}
+				1 = {
+					modifier = { factor = 0 check_variable = { CKG_requests^num < 1 } }
+					clear_array = CKG_candidates
+					for_each_loop = {
+						array = CKG_requests
+						value = ckg_h
+						add_to_array = { array = CKG_candidates value = ckg_h }
+					}
+					CKG_select_petitioner = yes
+					set_variable = { CKG_petition_a = CKG_pick }
+					if = {
+						limit = {
+							is_in_array = { array = CKG_accepted_houses_array value = CKG_petition_a }
+							is_in_array = { array = CKG_requests value = CKG_petition_a }
+						}
+						set_country_flag = CKG_petition_pending
+						set_variable = { CKG_petition_increase = constant:ckg_nobles.base_demand }
+						if = {
+							limit = { check_variable = { CKG_petition_a = 106 } }
+							set_variable = { CKG_petition_increase = constant:ckg_nobles.purrssen_demand }
+						}
+						set_variable = { CKG_petition_target = noble_house_expected_states_array^CKG_petition_a }
+						add_to_variable = { CKG_petition_target = CKG_petition_increase }
+						if = { limit = { check_variable = { CKG_petition_a = 101 } } set_country_flag = { flag = CKG_land_wait_101 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 102 } } set_country_flag = { flag = CKG_land_wait_102 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 103 } } set_country_flag = { flag = CKG_land_wait_103 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 104 } } set_country_flag = { flag = CKG_land_wait_104 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 105 } } set_country_flag = { flag = CKG_land_wait_105 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 106 } } set_country_flag = { flag = CKG_land_wait_106 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 107 } } set_country_flag = { flag = CKG_land_wait_107 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 108 } } set_country_flag = { flag = CKG_land_wait_108 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 109 } } set_country_flag = { flag = CKG_land_wait_109 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 110 } } set_country_flag = { flag = CKG_land_wait_110 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 111 } } set_country_flag = { flag = CKG_land_wait_111 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 112 } } set_country_flag = { flag = CKG_land_wait_112 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 114 } } set_country_flag = { flag = CKG_land_wait_114 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 115 } } set_country_flag = { flag = CKG_land_wait_115 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 116 } } set_country_flag = { flag = CKG_land_wait_116 days = 365 } }
+						if = { limit = { check_variable = { CKG_petition_a = 117 } } set_country_flag = { flag = CKG_land_wait_117 days = 365 } }
+						country_event = { id = CKG_petition.2 }
+					}
+				}
+				1 = {
+					modifier = { factor = 0 check_variable = { CKG_gifts^num < 1 } }
+					clear_array = CKG_candidates
+					for_each_loop = {
+						array = CKG_gifts
+						value = ckg_h
+						add_to_array = { array = CKG_candidates value = ckg_h }
+					}
+					CKG_select_petitioner = yes
+					set_variable = { CKG_petition_a = CKG_pick }
+					if = {
+						limit = {
+							is_in_array = { array = CKG_accepted_houses_array value = CKG_petition_a }
+							is_in_array = { array = CKG_gifts value = CKG_petition_a }
+						}
+						set_country_flag = CKG_petition_pending
+						add_to_array = { array = CKG_petition_rewarded value = CKG_petition_a }
+						country_event = { id = CKG_petition.3 }
+					}
+				}
+			}
+		}
+		clear_array = CKG_candidates
+		clear_array = CKG_requests
+		clear_array = CKG_gifts
+	}
+}
+
+CKG_finish_petition = {
+	clr_country_flag = CKG_petition_pending
+	CKG_refresh_houses = yes
+}

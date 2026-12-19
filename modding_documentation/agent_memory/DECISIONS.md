@@ -2,6 +2,12 @@
 
 ## 2026-12-18 - Cat Kingdom Estates General - Codex
 
+Never use trigger inside random_list entries. The game parsed it as an effect and let unrecruited houses petition. Use modifier with factor zero for exclusions and recheck targets before dispatch.
+
+Never use parameterized scripted calls anywhere in the mod. Keep Mewry callbacks inline. HOI4 1.20.2 parsed HOUSE as an unknown effect and rejected on_remove immediately before the 19:55 access violation. Set alwaystransparent on the inlay icons only.
+
+Choose the eligible petition type uniformly before drawing houses. Keep PP options unrestricted. Apply influence before weight normalization. Only cabinet appointments affect opinion and influence. Use the existing vanilla royal lineage sprite for affiliation traits.
+
 Keep investment amounts in CKG_invest_state. CKGInvestment supplies only the colored recipient name so reward previews follow balance changes.
 
 Use 282 distinct states across the Herzlands and POT. Greater Katown uses all of strategic region 2. Conquest bypasses on full ownership or a missing single-country target. Avoid per-bypass layout refreshes after reported tree resets. Keep ordinary completion and map-change updates. One coordinate per region, three successive stages except integrated TAI. Use the master DDS for editing and tools/ckg_inlay.py --split-only to export six 1008 x 1010 tiles. The export masks symbols and nameplates while preserving the original art. Only allocated land votes. Support uses weights before visual seat rounding. Mission and treelet sources remain in Git at f20d19d3e.

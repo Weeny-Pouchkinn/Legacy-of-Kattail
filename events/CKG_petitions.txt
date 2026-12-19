@@ -1,0 +1,129 @@
+add_namespace = CKG_petition
+
+country_event = {
+	id = CKG_petition.1
+	title = CKG_petition.1.t
+	desc = CKG_petition.1.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_petition.1.a
+		ai_chance = { base = 1 }
+		custom_effect_tooltip = CKG_petition_favor_tt
+		hidden_effect = {
+			add_to_variable = { noble_house_opinion_array^CKG_petition_a = constant:ckg_nobles.feud_gain }
+			subtract_from_variable = { noble_house_opinion_array^CKG_petition_b = constant:ckg_nobles.feud_loss }
+		}
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+
+	option = {
+		name = CKG_petition.1.b
+		ai_chance = { base = 1 }
+		custom_effect_tooltip = CKG_petition_loss_tt
+		hidden_effect = {
+			add_to_variable = { noble_house_opinion_array^CKG_petition_b = constant:ckg_nobles.feud_gain }
+			subtract_from_variable = { noble_house_opinion_array^CKG_petition_a = constant:ckg_nobles.feud_loss }
+		}
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+
+	option = {
+		name = CKG_petition.1.c
+		ai_chance = { base = 1 }
+		add_political_power = -50
+		custom_effect_tooltip = CKG_petition_both_tt
+		hidden_effect = {
+			subtract_from_variable = { noble_house_opinion_array^CKG_petition_a = constant:ckg_nobles.feud_loss }
+			subtract_from_variable = { noble_house_opinion_array^CKG_petition_b = constant:ckg_nobles.feud_loss }
+		}
+		CKG_increase_crown_authority = yes
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+
+	option = {
+		name = CKG_petition.1.d_option
+		ai_chance = { base = 1 }
+		add_political_power = -100
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+}
+
+country_event = {
+	id = CKG_petition.2
+	title = CKG_petition.2.t
+	desc = CKG_petition.2.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_petition.2.a
+		ai_chance = { base = 1 }
+		custom_effect_tooltip = CKG_petition_demand_tt
+		hidden_effect = { add_to_variable = { noble_house_expected_states_array^CKG_petition_a = CKG_petition_increase } }
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+
+	option = {
+		name = CKG_petition.2.b
+		ai_chance = { base = 1 }
+		add_political_power = -150
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+}
+
+country_event = {
+	id = CKG_petition.3
+	title = CKG_petition.3.t
+	desc = CKG_petition.3.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = CKG_petition.3.a
+		ai_chance = { base = 1 }
+		add_political_power = 200
+		hidden_effect = { CKG_finish_petition = yes }
+	}
+}
+
+# Restart after timeout, including months without a petition.
+country_event = {
+	id = CKG_petition.4
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_country_flag = CKG_nobles_initialized NOT = { has_active_mission = CKG_petitions } }
+	immediate = { activate_mission = CKG_petitions }
+}
+
+# Sample the modifier again after the engine has updated the cabinet.
+country_event = {
+	id = CKG_petition.5
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_country_flag = CKG_nobles_initialized }
+	immediate = { CKG_refresh_houses = yes }
+}
+
+# Only a surviving, still eligible Mewry can have been dismissed from office.
+country_event = {
+	id = CKG_petition.6
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_country_flag = CKG_nobles_initialized }
+	immediate = {
+		if = {
+			limit = {
+				has_character = TAI_Maximilian_von_Pawlissier
+				TAI_Maximilian_von_Pawlissier = {
+					is_character_slot = army_chief
+					NOT = { has_character_flag = leader_is_dead }
+					character_is_not_available = no
+				}
+			}
+			subtract_from_variable = { noble_house_opinion_array^101 = constant:ckg_nobles.minister_opinion }
+		}
+		CKG_refresh_houses = yes
+	}
+}

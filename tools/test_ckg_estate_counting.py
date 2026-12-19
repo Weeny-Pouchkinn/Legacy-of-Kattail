@@ -152,8 +152,9 @@ class TallyReplay:
                         break
                     self.temps[variable] = item
                     self.run(source, [c for c in n.children if c.key not in ['array', 'value', 'break']], scope)
-            elif key == 'clamp_variable':
-                target, name = self.address(scalar(source, n.children, 'var'), scope)
+            elif key in ('clamp_variable', 'clamp_temp_variable'):
+                var = scalar(source, n.children, 'var')
+                target, name = (self.temps, var) if key == 'clamp_temp_variable' else self.address(var, scope)
                 low, high = [float(scalar(source, n.children, k) or 'inf') for k in ['min', 'max']]
                 target[name] = min(high, max(low, target[name]))
             elif key == 'else_if':
@@ -181,6 +182,58 @@ class EstateTests(unittest.TestCase):
         self.m.states = [{'substate_id': h, 'CKG_allocated': True, 'state_population_k': 500,
                           'building_level@industrial_complex': 1, 'building_level@dockyard': 1,
                           'building_level@arms_factory': 1} for h in [101]*5+[103]*5+[113]]
+
+    def test_minister_weight(self):
+        c = self.m.country
+        key = 'modifier@ckg_pawlissier_influence_factor'
+        for bonus in (0, .1, .2, 0, -1.2):
+            c[key] = bonus
+            self.m.refresh()
+            self.assertEqual(c['ckg_base_weight'][101], 17.5)
+            self.assertAlmostEqual(c['ckg_weight'][101], 17.5 * max(0, 1 + bonus))
+            self.assertEqual(c['ckg_weight'][103], 17.5)
+            self.assertEqual(c['ckg_weight'][113], 3.5)
+            self.assertEqual(len(c['ckg_seat_owner']), 300)
+
+    def test_influence_majority(self):
+        self.m.country['modifier@ckg_pawlissier_influence_factor'] = .3
+        self.assertEqual(self.m.refresh()['ckg_overmighty_house_id'], 101)
+        self.m.country['modifier@ckg_pawlissier_influence_factor'] = 0
+        self.assertEqual(self.m.refresh()['ckg_overmighty_house_id'], 0)
+
+    def test_surplus_grant(self):
+        # Run the actual recipient branch before the holding changes.
+        m = self.m
+        branch = next(n for n in m.effects['CKG_transfer_estate'] if n.key == 'else')
+        effects = child(branch.children, 'ROOT').children
+        c = m.country
+        for before, demand, expected in [(4,5,5), (5,5,6), (6,6,7), (9,10,10), (12,10,11)]:
+            m.temps['substate_id_temp'] = 101
+            c['noble_house_states_array'] = [0]*118
+            c['noble_house_states_array'][101] = before
+            c['noble_house_expected_states_array'][101] = demand
+            c['noble_house_opinion_array'][101] = .5
+            m.run(m.source, effects, c)
+            self.assertEqual(c['noble_house_expected_states_array'][101], expected)
+            self.assertEqual(c['noble_house_opinion_array'][101], .51)
+
+    def test_petition_options(self):
+        source, nodes = load('events/CKG_petitions.txt')
+        events = [e for e in nodes if e.key == 'country_event']
+        c = self.m.country
+        c.update(ckg_petition_a=101, ckg_petition_b=103)
+        for option, expected in zip([n for n in events[0].children if n.key == 'option'],
+                                    [(.55,.4), (.4,.55), (.4,.4)]):
+            for h in (101,103):
+                c['noble_house_opinion_array'][h] = .5
+            self.m.run(source, child(option.children, 'hidden_effect').children, c)
+            self.assertEqual(tuple(c['noble_house_opinion_array'][h] for h in (101,103)), expected)
+        accept = child(events[1].children, 'option')
+        for h, increase in ((101,5), (106,10)):
+            c.update(ckg_petition_a=h, ckg_petition_increase=increase)
+            c['noble_house_expected_states_array'][h] = 12
+            self.m.run(source, child(accept.children, 'hidden_effect').children, c)
+            self.assertEqual(c['noble_house_expected_states_array'][h], 12+increase)
 
     def test_repeat(self):
         self.m.states.append({'building_level@arms_factory': 900})

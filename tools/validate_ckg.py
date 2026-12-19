@@ -64,6 +64,8 @@ def check_estate_ui():
     from PIL import Image, ImageDraw
     gfx = (ROOT / 'interface/ckg_herzlands.gfx').read_text(encoding='utf8')
     gui = (ROOT / 'interface/ckg_herzlands.gui').read_text(encoding='utf8')
+    assert 'alwaystransparent' not in gui.split('iconType = {', 1)[0]
+    assert gui.count('alwaystransparent = yes') == 6
     tiles = ROOT / 'gfx/interface/focus_inlay_windows'
     with Image.open(tiles / 'ckg_herzlands.dds') as master:
         assert 'ckg_herzlands.dds' not in gfx
@@ -224,6 +226,73 @@ def main():
         assert 'custom_effect_tooltip' not in visible, tag
     assert len(seen) == 282
     houses = set(range(101, 118)) - {113}
+    loc = (ROOT / 'localisation/english/CKG_nobles_l_english.yml').read_text(encoding='utf-8-sig')
+    petitions, petition_nodes = load('common/scripted_effects/CKG_petitions.txt')
+    audience, event_nodes = load('events/CKG_petitions.txt')
+    audience_nodes = [n for n in event_nodes if n.key == 'country_event']
+    assert [len([c for c in n.children if c.key == 'option']) for n in audience_nodes] == [4,2,1,0,0,0]
+    assert 'is_character_slot = army_chief' in audience and 'leader_is_dead' in audience
+    # Parameter blocks in these character callbacks caused a startup parser crash.
+    characters, nodes = load('common/characters/TAI - Tailsbaden.txt')
+    mewry = child(nodes[0].children, 'TAI_Maximilian_von_Pawlissier')
+    advisor = child(mewry.children, 'advisor')
+    for key, event in [('on_add', 'CKG_petition.5'), ('on_remove', 'CKG_petition.6')]:
+        hook = child(advisor.children, key)
+        assert [node.key for node in hook.children] == ['TAI']
+        assert child(hook.children[0].children, 'if')
+        assert event in values(characters, hook.children, 'id')
+    assert 'CKG_skip_dismissal' in characters and 'character_is_not_available = no' in audience
+    assert 'noble_house_opinion_array^101' in characters
+    assert audience.count('CKG_finish_petition = yes') == 7
+    assert 'has_political_power' not in audience
+    assert 'days_mission_timeout = 30' in decisions and 'CKG_petition.4 hours = 1' in decisions
+    assert 'activate_mission = CKG_petitions' in effects and 'activate_mission = CKG_petitions' in audience
+    assert decisions.index('debug_decisions = {') < decisions.index('CKG_debug_petition = {')
+    assert 'trigger =' not in petitions
+    choices = child(child(petition_nodes, 'CKG_select_petitioner').children, 'random_list')
+    blocked = {}
+    for branch in choices.children:
+        modifier = child(branch.children, 'modifier').children
+        assert scalar(petitions, modifier, 'factor') == '0'
+        gate = child(child(modifier, 'NOT').children, 'is_in_array').children
+        assert scalar(petitions, gate, 'array') == 'CKG_candidates'
+        target = int(scalar(petitions, child(branch.children,'set_temp_variable').children, 'CKG_pick'))
+        blocked[target] = int(scalar(petitions, gate, 'value'))
+    for pool in [{101,103}, {112}, {106,112}, houses, set()]:
+        assert {k for k,v in blocked.items() if v in pool} == pool
+    assert petitions.count('array = CKG_accepted_houses_array value = CKG_petition_a') == 3
+    assert 'array = CKG_accepted_houses_array value = CKG_petition_b' in petitions
+    assert petitions.count('modifier = { factor = 0') == 19
+    names = (ROOT / 'common/scripted_localisation/CKG_nobles_scripted_loc.txt').read_text(encoding='utf-8-sig')
+    for target in 'AB':
+        section = names.split('name = CKGPetitioner'+target)[1].split('\n}')[0]
+        assert 'CKG_reward_' not in section
+        assert len(re.findall(r'localization_key = CKG_\w+_0 ', section)) == 16
+    tokens = (ROOT / 'common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt').read_text(encoding='utf-8-sig').splitlines()
+    for token in set(re.findall(r'modifier@(CKG_\w+)', effects)):
+        assert tokens.count(token) == 1, token
+    assert petitions.count('flag = CKG_feud_wait days = 90') == 1
+    assert sorted(map(int, re.findall(r'flag = CKG_land_wait_(\d+) days = 365', petitions))) == sorted(houses)
+    assert petitions.count('CKG_select_petitioner = yes') == 4
+    for script in (petitions, audience, effects, characters, decisions):
+        assert not re.search(r'\$\w+\$', script), 'Unexpected scripted parameters'
+    assert 'noble_house_opinion_array^ckg_h > 0.75' in petitions
+    assert 'remove_from_array = { array = CKG_candidates value = CKG_petition_a }' in petitions
+    assert 'NOT = { is_in_array = { array = CKG_petition_rewarded value = ckg_h } }' in petitions
+    assert 'add_to_array = { array = CKG_petition_rewarded value = CKG_petition_a }' in petitions
+    assert set(map(int,re.findall(r'has_country_flag = CKG_land_wait_(\d+)', petitions))) == houses
+    assert len(choices.children) == len(houses) and set(blocked) == houses
+    modifiers, _ = load('common/modifier_definitions/CKG_influence.txt')
+    ministers, _ = load('common/country_leader/CKG_ministers.txt')
+    generals, _ = load('common/unit_leader/CKG_affiliations.txt')
+    sprites, _ = load('interface/CKG_affiliations.gfx')
+    for h in houses:
+        name = re.search(fr'CKG_influence_bonus\^{h} = modifier@CKG_(\w+)_influence_factor',effects)[1]
+        assert f'CKG_{name}_influence_factor = ' in modifiers
+        assert f'CKG_minister_{name} = {{ CKG_{name}_influence_factor = 0.10 }}' in ministers
+        assert f'CKG_general_{name} = ' in generals and f'GFX_trait_CKG_general_{name}"' in sprites
+        assert f'CKG_influence_bonus^{h}|' in loc
+    assert 'CKG_influence_bonus^113 =' not in effects
     offers = re.findall(r'country_event = \{ id = CKG_nobles\.(\d+)', tree)
     assert sorted(map(int, offers)) == sorted(houses - {101, 103})
     for h in houses:

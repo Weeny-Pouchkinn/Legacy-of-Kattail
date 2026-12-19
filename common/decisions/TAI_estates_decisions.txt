@@ -1,4 +1,20 @@
 CKG_politics_cat = {
+	CKG_petitions = {
+		icon = GFX_decision_generic_monarchy
+		visible = { has_country_flag = CKG_nobles_initialized }
+		activation = { always = no }
+		available = { always = no }
+		selectable_mission = no
+		fire_only_once = no
+		days_mission_timeout = 30
+		timeout_effect = {
+			hidden_effect = {
+				CKG_dispatch_petition = yes
+				# Reactivate after this instance has expired, even on quiet months.
+				country_event = { id = CKG_petition.4 hours = 1 }
+			}
+		}
+	}
 	CKG_manage_crownland = {
 		icon = GFX_decision_generic_monarchy
 		visible = { has_country_flag = CKG_nobles_initialized }
@@ -551,6 +567,15 @@ CKG_politics_cat = {
 }
 
 debug_decisions = {
+	CKG_debug_petition = {
+		icon = GFX_decision_generic_monarchy
+		visible = { is_debug = yes is_ai = no has_global_flag = show_debug_decisions_flag has_country_flag = CKG_nobles_initialized }
+		available = { NOT = { has_country_flag = CKG_petition_pending } }
+		cost = 0
+		fire_only_once = no
+		complete_effect = { hidden_effect = { CKG_dispatch_petition = yes } }
+		ai_will_do = { factor = 0 }
+	}
 	CKG_debug_crown_authority = {
 		icon = GFX_decision_generic_monarchy
 		visible = { is_debug = yes is_ai = no has_global_flag = show_debug_decisions_flag has_country_flag = CKG_nobles_initialized }

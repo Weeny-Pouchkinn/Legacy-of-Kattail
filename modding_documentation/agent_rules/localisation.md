@@ -14,3 +14,14 @@
   `localisation/english/replace/lok_modifiers_l_english.yml`. Grep the exact
   case: `$MODIFIER_STABILITY_WEEKLY$` but `$economy_cost_factor$`.
 - Never overwrite human-written loc.
+
+## Context and effect previews
+
+- Use plain house names in event prose and options. Keep colored display keys
+  separate for management interfaces and traits. Share one tooltip key across
+  controls that show the same information.
+- Let visible native effects render their own rewards and amounts. For regional
+  rewards use explicit state scopes calling one parameterless effect per state.
+  Hide bookkeeping and use custom text only for context the game cannot express.
+  Check the visible state IDs against the authoritative list for omissions and
+  duplicates. Use native advisor previews when appropriate.

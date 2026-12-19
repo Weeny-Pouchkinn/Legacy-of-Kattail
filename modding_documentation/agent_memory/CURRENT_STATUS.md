@@ -4,6 +4,12 @@ Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by sub
 
 ## 2026-12-18 - Cat Kingdom Estates General - Codex
 
+Petition draws now zero invalid weights and verify membership before dispatch. Advisor callbacks explicitly enter TAI scope. Registered 18 synchronized modifier tokens. External Toolpack errors remain separate.
+
+Startup repair for the 19:55 crash: Mewry now uses direct advisor effects. Removed the unsupported inlay container property. Confirm startup in game.
+
+Added escalating demands, three dynamic monthly petitions and a debug dispatcher. All 16 houses have influence factors and colored affiliations. Mewry alone uses the cabinet pilot. Test on a new coronation.
+
 All 27 investment focuses now expose the actual rewards in explicit state scopes.
 
 Implemented the Estates General, transferable Crownland, 16 houses and 27 regional positions. CKG_event.9 refreshes stages one hour after ordinary conquest/integration completion only. Removed the bypass and save recovery refreshes. All houses enter at 50% opinion. Founders get three local estates each. Thinned all 34 seat outlines. The chart groups supporters and opponents. Strict majorities for laws and new focuses, Overmighty penalties and weekly opinion tooltips are active. Removed the obsolete pre-coronation history call. The blue core and yellow periphery use starting state borders. Conquest checks and dashed links derive from tools/ckg_inlay.py. Coronation claims the global Herzlands states and changes TAI to uniter. Only six smaller tiles load in game because the full DDS exceeded MAX_TEXTURE_SIZE. Manage and seat tooltips share delegation strings. House decisions follow Pawlissier formatting. A separate majority line sits below the chamber. The hidden baseline cancels default PP and the coronation stability anchor. Verify the screenshot-derived inlay offset in game. Run tools/ckg_inlay.py to rebuild. Check in-game focus transitions, chart placement and economy on a fresh coronation.

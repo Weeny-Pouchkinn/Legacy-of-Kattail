@@ -9,3 +9,15 @@
   with flags. `unlock_national_focus` completes a focus without its effects.
 - `create_dynamic_country` countries do not match a `tag =` tree trigger: give
   them `load_focus_tree = { tree = X copy_completed_from = ROOT }`.
+
+## Stacked stages and background maps
+
+- Exercise normal completion and bypass independently, including a missing target
+  and an already-owned region. Avoid forcing a tree reload or a layout refresh on
+  every bypass. Repeated refreshes were reported to reset the view. Verify both
+  stage visibility and preservation of progress and scroll position in game.
+- For map inlays use separate horizontal and vertical focus spacing and check the
+  origin at game zoom. Keep artwork behind controls, clear of icons and labels.
+  Split oversized textures into tiles when required by the texture limit.
+  Apply alwaystransparent to iconType children only. The 2026-12-18 log rejected
+  it on containerWindowType. Verify clicks and hover behavior over the background.

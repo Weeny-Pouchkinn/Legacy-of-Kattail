@@ -57,3 +57,17 @@
 - **Script constants** live in `common/script_constants/` (per subsystem).
 - Economy laws use vanilla IDs (`tot_economic_mobilisation`...) defined in
   `common/ideas/_economic.txt`.
+
+## Diagnosing engine reports
+
+- Match timestamps and game versions across the supplied log, current logs and
+  the matching crashes folder. Identify the source actually inspected if the
+  attachment is unavailable. Check the earliest parser error before chasing
+  subsequent invalid tokens or treating the final stack frame as the cause.
+- Group repeated errors by file and failing construct. Compare paths with this
+  checkout, enabled mods and installed vanilla files before attributing errors.
+  Keep unrelated third-party changes out of the patch. Report remaining errors
+  separately and distinguish static validation from an in-game retest.
+- Verify syntax in the installed version or a known working local example.
+  Balanced braces and passing source checks do not prove that the engine accepts
+  a scope, evaluates an eligibility condition or renders a tooltip correctly.

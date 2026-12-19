@@ -1,5 +1,6 @@
 ## Writing script
 
+- Never use parameterized scripted effect or scripted trigger calls anywhere in this mod. Use parameterless calls with `= yes` and explicit variables, or inline the native effects. Never pass named argument blocks or use `$PARAM$` substitution in scripts.
 - Tabs; CRLF line endings; UTF-8 (no BOM) for script. Preserve each file's
   existing encoding and line endings when editing.
 - Editing from a script: use Python with `newline=''` (plus
@@ -26,3 +27,33 @@
   (`KEY`, `KEY_blocked`, `KEY_tooltip`, icon-first, no filler words:
   `£pol_power §Y50§! £infantry_equipment_text_icon §Y5000§!`), costs taken in a
   hidden `complete_effect`.
+
+## Scope, selection and persistent state
+
+- Check the scope of each callback independently. In advisor on_add and on_remove,
+  explicitly enter the intended country before checking its flags, changing national
+  arrays or firing country events. The 2026-12-18 log rejected has_country_flag and
+  country_event at the callback root. A fixed tag only suits a fixed beneficiary.
+  Test appointment, replacement, dismissal, death and scripted loss separately.
+- In random_list, never put trigger directly inside a weighted entry. The game
+  parsed it as an effect and ignored eligibility (2026-12-18 log). Give excluded
+  entries zero weight with modifier = { factor = 0 NOT = { <eligibility> } }.
+  See vanilla BUL_scripted_effects.txt, BUL_tsars_destination.
+- Filter both the event type and its targets. Handle an empty pool explicitly.
+  Reset the selection before drawing, remove a first pick before drawing a distinct
+  second one and recheck membership before committing flags, cooldowns or rewards.
+  Test zero, one and several candidates, including an excluded candidate.
+- For recurring missions, keep the restart independent of whether an event fired.
+  Share the dispatcher with any debug action. Keep debug controls in the debug
+  category. Persist selected IDs across event choices and protect unresolved
+  choices against another dispatch. Test quiet cycles and cooldown boundaries.
+- For conditional transfers, check the old holding count before mutation. Keep
+  setup grants separate from paid or opinion-changing actions. Recompute derived
+  values after the batch. Test below, at and above each threshold, including loss.
+- Check has_event_target before clearing optional saved targets. Exercise branches
+  that never create them. Search debug events and decisions for stale callers
+  whenever removing or renaming an effect.
+- Register custom modifier tokens read via modifier@ exactly once in
+  common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt. Check the
+  startup log for dynamic token warnings. Apply modifiers before normalization
+  and rounding. Use unrounded values for thresholds and rounded values for display.
