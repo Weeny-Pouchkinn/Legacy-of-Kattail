@@ -21,3 +21,17 @@
   Split oversized textures into tiles when required by the texture limit.
   Apply alwaystransparent to iconType children only. The 2026-12-18 log rejected
   it on containerWindowType. Verify clicks and hover behavior over the background.
+
+## Choices at focus start
+
+- Use select_effect for a choice that must open immediately. Check the majority
+  at selection and preserve progress when support changes. For an irrevocable
+  choice use cancelable = no and cancel_if_invalid = no. See National Focus
+  Modding.md in wiki_doc, lines 455 and 609.
+- For deferred rewards, snapshot the inputs and eligible participants once on
+  selection. Reuse the same parameterless delivery effect inside effect_tooltip
+  and in completion_reward. Keep previews free of periodic polling. Test that
+  later changes to holdings, research and personnel cannot alter the delivery.
+- Guard against an event with no selectable option. Test exact, just-below and
+  just-above thresholds. For whole uses, subtract the remainder before dividing
+  to avoid rounding across a threshold (effects_documentation.md, modulo_temp_variable).

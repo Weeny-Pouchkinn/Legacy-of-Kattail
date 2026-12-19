@@ -18,7 +18,8 @@
 ## Context and effect previews
 
 - Use plain house names in event prose and options. Keep colored display keys
-  separate for management interfaces and traits. Share one tooltip key across
+  separate for management interfaces, traits and option tooltips. House names
+  may be colored in the tooltip even when the option label uses plain text. Share one tooltip key across
   controls that show the same information.
 - Let visible native effects render their own rewards and amounts. For regional
   rewards use explicit state scopes calling one parameterless effect per state.

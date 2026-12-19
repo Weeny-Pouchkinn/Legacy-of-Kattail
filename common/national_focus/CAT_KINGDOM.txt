@@ -2994,4 +2994,195 @@ focus_tree = {
 		cancel_if_invalid = yes
 		ai_will_do = { factor = 1 }
 	}
+
+	# Royal Army. Each completed stage reveals its replacement.
+	focus = {
+		id = CKG_military_reborn
+		icon = GFX_goal_generic_army_doctrines
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { NOT = { has_completed_focus = CKG_military_reborn } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_military_reborn progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_support_tt check_variable = { CKG_total > CKG_weight^113 } }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_army_round = 0 }
+				CKG_army_open_doctrine = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_army_round = 0 }
+					check_variable = { CKG_army_choice > 0 }
+				}
+				CKG_army_selected_offer = yes
+				hidden_effect = { CKG_army_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_army_choose_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_procurement_1
+		icon = GFX_goal_generic_military_deal
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_military_reborn NOT = { has_completed_focus = CKG_procurement_1 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_procurement_1 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_valid_tt CKG_army_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_army_round = 1 }
+				CKG_army_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_army_round = 1 }
+					check_variable = { CKG_army_choice > 0 }
+				}
+				CKG_army_selected_offer = yes
+				hidden_effect = { CKG_army_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_army_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_procurement_2
+		icon = GFX_goal_generic_military_deal
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_procurement_1 NOT = { has_completed_focus = CKG_procurement_2 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_procurement_2 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_valid_tt CKG_army_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_army_round = 2 }
+				CKG_army_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_army_round = 2 }
+					check_variable = { CKG_army_choice > 0 }
+				}
+				CKG_army_selected_offer = yes
+				hidden_effect = { CKG_army_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_army_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_procurement_3
+		icon = GFX_goal_generic_military_deal
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_procurement_2 NOT = { has_completed_focus = CKG_procurement_3 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_procurement_3 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_valid_tt CKG_army_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_army_round = 3 }
+				CKG_army_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_army_round = 3 }
+					check_variable = { CKG_army_choice > 0 }
+				}
+				CKG_army_selected_offer = yes
+				hidden_effect = { CKG_army_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_army_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_procurement_4
+		icon = GFX_goal_generic_military_deal
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_procurement_3 }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_procurement_4 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_valid_tt CKG_army_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_army_round = 4 }
+				CKG_army_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_army_round = 4 }
+					check_variable = { CKG_army_choice > 0 }
+				}
+				CKG_army_selected_offer = yes
+				hidden_effect = { CKG_army_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_army_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
 }

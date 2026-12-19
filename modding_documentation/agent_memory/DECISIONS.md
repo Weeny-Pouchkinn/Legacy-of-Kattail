@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-19 - Royal Army - Codex
+
+The army doctrine choice gives XP only, leaving the engine doctrine unchanged. Snapshot participating houses and effective weights once per focus. Each procurement gives one 100% research use per full 150 supporting weight. Plain house names in event prose and labels, colored names in tooltips.
+
 ## 2026-12-18 - Cat Kingdom Estates General - Codex
 
 Never use trigger inside random_list entries. The game parsed it as an effect and let unrecruited houses petition. Use modifier with factor zero for exclusions and recheck targets before dispatch.

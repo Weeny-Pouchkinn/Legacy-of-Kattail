@@ -2,6 +2,18 @@
 
 ## Notes (hand-written)
 
+- Coronation initializes five fixed stances per house. The Army position (2,7)
+  starts with CKG_military_reborn, then CKG_procurement_1 through _4. Each
+  requires a majority to start, takes ten weeks and cannot be cancelled.
+- CKG_army.1 chooses a procurement doctrine and grants Army XP only on completion.
+  No doctrine switch or cost reduction. CKG_army.2 through .5 cover Mobile
+  Warfare, Grand Battleplan, Superior Firepower and Mass Assault respectively.
+  The selection event snapshots weights, members, quantities and equipment tiers.
+  Four repeatable orders each have a separate research bonus name.
+- Test after a fresh coronation. Compare an option with the active focus tooltip
+  and eventual stockpile delta. Check NSB chassis variants, tech bonus uses,
+  a majority lost during progress and save/load with an active order.
+
 Mewry uses inline advisor callbacks scoped to TAI. Petition event names use plain house keys. Petition selection reads CKG_candidates and returns the temporary CKG_pick. Use parameterless calls only.
 
 Each grant at or above demand permanently increases that demand by one. The Estates Petition the Crown repeats every 30 days. Debug dispatch respects pending audiences and cooldowns. Only Mewry has an affiliation at coronation. His Army Chief appointment grants Pawlissier +10% relative weight and five opinion points. Dismissal costs five after a one-hour eligibility check.
@@ -76,7 +88,7 @@ cliques are competing for control of the countryside.
   - Loaded at `common/scripted_effects/TAI_resistance.txt:90`
 - `TAI_TREE` in `TAI.txt` has selector tags TAI. Includes 17 TAI_ focuses.
 
-Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 96 focuses. Coordinates are absolute (relative chains resolved).
+Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 101 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
 
@@ -84,13 +96,13 @@ Focus trees: `CAT_KINGDOM_TREE`, `TAI_TREE`, 96 focuses. Coordinates are absolut
 |---|---|---|---|---|
 | `TAI_state_of_tailsbaden` | 17 | 8..14 | 0..9 | - |
 
-Standalone focuses (no prerequisite, nothing follows): 79, e.g. `CKG_cross_high_sea`, `CKG_integrate_MEC`, `CKG_invest_MEC`, `CKG_conquer_WSIL`, `CKG_eastern_purrgundy`, `CKG_integrate_ELO`
+Standalone focuses (no prerequisite, nothing follows): 84, e.g. `CKG_military_reborn`, `CKG_procurement_1`, `CKG_procurement_2`, `CKG_procurement_3`, `CKG_procurement_4`, `CKG_cross_high_sea`
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
-- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
+- `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
+- `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
 - `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:485 (CKG_pretree.2)
@@ -100,15 +112,15 @@ Standalone focuses (no prerequisite, nothing follows): 79, e.g. `CKG_cross_high_
 
 - Content prefixes: `TAI_`, `CKG_`
 - Focus trees: `common/national_focus/CAT_KINGDOM.txt`, `common/national_focus/TAI.txt`
-- Events: `events/CKG_events.txt`, `events/CKG_nobles_events.txt`, `events/CKG_petitions.txt`, `events/TAI_opening_events.txt`
+- Events: `events/CKG_army.txt`, `events/CKG_events.txt`, `events/CKG_nobles_events.txt`, `events/CKG_petitions.txt`, `events/TAI_opening_events.txt`
 - Decisions: `common/decisions/CKG_decisions.txt`, `common/decisions/TAI_estates_decisions.txt`, `common/decisions/TAI_resistance.txt`
-- Scripted effects: `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/CKG_petitions.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
-- Scripted triggers: `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`
+- Scripted effects: `common/scripted_effects/CKG_army.txt`, `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/CKG_petitions.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
+- Scripted triggers: `common/scripted_triggers/CKG_army.txt`, `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/CKG_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_CKG_ideas.txt`, `common/ideas/lok_CKG_nobles_ideas.txt`, `common/ideas/lok_TAI_ideas.txt`
-- Localisation: `localisation/english/CKG_agendas_l_english.yml`, `localisation/english/CKG_estates_l_english.yml`, `localisation/english/CKG_l_english.yml`, `localisation/english/CKG_nobles_l_english.yml`, `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
+- Localisation: `localisation/english/CKG_agendas_l_english.yml`, `localisation/english/CKG_army_l_english.yml`, `localisation/english/CKG_estates_l_english.yml`, `localisation/english/CKG_l_english.yml`, `localisation/english/CKG_nobles_l_english.yml`, `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
-- Event namespaces: `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (28 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_nobles` (17 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
+- Event namespaces: `CKG_army` (5 events, CKG_army.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (28 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_nobles` (17 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`
 - Validators: `tools/validate_ckg.py`
 

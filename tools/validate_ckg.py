@@ -149,7 +149,7 @@ def main():
             assert f.read(4) == b'DDS '
             f.seek(12)
             assert struct.unpack('<II', f.read(8)) == size
-    assert len(rows) == 27 and len(focuses) == 79
+    assert len(rows) == 27 and len(focuses) == 84
     assert 'prerequisite =' not in tree and 'relative_position_id =' not in tree
     assert 'inlay_window = { id = ckg_herzlands position = { x = 135 y = 68 }' in tree
     assert effects.count('add_ideas = CKG_estates_baseline') == 1
@@ -293,6 +293,55 @@ def main():
         assert f'CKG_general_{name} = ' in generals and f'GFX_trait_CKG_general_{name}"' in sprites
         assert f'CKG_influence_bonus^{h}|' in loc
     assert 'CKG_influence_bonus^113 =' not in effects
+    army, _ = load('common/scripted_effects/CKG_army.txt')
+    gates, _ = load('common/scripted_triggers/CKG_army.txt')
+    choices, nodes = load('events/CKG_army.txt')
+    labels = (ROOT / 'localisation/english/CKG_army_l_english.yml').read_text(encoding='utf-8-sig')
+    assert effects.count('CKG_define_stances = yes') == 1
+    assert 'CKG_army_snapshot' not in effects
+    assert 'set_grand_doctrine' not in army and 'add_doctrine_cost_reduction' not in army
+    assert 'CKG_army_power' not in gates and 'CKG_army_snapshot' not in gates
+    assert not re.search(r'\$\w+\$', army + choices + gates)
+    for axis in ['foreign', 'army', 'navy', 'air', 'space']:
+        prefs = re.findall(fr'CKG_stance_{axis}\^(\d+) = (\d+)', army)
+        assert sorted(int(h) for h,k in prefs) == sorted(houses)
+        assert {int(k) for h,k in prefs} == set(range(1,5 if axis == 'army' else 4))
+        if axis == 'army':
+            for h,k in prefs:
+                assert f'CKG_weight^{h}' in gates.split('ckg_gate_'+k+' = 0')[1].split('OR = {')[0]
+                assert f'$CKG_stances_{h}$' in loc
+                assert f'custom_effect_tooltip = CKG_stances_{h}' in events and f'custom_effect_tooltip = CKG_stances_{h}' in decisions
+                for pos in range(1,5):
+                    offer = block(army, 'CKG_army_offer_'+str(pos))
+                    reaction = 'gain' if int(k) == pos else 'loss'
+                    assert f'CKG_army_{reaction}_{h}_tt' in offer
+    stages = ['CKG_military_reborn'] + ['CKG_procurement_'+str(n) for n in range(1,5)]
+    assert min(x for x,y in grid) > 2
+    for index,key in enumerate(stages):
+        focus = focuses[key]
+        for token in ('x = 2\n\t\ty = 7', 'cost = 10','cancelable = no','cancel_if_invalid = no',
+                      'CKG_has_parliamentary_support = yes','CKG_army_selected_offer = yes','CKG_army_finish = yes'):
+            assert token in focus, (key,token)
+        select = focus.split('select_effect = {')[1].split('completion_reward = {')[0]
+        assert f'CKG_army_round = {index}' in select
+        assert ('CKG_army_open_order' if index else 'CKG_army_open_doctrine') in select
+        if index:
+            assert f'has_completed_focus = {stages[index-1]}' in focus
+        assert f'country_event = {{ id = CKG_army.{index+1} }}' in army
+        assert f' {key}:0 "' in labels
+    assert len([n for n in nodes if n.key == 'country_event']) == 5
+    for n in nodes:
+        if n.key != 'country_event':
+            continue
+        options = [opt for opt in n.children if opt.key == 'option']
+        assert len(options) == 4
+        for i,opt in enumerate(options,1):
+            text = choices[opt.start:opt.end]
+            assert f'effect_tooltip = {{ CKG_army_offer_{i} = yes }}' in text
+            assert f'CKG_army_choice = {i}' in text and 'trigger =' in text
+            assert 'CKG_army_finish' not in text and 'add_equipment_to_stockpile' not in text
+    for name in re.findall(r'^\s*(?:title|desc|name|custom_effect_tooltip) = (CKG_\w+[\w.]*)$', choices, re.M):
+        assert f' {name}:0 "' in labels, name
     offers = re.findall(r'country_event = \{ id = CKG_nobles\.(\d+)', tree)
     assert sorted(map(int, offers)) == sorted(houses - {101, 103})
     for h in houses:
@@ -305,7 +354,7 @@ def main():
     assert 'set_state_flag = { flag = CKG_recent_transfer days = 30 }' in effects
     assert 'CKG_entrusted' in block(effects, 'CKG_transfer_estate')
     assert 'add_political_power = -50' in effects
-    print('Estates General: 27 regions, 282 unique states, 79 focuses, 16 houses, 300 seats verified.')
+    print('Estates General: 27 regions, 282 unique states, 84 focuses, 16 houses, 300 seats verified.')
 
 
 if __name__ == '__main__':

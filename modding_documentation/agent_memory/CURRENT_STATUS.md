@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-19 - Royal Army - Codex
+
+Five 70-day army stages share (2,7). Coronation initializes 16 house profiles. Selection opens CKG_army.1 to .5 immediately. Check in-game previews, stockpile models, research uses and automatic replacement. Run tools/validate_ckg.py and tools/test_ckg_estate_counting.py.
+
 ## 2026-12-18 - Cat Kingdom Estates General - Codex
 
 Petition draws now zero invalid weights and verify membership before dispatch. Advisor callbacks explicitly enter TAI scope. Registered 18 synchronized modifier tokens. External Toolpack errors remain separate.

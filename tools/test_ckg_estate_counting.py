@@ -321,5 +321,154 @@ class EstateTests(unittest.TestCase):
         self.assertEqual(self.m.country['ckg_support'], 0)
 
 
+class ArmyReplay(TallyReplay):
+    """Run the actual army script branches, recording native rewards without an engine."""
+    def __init__(self):
+        super().__init__()
+        self.source, nodes = load('common/scripted_effects/CKG_army.txt')
+        self.effects = {n.key: n.children for n in nodes}
+        self.tech = self.designer = False
+        self.rewards = []
+        self.call('CKG_define_stances')
+
+    def call(self, key):
+        self.run(self.source, self.effects[key], self.country)
+
+    def condition(self, source, nodes, scope):
+        for n in nodes:
+            if n.key == 'has_tech':
+                return self.tech
+            if n.key == 'has_dlc':
+                return self.designer
+        return super().condition(source,nodes,scope)
+
+    def run(self, source, nodes, scope):
+        matched = False
+        for n in nodes:
+            if n.key in ('if','else_if','else'):
+                if n.key == 'if':
+                    matched = False
+                if not matched and (n.key == 'else' or self.condition(source,child(n.children,'limit').children,scope)):
+                    matched = True
+                    self.run(source,[x for x in n.children if x.key != 'limit'],scope)
+            elif n.key == 'add_to_array':
+                dst,idx = self.address(scalar(source,n.children,'array'),scope)
+                dst[idx].append(self.value(scalar(source,n.children,'value'),scope))
+            elif n.key == 'modulo_temp_variable':
+                var = scalar(source,n.children,'var')
+                self.temps[var] %= self.value(scalar(source,n.children,'value'),scope)
+            elif n.key == 'country_event':
+                self.event = scalar(source,n.children,'id')
+            elif n.key in ('custom_effect_tooltip','CKG_refresh_houses'):
+                continue
+            elif n.key == 'army_experience':
+                self.rewards.append(('xp', self.value(source[n.value_start:n.end],scope)))
+            elif n.key == 'add_equipment_to_stockpile':
+                amount = scalar(source,n.children,'amount').removeprefix('var:')
+                self.rewards.append((scalar(source,n.children,'type'), self.value(amount,scope)))
+            elif n.key == 'meta_effect':
+                text = source[n.start:n.end]
+                count = re.search(r'COUNT = "\[\?([^|]+)',text)[1]
+                self.rewards.append((re.search(r'category = (\w+)',text)[1], self.value(count,scope)))
+            else:
+                super().run(source,[n],scope)
+
+
+class ArmyTests(unittest.TestCase):
+    def setUp(self):
+        self.m = ArmyReplay()
+        self.c = self.m.country
+        self.c['ckg_accepted_houses_array'] = [106,103,105,101]
+        self.c['ckg_weight'] = [0]*118
+        self.c['ckg_weight'][113] = 900
+        for h in self.c['ckg_accepted_houses_array']:
+            self.c['ckg_weight'][h] = 300
+            self.c['noble_house_opinion_array'][h] = .5
+
+    def test_doctrine_and_membership(self):
+        c,m = self.c,self.m
+        c['ckg_army_round'] = 0
+        c['ckg_weight'][106] = 532
+        c['ckg_weight'][103] = 8.1
+        m.call('CKG_army_open_doctrine')
+        self.assertEqual(m.event,'CKG_army.1')
+        self.assertEqual(c['ckg_army_qty'][1:], [53,0,30,30])
+        self.assertEqual(m.rewards,[])
+        c['ckg_army_choice'] = 1
+        c['ckg_accepted_houses_array'].append(112)
+        c['ckg_weight'][106] = 10
+        m.call('CKG_army_selected_offer')
+        m.call('CKG_army_finish')
+        self.assertEqual(m.rewards,[('xp',53)])
+        self.assertEqual(c['ckg_army_doctrine'],1)
+        self.assertEqual(c['noble_house_opinion_array'][106],.55)
+        self.assertEqual(c['noble_house_opinion_array'][101],.45)
+        self.assertEqual(c['noble_house_opinion_array'][112],0)
+        self.assertEqual(c['ckg_army_roster'],[])
+
+    def test_exact_thresholds(self):
+        c,m = self.c,self.m
+        for weight,xp,uses in [(9.999,0,0), (10,1,0), (149.999,14,0), (150,15,1),
+                               (299.999,29,1), (300,30,2), (1500,150,10)]:
+            c['ckg_weight'][106] = weight
+            m.call('CKG_army_open_doctrine')
+            self.assertEqual(c['ckg_army_qty'][1],xp)
+            c['ckg_army_doctrine'] = 1
+            m.call('CKG_army_open_order')
+            self.assertEqual(c['ckg_army_uses'][1],uses)
+        for weight,n in [(33.333,0), (33.334,1), (100,3), (500,15)]:
+            c['ckg_weight'][105] = weight
+            c['ckg_army_doctrine'] = 3
+            m.call('CKG_army_open_order')
+            self.assertEqual(c['ckg_army_qty'][3],n)
+
+    def test_all_orders(self):
+        expected = [
+            [('light_tank',1200,'cat_light_armor'), ('heavy_tank',360,'cat_heavy_armor'),
+             ('medium_tank',720,'cat_medium_armor'), ('mechanized',900,'cat_mechanized_equipment')],
+            [('motorized',4500,'motorized_equipment'), ('support',3000,'support_tech'),
+             ('artillery',1800,'artillery'), ('infantry',30000,'infantry_weapons')],
+            [('motorized_rocket',600,'rocketry'), ('artillery',1800,'artillery'),
+             ('railway_gun',9,'train_tech'), ('anti_tank',6000,'cat_anti_tank')],
+            [('motorized',9000,'motorized_equipment'), ('support',3000,'support_tech'),
+             ('artillery',3600,'artillery'), ('infantry',30000,'infantry_weapons')]]
+        c,m = self.c,self.m
+        for doctrine,packages in enumerate(expected,1):
+            c.update(ckg_army_round=1, ckg_army_doctrine=doctrine)
+            m.call('CKG_army_open_order')
+            self.assertEqual(m.event, 'CKG_army.'+str(doctrine+1))
+            for i,(equipment,amount,category) in enumerate(packages,1):
+                m.rewards.clear()
+                c['ckg_army_choice'] = i
+                m.call('CKG_army_selected_offer')
+                self.assertEqual(len(m.rewards),2)
+                self.assertTrue(m.rewards[0][0].startswith(equipment+'_equipment_'))
+                self.assertEqual(m.rewards[0][1],amount)
+                self.assertEqual(m.rewards[1],(category,2))
+
+    def test_snapshot_and_rounds(self):
+        c,m = self.c,self.m
+        c['ckg_army_doctrine'] = 1
+        m.designer = True
+        for rnd in range(1,5):
+            c['ckg_army_round'] = rnd
+            m.tech = rnd > 1
+            for h,power in zip(c['ckg_accepted_houses_array'],[186,92,315,0]):
+                c['ckg_weight'][h] = power
+            m.call('CKG_army_open_order')
+            self.assertEqual(c['ckg_army_qty'][1:],[744,110,756,0])
+            self.assertEqual(c['ckg_army_uses'][1:],[1,0,2,0])
+            c['ckg_army_choice'] = 3
+            c['ckg_weight'][105] = 0
+            m.tech = not m.tech
+            m.rewards.clear()
+            m.call('CKG_army_selected_offer')
+            self.assertEqual(m.rewards,[('medium_tank_chassis_'+('0' if rnd==1 else '4'),756),('cat_medium_armor',2)])
+            m.call('CKG_army_finish')
+            self.assertEqual(c['ckg_army_doctrine'],1)
+            self.assertEqual(c['ckg_army_choice'],0)
+        self.assertAlmostEqual(c['noble_house_opinion_array'][105],.7)
+
+
 if __name__ == '__main__':
     unittest.main()
