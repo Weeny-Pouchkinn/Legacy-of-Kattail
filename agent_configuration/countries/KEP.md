@@ -8,13 +8,15 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
 - Events: `events/KEP_journal_events.txt`
 - Decisions: `common/decisions/KEP_journal_entries.txt`
 - Ideas: `common/ideas/lok_KEP_ideas.txt`
+- Characters: `common/characters/KEP.txt`
+- Localisation: `localisation/english/countries/KEP_l_english.yml`
 - History: `history/countries/KEP - Quepler.txt`
 - Event namespaces: `LOK_KEP` (9 events, KEP_journal_events.txt)
 

@@ -40,7 +40,7 @@ with world.docs.grouped():          # one Undo step; rolled back if anything rai
 - New loc files: create them through `docs.replace(path, 'l_english:\n...')`. Documents gives a new
   `.yml` file a BOM. Keep the `l_english:` first line.
 - Mod convention for text the agent invents rather than the user supplying it: add the comment
-  `#AI-Generated Placeholder, change later!` after the entry (see the mod-level rules).
+  `!` after the entry (see the mod-level rules).
 
 ## Add a store
 

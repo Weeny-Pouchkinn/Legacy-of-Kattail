@@ -252,7 +252,7 @@ shows in green. Script reads them with `modifier@<name>`.
 | `common/scripted_localisation/lok_olc_scripted_loc.txt` | Slider labels, ETAs, status lines |
 | `interface/lok_olc.gui`, `interface/lok_olc.gfx`, `gfx/interface/olc/` | Windows, sprites; a 21-frame slider bar, an 11-frame weight bar, a 51-frame progress bar, button and satellite icons |
 | `events/lok_olc_events.txt` (namespace `lok_olc`) | Colony founded, race lost, colony upgraded, satellite level, first-colony news |
-| `localisation/english/lok_olc_l_english.yml` | UTF-8 with BOM; placeholders marked `#AI-Generated Placeholder, change later!` |
+| `localisation/english/lok_olc_l_english.yml` | UTF-8 with BOM; placeholders marked `!` |
 
 Edited: `LOK_on_actions.txt` (weekly and startup blocks), `lok_projects.txt`,
 `technologies/space.txt`, `lok_space_decisions.txt` (trimmed), the four state-view GUIs that test

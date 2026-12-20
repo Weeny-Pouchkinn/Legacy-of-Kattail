@@ -2,6 +2,34 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-20 - Localisation log fixes - Codex
+
+Cleaned eight stray lines and restored 12 vanilla paths as header-only files.
+All 13,256 logged key pairs accounted for. Layout checks pass. Existing tooltip
+newline failure remains. Confirm error.log and text.log on next launch.
+
+## 2026-12-20 - National attribute cleanup - Codex
+
+Standardised indentation, removed obsolete banners and 82 unused KTZ character
+keys plus the disabled Dietrich duplicate. Kaiser Kattail and Pawldrin remain
+defined. Layout tests passed. Existing tooltip newline issue remains.
+
+## 2026-12-20 - Geography name lists - Codex
+
+Painter now syncs paired geography files for Katzen, Roqualian, Estalai and Basilisk.
+KHC and MACHINE moved to misc_and_generated. All 10 name-list and 78 tool tests
+passed. Real second sync clean. Scoped check only flagged existing remove_culture_group_18_tt.
+Nine active VPs lack base names. Check alternate names in game.
+
+## 2026-12-20 - Localisation, characters and interface - Codex
+
+See rules/file_layout.md and lok.py paths TAG. Character definitions, sprite types
+and English localisation reorganised. Painter and agents share routing and sorting.
+Git comparison preserved 54,598 localisation rows, 297 characters, 11,761 graphical
+definitions and 53 active GUIs. Painter 338 and tools 78 tests passed. Full check
+still reports the existing tooltip, Kusnurk, mesh and WSF flag issues. Verify
+portraits, focus icons, cosmetics and custom windows in game.
+
 ## 2026-12-20 - Repository layout - Codex
 
 Moved tools and documentation into agent_tools and agent_configuration. Run python agent_tools/check.py. Map validation and tool tests passed. Original HEAD validators reproduced failures in moon map checksum, Kusnurk, playtest mesh and WSF startup flag checks. The protected .agents guide remains a legacy copy.

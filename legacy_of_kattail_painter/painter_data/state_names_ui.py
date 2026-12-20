@@ -75,7 +75,7 @@ class LocalizedNamesPanel(ttk.Frame):
         ttk.Button(bar, text="Apply names", command=self.apply).pack(side="left", fill="x", expand=True)
         ttk.Button(bar, text="Name lists…", command=self.open_lists).pack(side="left", padx=(6, 0))
         ttk.Label(self, text="An empty field shows the grey text in game: the default name, or the list's "
-                             "pattern. Names equal to the default are not written. Apply stages the loc and "
+                             "pattern. Copies follow default names automatically. Apply stages the loc and "
                              "the regenerated rename effects (one Undo step); Save writes them.",
                   foreground="#555", wraplength=wrap).pack(anchor="w", pady=(4, 0))
 
@@ -183,8 +183,8 @@ class NameListsDialog(tk.Toplevel):
                               ("Move down", lambda: self.move(1)), ("Delete…", self.delete)):
             ttk.Button(bar, text=text, command=command).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="Close", command=self.destroy).pack(side="right")
-        ttk.Label(body, text="Each list has one loc file (localisation/english/localized_state_names/"
-                             "names_<suffix>_l_english.yml) and one rename effect in "
+        ttk.Label(body, text="Each list has separate state and VP files in localisation/english/geography/"
+                             "<folder>/ and one rename effect in "
                              "LOK_rename_state_effects.txt. Changes are staged; Save writes them.",
                   foreground="#555", wraplength=880).pack(anchor="w", pady=(6, 0))
         self.fill()
@@ -246,7 +246,7 @@ class NameListsDialog(tk.Toplevel):
         refs = self.names.references(lst.effect)
         warn = (f"\n\n{lst.effect} is still called in:\n" + "\n".join(refs[:12]) +
                 "\nThose calls would break.") if refs else ""
-        if messagebox.askyesno("Delete name list", f"Delete {lst.label}: its loc file {lst.path} and its effect "
+        if messagebox.askyesno("Delete name list", f"Delete {lst.label}: its files {lst.state_path} and {lst.vp_path} and its effect "
                                f"{lst.effect}?{warn}\n\nStaged until Save (with backups); Undo reverts it.",
                                parent=self):
             self._run(lambda: self.names.delete_list(lst.id))

@@ -14,7 +14,7 @@ COMPACT = {'allowed','allowed_to_remove','available','visible','limit','trigger'
 
 # Files a store lays out itself on every write; formatting them would undo that layout
 # (character_model.organise_gfx aligns the portrait sprites in columns).
-OWN_LAYOUT={'interface/lok_leader_portraits.gfx'}
+OWN_LAYOUT={'interface/LOK_named_leader_portraits.gfx'}
 
 
 def script_path(relative):

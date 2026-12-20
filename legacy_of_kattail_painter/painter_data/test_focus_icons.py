@@ -35,7 +35,7 @@ class NamingTests(unittest.TestCase):
                          "gfx/interface/goals/KUS/attack_1/LOK_attack_1_AAA.tga")
         with self.assertRaises(ValueError):
             fim.bespoke_output("LOK_x", "../escape")
-        self.assertEqual(fim.GFX_FILE, "interface/lok_national_focus_icons.gfx")
+        self.assertEqual(fim.GFX_FILE, "interface/LOK_focus_icons.gfx")
 
     def test_icon_types_name_size_and_place_icons(self):
         self.assertEqual(fim.bespoke_output("KUS_spirit", "", "idea"),
@@ -48,7 +48,7 @@ class NamingTests(unittest.TestCase):
         self.assertEqual({k: v.size for k, v in fim.ICON_TYPES.items()},
                          {"focus": (100, 88), "idea": (60, 68), "decision": (33, 32), "decision_category": (52, 40),
                           "portrait": (156, 210), "tech": (64, 64)})
-        self.assertEqual(fim.icon_type("decision").gfx, "interface/lok_decisions.gfx")
+        self.assertEqual(fim.icon_type("decision").gfx, "interface/LOK_decision_icons.gfx")
         out = fim.merge_sprites("", [("GFX_idea_x", "gfx/interface/ideas/x.tga")], shine=False)
         self.assertEqual(fim.sprite_names(out), ["GFX_idea_x"])
         self.assertIn(chr(13) + chr(10), out)                          # new sprite files get CRLF
@@ -315,7 +315,7 @@ class TransformAndOutputTests(unittest.TestCase):
             items = [(s, p, Image.new("RGBA", (100, 88))) for _, s, p in fim.batch_outputs("diplo", ["AAA", "BBB"])]
             folder = fim.write_outside(items, "diplo")
             self.assertTrue((folder / "gfx/interface/goals/country_targets/diplo/LOK_diplo_BBB.tga").is_file())
-            gfx = (folder / "interface/lok_national_focus_icons_diplo.gfx").read_bytes().decode("utf-8")
+            gfx = (folder / "interface/LOK_focus_icons_diplo.gfx").read_bytes().decode("utf-8")
             self.assertEqual(fim.sprite_names(gfx), ["LOK_diplo_AAA", "LOK_diplo_AAA_shine",
                                                      "LOK_diplo_BBB", "LOK_diplo_BBB_shine"])
             self.assertIn("\r\n", gfx)

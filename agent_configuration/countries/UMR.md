@@ -8,6 +8,8 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
+- `UMR_TREE` in `UMR.txt` has selector tags UMR. Includes 3 UMR_ focuses.
+
 Focus trees: `UMR_TREE`, 3 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
@@ -25,7 +27,8 @@ Focus trees: `UMR_TREE`, 3 focuses. Coordinates are absolute (relative chains re
 - Focus trees: `common/national_focus/UMR.txt`
 - Events: `events/UMR_Events.txt`
 - Ideas: `common/ideas/lok_UMR_ideas.txt`
-- Localisation: `localisation/english/UMR_l_english.yml`
+- Characters: `common/characters/UMR.txt`
+- Localisation: `localisation/english/countries/UMR_l_english.yml`
 - History: `history/countries/UMR - United Military Republic.txt`
 - Event namespaces: `UMR_event` (3 events, UMR_Events.txt)
 

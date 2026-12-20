@@ -4,7 +4,7 @@ The state_cultures array holds at most two entries. Use culture_temp for one
 culture at a time. Choose addition for coexistence, replacement for conversion
 and removal for a single departing group. The clear effect empties the array.
 
-Resolve culture_N_name in localisation/english/lok_culture_l_english.yml.
+Resolve culture_N_name in localisation/english/global/LOK_culture_l_english.yml.
 Use common/scripted_triggers/LOK_culture_triggers.txt for group membership.
 Check the full-array case and repeated application. Leave Painter demographics
 blocks to the editor.

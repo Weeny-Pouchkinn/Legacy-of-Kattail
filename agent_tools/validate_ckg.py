@@ -62,8 +62,8 @@ def block(text, name):
 
 def check_estate_ui():
     from PIL import Image, ImageDraw
-    gfx = (ROOT / 'interface/ckg_herzlands.gfx').read_text(encoding='utf8')
-    gui = (ROOT / 'interface/ckg_herzlands.gui').read_text(encoding='utf8')
+    gfx = (ROOT / 'interface/LOK_ckg_herzlands.gfx').read_text(encoding='utf8')
+    gui = (ROOT / 'interface/LOK_ckg_herzlands.gui').read_text(encoding='utf8')
     assert 'alwaystransparent' not in gui.split('iconType = {', 1)[0]
     assert gui.count('alwaystransparent = yes') == 6
     tiles = ROOT / 'gfx/interface/focus_inlay_windows'
@@ -85,16 +85,16 @@ def check_estate_ui():
             with Image.open(tiles / (name + '.dds')) as tile:
                 assert tile.size == (1008, 1010)
                 assert tile.tobytes() == expected.crop((x, y, x + 1008, y + 1010)).tobytes()
-    loc = (ROOT / 'localisation/english/CKG_nobles_l_english.yml').read_text(encoding='utf-8-sig')
+    loc = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     script = (ROOT / 'common/scripted_localisation/CKG_nobles_scripted_loc.txt').read_text(encoding='utf-8-sig')
-    icons = (ROOT / 'interface/TAI_estates.gfx').read_text(encoding='utf-8-sig')
+    icons = (ROOT / 'interface/LOK_tai_estates.gfx').read_text(encoding='utf-8-sig')
     for kind in ('opinion', 'approval', 'power'):
         token = f'house_{kind}_texticon'
         sprite = icons.split(f'GFX_{token}"')[1].split('}')[0]
         assert 'legacy_lazy_load = no' in sprite and token + '.dds' in sprite
         assert (ROOT / 'gfx/interface/texticons' / (token + '.dds')).is_file()
     assert 'CKG_chamber_rating:0 "' in loc and '[?CKG_support|%1]' in loc.split('CKG_chamber_rating:0 "')[1].split('"')[0]
-    chamber = (ROOT / 'interface/TAI_estates.gui').read_text(encoding='utf-8-sig')
+    chamber = (ROOT / 'interface/LOK_tai_estates.gui').read_text(encoding='utf-8-sig')
     assert 'text = "CKG_chamber_majority"' in chamber
     assert 'CKG_chamber_majority:0 "[CKGOvermightyAlert]"' in loc
     assert 'localization_key = CKG_no_house_majority' in script
@@ -118,7 +118,7 @@ def check_estate_ui():
 
 
 def check_commissions(focuses, kingdom, decisions, houses):
-    labels = (ROOT / 'localisation/english/CKG_commissions_l_english.yml').read_text(encoding='utf-8-sig')
+    labels = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     definitions = {}
     for family in ['air','navy','zuspri']:
         fx,_ = load('common/scripted_effects/CKG_'+family+'.txt')
@@ -288,14 +288,14 @@ def main():
         assert 'custom_effect_tooltip' not in visible, tag
     assert len(seen) == 282
     houses = set(range(101, 118)) - {113}
-    loc = (ROOT / 'localisation/english/CKG_nobles_l_english.yml').read_text(encoding='utf-8-sig')
+    loc = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     petitions, petition_nodes = load('common/scripted_effects/CKG_petitions.txt')
     audience, event_nodes = load('events/CKG_petitions.txt')
     audience_nodes = [n for n in event_nodes if n.key == 'country_event']
     assert [len([c for c in n.children if c.key == 'option']) for n in audience_nodes] == [4,2,1,0,0,0]
     assert 'is_character_slot = army_chief' in audience and 'leader_is_dead' in audience
     # Parameter blocks in these character callbacks caused a startup parser crash.
-    characters, nodes = load('common/characters/TAI - Tailsbaden.txt')
+    characters, nodes = load('common/characters/TAI.txt')
     mewry = child(nodes[0].children, 'TAI_Maximilian_von_Pawlissier')
     advisor = child(mewry.children, 'advisor')
     for key, event in [('on_add', 'CKG_petition.5'), ('on_remove', 'CKG_petition.6')]:
@@ -347,7 +347,7 @@ def main():
     modifiers, _ = load('common/modifier_definitions/CKG_influence.txt')
     ministers, _ = load('common/country_leader/CKG_ministers.txt')
     generals, _ = load('common/unit_leader/CKG_affiliations.txt')
-    sprites, _ = load('interface/CKG_affiliations.gfx')
+    sprites, _ = load('interface/LOK_trait_icons.gfx')
     for h in houses:
         name = re.search(fr'CKG_influence_bonus\^{h} = modifier@CKG_(\w+)_influence_factor',effects)[1]
         assert f'CKG_{name}_influence_factor = ' in modifiers
@@ -358,7 +358,7 @@ def main():
     army, _ = load('common/scripted_effects/CKG_army.txt')
     gates, _ = load('common/scripted_triggers/CKG_army.txt')
     choices, nodes = load('events/CKG_army.txt')
-    labels = (ROOT / 'localisation/english/CKG_army_l_english.yml').read_text(encoding='utf-8-sig')
+    labels = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     assert effects.count('CKG_define_stances = yes') == 1
     assert 'CKG_army_snapshot' not in effects
     assert 'set_grand_doctrine' not in army and 'add_doctrine_cost_reduction' not in army

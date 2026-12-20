@@ -1,5 +1,7 @@
 # Legacy of Kattail lookup and editing
 
+Use python agent_tools/lok.py paths TAI for country files and python agent_tools/lok.py sprites decision for the destination of an icon type. See agent_configuration/rules/file_layout.md.
+
 Run from the repo root with the usual Painter Python environment. Use -B to avoid changing tracked bytecode.
 
 ## Lookup

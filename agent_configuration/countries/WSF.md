@@ -20,7 +20,8 @@ No local focus definitions found. Check explicit loads above.
 - Scripted effects: `common/scripted_effects/WSF_effects.md`, `common/scripted_effects/WSF_effects.txt`
 - Scripted triggers: `common/scripted_triggers/WSF_triggers.txt`
 - Ideas: `common/ideas/WSF_ideas.txt`
-- Localisation: `localisation/english/WSF_l_english.yml`
+- Characters: `common/characters/WSF.txt`
+- Localisation: `localisation/english/countries/WSF_l_english.yml`
 - History: `history/countries/WSF - West Flusion.txt`
 - Event namespaces: `LOK_WSF` (50 events, WSF_events.txt)
 

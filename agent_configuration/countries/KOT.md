@@ -8,10 +8,11 @@ LOK_WSF.15 releases KOT peacefully on day 3 in states 230, 235 and 1115–1120. 
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/KOT.txt`
 - History: `history/countries/KOT - Roquijgrad.txt`
 
 <!-- GENERATED END -->

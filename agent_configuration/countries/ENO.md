@@ -8,10 +8,11 @@ ENO holds eight provinces across TEM-owned 1312 and 1317. Its 34 existing divisi
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/ENO.txt`
 - History: `history/countries/ENO - Enonita.txt`
 
 <!-- GENERATED END -->

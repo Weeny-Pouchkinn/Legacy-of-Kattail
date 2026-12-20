@@ -178,13 +178,13 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
         'common/scripted_effects/lok_khc_registry_generated.txt': native('\n'.join(effects)),
         'common/scripted_triggers/lok_khc_registry_generated.txt': native('\n'.join(triggers)),
         'common/scripted_localisation/lok_khc_registry_generated.txt': native('\n'.join(scripted)),
-        'localisation/english/lok_khc_registry_generated_l_english.yml': native('\n'.join(loc) + '\n', bom=True),
+        'localisation/english/misc_and_generated/LOK_khc_registry_generated_l_english.yml': native('\n'.join(loc) + '\n', bom=True),
     })
     # A scroll container measures its child's declared extent. A 100% grid height
     # reports no overflow, even when dynamic entries extend below the viewport.
     # Reserve every registered row, including later-recruited members. Regenerating
     # after adding metadata grows the native scroll range without hand GUI edits.
-    template = (root / 'agent_tools/templates/lok_khc.gui.in').read_text(encoding='utf-8-sig')
+    template = (root / 'agent_tools/templates/LOK_ui_khc.gui.in').read_text(encoding='utf-8-sig')
     if template.count('@KHC_CONTENT_HEIGHT@') != 1:
         raise ValueError('GUI template needs exactly one content-height marker')
     grids = [node for _, node in walk(parse(template)) if node.children and scalar(template, node.children, 'name') == 'lok_khc_member_list']
@@ -202,7 +202,7 @@ def outputs(members: list[dict], root: Path = ROOT) -> dict[str, bytes]:
     rows = max(1, (len(members) + columns - 1) // columns)
     content_height = (rows - 1) * row_step + max(row_step, card_height)
     gui = template.replace('@KHC_CONTENT_HEIGHT@', str(content_height))
-    result['interface/lok_khc.gui'] = native(MARKER + '\n' + gui)
+    result['interface/LOK_ui_khc.gui'] = native(MARKER + '\n' + gui)
     return result
 
 

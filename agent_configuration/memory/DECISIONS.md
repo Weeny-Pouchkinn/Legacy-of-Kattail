@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-20 - Geography lists - Codex
+
+Use paired geography files with stable list suffixes and automatic default copies.
+Patterns and overrides take precedence. Keep only actual differences in the effects.
+Use misc_and_generated for KHC registry and MACHINE localisation.
+
+## 2026-12-20 - National attributes and file ownership - Codex
+
+Use one country content file and one character definition file per tag.
+Sort names including cosmetics by key in the common country-name file.
+Character names, character traits and parties each have a separate national_attributes file.
+Keep shared traits and ideology definitions in global. Group sprites by type.
+Painter and check.py share file_layout.py. See rules/file_layout.md.
+
 ## 2026-12-20 - Repository layout - Codex
 
 Keep shared guidance, memory and references in agent_configuration and development scripts in agent_tools. Keep the Painter separate and root entry points short.

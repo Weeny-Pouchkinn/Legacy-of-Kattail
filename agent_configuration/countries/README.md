@@ -1,5 +1,7 @@
 # Country overviews
 
+See [file layout](../rules/file_layout.md) for shared national attributes and sprite paths.
+
 One file per country with its own focus tree: `<TAG>.md`. Read it before working
 on that country; it is far cheaper than opening the tree.
 

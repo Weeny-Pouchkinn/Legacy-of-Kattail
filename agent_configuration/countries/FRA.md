@@ -2,11 +2,13 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+FRA receives PURRSIA through TAI. Its names sort under P in national_attributes/LOK_countries_l_english.yml.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 
 ## Generated overview
+
+- `FRA_TREE` in `FRA.txt` has selector tags FRA. Includes 83 FRA_ focuses.
 
 Focus trees: `FRA_TREE`, 83 focuses. Coordinates are absolute (relative chains resolved).
 
@@ -29,7 +31,8 @@ Focus trees: `FRA_TREE`, 83 focuses. Coordinates are absolute (relative chains r
 - Decisions: `common/decisions/FRA_decisions.txt`
 - Scripted effects: `common/scripted_effects/FRA_scripted_effects.txt`
 - Ideas: `common/ideas/lok_FRA_ideas.txt`
-- Localisation: `localisation/english/FRA_l_english.yml`
+- Characters: `common/characters/FRA.txt`
+- Localisation: `localisation/english/countries/FRA_l_english.yml`
 - History: `history/countries/FRA - Frankfurr.txt`
 - Event namespaces: `FRA_report` (6 events, FRA_events.txt), `FRA_industry` (1 events, FRA_events.txt), `FRA_diet` (1 events, FRA_events.txt), `FRA_military` (1 events, FRA_events.txt), `FRA_radicals` (1 events, FRA_events.txt), `FRA_collapse_all` (1 events, FRA_events.txt), `FRA_collapse_leftist` (4 events, FRA_events.txt), `FRA_ultraleft` (1 events, FRA_events.txt), `FRA_north_consolidation` (3 events, FRA_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `FRA_remnant_alliance`, `FRA_three_civil_war`

@@ -206,7 +206,8 @@ def files_for(tag, prefixes):
         "Dynamic modifiers": glob("common/dynamic_modifiers", "{}_*"),
         "Ideas": sorted(p for p in (ROOT / "common/ideas").glob("*.txt")
                         if any(re.search(rf"(^|_){pre}(_|\.|$)", p.name) for pre in prefixes)),
-        "Localisation": glob("localisation/english", "{}_*.yml"),
+        "Characters": glob("common/characters", "{}.txt"),
+        "Localisation": glob("localisation/english/countries", "{}_*.yml"),
         "History": sorted((ROOT / "history/countries").glob(f"{tag} *.txt")) + sorted((ROOT / "history/countries").glob(f"{tag}-*.txt")),
     }
     return {k: v for k, v in groups.items() if v}
@@ -230,7 +231,7 @@ def categories(prefixes):
 
 
 def country_name(tag):
-    path = ROOT / "localisation/english/countries_l_english.yml"
+    path = ROOT / "localisation/english/national_attributes/LOK_countries_l_english.yml"
     text = read_text(path)
     for key in (tag, tag + "_neutrality", tag + "_DEF"):
         m = re.search(rf'^\s*{key}:\d*\s*"([^"]*)"', text, re.M)

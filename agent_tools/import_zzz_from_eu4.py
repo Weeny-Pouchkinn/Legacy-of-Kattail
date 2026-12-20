@@ -20,6 +20,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 from model import child, parse, scalar, value, walk  # noqa: E402
+import file_layout as layout
 from source_io import encode_source  # noqa: E402
 
 DATE = (100, 1, 1, 12)
@@ -422,12 +423,21 @@ def plan(eu4):
         stage("common/country_tags/01_eu4_zzz_countries.txt", "# EU4 nations in former ZZZ states.\n" + "\n".join(extra_tags) + "\n")
     stage("common/countries/colors.txt", edits(colors_text, color_edits))
     stage(f"history/units/{EMPTY_OOB}.txt", "# No HOI4 military deployment was specified by the EU4 country import.\nunits = {\n}\n")
-    if new_characters:
-        stage("common/characters/LOK_eu4_import_characters.txt", "characters = {\n" + "".join(new_characters) + "}\n")
-    if newloc:
-        # Existing files are untouched; text is copied from the source mod.
-        lines = [f' {key}:0 "{text}"' for key, text in sorted(newloc.items())]
-        outputs["localisation/english/LOK_eu4_import_l_english.yml"] = ("l_english:\n" + "\n".join(lines) + "\n").encode("utf-8-sig")
+    for raw in new_characters:
+        relative = layout.characters(raw.strip()[:3])
+        original = read(ROOT / relative) if (ROOT / relative).exists() else "characters = {\n}\n"
+        root = parse(original)[0]
+        updated = original[:root.end-1] + raw + original[root.end-1:]
+        names = layout.names_from(read(ROOT / layout.ATTRS["countries"]))
+        stage(relative, layout.ordered_script(updated, relative, names))
+    for kind in ("characters", "countries"):
+        relative = layout.ATTRS[kind]
+        lines = [f' {key}:0 "{text}"' for key, text in sorted(newloc.items())
+                 if key.endswith("_eu4_import_leader") == (kind == "characters")]
+        if lines:
+            updated = read(ROOT / relative).rstrip() + "\n" + "\n".join(lines) + "\n"
+            names = layout.names_from(read(ROOT / layout.ATTRS["countries"]))
+            stage(relative, layout.ordered_loc(updated, relative, names))
     if species_blocks:
         relative = "common/on_actions/LOK_on_actions.txt"
         text = read(ROOT / relative)
@@ -508,9 +518,9 @@ def verify(report):
                 raise ValueError(f"Missing species portrait: {portrait}")
         if tag not in loc or tag + "_ADJ" not in loc:
             raise ValueError(f"Missing country localisation: {tag}")
-    path = ROOT / "localisation/english/LOK_eu4_import_l_english.yml"
+    path = ROOT / layout.ATTRS["countries"]
     blob = path.read_bytes()
-    if not blob.startswith(b"\xef\xbb\xbfl_english:\n"):
+    if not blob.startswith(b"\xef\xbb\xbfl_english:\r\n"):
         raise ValueError("Localisation BOM/header changed")
     keys = re.findall(r"(?m)^\s+([^\s:]+):", blob.decode("utf-8-sig"))
     if len(keys) != len(set(keys)):

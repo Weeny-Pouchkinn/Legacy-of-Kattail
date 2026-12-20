@@ -290,6 +290,8 @@ def pick_validators(files, everything):
         rel = f.relative_to(ROOT).as_posix()
         if rel.startswith("agent_tools/validate_"):
             picks.setdefault(f, "changed")
+        if rel.startswith(('localisation/english/', 'common/characters/', 'interface/')) or rel.endswith(('file_layout.py', 'file_layout.json')):
+            picks.setdefault(ROOT / 'agent_tools/validate_file_layout.py', 'content layout')
         if rel.startswith("map/"):
             picks.setdefault(ROOT / "agent_tools/validate_map.py", "map change")
         for v, src in sources.items():
@@ -348,7 +350,7 @@ def main():
             if not line.startswith(("+", "-")) and line.strip():
                 report.add(line.split(":", 1)[0], "git diff --check", line.split(":", 1)[-1].strip())
 
-    loc_files = [p for p in files if p.suffix == ".yml" and "localisation" in p.relative_to(ROOT).parts]
+    loc_files = [p for p in files if p.suffix == ".yml" and p.relative_to(ROOT).parts[0] == "localisation"]
     index = english_loc_index(skip=set(loc_files)) if loc_files else None
     defined = None
     counts = defaultdict(int)

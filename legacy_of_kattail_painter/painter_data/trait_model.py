@@ -10,7 +10,8 @@ from model import parse, value, walk, read_text
 from character_model import atom, block, patch_field, quote, unescape, LOC, sort_name, inherited_localisations
 from select_ui import Choice
 
-TRAIT_LOC = 'localisation/english/painter/traits_l_english.yml'
+from file_layout import ATTRS, GLOBAL_TRAITS
+TRAIT_LOC = ATTRS['character_traits']
 TRAIT_PATHS = {'unit': 'common/unit_leader/lok_traits.txt', 'country': 'common/country_leader/lok_traits.txt'}
 FOLDERS = {'unit': 'common/unit_leader', 'country': 'common/country_leader'}
 MILITARY = ('corps_commander', 'field_marshal', 'navy_leader')
@@ -302,12 +303,15 @@ class TraitStore:
     def set_localisation(self, key, name, description):
         values = {key: name, key + '_desc': description}
         # Explicit trait edits move only their own two strings; all other authored text stays.
+        global_file = GLOBAL_TRAITS
+        owners = {r[0] for k in values for r in self.characters.loc_records().get(k, [])}
+        destination = global_file if global_file in owners else TRAIT_LOC
         for relative in self.characters.files('localisation/english', '.yml'):
-            if relative == TRAIT_LOC: continue
+            if relative == destination: continue
             text = self.docs.text(relative)
             updated = ''.join(line for line in text.splitlines(keepends=True) if not ((m := LOC.match(line)) and m[1] in values))
             if updated != text: self.docs.replace(relative, updated)
-        text = self.docs.text(TRAIT_LOC) or 'l_english:\n'
+        text = self.docs.text(destination) or 'l_english:\n'
         lines, notes = {}, []
         for line in text.splitlines()[1:]:
             if (m := LOC.match(line)):
@@ -316,7 +320,7 @@ class TraitStore:
             elif line.strip(): notes.append(line)
         for loc_key, content in values.items(): lines[loc_key] = ' ' + loc_key + ':0 ' + quote(content)
         output = ['l_english:'] + notes + [''] + [lines[k] for k in sorted(lines, key=lambda k: (k.casefold(), k))]
-        self.docs.replace(TRAIT_LOC, '\n'.join(output) + '\n')
+        self.docs.replace(destination, '\n'.join(output) + '\n')
 
     def organise(self, path):
         text = self.docs.text(path); root = block(parse(text), 'leader_traits')

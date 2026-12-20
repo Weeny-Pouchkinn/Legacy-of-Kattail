@@ -113,7 +113,7 @@ class EawIconTests(unittest.TestCase):
         asset=self.paths['EQS/royal_guard.dds'].read_bytes()
         old=EAW_TEXTURES+'/'+hashlib.sha256(asset).hexdigest()[:16]+'/EQS/royal_guard.dds'
         oldfile=self.root/old;oldfile.parent.mkdir(parents=True);oldfile.write_bytes(asset)
-        script=self.root/'interface/lok_ideas.gfx'
+        script=self.root/'interface/LOK_idea_icons.gfx'
         original=script.read_text()+'\n# Keep this historical note: '+old+'\n'
         original=original.replace('gfx/interface/ideas/native.dds',old);script.write_text(original)
         credit=self.root/EAW_CREDITS;credit.parent.mkdir(parents=True)
@@ -139,7 +139,7 @@ class EawIconTests(unittest.TestCase):
         self.assertEqual(store.icon_catalog()['GFX_idea_native']['eaw_asset'],'EQS/royal_guard.dds')
 
     def test_migration_rejects_dangling_nested_references(self):
-        script=self.root/'interface/lok_ideas.gfx'
+        script=self.root/'interface/LOK_idea_icons.gfx'
         script.write_text(script.read_text().replace('gfx/interface/ideas/native.dds',EAW_TEXTURES+'/missing/CTL/absent.tga'))
         with self.assertRaisesRegex(ValueError,'Unresolved nested'):self.migration_module().build(self.root)
 

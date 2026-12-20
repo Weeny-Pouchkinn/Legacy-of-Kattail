@@ -125,7 +125,7 @@ key. Proposed renames of existing names (Q6, they look human-written so not chan
 
 Hard-coded tooltip numbers that mention these modifiers (`AUR_continue_mondkanone_olc_tt`,
 `LOK_SP_*_ROCKETRY_OUTPUT_TT`) pick up the new names through `$key$` automatically. New loc is
-marked `#AI-Generated Placeholder, change later!`; descriptions of events stay empty.
+marked `!`; descriptions of events stay empty.
 
 ## 6. GUI (`interface/lok_olc.gui`, hand edits)
 

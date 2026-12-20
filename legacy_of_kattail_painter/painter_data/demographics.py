@@ -216,9 +216,9 @@ def repair_redundant_minorities(world):
 
 # Source-backed definition editors. These are native files, never painter sidecars.
 CATALOG_PATHS = {
-    'culture_loc': 'localisation/english/lok_culture_l_english.yml',
-    'species_loc': 'localisation/english/species_l_english.yml',
-    'wonder_loc': 'localisation/english/wonders_l_english.yml',
+    'culture_loc': 'localisation/english/global/LOK_culture_l_english.yml',
+    'species_loc': 'localisation/english/global/LOK_species_l_english.yml',
+    'wonder_loc': 'localisation/english/global/LOK_wonders_l_english.yml',
     'culture_map': 'common/map_modes/LOK_culture_map_mode.txt',
     'species_map': 'common/map_modes/LOK_species_map_mode.txt',
     'culture_triggers': 'common/scripted_triggers/LOK_culture_triggers.txt',
@@ -232,9 +232,9 @@ CATALOG_PATHS = {
     'culture_text': 'common/scripted_localisation/LOK_culture_scripted_loc.txt',
     'species_text': 'common/scripted_localisation/LOK_species_scripted_localisation.txt',
     'wonder_text': 'common/scripted_localisation/LOK_wonder_scripted_loc.txt',
-    'species_gfx': 'interface/species_icon.gfx',
-    'wonder_gfx': 'interface/wonder_icon.gfx',
-    'trait_gfx': 'interface/lok_misc_icons.gfx',
+    'species_gfx': 'interface/LOK_species_icons.gfx',
+    'wonder_gfx': 'interface/LOK_wonder_icons.gfx',
+    'trait_gfx': 'interface/LOK_miscellaneous_icons.gfx',
     'startup': STARTUP,
 }
 

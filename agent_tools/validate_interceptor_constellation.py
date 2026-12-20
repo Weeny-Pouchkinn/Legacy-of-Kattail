@@ -405,7 +405,7 @@ def check_startup():
 
 
 def check_assets():
-    source, nodes = document('interface/lok_olc.gui')
+    source, nodes = document('interface/LOK_ui_olc.gui')
     names = Counter(scalar(source, n.children, 'name') for _, n in walk(nodes) if n.children)
     for kind in ['interceptor', 'solar']:
         for prefix in ['lok_olc_sat_%s_group', 'lok_olc_legend_%s_group', 'lok_olc_pie_%s']:
@@ -426,7 +426,7 @@ def check_assets():
         assert image.getpixel((16 * 3 + 8, 8))[:3] == (226, 64, 52)
         assert image.getpixel((16 * 4 + 8, 8))[:3] == (160, 90, 210)
         assert image.getpixel((16 * 8 + 8, 8))[:3] == (195, 176, 145)
-    path = ROOT / 'localisation/english/lok_olc_l_english.yml'
+    path = ROOT / 'localisation/english/global/LOK_olc_l_english.yml'
     raw = path.read_bytes()
     assert raw.startswith(b'\xef\xbb\xbfl_english:')
     keys = re.findall(r'^\s*([^\s:#]+):\d*\s*"', raw.decode('utf-8-sig'), re.M)

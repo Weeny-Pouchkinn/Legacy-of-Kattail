@@ -22,10 +22,11 @@ from select_ui import Choice
 from demographics import STARTUP
 from source_io import encode_source
 
-COUNTRY_LOC = 'localisation/english/countries_l_english.yml'
-IDEA_LOC = 'localisation/english/LOK_ideas_l_english.yml'
+import file_layout as layout
+COUNTRY_LOC = layout.ATTRS["countries"]
+IDEA_LOC = 'localisation/english/global/LOK_ideas_l_english.yml'
 IDEAS = 'common/ideas/lok_misc_ideas.txt'
-IDEA_GFX = 'interface/lok_ideas.gfx'
+IDEA_GFX = layout.SPRITES['idea']
 EAW_IDEAS = 'legacy_of_kattail_painter/painter_data/assets/eaw_ideas'
 EAW_TEXTURES = 'gfx/interface/ideas/eaw'
 EAW_CREDITS = 'legacy_of_kattail_painter/painter_data/credits/EaW Credits.txt'
@@ -52,7 +53,7 @@ def shape_mask(name):
     return mask
 
 
-EMBLEM_GFX = 'interface/lok_misc_icons.gfx'
+EMBLEM_GFX = layout.SPRITES['misc']
 TAGS = 'common/country_tags/00_countries.txt'
 SPECIES_HISTORY_FLAG = 'lok_country_species_defined_in_history'
 ATTRIBUTE_HISTORY_FLAG = 'lok_country_attribute_defined_in_history'
@@ -446,7 +447,7 @@ class CountryStore:
         return {i: {'name': loc.get(tag + ('_'+i if i else '')), 'def': loc.get(tag + ('_'+i if i else '') + '_DEF')}
                 for i in ('', *self.ideologies())}
 
-    def set_loc(self, preferred, key, content):
+    def set_loc(self, preferred, key, content, section='Country names and cosmetics'):
         # Edit the existing owner(s) of a key; new strings join the native file.
         records = self.characters.loc_records().get(key, [])
         paths = list(dict.fromkeys(r[0] for r in records)) or [preferred]
@@ -454,6 +455,13 @@ class CountryStore:
             if content is None:
                 text = self.docs.text(path); lines = text.splitlines(keepends=True)
                 self.docs.replace(path, ''.join(line for line in lines if not ((m := LOC.match(line)) and m[1] == key)))
+            elif not records and path in layout.ATTRS.values():
+                from character_model import quote
+                text = self.docs.text(path) or 'l_english:\n'
+                self.docs.replace(path, text.rstrip('\r\n') + f'\n {key}:0 {quote(content)}\n')
+            elif not records and '/countries/' in path:
+                from character_model import quote
+                self.docs.replace(path, layout.insert(self.docs.text(path) or '', section, f' {key}:0 {quote(content)}'))
             else: self.catalogs.set_loc(path, key, content)
 
     def definitions(self, folder, container):
@@ -894,10 +902,10 @@ class CountryStore:
                 if not re.fullmatch('[A-Za-z][A-Za-z0-9_]*',key) or key in self.characters.characters(): raise ValueError('Choose a unique character ID')
                 if not name.strip(): raise ValueError('Enter a leader name')
                 if key in self.characters.localisations():raise ValueError('That character localisation key already exists')
-                path=f'common/characters/{tag} - characters.txt';text=self.docs.text(path) or 'characters = {\n}\n';root=block(parse(text),'characters')
+                path=layout.characters(tag);text=self.docs.text(path) or 'characters = {\n}\n';root=block(parse(text),'characters')
                 if not root:raise ValueError('Character source needs a characters block')
                 raw=f'\n\t{key} = {{ name = {key} country_leader = {{ ideology = {subtype} desc = {key}_desc expire = "2100.1.1" traits = {{ }} }} }}\n'
-                self.docs.replace(path,text[:root.end-1]+raw+text[root.end-1:]);self.set_loc('localisation/english/characters_l_english.yml',key,name);self.set_loc('localisation/english/characters_l_english.yml',key+'_desc',description)
+                self.docs.replace(path,text[:root.end-1]+raw+text[root.end-1:]);self.set_loc(layout.ATTRS['characters'],key,name,'Characters');self.set_loc(layout.ATTRS['characters'],key+'_desc',description,'Characters')
             person=self.characters.characters().get(key)
             if person is None:raise ValueError('Choose a character from the database')
             if not any(r.key=='country_leader' and atom(person.text,r.children,'ideology')==subtype for r in person.roles):
@@ -1111,7 +1119,7 @@ class CountryStore:
             if change_icon:
                 entry=selected; sprite='GFX_idea_'+key
                 texture=self.import_spirit_texture(entry)
-                self.catalogs.put_sprite('interface/lok_ideas.gfx',sprite,texture)
+                self.catalogs.put_sprite(layout.SPRITES['idea'],sprite,texture)
                 frames=entry['frames'] if 'frames' in entry else atom(entry['text'],entry['node'].children,'noOfFrames','1')
                 entry=self.characters.sprites()[sprite][0];text=self.docs.text(entry['path']);node=entry['node']
                 if frames!='1' or atom(text,node.children,'noOfFrames'):
@@ -1139,7 +1147,8 @@ class CountryStore:
             raw=self.patch_spirit_bonus(raw,'research_bonus',old_bonuses[0],research_bonuses)
             raw=self.patch_spirit_bonus(raw,'equipment_bonus',old_bonuses[1],equipment_bonuses)
             text=text[:node.value_start]+value(raw,parse(raw)[0])+text[node.end:];self.docs.replace(path,text)
-            self.set_loc(IDEA_LOC,key,name);self.set_loc(IDEA_LOC,key+'_desc',description)
+            dest = layout.country_loc(layout.tag_of(key)) if layout.tag_of(key) else IDEA_LOC
+            self.set_loc(dest,key,name,'National spirits');self.set_loc(dest,key+'_desc',description,'National spirits')
 
     def import_emblem(self,path,mode='Alpha'):
         stem=re.sub('[^a-z0-9_]+','_',Path(path).stem.lower()).strip('_') or 'emblem'

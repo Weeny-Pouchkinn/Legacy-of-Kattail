@@ -54,7 +54,8 @@ Standalone focuses (no prerequisite, nothing follows): 2, e.g. `TAK_all_is_well`
 - Scripted effects: `common/scripted_effects/TAK_scripted_effects.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/TAK_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_TAK_ideas.txt`
-- Localisation: `localisation/english/TAK_l_english.yml`
+- Characters: `common/characters/TAK.txt`
+- Localisation: `localisation/english/countries/TAK_l_english.yml`
 - History: `history/countries/TAK - Takicardie.txt`
 - Event namespaces: `TAK_event` (46 events, TAK_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAK_painting_cat`, `TAK_automata_cat`

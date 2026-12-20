@@ -3,7 +3,7 @@ trigger: always_on
 ---
 
 BASIC INSTRUCTIONS:
-- All AI-generated localization needs to have "#AI-Generated Placeholder, change later!" as a comment next to it. Do not add this comment if the localization was provided by the user.
+- All AI-generated localization needs to have "!" as a comment next to it. Do not add this comment if the localization was provided by the user.
 - Do not AI-generate placeholder localization unless told to. For decision and focus descs, if they are not provided, just define the loc string as empty. 
 - Focus trees need to be "tight" with as little space between focuses as possible, without overlap.
 - The "agent_configuration" contains syntax patterns and modding help. The "wiki_doc" subfolder contains modding documentation, and the "vanilla_folders" subfolder contains the vanill common, events and interface folders for reference.

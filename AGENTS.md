@@ -9,6 +9,8 @@ Read that guide before writing script or localisation if it was not loaded.
 
 - Keep reusable scripts in agent_tools/, one-offs in agent_tools/scratch/, reports in agent_tools/output/ and documentation in agent_configuration/. Never create development artifacts at the root. Clean up your own disposable files. Promote reusable scripts before finishing.
 
+- Before editing localisation, character files or interface assets, read agent_configuration/rules/file_layout.md. Run python agent_tools/lok.py paths TAG or sprites TYPE. Keep TAG - Country Name headers and alphabetise keys within sections.
+
 ## Workflow
 
 - Never use parameterized scripted effect or scripted trigger calls anywhere in this mod. Use parameterless calls with `= yes` and explicit variables, or inline the native effects. Never pass named argument blocks or use `$PARAM$` substitution in scripts.
@@ -43,7 +45,7 @@ Read that guide before writing script or localisation if it was not loaded.
   or focus ID --reward. See agent_tools/lok.md. Verify ambiguous and dynamic references in source.
 - Search identifiers first. Batch independent searches. Retrieve enclosing blocks,
   normally up to 60 lines per lookup. Never read entire big focus trees,
-  LOK_on_actions.txt, LOK_rename_state_effects.txt or lok_national_focus_icons.gfx.
+  LOK_on_actions.txt, LOK_rename_state_effects.txt or LOK_focus_icons.gfx.
 - Avoid rereading unchanged material. Summarise repetitive data locally, generate
   repetitive script programmatically and review changed hunks. Keep investigation
   and reporting proportional. Turn repeated expensive searches into reusable tools.

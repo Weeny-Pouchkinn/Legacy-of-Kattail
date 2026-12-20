@@ -1,0 +1,285 @@
+# TAI - Tailsbaden
+characters = {
+	# Macaquian house head; unknown silhouette until dedicated art is supplied.
+	TAI_Benoibot_von_Goridolf = {
+		name = TAI_Benoibot_von_Goridolf
+		gender = male
+		portraits = {
+			civilian = { large = "GFX_leader_unknown" small = "GFX_leader_unknown" }
+			army = { large = "GFX_leader_unknown" small = "GFX_leader_unknown" }
+		}
+	}
+	TAI_Caspaw_Becker = {
+		name = TAI_Caspaw_Becker
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Caspaw_Becker"
+				small="GFX_portrait_TAI_Caspaw_Becker_Small"
+			}
+		}
+		corps_commander = {
+			traits = { panzer_leader harsh_leader }
+			skill = 2
+			attack_skill = 3
+			defense_skill = 1
+			planning_skill = 2
+			logistics_skill = 1
+		}
+		advisor = {
+			slot = theorist
+			idea_token = TAI_Caspaw_Becker
+			cost = 150
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { mobile_warfare_expert }
+		}
+	}
+	TAI_Dawgrel = {
+		name = TAI_Dawgrel
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Dawgrel"
+				small="GFX_portrait_TAI_Dawgrel_Small"
+			}
+		}
+		advisor = {
+			slot = political_advisor
+			idea_token = TAI_Dawgrel
+			cost = 150
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { fascist_demagogue }
+		}
+		corps_commander = {
+			traits = { harsh_leader }
+			skill = 2
+			attack_skill = 1
+			defense_skill = 2
+			planning_skill = 1
+			logistics_skill = 1
+		}
+	}
+	TAI_Eliaw_Brawnner = {
+		name = TAI_Eliaw_Brawnner
+
+		portraits = {
+			army = {
+				small = "GFX_portrait_TAI_Eliaw_Brawnner_Small"
+				large = "GFX_portrait_TAI_Eliaw_Brawnner"
+			}
+
+			civilian = {
+				large = "GFX_portrait_TAI_Eliaw_Brawnner"
+				small = "GFX_portrait_TAI_Eliaw_Brawnner_Small"
+			}
+		}
+
+		gender = female
+		country_leader = {
+			expire = "1965.1.1"
+			ideology = authoritarian_democracy
+		}
+
+		corps_commander = {
+			traits = { trickster ranger }
+			skill = 3
+			attack_skill = 2
+			defense_skill = 2
+			planning_skill = 2
+			logistics_skill = 3
+		}
+		advisor = {
+			slot = head_of_gov
+			idea_token = CKG_Eliaw_Brawnner_PM
+			cost = 0
+			visible = { has_country_flag = CKG_pm_eliaw_brawnner }
+			available = { always = no }
+			can_be_fired = no
+			traits = { CKG_Eliaw_Brawnner_PM_trait }
+		}
+	}
+	TAI_Feleria_Kitts = {
+		name = TAI_Feleria_Kitts
+		gender = female
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Feleria_Kitts"
+				small="GFX_portrait_TAI_Feleria_Kitts_Small"
+			}
+		}
+		corps_commander = {
+			traits = { bearer_of_artillery urban_assault_specialist }
+			skill = 1
+			attack_skill = 3
+			defense_skill = 1
+			planning_skill = 1
+			logistics_skill = 2
+		}
+		advisor = {
+			slot = high_command
+			idea_token = TAI_Feleria_Kitts
+			cost = 100
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { army_artillery_2 }
+		}
+	}
+	TAI_King_Mewtail = {
+		name = TAI_King_Mewtail
+		portraits={
+			army={
+				large="GFX_portrait_TAI_King_Mewtail"
+				small="GFX_portrait_TAI_King_Mewtail_Small"
+			}
+		}
+	}
+	TAI_Klaus_Chameownix = {
+		name = TAI_Klaus_Chameownix
+		portraits = {
+			army = {
+				large = "GFX_portrait_TAI_Klaus_Chameownix"
+				small = "GFX_portrait_TAI_Klaus_Chameownix_Small"
+			}
+		}
+	}
+	TAI_Maximilian_von_Pawlissier = {
+		name = TAI_Maximilian_von_Pawlissier
+		portraits = {
+			army = {
+				large = "GFX_portrait_TAI_Maximilian_Schwarz"
+				small = "GFX_portrait_TAI_Maximilian_Schwarz_Small"
+			}
+			civilian = {
+				large = "GFX_portrait_TAI_Maximilian_Schwarz"
+				small = "GFX_portrait_TAI_Maximilian_Schwarz_Small"
+			}
+		}
+		field_marshal = {
+			traits = { organizer }
+			skill = 2
+			attack_skill = 3
+			defense_skill = 1
+			planning_skill = 2
+			logistics_skill = 1
+		}
+		advisor = {
+			slot = army_chief
+			idea_token = TAI_Maximilian_von_Pawlissier
+			cost = 100
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { army_chief_offensive_2 }
+			on_add = {
+				TAI = {
+					if = {
+						limit = { has_country_flag = CKG_nobles_initialized }
+						custom_effect_tooltip = CKG_minister_gain_tt
+						hidden_effect = {
+							add_to_variable = { noble_house_opinion_array^101 = constant:ckg_nobles.minister_opinion }
+							clamp_variable = { var = noble_house_opinion_array^101 min = 0 max = 1 }
+							country_event = { id = CKG_petition.5 hours = 1 }
+						}
+					}
+				}
+			}
+			on_remove = {
+				TAI = {
+					if = {
+						limit = { has_country_flag = CKG_nobles_initialized }
+						if = {
+							limit = { NOT = { has_country_flag = CKG_skip_dismissal } }
+							custom_effect_tooltip = CKG_minister_loss_tt
+							hidden_effect = { country_event = { id = CKG_petition.6 hours = 1 } }
+						}
+						else = { hidden_effect = { country_event = { id = CKG_petition.5 hours = 1 } } }
+					}
+				}
+			}
+		}
+		gender = male
+	}
+	TAI_Pawgis_Klein = {
+		name = TAI_Pawgis_Klein
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Pawgis_Klein"
+				small="GFX_portrait_TAI_Pawgis_Klein_Small"
+			}
+		}
+		field_marshal = {
+			traits = { defensive_doctrine trait_engineer }
+			skill = 2
+			attack_skill = 1
+			defense_skill = 4
+			planning_skill = 1
+			logistics_skill = 1
+		}
+		advisor = {
+			slot = army_chief
+			idea_token = TAI_Pawgis_Klein
+			cost = 100
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { army_chief_entrenchment_2 }
+		}
+	}
+	TAI_Penelope_Holdens = {
+		name = TAI_Penelope_Holdens
+		gender = female
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Penelope_Holdens"
+				small="GFX_portrait_TAI_Penelope_Holdens_Small"
+			}
+		}
+		corps_commander = {
+			traits = { commando skilled_staffer }
+			skill = 2
+			attack_skill = 1
+			defense_skill = 2
+			planning_skill = 4
+			logistics_skill = 3
+		}
+		advisor = {
+			slot = high_command
+			idea_token = TAI_Penelope_Holdens
+			cost = 100
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { army_radio_intelligence_2 }
+		}
+	}
+	TAI_Sophoe_Scholz = {
+		name = TAI_Sophoe_Scholz
+		gender = female
+		portraits={
+			army={
+				large="GFX_portrait_TAI_Sophoe_Scholz"
+				small="GFX_portrait_TAI_Sophoe_Scholz_Small"
+			}
+		}
+		corps_commander = {
+			traits = { commando camouflage_expert }
+			skill = 1
+			attack_skill = 2
+			defense_skill = 2
+			planning_skill = 2
+			logistics_skill = 1
+		}
+		advisor = {
+			slot = high_command
+			idea_token = TAI_Sophoe_Scholz
+			cost = 100
+			allowed = {
+				original_tag = TAI
+			}
+			traits = { army_concealment_2 }
+		}
+	}
+}

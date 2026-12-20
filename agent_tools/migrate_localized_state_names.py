@@ -83,9 +83,9 @@ def main():
         resolved = names.resolve(lst, None, facts)
         states = sum(1 for k in resolved if k.startswith("STATE_"))
         vps = len(resolved) - states
-        unused = docs.text(lst.path).split("# Unused:")[1].count('"') // 2 if "# Unused:" in docs.text(lst.path) else 0
+        unused = sum(len(snm.read_entries(docs.text(path).partition("# Unused:")[2])[0]) for path in lst.paths)
         print(f"  {lst.label}: {states} state names, {vps} VP names now; {unused} unused kept; "
-              f"{len(docs.text(lst.path).splitlines())} lines")
+              f"{sum(len(docs.text(path).splitlines()) for path in lst.paths)} lines")
     effects = docs.text(snm.EFFECTS)
     print(f"Effects file: {len(effects.splitlines())} lines (was {len(docs.originals[snm.EFFECTS].splitlines())})")
     loc = names.raw_loc()

@@ -1,5 +1,17 @@
 # MODLOG — Legacy of Kattail painter
 
+## 2026-12-20 - Alternate geography names
+
+Save maintains paired state and VP files, including inherited defaults, while
+preserving pattern names, overrides and unused names. Tested save/reload,
+new states and VPs, disabled lists and collisions. Real data resynced cleanly.
+
+## 2026-12-20 - Country files and shared localisation
+
+Both character creation routes use the home tag. Save sorts definitions and
+localisation sections, refreshes country headers and routes icons by type.
+See agent_configuration/rules/file_layout.md. All 338 Painter tests passed.
+
 ## 2026-11-27 - Flat EaW filenames and own spirit-icon imports
 
 Replaced hash/country-subfolder runtime paths with eaw/<filename>. Keep original
@@ -320,7 +332,7 @@ Validation performed:
   mask renders pass. Four existing EUL/GAL/KKN/KTZ OOB brace errors remain.
 - `python -B legacy_of_kattail_painter/painter_data/verify_characters.py`: historical snapshot
   check fails, as expected after the existing character save. Mismatches are
-  interface/lok_leader_portraits.gfx, characters_painter_data.json and
+  interface/LOK_named_leader_portraits.gfx, characters_painter_data.json and
   characters_l_english.yml. The audit snapshot was not rewritten to hide this.
 - Python compilation and new-file/scoped whitespace checks pass. Whole
   `git diff --check` still flags existing trailing whitespace in
@@ -446,7 +458,7 @@ The preview stages on Apply; Save writes a TGA with backups.
 
 Applied the reviewed migration: 726 large/source assets and 682 small assets
 moved to leaders/large_portraits and leaders/small_portraits, respectively.
-All 1,408 original byte hashes match. Grouped lok_leader_portraits.gfx by tag,
+All 1,408 original byte hashes match. Grouped LOK_named_leader_portraits.gfx by tag,
 preserved animation fields, updated all moved-path references, created 42
 derived small images and reused two authored small images. Consolidated native
 character strings into alphabetic tag/neutral-name sections with localised-name
@@ -864,11 +876,11 @@ Game write destinations (on user Save only):
   new countries use common/countries/TAG.txt and history/countries/TAG.txt.
   Existing colors.txt overrides are updated where present.
 - Existing localization owners for each name/DEF key; newly introduced country
-  keys go in localisation/english/countries_l_english.yml. Names retain normal
+  keys go in localisation/english/countries/KUS_l_english.yml. Names retain normal
   TAG_ideology and TAG_ideology_DEF keys plus the base TAG/TAG_DEF fallbacks.
 - Native gfx/flags[/medium|/small]/TAG[_ideology].tga, RGB, 82x52/41x26/10x7.
-- Existing common/ideas/lok_misc_ideas.txt, localisation/english/LOK_ideas_l_english.yml
-  and interface/lok_ideas.gfx for new user spirits; existing spirits edit their
+- Existing common/ideas/lok_misc_ideas.txt, localisation/english/global/LOK_ideas_l_english.yml
+  and interface/LOK_idea_icons.gfx for new user spirits; existing spirits edit their
   current definition/localization owners. Icon selection preserves the old sprite
   when unchanged; changed/new icons get a native GFX_idea_<idea_ID> registration,
   reusing the chosen game texture and frame count.
@@ -877,7 +889,7 @@ Game write destinations (on user Save only):
   necessary country_leader role; other roles/portrait slots remain. Country
   history receives recruit_character and explicit subtype-aware promote_character.
 - Native gfx/interface/flags/emblems/lok_flag_emblem_<user_stem>.dds and existing
-  interface/lok_misc_icons.gfx for reusable masks (GFX_lok_flag_emblem_<user_stem>).
+  interface/LOK_miscellaneous_icons.gfx for reusable masks (GFX_lok_flag_emblem_<user_stem>).
   DDS is uncompressed RGBA, not claimed to be DXT-compressed. EU4 emblem_sources
   PNGs and existing Stellaris masks are read directly without importing EU4 code.
 - Existing common/on_actions/LOK_on_actions.txt receives native guards respecting
@@ -926,7 +938,7 @@ Primary local references inspected:
   country setup, repeated tech blocks and equipment-variant ordering.
 - common/ideas/_manpower.txt, _economic.txt, 00_lok_economy_laws.txt,
   lok_attributes_ideas.txt (specialty category, line 2), lok_species_ideas.txt,
-  lok_misc_ideas.txt, interface/lok_ideas.gfx and countries_l_english.yml.
+  lok_misc_ideas.txt, interface/LOK_idea_icons.gfx and countries_l_english.yml.
 - Existing LOK_on_actions.txt country attribute setup (1556 onward) and country
   species setup (1611 onward); native trigger definitions for initial classifiers.
 - EU4 agent_tools/culture_painter/culture_painter.py background renderer around 4102
@@ -1862,7 +1874,7 @@ outside mod empties its folder first. One confirmation lists replacements,
 removals and deletions; it is all one Undo step.
 
 Validation: 27 focus-icon tests pass. Real-mod drafts (nothing saved): same
-name, other case, a batch icon's name, a name from lok_national_focus_icons.gfx
+name, other case, a batch icon's name, a name from LOK_focus_icons.gfx
 and invade_1 regenerated with 3 tags all left each name defined once; the
 orphaned TGAs (invade_1/LOK_invade_1_SLR, KUS/KUS_proclaim_greater_kusnurk, the
 163 dropped invade_1 icons) were staged for deletion; no callback errors.
@@ -1872,7 +1884,7 @@ orphaned TGAs (invade_1/LOK_invade_1_SLR, KUS/KUS_proclaim_greater_kusnurk, the
 Generated icons go to a chosen folder inside `gfx/interface/goals/` (list of
 existing folders plus New folder…; batches add their group folder inside it);
 the composition/setup stores it, the CLI takes `--folder`. All sprites now go to
-`interface/lok_national_focus_icons.gfx`: the 446 sprites of
+`interface/LOK_focus_icons.gfx`: the 446 sprites of
 `lok_national_focus_country_targets_icons.gfx` were merged into it (2218 unique
 sprites, CRLF kept) and that file was removed. Regenerating an icon into another
 folder moves it (old TGA staged for deletion). 28 focus-icon tests pass; Tk run:
@@ -1883,9 +1895,9 @@ callback errors.
 
 An Icon type dropdown sets canvas size (100×88 / 60×68 / 33×32 / 52×40),
 background pool and output: ideas go under `gfx/interface/ideas` with
-`GFX_idea_<name>` sprites in `interface/lok_ideas.gfx`; decisions and
+`GFX_idea_<name>` sprites in `interface/LOK_idea_icons.gfx`; decisions and
 categories go under `gfx/interface/decisions` with `GFX_decision_<name>` /
-`GFX_decision_category_<name>` sprites in the new `interface/lok_decisions.gfx`;
+`GFX_decision_category_<name>` sprites in the new `interface/LOK_decision_icons.gfx`;
 no `_shine` for those three. Empty background is offered for every type; the
 output folder list starts with `(root)`. Images are shared; each type has its own
 background pool (idea_backgrounds seeded with the 32 National Spirit
@@ -1895,7 +1907,7 @@ decision_backgrounds empty). Setups and the CLI keep the type.
 Validation: 297 painter tests pass (30 focus-icon). Tk run, nothing saved:
 bespoke spirit staged `gfx/interface/ideas/KUS_smoketest_spirit.tga` +
 `GFX_idea_KUS_smoketest_spirit` (no shine, CRLF); decision with Empty
-background created `interface/lok_decisions.gfx`; a 3-tag category batch staged
+background created `interface/LOK_decision_icons.gfx`; a 3-tag category batch staged
 `gfx/interface/decisions/smoketest_cats/`; switching back to Focus restored
 100×88 and country_targets; no callback errors. Not seen in game.
 
@@ -1984,7 +1996,7 @@ rotation and mirror. "Mask follows: the layer / the background" converts in plac
 (set_mask_relative). Saved setups and shapes without the field keep fixed masks
 (layer_from_dict).
 
-lok_leader_portraits.gfx: organise_gfx pads with spaces so name, texturefile and `}` line up
+LOK_named_leader_portraits.gfx: organise_gfx pads with spaces so name, texturefile and `}` line up
 over the whole file; script_format.OWN_LAYOUT keeps the Save formatter off that file (it would
 collapse the padding). The real file was re-laid out through Documents.save (backup
 save_20261206_114243_270430): tokens identical to HEAD, 603 sprites, a second pass changes nothing.
@@ -2040,7 +2052,7 @@ no culture) and fails without the fix. Not run in game.
 ## 2026-12-06: Technology icons (64x64) and folder-driven image libraries
 
 New icon type Technology (64x64, `gfx/interface/technologies`, sprites in
-`interface/zz_lok_tech_icons.gfx`, named GFX_<name>_medium; IconType gained `suffix`). No
+`interface/LOK_technology_icons.gfx`, named GFX_<name>_medium; IconType gained `suffix`). No
 batches yet. The game looks tech icons up by name, so "apply to an existing technology" names
 the sprite after it (fim.NAMED_TARGETS): BespokeDialog lists every technology with its current
 icon file (`sprite_textures`) and fills the name; plan_replacement then removes the same-named

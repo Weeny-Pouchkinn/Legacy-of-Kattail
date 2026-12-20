@@ -35,12 +35,12 @@ after the other.
 ## Generated or tool-owned content (do not hand-edit)
 
 - `common/scripted_effects/LOK_rename_state_effects.txt` (painter, from
-  `localisation/english/localized_state_names/` and
+  `localisation/english/geography/<folder>/` and
   `legacy_of_kattail_painter/painter_data/state_name_lists.json`).
 - `# LOK PAINTER DEMOGRAPHICS BEGIN/END` blocks in `history/states/*.txt`
   (painter).
 - `lok_khc_registry_generated.txt` (`agent_tools/generate_khc_registry.py`). The OLC files
-  (`lok_olc_effects.txt`, `lok_olc_guis.txt`, `lok_olc.gui`) are hand-maintained now: edit in
+  (`lok_olc_effects.txt`, `lok_olc_guis.txt`, `LOK_ui_olc.gui`) are hand-maintained now: edit in
   place, never rerun the old generators in `plans/olc-space-logistics/`.
 - The painter owns characters, flags, focus icons, state setup and names.
   Change those through it or its input files.

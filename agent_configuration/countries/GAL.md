@@ -8,10 +8,12 @@ The starting fleet and task force use Bakecelona, state 1184, province 1374. Air
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/GAL.txt`
+- Localisation: `localisation/english/countries/GAL_l_english.yml`
 - History: `history/countries/GAL - Galletian Technocracy.txt`
 
 <!-- GENERATED END -->

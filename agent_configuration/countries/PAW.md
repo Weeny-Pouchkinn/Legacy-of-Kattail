@@ -8,6 +8,8 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
+- `PAW_TREE` in `PAW.txt` has selector tags PAW. Includes 79 PAW_ focuses.
+
 Focus trees: `PAW_TREE`, 79 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
@@ -24,7 +26,8 @@ Focus trees: `PAW_TREE`, 79 focuses. Coordinates are absolute (relative chains r
 - Decisions: `common/decisions/PAW_decisions.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/PAW_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_PAW_ideas.txt`
-- Localisation: `localisation/english/PAW_l_english.yml`
+- Characters: `common/characters/PAW.txt`
+- Localisation: `localisation/english/countries/PAW_l_english.yml`
 - History: `history/countries/PAW - Pawris.txt`
 - Event namespaces: `PAW_elwin` (1 events, PAW_events.txt)
 

@@ -16,10 +16,10 @@ from model import child, parse, scalar, value, walk, read_text
 from character_model import atom, block, patch_field, quote, LOC, unescape, sort_name
 from select_ui import Choice
 
-STATE_LOC='localisation/english/state_names_l_english.yml'
-REGION_LOC='localisation/english/strategic_region_names_l_english.yml'
-VP_LOC='localisation/english/victory_points_l_english.yml'
-CATEGORY_LOC='localisation/english/lok_misc_l_english.yml'
+STATE_LOC='localisation/english/geography/LOK_state_names_l_english.yml'
+REGION_LOC='localisation/english/geography/LOK_strategic_region_names_l_english.yml'
+VP_LOC='localisation/english/geography/LOK_victory_points_l_english.yml'
+CATEGORY_LOC='localisation/english/global/LOK_generic_l_english.yml'
 RESOURCE_COLORS={'steel':(135,206,250),'aluminium':(255,255,255),'aluminum':(255,255,255),'tungsten':(128,128,128),'food':(245,210,45),'fissiles':(55,185,80),'rubber':(205,205,205),'oil':(65,65,65),'supertensiles':(30,60,155),'chromium':(115,140,165)}
 # Beck et al. legend, also published in Hylke Beck's KoppenGeiger.m class table.
 KOPPEN_COLORS=dict(zip(('Af','Am','Aw','BWh','BWk','BSh','BSk','Csa','Csb','Csc','Cwa','Cwb','Cwc','Cfa','Cfb','Cfc','Dsa','Dsb','Dsc','Dsd','Dwa','Dwb','Dwc','Dwd','Dfa','Dfb','Dfc','Dfd','ET','EF'),

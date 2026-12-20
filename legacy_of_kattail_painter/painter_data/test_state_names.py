@@ -51,8 +51,8 @@ class StateNamesTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        (root / "localisation/english/localized_state_names").mkdir(parents=True)
-        (root / "localisation/english/state_names_l_english.yml").write_text(DEFAULT_LOC, encoding="utf-8")
+        (root / "localisation/english/geography").mkdir(parents=True)
+        (root / "localisation/english/geography/LOK_state_names_l_english.yml").write_text(DEFAULT_LOC, encoding="utf-8")
         (root / "common/scripted_effects").mkdir(parents=True)
         (root / snm.EFFECTS).write_bytes(EFFECTS_TEXT.encode())
         (root / "legacy_of_kattail_painter/painter_data").mkdir(parents=True)
@@ -65,9 +65,9 @@ class StateNamesTests(unittest.TestCase):
         self.bas = snm.NameList("BASILISK", "Basilisk", "rename_state_basilisk", "state_name_basilisk",
                                 state_pattern="Sector #{hex3}", vp_pattern="Torment Nexus #{hex4}")
         self.names.save_lists([self.ktz, self.bas])
-        self.entries = {"KTZ": {"STATE_1_KTZ": snm.Entry("Alpha"),          # same as default: dropped
+        self.entries = {"KTZ": {"STATE_1_KTZ": snm.Entry("Alpha"),          # same as default: copied
                                 "STATE_2_KTZ": snm.Entry("Betakatz"),
-                                "VICTORY_POINTS_10_KTZ": snm.Entry("Zehnstadt", "0", "#AI-Generated Placeholder, change later!"),
+                                "VICTORY_POINTS_10_KTZ": snm.Entry("Zehnstadt", "0", "!"),
                                 "VICTORY_POINTS_99_KTZ": snm.Entry("Old place")},   # not a VP any more
                         "BASILISK": {}}
 
@@ -82,17 +82,21 @@ class StateNamesTests(unittest.TestCase):
         node = next(n for n in parse(text) if n.key == name)
         return text[node.start:node.end]
 
-    def test_only_differing_names_are_written_and_unused_kept(self):
+    def test_complete_separate_files_and_unused_kept(self):
         self.names.sync(self.entries)
-        text = self.world.docs.text(self.ktz.path)
+        text = self.world.docs.text(self.ktz.state_path)
         self.assertTrue(text.startswith("l_english:\r\n"))
-        self.assertNotIn("STATE_1_KTZ", text)
+        self.assertIn('STATE_1_KTZ:0 "Alpha"', text)
+        self.assertNotIn("VICTORY_POINTS_", text)
+        self.assertEqual(self.ktz.state_path, 'localisation/english/geography/katzen/LOK_katzen_state_names_l_english.yml')
         self.assertIn(' STATE_2_KTZ:0 "Betakatz"', text)
-        self.assertIn(' VICTORY_POINTS_10_KTZ:0 "Zehnstadt" #AI-Generated Placeholder, change later!', text)
+        text = self.world.docs.text(self.ktz.vp_path)
+        self.assertNotIn("STATE_", text)
+        self.assertIn(' VICTORY_POINTS_10_KTZ:0 "Zehnstadt"', text)
         self.assertLess(text.index("# 1 - Alpha"), text.index("# 2 - Beta"))
         self.assertIn("# Unused:", text)
         self.assertGreater(text.index("VICTORY_POINTS_99_KTZ"), text.index("# Unused:"))
-        self.assertTrue(self.world.docs._blob(self.ktz.path, self.world.docs.drafts[self.ktz.path]).startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(self.world.docs._blob(self.ktz.state_path, self.world.docs.drafts[self.ktz.state_path]).startswith(b"\xef\xbb\xbf"))
 
     def test_effect_covers_only_states_with_names_and_resets_the_rest(self):
         self.names.sync(self.entries)
@@ -115,12 +119,12 @@ class StateNamesTests(unittest.TestCase):
 
     def test_patterns_fill_every_state_and_vp_and_overrides_win(self):
         self.names.sync(self.entries)
-        text = self.world.docs.text(self.bas.path)
+        text = self.world.docs.text(self.bas.state_path)
         self.assertIn(' STATE_3_BASILISK:0 "Sector #003"', text)
-        self.assertIn(' VICTORY_POINTS_20_BASILISK:0 "Torment Nexus #0014"', text)
+        self.assertIn(' VICTORY_POINTS_20_BASILISK:0 "Torment Nexus #0014"', self.world.docs.text(self.bas.vp_path))
         self.world.states[300] = SimpleNamespace(name="STATE_300")       # a new state appears
         self.names.sync()
-        self.assertIn(' STATE_300_BASILISK:0 "Sector #12C"', self.world.docs.text(self.bas.path))
+        self.assertIn(' STATE_300_BASILISK:0 "Sector #12C"', self.world.docs.text(self.bas.state_path))
         self.assertIn("limit = { state = 300 }", self.effect_block("rename_state_basilisk"))
         self.assertNotIn("state = 300", self.effect_block("rename_state_katzen"))
         self.names.set_names(1, {"BASILISK": {"STATE_1_BASILISK": "Hive One"}})
@@ -128,7 +132,7 @@ class StateNamesTests(unittest.TestCase):
         row = rows["BASILISK"][0]
         self.assertEqual((row.value, row.explicit, row.pattern), ("Hive One", True, "Sector #001"))
         self.names.set_names(1, {"BASILISK": {"STATE_1_BASILISK": ""}})      # clearing brings the pattern back
-        self.assertIn(' STATE_1_BASILISK:0 "Sector #001"', self.world.docs.text(self.bas.path))
+        self.assertIn(' STATE_1_BASILISK:0 "Sector #001"', self.world.docs.text(self.bas.state_path))
 
     def test_editing_names_updates_the_effect(self):
         self.names.sync(self.entries)
@@ -136,9 +140,9 @@ class StateNamesTests(unittest.TestCase):
         self.assertIn("set_state_name = STATE_3_KTZ", self.effect_block("rename_state_katzen"))
         self.names.set_names(2, {"KTZ": {"STATE_2_KTZ": "Beta"}})          # back to the default: gone
         self.assertNotIn("state = 2", self.effect_block("rename_state_katzen"))
-        self.assertNotIn("STATE_2_KTZ", self.world.docs.text(self.ktz.path))
+        self.assertIn('STATE_2_KTZ:0 "Beta"', self.world.docs.text(self.ktz.state_path))
         self.names.set_names(2, {"Default": {"STATE_2": "Bravo"}})
-        self.assertIn('STATE_2:0 "Bravo"', self.world.docs.text("localisation/english/state_names_l_english.yml"))
+        self.assertIn('STATE_2:0 "Bravo"', self.world.docs.text("localisation/english/geography/LOK_state_names_l_english.yml"))
 
     def test_new_list_and_delete(self):
         self.names.sync(self.entries)
@@ -158,7 +162,51 @@ class StateNamesTests(unittest.TestCase):
         self.assertIn("rename_state_estalai = {", self.effects())
         self.names.delete_list("KUS")
         self.assertNotIn("rename_state_estalai", self.effects())
-        self.assertIsNone(self.world.docs.drafts[est.path])
+        for path in est.paths:
+            self.assertIsNone(self.world.docs.drafts[path])
+
+    def test_new_state_and_vp_follow_defaults_after_reload(self):
+        self.names.sync(self.entries)
+        self.world.states[4] = SimpleNamespace(name="STATE_4")
+        self.names.geography.vps[30] = 4
+        self.names.set_names(4, {"Default": {"STATE_4": "Delta", "VICTORY_POINTS_30": "Port"}})
+        self.assertIn('STATE_4_KTZ:0 "Delta"', self.world.docs.text(self.ktz.state_path))
+        self.assertIn('VICTORY_POINTS_30_KTZ:0 "Port"', self.world.docs.text(self.ktz.vp_path))
+        self.assertNotIn("state = 4", self.effect_block(self.ktz.effect))
+        self.assertIn('VICTORY_POINTS_30_BASILISK:0 "Torment Nexus #001E"', self.world.docs.text(self.bas.vp_path))
+        self.world.docs.save()
+        root = self.world.docs.root
+        docs = self.world.docs = Documents(root)
+        names = snm.StateNames(self.world, FakeCharacters(docs, root), FakeGeography(docs, {10: 1, 20: 2, 30: 4}))
+        self.assertEqual(names.sync(), [])
+        names.set_names(4, {"KTZ": {"VICTORY_POINTS_30_KTZ": "Hafen"}})
+        names.set_names(4, {"Default": {"STATE_4": "New Delta", "VICTORY_POINTS_30": "New Port"}})
+        self.assertIn('STATE_4_KTZ:0 "New Delta"', docs.text(self.ktz.state_path))
+        self.assertIn('VICTORY_POINTS_30_KTZ:0 "Hafen"', docs.text(self.ktz.vp_path))
+        names.set_names(4, {"KTZ": {"VICTORY_POINTS_30_KTZ": ""}})
+        self.assertIn('VICTORY_POINTS_30_KTZ:0 "New Port"', docs.text(self.ktz.vp_path))
+        self.assertNotIn("state = 4", self.effect_block(self.ktz.effect))
+
+    def test_disabled_vps_and_folder_collisions(self):
+        self.names.sync(self.entries)
+        self.ktz.vps = False
+        self.names.update_list("KTZ", self.ktz)
+        self.assertIn("# Unused:", self.world.docs.text(self.ktz.vp_path))
+        self.assertNotIn("VICTORY_POINTS_10_KTZ", self.effect_block(self.ktz.effect))
+        self.ktz.vps = True
+        self.names.update_list("KTZ", self.ktz)
+        self.assertIn("VICTORY_POINTS_10_KTZ", self.effect_block(self.ktz.effect))
+        with self.assertRaises(ValueError):
+            self.names.add_list(snm.NameList("KATZEN", "Another", "rename_x", "flag_x"))
+
+    def test_editing_a_copy_directly_and_blank_vp(self):
+        self.names.geography.vps[34] = 1
+        self.names.sync(self.entries)
+        self.assertEqual(self.names.sync(), [])
+        path = self.ktz.state_path
+        self.world.docs.replace(path, self.world.docs.text(path).replace('"Alpha"', '"Alfa"'))
+        self.names.sync()
+        self.assertIn("set_state_name = STATE_1_KTZ", self.effect_block(self.ktz.effect))
 
     def test_bad_settings_are_refused(self):
         for bad in (snm.NameList("ktz", "x", "a", "b"), snm.NameList("NEW", "x", "a b", "c"),
@@ -169,10 +217,10 @@ class StateNamesTests(unittest.TestCase):
 
     def test_undo_reverts_an_edit_in_one_step(self):
         self.names.sync(self.entries)
-        before = (self.world.docs.text(self.ktz.path), self.effects())
+        before = (self.world.docs.text(self.ktz.state_path), self.effects())
         self.names.set_names(3, {"KTZ": {"STATE_3_KTZ": "Gammakatz"}})
         self.world.docs.undo()
-        self.assertEqual((self.world.docs.text(self.ktz.path), self.effects()), before)
+        self.assertEqual((self.world.docs.text(self.ktz.state_path), self.effects()), before)
 
 
 if __name__ == "__main__":

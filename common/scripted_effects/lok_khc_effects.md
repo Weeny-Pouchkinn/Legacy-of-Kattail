@@ -86,9 +86,9 @@ No per-member dead texture, alternate portrait sprite or grayscale generation is
 needed. The original portrait lookup does not branch on death. Death/last-known
 location persistence and the visible Dead status still use the same dossier flags.
 
-Edit GUI layout in `agent_tools/templates/lok_khc.gui.in`, then regenerate. The helper
+Edit GUI layout in `agent_tools/templates/LOK_ui_khc.gui.in`, then regenerate. The helper
 reads column count and row step from this source template and writes the marked
-`interface/lok_khc.gui` with a content height covering every registered row. With
+`interface/LOK_ui_khc.gui` with a content height covering every registered row. With
 11 entries it is 600 pixels, exceeding the 526-pixel viewport; with 13/30 entries
 it becomes 750/1500 pixels. All potential registry members are included in the
 layout extent so later recruitment fits without rebuilding the UI definition.

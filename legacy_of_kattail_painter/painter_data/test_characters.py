@@ -20,7 +20,7 @@ class CharacterTests(unittest.TestCase):
     def setUp(self):
         self.fixture = painter_tests.FixtureTests(); self.fixture.setUp()
         self.root = self.fixture.root
-        for directory in ('common/characters', 'common/country_leader', 'interface', 'localisation/english',
+        for directory in ('common/characters', 'common/country_leader', 'interface', 'localisation/english/national_attributes',
                           'gfx/leaders/AAA', 'gfx/interface/ministers/AAA'):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         (self.root / 'history/countries/AAA-Test.txt').write_text('capital = 1\nrecruit_character = AAA_Zed\n2000.1.1 = { recruit_character = BBB_Alpha }\n')
@@ -57,26 +57,26 @@ class CharacterTests(unittest.TestCase):
         self.assertEqual([c.key for c in self.store.ordered(nation='AAA')], ['AAA_Zed'])
         self.assertEqual(len(self.store.characters()['AAA_Zed'].roles), 3)
 
-    def test_localisation_regroups_and_preserves_every_authored_value_and_bom(self):
+    def test_localisation_preserves_every_authored_value_and_bom(self):
         original = self.store.localisations()
         self.store.organise_localisation()
         self.assertEqual(self.store.localisations(), original)
         text = self.world.docs.text(CHAR_LOC)
-        self.assertIn('#AAA - Neutral A', text)
-        self.assertIn('#UNASSIGNED - ', text)
-        self.assertIn('BBB_Alpha:0', text)
+        self.assertIn('# authored credit stays', text)
+        self.assertIn('AAA_Zed:0', text)
+        self.assertNotIn('BBB_Alpha:0', text)
         self.assertIn('untouched:0 "Keep me"', self.world.docs.text('localisation/english/other_l_english.yml'))
-        self.assertNotIn('BBB_Alpha:0', self.world.docs.text('localisation/english/other_l_english.yml'))
+        self.assertIn('BBB_Alpha:0', self.world.docs.text('localisation/english/other_l_english.yml'))
         self.assertTrue(self.world.docs.binary(CHAR_LOC).startswith(b'\xef\xbb\xbf'))
         first = self.world.docs.text(CHAR_LOC)
         self.store.organise_localisation()
         self.assertEqual(self.world.docs.text(CHAR_LOC), first)
 
-    def test_recruitment_moves_only_undated_statement_and_regroups_localisation(self):
+    def test_recruitment_moves_only_undated_statement_and_keeps_localisation(self):
         self.store.edit_character('AAA_Zed', 'Zéd Person', self.store.characters()['AAA_Zed'].description, 'Artist https://example.test', 'BBB')
         self.assertEqual(self.store.recruitments()['AAA_Zed'], ('BBB',))
         self.assertIn('2000.1.1 = { recruit_character = BBB_Alpha }', self.world.docs.text('history/countries/AAA-Test.txt'))
-        self.assertIn('#BBB - Neutral B', self.world.docs.text(CHAR_LOC))
+        self.assertIn('AAA_Zed:0', self.world.docs.text(CHAR_LOC))
         self.assertEqual(self.store.characters()['AAA_Zed'].art_source, 'Artist https://example.test')
 
     def test_repeated_role_edit_preserves_other_roles_and_custom_conditions(self):
@@ -109,7 +109,7 @@ class CharacterTests(unittest.TestCase):
         self.assertEqual(record.tag, 'XYZ')
         count, backup = self.world.docs.save()
         self.assertGreater(count, 4)
-        self.assertIn('common/characters/zz_painter_characters.txt', (backup / 'created_files.txt').read_text())
+        self.assertIn('common/characters/AAA.txt', (backup / 'created_files.txt').read_text())
         fresh = CharacterStore(World(self.root)); c = fresh.characters()['AAA_New']
         self.assertEqual(c.name, 'New Person'); self.assertEqual(c.countries, ('AAA',))
         self.assertEqual(c.art_source, 'Character credit')
@@ -131,7 +131,7 @@ class CharacterTests(unittest.TestCase):
             self.store.edit_character('AAA_New', 'New Person', '', 'Credit', '', create=True)
         self.world.docs.undo()
         self.assertFalse(self.world.docs.changed)
-        self.assertIsNone(self.world.docs.binary('common/characters/zz_painter_characters.txt'))
+        self.assertIsNone(self.world.docs.binary('common/characters/AAA.txt'))
         self.assertIsNone(self.world.docs.binary(METADATA))
         self.world.docs.redo()
         self.assertIn('AAA_New', self.store.characters())
@@ -247,7 +247,7 @@ class CharacterTests(unittest.TestCase):
 
     def test_new_file_conflict_blocks_all_writes(self):
         self.store.edit_character('AAA_New', 'New Person', '', '', '', create=True)
-        target = self.root / 'common/characters/zz_painter_characters.txt'
+        target = self.root / 'common/characters/AAA.txt'
         target.write_text('characters = { external = { name = external } }')
         original = (self.root / CHAR_LOC).read_bytes()
         with self.assertRaisesRegex(ValueError, 'outside the painter'): self.world.docs.save()

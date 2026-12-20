@@ -42,7 +42,8 @@ BATCH_TAG = "@batch"            # flag fill that follows the tag being generated
 GOALS_DIR = "gfx/interface/goals"
 DEFAULT_FOLDER = "country_targets"
 OUTPUT_DIR = f"{GOALS_DIR}/{DEFAULT_FOLDER}"     # default output folder
-GFX_FILE = "interface/lok_national_focus_icons.gfx"
+from file_layout import SPRITES
+GFX_FILE = SPRITES["focus"]
 
 
 @dataclass(frozen=True)
@@ -64,20 +65,20 @@ class IconType:
 ICON_TYPES = {
     "focus": IconType("Focus", (100, 88), "gfx/interface/goals", GFX_FILE, "", True, "backgrounds", "country_targets",
                       "BACKGROUND.png"),
-    "idea": IconType("National spirit", (60, 68), "gfx/interface/ideas", "interface/lok_ideas.gfx", "GFX_idea_",
+    "idea": IconType("National spirit", (60, 68), "gfx/interface/ideas", SPRITES["idea"], "GFX_idea_",
                      False, "idea_backgrounds", ""),
-    "decision": IconType("Decision", (33, 32), "gfx/interface/decisions", "interface/lok_decisions.gfx",
+    "decision": IconType("Decision", (33, 32), "gfx/interface/decisions", SPRITES["decision"],
                          "GFX_decision_", False, "decision_backgrounds", ""),
     "decision_category": IconType("Decision category", (52, 40), "gfx/interface/decisions",
-                                  "interface/lok_decisions.gfx", "GFX_decision_category_", False,
+                                  SPRITES["decision_category"], "GFX_decision_category_", False,
                                   "decision_category_backgrounds", ""),
     # Portraits become a portrait pair (large + generated small) through the character
     # store, not plain sprites: root, gfx and prefix only describe where they end up.
-    "portrait": IconType("Portrait", (156, 210), "gfx/leaders/large_portraits", "interface/lok_leader_portraits.gfx",
+    "portrait": IconType("Portrait", (156, 210), "gfx/leaders/large_portraits", SPRITES["portrait"],
                          "GFX_portrait_", False, "portrait_backgrounds", "", "PORTRAIT BACKGROUND.png", False),
     # The game finds a technology's icon by name: GFX_<technology>_medium. Naming the icon
     # after an existing technology is how it is applied to it (there is no picture key).
-    "tech": IconType("Technology", (64, 64), "gfx/interface/technologies", "interface/zz_lok_tech_icons.gfx",
+    "tech": IconType("Technology", (64, 64), "gfx/interface/technologies", SPRITES["tech"],
                      "GFX_", False, "tech_backgrounds", "", "", False, "_medium"),
 }
 

@@ -1,5 +1,7 @@
 ## Localisation
 
+Read [file layout](file_layout.md) before choosing a destination. Cosmetic names sort under their own key in national_attributes/LOK_countries_l_english.yml. When tracing ownership, use the country receiving set_cosmetic_tag, even when another country activates it.
+
 - UTF-8 **with BOM**, first line `l_english:` untouched, `:0` markers, CRLF.
 - Always use three ASCII periods (`...`) for an ellipsis. Never use U+2026,
   which renders as `?` in game. Convert it even in pasted or user-supplied text.

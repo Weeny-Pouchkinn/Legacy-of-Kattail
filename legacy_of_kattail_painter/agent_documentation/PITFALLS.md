@@ -15,7 +15,7 @@ Things that broke before. Add to this list when you find a new one.
   Emit the formatter's layout and test it for identity (RECIPES.md).
 - **A store that lays out a whole file itself** (column alignment, grouping) must add the file to
   `script_format.OWN_LAYOUT`, or Save re-formats every changed line and collapses the padding
-  (`interface/lok_leader_portraits.gfx` is the example).
+  (`interface/LOK_named_leader_portraits.gfx` is the example).
 - **Layer masks have two frames.** A relative mask (`Layer.mask_relative`, the default) is not
   canvas-sized: read it with `canvas_mask(layer, canvas, renderer.geometry(layer))`, never
   `mask_array`, which only handles fixed masks.

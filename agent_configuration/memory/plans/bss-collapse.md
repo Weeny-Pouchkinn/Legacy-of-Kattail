@@ -190,7 +190,7 @@ and decision files (`days =` and `days >` do not take variables or constants).
 
 New `localisation/english/BSS_l_english.yml` (BOM, CRLF): events, news,
 decisions, category, tooltips. One plain sentence each, marked
-`#AI-Generated Placeholder, change later!`. Country and HRN names in
+`!`. Country and HRN names in
 `countries_l_english.yml`, Kattman in `characters_l_english.yml` (painter).
 
 ## Edge cases (default handling)

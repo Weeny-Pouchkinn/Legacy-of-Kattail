@@ -13,7 +13,7 @@ from model import World, parse, value, child, FLAG_SIZES
 from character_model import CharacterStore, atom, block, METADATA
 from demographics import MapCatalogStore, STARTUP
 from country_model import (CountryStore, Country, CountrySourceExists, render_flag, symbol_alpha, PATTERNS, SPECIES_HISTORY_FLAG, ATTRIBUTE_HISTORY_FLAG,
-                           copy_ideology_names, definite_name, distribute_popularities, COUNTRY_LOC, IDEA_LOC, IDEAS)
+                           copy_ideology_names, definite_name, distribute_popularities, IDEA_LOC, IDEAS)
 import test_painter as fixtures
 
 
@@ -118,17 +118,17 @@ class CountryTests(unittest.TestCase):
                 unrelated = { keep = yes }
             ''',
             'history/countries/BBB.txt':'capital = 2\nset_politics = { ruling_party = neutrality }\nset_popularities = { neutrality = 100 }\n',
-            COUNTRY_LOC:'l_english:\n AAA:0 "Alpha"\n AAA_DEF:0 "Alpha"\n AAA_democratic:7 "Authored Republic" # keep comment\n BBB:0 "Beta"\n',
+            'localisation/english/national_attributes/LOK_countries_l_english.yml':'l_english:\n AAA:0 "Alpha"\n AAA_DEF:0 "Alpha"\n AAA_democratic:7 "Authored Republic" # keep comment\n BBB:0 "Beta"\n',
             IDEA_LOC:'l_english:\n old_spirit:0 "Old spirit"\n old_spirit_desc:0 "Authored description"\n test_modifier:0 "Test modifier"\n',
-            'localisation/english/characters_l_english.yml':'l_english:\n AAA_One:0 "One"\n AAA_One_desc:0 "One desc"\n',
-            'common/characters/AAA - characters.txt':'''characters = { AAA_One = { name = AAA_One
+            'localisation/english/national_attributes/LOK_characters_l_english.yml':'l_english:\n AAA_One:0 "One"\n AAA_One_desc:0 "One desc"\n',
+            'common/characters/AAA.txt':'''characters = { AAA_One = { name = AAA_One
                 portraits = { army = { large = GFX_army_keep small = GFX_army_small_keep } }
                 country_leader = { ideology = liberal expire = "2100.1.1" traits = {} }
                 corps_commander = { skill = 3 traits = {} }
             } }''',
-            'interface/lok_ideas.gfx':'spriteTypes = { spriteType = { name = "GFX_idea_native" texturefile = "gfx/interface/ideas/native.dds" } }',
-            'interface/lok_misc_icons.gfx':'spriteTypes = { }',
-            'interface/lok_leader_portraits.gfx':'spriteTypes = { spriteType = { name = "GFX_portrait_AAA_One" texturefile = "gfx/leaders/large_portraits/AAA/One.tga" } spriteType = { name = "GFX_portrait_AAA_One_Small" texturefile = "gfx/leaders/small_portraits/AAA/One.tga" } }',
+            'interface/LOK_idea_icons.gfx':'spriteTypes = { spriteType = { name = "GFX_idea_native" texturefile = "gfx/interface/ideas/native.dds" } }',
+            'interface/LOK_miscellaneous_icons.gfx':'spriteTypes = { }',
+            'interface/LOK_named_leader_portraits.gfx':'spriteTypes = { spriteType = { name = "GFX_portrait_AAA_One" texturefile = "gfx/leaders/large_portraits/AAA/One.tga" } spriteType = { name = "GFX_portrait_AAA_One_Small" texturefile = "gfx/leaders/small_portraits/AAA/One.tga" } }',
         }
         for relative,text in files.items():
             p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8-sig' if p.suffix=='.yml' else 'utf-8')
@@ -170,7 +170,7 @@ class CountryTests(unittest.TestCase):
                     self.assertEqual(image.getchannel('A').getextrema(),(255,255))
         self.world.docs.save();loaded=World(self.root);chars=CharacterStore(loaded);chars.game_root=self.game;store=CountryStore(loaded,chars,MapCatalogStore(loaded,chars))
         self.assertEqual(store.read('CCC').capital,'2');self.assertEqual(store.read('CCC').laws['species'],'var_species_1');self.assertEqual(chars.localisations()['CCC_DEF'],'Gamma')
-        self.assertTrue((self.root/COUNTRY_LOC).read_bytes().startswith(b'\xef\xbb\xbf'))
+        self.assertTrue((self.root/'localisation/english/national_attributes/LOK_countries_l_english.yml').read_bytes().startswith(b'\xef\xbb\xbf'))
 
     def test_species_lives_in_history_and_defaults_do_not_override_it(self):
         self.assertEqual(self.store.read('AAA').laws['species'],'var_species_2')
@@ -185,7 +185,7 @@ class CountryTests(unittest.TestCase):
         names=self.store.names('AAA');names['']={'name':'Alpha','def':'the Alpha'};names['neutrality']={'name':'','def':None}
         copy_ideology_names(names,'',self.store.ideologies(),True)
         self.assertEqual(names['democratic']['name'],'Authored Republic');self.assertEqual(names['democratic']['def'],'the Alpha');self.assertEqual(names['neutrality']['name'],'')
-        self.store.write_names('AAA',names);text=self.world.docs.text(COUNTRY_LOC)
+        self.store.write_names('AAA',names);text=self.world.docs.text('localisation/english/national_attributes/LOK_countries_l_english.yml')
         self.assertIn('AAA_democratic:7 "Authored Republic" # keep comment',text)
         self.assertEqual(definite_name('The Republic',True),'the Republic');self.assertEqual(definite_name('the Republic',False),'Republic')
         copy_ideology_names(names,'',self.store.ideologies());self.assertEqual(names['democratic']['name'],'Alpha')
@@ -227,7 +227,7 @@ class CountryTests(unittest.TestCase):
         self.assertEqual(self.store.icon_image('GFX_idea_native').getpixel((1,1)),(255,0,0,255));self.assertEqual(self.store.icon_image('vanilla:GFX_idea_native').getpixel((1,1)),(0,0,255,255))
         self.store.edit_spirit('AAA_added','Added','Description','vanilla:GFX_idea_vanilla',{'test_modifier':'.25'},True)
         definition=self.store.ideas()['AAA_added'];self.assertEqual(definition[1],IDEAS)
-        self.assertIn('test_modifier = 0.25',definition[2]);self.assertIn('AAA_added_desc',self.world.docs.text(IDEA_LOC))
+        self.assertIn('test_modifier = 0.25',definition[2]);self.assertIn('AAA_added_desc',self.world.docs.text('localisation/english/countries/AAA_l_english.yml'))
         self.store.edit_spirit('old_spirit','Renamed','Changed','GFX_idea_native',{'other_modifier':'2'})
         text=self.world.docs.text(IDEAS);self.assertIn('on_add = { preserve = yes }',text);node=next(n for _,n in __import__('model').walk(parse(text)) if n.key=='old_spirit')
         self.assertIn('other_modifier = 2',text[node.start:node.end]);self.assertNotIn('test_modifier',text[node.start:node.end])
@@ -248,8 +248,8 @@ class CountryTests(unittest.TestCase):
             'german_advisors':'gfx/interface/ideas/german_advisors.dds',
         }
         sprites=''.join('spriteType={name="GFX_idea_'+key+'" texturefile="'+path+'"}' for key,path in entries.items())
-        original=self.world.docs.text('interface/lok_ideas.gfx')
-        self.world.docs.replace('interface/lok_ideas.gfx',original.replace('spriteTypes = {','spriteTypes = { '+sprites,1))
+        original=self.world.docs.text('interface/LOK_idea_icons.gfx')
+        self.world.docs.replace('interface/LOK_idea_icons.gfx',original.replace('spriteTypes = {','spriteTypes = { '+sprites,1))
         for key,size in [('plain_minister',(65,67)),('large_minister',(156,210)),('german_advisors',(60,68))]:
             path=self.root/entries[key];path.parent.mkdir(parents=True,exist_ok=True);Image.new('RGBA',size,'red').save(path)
         native=self.game/'interface/vanilla_ideas.gfx'
@@ -274,7 +274,7 @@ class CountryTests(unittest.TestCase):
                 picker.cancel();dialog.grab_set();dialog.ok();root.update()
             _,_,text,node=self.store.ideas()['old_spirit']
             self.assertEqual(atom(text,node.children,'picture'),'plain_minister')
-            self.assertNotIn('interface/lok_ideas.gfx',self.world.docs.changed);self.assertFalse(errors)
+            self.assertNotIn('interface/LOK_idea_icons.gfx',self.world.docs.changed);self.assertFalse(errors)
         finally:root.update_idletasks();root.destroy()
         # A replaced draft image changes eligibility without re-registering its sprite.
         blob=io.BytesIO();Image.new('RGBA',(60,60),'blue').save(blob,format='DDS')

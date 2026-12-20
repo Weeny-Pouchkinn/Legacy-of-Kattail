@@ -8,10 +8,12 @@ Bundengrad (1519, VP 3569) remains the capital. FOD owns 57 states and starts wi
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/FOD.txt`
+- Localisation: `localisation/english/countries/FOD_l_english.yml`
 - History: `history/countries/FOD - Foderation.txt`
 - Validators: `agent_tools/validate_naval_designer.py`
 

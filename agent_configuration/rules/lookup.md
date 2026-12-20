@@ -25,13 +25,13 @@ the rules, architecture, module map, recipes, testing and pitfalls. Tools in
   for whether IDs are free; `python agent_tools/focus_layout.py <TAG>` with `--grid`,
   `--free-near`, `--place X,Y --relative-to ID` or `--overlaps` for placement.
 - Grep before reading. Never read these whole: `LOK_rename_state_effects.txt`
-  (48k lines), `interface/lok_national_focus_icons.gfx` (40k), big focus trees
+  (48k lines), `interface/LOK_focus_icons.gfx` (40k), big focus trees
   (`common/national_focus/KUS.txt` ~8k), `LOK_on_actions.txt` (~7k).
 - State facts (owner, cores, cultures, species, category, manpower, VPs) are in
-  `history/states/<id>-*.txt`; names in `localisation/english/state_names_l_english.yml`
-  and `victory_points_l_english.yml`; country names in `countries_l_english.yml`.
+  `history/states/<id>-*.txt`; names in `localisation/english/geography/LOK_state_names_l_english.yml`
+  and `victory_points_l_english.yml`; country names in `localisation/english/national_attributes/LOK_countries_l_english.yml`.
   Strategic regions: `map/strategicregions/<id>-<name>.txt`.
 - Country content is tag-prefixed: `common/national_focus/<TAG>.txt`,
   `common/decisions/<TAG>_*.txt`, `events/<TAG>_*.txt`,
-  `localisation/english/<TAG>_l_english.yml`, `common/scripted_effects/<TAG>_*`.
+  `localisation/english/countries/<TAG>_l_english.yml`, `common/scripted_effects/<TAG>_*`.
   Decision categories are all in `common/decisions/categories/lok_general_decision_categories.txt`.

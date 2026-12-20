@@ -8,6 +8,8 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
+- `MEW_TREE` in `MEW.txt` has no literal selector tag. Includes 19 MEW_ focuses.
+
 Focus trees: `MEW_TREE`, 19 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
@@ -20,7 +22,8 @@ Focus trees: `MEW_TREE`, 19 focuses. Coordinates are absolute (relative chains r
 
 - Focus trees: `common/national_focus/MEW.txt`
 - Events: `events/MEW_events.txt`
-- Localisation: `localisation/english/MEW_l_english.yml`
+- Characters: `common/characters/MEW.txt`
+- Localisation: `localisation/english/countries/MEW_l_english.yml`
 - History: `history/countries/MEW - Meownich.txt`
 - Event namespaces: `MEW_event` (7 events, MEW_events.txt)
 

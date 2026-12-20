@@ -79,7 +79,7 @@ class StoreCacheTests(unittest.TestCase):
         self.store.edit_character('AAA_New', 'New', '', '', '', create=True)
         self.world.docs.save()
         self.assertIn('AAA_New', self.store.characters())
-        self.world.docs.stage_bytes('common/characters/zz_painter_characters.txt', None)
+        self.world.docs.stage_bytes('common/characters/AAA.txt', None)
         self.assertNotIn('AAA_New', self.store.characters())
         self.world.docs.undo()
         self.assertIn('AAA_New', self.store.characters())

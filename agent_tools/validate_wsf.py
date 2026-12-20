@@ -19,7 +19,9 @@ def main():
     effects = source('common/scripted_effects/WSF_effects.txt')
     decisions = source('common/decisions/WSF_decisions.txt')
     actions = source('common/on_actions/LOK_on_actions.txt')
-    loc = source('localisation/english/WSF_l_english.yml')
+    loc = source('localisation/english/countries/WSF_l_english.yml')
+    loc += source('localisation/english/national_attributes/LOK_countries_l_english.yml')
+    loc += source('localisation/english/national_attributes/LOK_parties_l_english.yml')
     blocks = {}
     news = set()
     for node in parse(events):

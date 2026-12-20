@@ -25,7 +25,7 @@ from model import child, parse, scalar
 OUT = ROOT / 'agent_configuration/memory/plans/moon-state-names'
 WIDTH, HEIGHT = 1472, 736
 PLACEHOLDERS = {'MUN', 'XEN'}
-LOC_PATH = 'localisation/english/lok_moon_state_names_l_english.yml'
+LOC_PATH = 'localisation/english/geography/LOK_moon_state_names_l_english.yml'
 DIRECTIONS = [('Upper', 0, -1), ('Lower', 0, 1), ('Eastern', 1, 0), ('Western', -1, 0)]
 
 

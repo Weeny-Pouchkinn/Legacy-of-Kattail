@@ -13,10 +13,11 @@ from collections import OrderedDict
 from PIL import Image, ImageOps
 
 from model import child, parse, scalar, value, walk, read_text, default_paths
+import file_layout as layout
 from small_portrait import generate_small_portrait
 
-CHAR_LOC = 'localisation/english/characters_l_english.yml'
-PORTRAIT_GFX = 'interface/lok_leader_portraits.gfx'
+CHAR_LOC = layout.ATTRS['characters']
+PORTRAIT_GFX = layout.SPRITES['portrait']
 METADATA = 'legacy_of_kattail_painter/painter_data/characters_painter_data.json'
 ROLES = ('country_leader', 'advisor', 'corps_commander', 'field_marshal', 'navy_leader', 'scientist')
 PORTRAIT_SLOTS = ('civilian', 'army', 'navy')
@@ -347,91 +348,35 @@ class CharacterStore:
             newline = '\r\n' if '\r\n' in text else '\n'
             self.docs.replace(path, text.rstrip('\r\n') + newline + 'recruit_character = ' + key + newline)
 
-    def collect_character_localisation(self):
-        from trait_model import TRAIT_LOC
-        characters = self.characters()
-        records = self.loc_records()
-        bases = {base for c in characters.values() for base in (c.key, c.name_key, c.description_key)}
-        chosen = {key for key in records if matching_base(key, bases)}
-        main = self.docs.text(CHAR_LOC) or 'l_english:\n'
-        main_keys = {m[1] for line in main.splitlines() if (m := LOC.match(line))}
-        additions, removals = [], {}
-        for key in sorted(chosen):
-            entries = records[key]
-            # Trait strings have their own database even if an ID starts with a character ID.
-            if any(relative == TRAIT_LOC for relative, _, _ in entries):
-                continue
-            if len({e[2] for e in entries}) > 1:
-                raise ValueError('Conflicting authored character localisation: ' + key)
-            if key not in main_keys:
-                additions.append(entries[0][1])
-            for relative, line, _ in entries:
-                if relative != CHAR_LOC:
-                    removals.setdefault(relative, set()).add(key)
-        if additions:
-            self.docs.replace(CHAR_LOC, main.rstrip('\r\n') + '\n' + '\n'.join(additions) + '\n')
-        for relative, keys in removals.items():
-            text = self.docs.text(relative)
-            lines = [line for line in text.splitlines(keepends=True) if not ((m := LOC.match(line)) and m[1] in keys)]
-            self.docs.replace(relative, ''.join(lines))
+    def organise_localisation(self):
+        # Recruitment is mutable. Existing keys always retain their original file.
+        if CHAR_LOC in self.docs.changed:
+            names = layout.names_from(self.docs.text(layout.ATTRS['countries']))
+            self.docs.replace(CHAR_LOC, layout.ordered_loc(self.docs.text(CHAR_LOC), CHAR_LOC, names))
 
     def set_loc(self, key, text):
-        source = self.docs.text(CHAR_LOC) or 'l_english:\n'
-        lines = source.splitlines()
-        replacement = f' {key}:0 {quote(text)}'
-        found = False
+        records = self.loc_records().get(key, [])
+        path = records[0][0] if records else CHAR_LOC
+        source = self.docs.text(path) or 'l_english:\n'
+        lines = source.splitlines(keepends=True)
         for i, line in enumerate(lines):
             match = LOC.match(line)
             if match and match[1] == key:
                 if unescape(match[3]) == text:
                     return
-                lines[i] = replacement
-                found = True
-        if not found:
-            lines.append(replacement)
-        self.docs.replace(CHAR_LOC, '\n'.join(lines) + '\n')
-
-    def organise_localisation(self):
-        self.collect_character_localisation()
-        chars, loc = self.characters(), self.localisations()
-        ownership, names = {}, {}
-        for c in sorted(chars.values(), key=lambda c: c.key):
-            group = c.countries[0] if c.countries else 'UNASSIGNED'
-            for base in (c.key, c.name_key, c.description_key):
-                ownership.setdefault(base, group)
-                names.setdefault(base, c.name)
-        source = self.docs.text(CHAR_LOC) or 'l_english:\n'
-        groups, notes = {}, []
-        for line in source.splitlines()[1:]:
-            match = LOC.match(line)
-            if not match:
-                if line.strip().startswith('#') and not re.match(r'^\s*#(?:[A-Z0-9]{3}|UNASSIGNED) - ', line):
-                    notes.append(line)
-                continue
-            key = match[1]
-            base = matching_base(key, ownership)
-            tag = ownership[base] if base else key[:3] if key[:3] in self.world.country_paths and key[3:4] == '_' else 'UNASSIGNED'
-            groups.setdefault(tag, []).append((sort_name(names.get(base, unescape(match[3]))), key, list(notes), line.rstrip()))
-            notes.clear()
-        lines = ['l_english:']
-        for tag in sorted(t for t in groups if t != 'UNASSIGNED') + ['UNASSIGNED']:
-            title = self.neutral_name(tag, loc) if tag != 'UNASSIGNED' else 'Not recruited at start / other localisation'
-            lines.extend(['', f'#{tag} - {title}'])
-            for _, key, comments, line in sorted(groups.get(tag, [])):
-                lines.extend(comments)
-                lines.append(line)
-        lines.extend(notes)
-        self.docs.replace(CHAR_LOC, '\n'.join(lines) + '\n')
+                lines[i] = line[:match.start(3)] + quote(text)[1:-1] + line[match.end(3):]
+                self.docs.replace(path, ''.join(lines))
+                return
+        self.docs.replace(path, source.rstrip('\r\n') + f'\n {key}:0 {quote(text)}\n')
 
     def edit_character(self, key, name, description, art_source, country, gender=None, create=False):
         with self.docs.grouped():
-            self.collect_character_localisation()
             if create:
                 if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', key) or key in self.characters():
                     raise ValueError('Choose a unique character ID using letters, digits and underscores')
                 if key in self.localisations() and self.localisations()[key] != name:
                     raise ValueError('That localisation key already contains another authored name; choose another ID')
-                path = 'common/characters/zz_painter_characters.txt'
+                path = layout.characters(country or layout.tag_of(key))
                 text = self.docs.text(path) or 'characters = {\n}\n'
                 root = block(parse(text), 'characters')
                 text = text[:root.end - 1] + f'\t{key} = {{\n\t\tname = {key}\n\t}}\n' + text[root.end - 1:]

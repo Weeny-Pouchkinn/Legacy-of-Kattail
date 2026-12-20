@@ -8,7 +8,7 @@ NKR starts in Shranglien (1487) with 36 partisan divisions across six pockets. N
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 

@@ -11,8 +11,8 @@ from character_model import quote, patch_field, LARGE_SIZE
 from small_portrait import generate_small_portrait
 
 PORTRAITS = 'portraits/LOK_portraits.txt'
-GENERIC_GFX = 'interface/lok_generic_species_portraits.gfx'
-UPLOAD_GFX = 'interface/lok_generic_portrait_groups_painter.gfx'
+GENERIC_GFX = 'interface/LOK_generic_portraits.gfx'
+UPLOAD_GFX = GENERIC_GFX
 TEMPLATES = 'legacy_of_kattail_painter/painter_data/generic_portrait_groups.json'
 HEADER = re.compile(r'^###\s+([A-Za-z][A-Za-z0-9_]*)\s+#+[^\r\n]*', re.M)
 GROUP = re.compile(r'(?:Species_\d+|[A-Za-z][A-Za-z0-9_]*_Species)\Z')
@@ -142,7 +142,11 @@ class GenericPortraitStore:
         root = child(parse(text),'spriteTypes')
         if root is None: raise ValueError('Missing generic upload spriteTypes block')
         raw = '\tspriteType = { name = '+quote(name)+' texturefile = '+quote(texture)+' }\n'
-        self.docs.replace(UPLOAD_GFX,text[:root.end-1]+raw+text[root.end-1:])
+        marker = '\t# Custom generic portraits'
+        before, _, uploads = text[:root.end-1].partition(marker)
+        rows = [line for line in uploads.splitlines() if line.strip()] + [raw.rstrip()]
+        rows.sort(key=lambda line: line.casefold())
+        self.docs.replace(UPLOAD_GFX, before.rstrip()+'\n\n'+marker+'\n'+'\n'.join(rows)+'\n'+text[root.end-1:])
 
     def validate_body(self, body):
         pools = self.pools(body)

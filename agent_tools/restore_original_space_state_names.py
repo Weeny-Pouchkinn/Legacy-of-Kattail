@@ -14,7 +14,7 @@ from model import child, parse, scalar
 from restore_moon_state_names import state_name_span
 
 OUT = ROOT / 'agent_configuration/memory/plans/original-space-state-names'
-GENERATED_LOC = 'localisation/english/lok_moon_state_names_l_english.yml'
+GENERATED_LOC = 'localisation/english/geography/LOK_moon_state_names_l_english.yml'
 
 
 def restore(apply):

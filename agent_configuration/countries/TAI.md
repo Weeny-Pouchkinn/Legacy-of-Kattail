@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+TAI applies PURRSIA to FRA. Its names sort under P in national_attributes/LOK_countries_l_english.yml.
+
 - Coronation initializes five fixed stances per house. The Army position (0,7)
   starts with CKG_military_reborn, then CKG_procurement_1 through _4. Each
   requires a majority to start, takes ten weeks and cannot be cancelled.
@@ -129,7 +131,8 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 - Scripted triggers: `common/scripted_triggers/CKG_air.txt`, `common/scripted_triggers/CKG_army.txt`, `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_navy.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`, `common/scripted_triggers/CKG_zuspri.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/CKG_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_CKG_ideas.txt`, `common/ideas/lok_CKG_nobles_ideas.txt`, `common/ideas/lok_TAI_ideas.txt`
-- Localisation: `localisation/english/CKG_agendas_l_english.yml`, `localisation/english/CKG_army_l_english.yml`, `localisation/english/CKG_commissions_l_english.yml`, `localisation/english/CKG_estates_l_english.yml`, `localisation/english/CKG_l_english.yml`, `localisation/english/CKG_nobles_l_english.yml`, `localisation/english/TAI_estates_l_english.yml`, `localisation/english/TAI_l_english.yml`
+- Characters: `common/characters/TAI.txt`
+- Localisation: `localisation/english/countries/CKG_l_english.yml`, `localisation/english/countries/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
 - Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (17 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`

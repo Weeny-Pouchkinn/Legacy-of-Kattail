@@ -27,6 +27,11 @@ madness: descriptions turn all-caps and "I- HE" slips.
 
 ## Generated overview
 
+- `AUR_REGENCY_TREE` in `AUR.txt` has selector tags AUR. Includes 162 AUR_ focuses.
+- `EMPTY_TREE` in `empty_tree.txt` has no literal selector tag.
+  - Loaded at `events/AUR_events.txt:1153`
+  - Loaded at `events/AUR_events.txt:1190`
+
 Focus trees: `AUR_REGENCY_TREE`, 162 focuses. Coordinates are absolute (relative chains resolved).
 
 ### Branches (root focus, size, x range, y range, gate shared by most of it)
@@ -50,7 +55,8 @@ Focus trees: `AUR_REGENCY_TREE`, 162 focuses. Coordinates are absolute (relative
 - Decisions: `common/decisions/AUR_decisions.txt`
 - Scripted effects: `common/scripted_effects/AUR_scripted_effects.txt`
 - Ideas: `common/ideas/lok_AUR_ideas.txt`
-- Localisation: `localisation/english/AUR_l_english.yml`
+- Characters: `common/characters/AUR.txt`
+- Localisation: `localisation/english/countries/AUR_l_english.yml`
 - History: `history/countries/AUR - Imperial Regency.txt`
 - Event namespaces: `AUR_industry` (6 events, AUR_events.txt), `AUR_event` (98 events, AUR_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `AUR_industrialization_cat`, `AUR_commissars_cat`, `AUR_chew_slowly_cat`

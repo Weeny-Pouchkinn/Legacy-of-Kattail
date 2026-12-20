@@ -8,10 +8,12 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/NAV.txt`
+- Localisation: `localisation/english/countries/NAV_l_english.yml`
 - History: `history/countries/NAV - Navy Remnants.txt`
 - Validators: `agent_tools/validate_naval_designer.py`
 

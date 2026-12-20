@@ -105,7 +105,7 @@ def check_fallbacks() -> None:
     source = read_text(ROOT/'portraits/00_portraits.txt')
     fallback = child(child(parse(source), 'default').children, 'scientist')
     assert fallback is not None
-    sprite_source = read_text(ROOT/'interface/lok_generic_species_portraits.gfx')
+    sprite_source = read_text(ROOT/'interface/LOK_generic_portraits.gfx')
     for gender in ['male', 'female']:
         scope = child(fallback.children, gender)
         assert scope and scope.children

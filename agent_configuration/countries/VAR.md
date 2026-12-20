@@ -8,10 +8,11 @@ Startup assigns var_species_26. Independent Droogian countries receive LOK_WSF.3
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/VAR.txt`
 - History: `history/countries/VAR - Vardalvia.txt`
 
 <!-- GENERATED END -->

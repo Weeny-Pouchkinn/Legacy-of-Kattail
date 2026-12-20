@@ -382,7 +382,7 @@ class HighCommandTests(unittest.TestCase):
         self.assertEqual([m['portrait'] for m in self.members] + ['GFX_portrait_MISC_Placeholder'], choices)
         for member in self.members:
             self.assertTrue((ROOT / member['texture']).is_file())
-        gui = (ROOT / 'interface/lok_khc.gui').read_text()
+        gui = (ROOT / 'interface/LOK_ui_khc.gui').read_text()
         overlay = next(n for _, n in walk(parse(gui)) if n.children and scalar(gui, n.children, 'name') == 'lok_khc_dead_overlay')
         self.assertEqual('GFX_red_cross_small', scalar(gui, overlay.children, 'spriteType'))
         self.assertEqual('yes', scalar(gui, overlay.children, 'alwaystransparent'))
@@ -390,7 +390,7 @@ class HighCommandTests(unittest.TestCase):
         self.assertFalse(any((ROOT / 'gfx/interface/khc/portraits').glob('dead_*.png')))
 
     def test_native_layout_is_one_uncapped_grouped_entry(self):
-        path = ROOT / 'interface/lok_khc.gui'
+        path = ROOT / 'interface/LOK_ui_khc.gui'
         source = path.read_text()
         nodes = list(walk(parse(source)))
         entries = [n for _, n in nodes if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_entry']
@@ -406,7 +406,7 @@ class HighCommandTests(unittest.TestCase):
                 self.assertTrue(parse(data.decode('utf-8-sig')), name)
 
     def test_grid_extent_follows_registry_rows(self):
-        template = (ROOT / 'agent_tools/templates/lok_khc.gui.in').read_text(encoding='utf-8-sig')
+        template = (ROOT / 'agent_tools/templates/LOK_ui_khc.gui.in').read_text(encoding='utf-8-sig')
         nodes = list(walk(parse(template)))
         grid = next(n for _, n in nodes if n.children and scalar(template, n.children, 'name') == 'lok_khc_member_list')
         viewport = next(n for _, n in nodes if n.children and scalar(template, n.children, 'name') == 'lok_khc_roster_viewport')
@@ -416,14 +416,14 @@ class HighCommandTests(unittest.TestCase):
         card_height = 140
         for count in (0, 1, 11, 12, 13, 30):
             fixtures = [self.members[0] | {'id': i + 1, 'character': f'test_khc_member_{i + 1}'} for i in range(count)]
-            source = outputs(fixtures)['interface/lok_khc.gui'].decode()
+            source = outputs(fixtures)['interface/LOK_ui_khc.gui'].decode()
             generated = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
             height = int(scalar(source, child(generated.children, 'size').children, 'height'))
             rows = max(1, (count + columns - 1) // columns)
             self.assertEqual((rows - 1) * row_step + max(row_step, card_height), height)
         if 'verticalScrollbar' not in template:
             # Without a scrollbar the real roster must fit the viewport; add one back past that.
-            source = outputs(self.members)['interface/lok_khc.gui'].decode()
+            source = outputs(self.members)['interface/LOK_ui_khc.gui'].decode()
             generated = next(n for _, n in walk(parse(source)) if n.children and scalar(source, n.children, 'name') == 'lok_khc_member_list')
             height = int(scalar(source, child(generated.children, 'size').children, 'height'))
             self.assertLessEqual(height, viewport_height, 'roster overflows the scrollbar-less viewport')

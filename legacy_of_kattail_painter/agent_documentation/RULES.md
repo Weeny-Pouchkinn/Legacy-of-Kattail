@@ -1,5 +1,7 @@
 # Rules for changing the painter
 
+Use [the shared file layout](../../agent_configuration/rules/file_layout.md). Route writes with painter_data/file_layout.py. Keep sorting at the Save boundary, after span edits and before validation. Add fixture coverage for new destinations.
+
 The painter edits a real mod that the user plays and tests. These rules keep that safe. The mod-level
 rules in `../../AGENTS.md` and `../../agent_configuration/rules/hoi4-modding-guide.md` also apply. They cover the
 user's working style, localisation conventions and shared-repo etiquette.

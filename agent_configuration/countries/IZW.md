@@ -8,10 +8,11 @@ Landlocked at game start. No naval order of battle. Keep transport research and 
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/IZW.txt`
 - History: `history/countries/IZW - Izwae.txt`
 
 <!-- GENERATED END -->

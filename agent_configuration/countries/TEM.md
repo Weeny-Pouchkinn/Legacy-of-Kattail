@@ -12,6 +12,7 @@ No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/TEM.txt`
 - History: `history/countries/TEM - South Enotita.txt`
 
 <!-- GENERATED END -->

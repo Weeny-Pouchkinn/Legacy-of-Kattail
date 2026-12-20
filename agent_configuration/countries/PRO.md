@@ -12,6 +12,7 @@ No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/PRO.txt`
 - History: `history/countries/PRO - Propania.txt`
 
 <!-- GENERATED END -->

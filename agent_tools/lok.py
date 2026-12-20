@@ -205,7 +205,7 @@ def lookup(db, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices="find refs trace variable flag show event decision character state focus".split())
+    parser.add_argument("command", choices="paths sprites find refs trace variable flag show event decision character state focus".split())
     parser.add_argument("name")
     parser.add_argument("--depth", type=int, default=2)
     parser.add_argument("--limit", type=int, default=60)
@@ -215,6 +215,19 @@ def main():
     part.add_argument("--reward", action="store_const", const="completion_reward", dest="part")
     part.add_argument("--available", action="store_const", const="available", dest="part")
     args = parser.parse_args()
+    if args.command in ('paths', 'sprites'):
+        import file_layout as layout
+        if args.command == 'sprites':
+            if args.name not in layout.SPRITES:
+                parser.error('Available types: ' + ', '.join(layout.SPRITES))
+            print(layout.SPRITES[args.name])
+        else:
+            tag = args.name.upper()
+            if layout.tag_of(tag) != tag:
+                parser.error('Expected a three-character country tag')
+            for path in (layout.characters(tag), layout.country_loc(tag), *layout.ATTRS.values()):
+                print(path, '' if (ROOT / path).exists() else '(new)')
+        return
     if args.limit < 1 or not 0 <= args.depth <= 20:
         parser.error("Use positive limit and depth 0..20")
     db = index()

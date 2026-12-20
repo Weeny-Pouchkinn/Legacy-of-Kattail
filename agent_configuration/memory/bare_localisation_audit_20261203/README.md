@@ -121,8 +121,7 @@ and the audit did not attempt a speculative deduplication.
 3. Repair called AUR/CKG/journal event text, then PAW/FRA names and initial spirits.
    Descriptions without approved narrative can be valid empty strings. Visible
    names/options require meaningful approved text; blanket empty strings would
-   merely hide the problem. Any explicitly requested AI placeholder text must
-   carry `#AI-Generated Placeholder, change later!`.
+   merely hide the problem.
 4. Verify equipment/technology/trait availability and engine GUI substitution;
    repair only exposed items. Investigate the `[FROM]` and faction-function risks
    as separate, scope-aware changes. Defer debug/unassigned/generated branches

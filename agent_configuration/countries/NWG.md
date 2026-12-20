@@ -8,10 +8,11 @@ Norwegen Freeistaat secedes peacefully on day 1 of the WSF collapse in LOK_WSF.3
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/NWG.txt`
 - History: `history/countries/NWG - Norwegen.txt`
 
 <!-- GENERATED END -->

@@ -250,7 +250,7 @@ def main() -> None:
             assert (original.size, original.mode) == (copied.size, copied.mode)
 
     # KUS-specific leader types move; the global authdem technocracy type does not.
-    character_source, character_roots = load("common/characters/KUS - Kusnurk.txt")
+    character_source, character_roots = load("common/characters/KUS.txt")
     characters = child(character_roots, "characters")
     roko = child(characters.children, "KUS_Konstantin_Roko")
     assert scalar(character_source, child(roko.children, "country_leader").children,
@@ -277,9 +277,9 @@ def main() -> None:
         return dict(re.findall(r'^\s*([^\s:#]+):\d*\s*"(.*)"',
                                data.decode("utf-8-sig"), re.M))
 
-    countries = localisation("countries_l_english.yml")
-    parties = localisation("parties_l_english.yml")
-    kus = localisation("KUS_l_english.yml")
+    countries = localisation("national_attributes/LOK_countries_l_english.yml")
+    parties = localisation("national_attributes/LOK_parties_l_english.yml")
+    kus = localisation("countries/KUS_l_english.yml") | parties | localisation("national_attributes/LOK_character_traits_l_english.yml")
     assert countries["KUS_authoritarian_democratic"] == "Estalai Technocratic State"
     assert countries["KUS_authoritarian_democratic_DEF"] == "the Estalai Technocratic State"
     for suffix in ("", "_DEF"):
@@ -347,8 +347,8 @@ def main() -> None:
                ("social_conservative", "authoritarian_democratic", "neutrality")]
         assert len(set(art)) == 3
 
-    for relative in ("KUS_l_english.yml", "LOK_journal_entries_l_english.yml",
-                     "LOK_news_l_english.yml", "countries_l_english.yml", "parties_l_english.yml"):
+    for relative in ("countries/KUS_l_english.yml", "global/LOK_journal_entries_l_english.yml",
+                     "global/LOK_news_l_english.yml", "national_attributes/LOK_parties_l_english.yml", "national_attributes/LOK_countries_l_english.yml"):
         data = (ROOT / "localisation/english" / relative).read_bytes()
         assert data.startswith(b"\xef\xbb\xbfl_english:\r\n")
         keys = re.findall(r'^\s*([^\s:#]+):\d*\s*"', data.decode("utf-8-sig"), re.M)

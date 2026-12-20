@@ -27,7 +27,7 @@
   `LOK_culture_effects.txt`: `add_state_culture`, `set_state_culture`,
   `remove_state_culture`, `remove_all_state_cultures`, all reading temp
   `culture_temp`. Names: `culture_<N>_name` in
-  `localisation/english/lok_culture_l_english.yml`. Culture-group triggers in
+  `localisation/english/global/LOK_culture_l_english.yml`. Culture-group triggers in
   `LOK_culture_triggers.txt`. Known IDs: 2 Sudherzlander, 20 Chalsacian,
   48 Estalai, 49 Divchykishian, 63 Vixenoid, 102 Katzenurkisch.
 - **Species**: state variables `species` (majority) and `minority`; set with

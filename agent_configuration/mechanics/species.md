@@ -2,7 +2,7 @@
 
 In state scope set species_temp before each call. Majority writes species,
 minority writes minority. Use the effects to refresh related modifiers.
-Names come from var_species_N in localisation/english/species_l_english.yml.
+Names come from var_species_N in localisation/english/global/LOK_species_l_english.yml.
 Examples include 1 Katzen, 12 Loxian and 14 Solakatzen.
 
 Distinguish a state population change from a country idea. Check the existing

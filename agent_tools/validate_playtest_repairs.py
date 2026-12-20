@@ -77,7 +77,7 @@ def main():
     release_effects, rn = load('common/scripted_effects/LOK_release_effects.txt')
     helper = child(rn, 'lok_release_dynamic_occupation_puppet')
     assert 'original_tag = var:lok_pending_release_country' in release_effects[helper.start:helper.end]
-    for name in ['KUS_l_english.yml', 'LOK_decisions_l_english.yml', 'PRL_l_english.yml']:
+    for name in ['countries/KUS_l_english.yml', 'global/LOK_decisions_l_english.yml', 'countries/PRL_l_english.yml']:
         raw = (ROOT/'localisation/english'/name).read_bytes()
         assert raw.startswith(b'\xef\xbb\xbfl_english:')
         assert b'[country_pending_release.' not in raw
@@ -127,7 +127,7 @@ def main():
         assert Image.open(ROOT/path).convert('RGBA').tobytes() == Image.open(ROOT/Path(path).with_suffix('.png')).convert('RGBA').tobytes()
     with wave.open(str(ROOT/'sound/LOK_roqualian_infantry_attack_sound.wav'), 'rb') as wav:
         assert wav.getframerate() == 44100 and wav.getnchannels() == 2
-    icons = (ROOT/'interface/lok_misc_icons.gfx').read_text(encoding='utf-8-sig')
+    icons = (ROOT/'interface/LOK_miscellaneous_icons.gfx').read_text(encoding='utf-8-sig')
     assert icons.count('name = "GFX_unit_ultra_heavy_armor_icon_small"') == 1
     assert (ROOT/'interface/core.gfx').read_text(encoding='utf-8-sig').count('name = "GFX_leader_rescue_raid_button"') == 1
     for filename in ['PAW.txt', 'UMR.txt']:

@@ -107,11 +107,11 @@ shape layer, and both follow the same tag.
 
   | Type | Folder root | Sprite file | Sprite name | Shine |
   |---|---|---|---|---|
-  | Focus | `gfx/interface/goals` | `interface/lok_national_focus_icons.gfx` | `<name>` | yes |
-  | National spirit | `gfx/interface/ideas` | `interface/lok_ideas.gfx` | `GFX_idea_<name>` | no |
-  | Decision | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_<name>` | no |
-  | Decision category | `gfx/interface/decisions` | `interface/lok_decisions.gfx` | `GFX_decision_category_<name>` | no |
-  | Technology | `gfx/interface/technologies` | `interface/zz_lok_tech_icons.gfx` | `GFX_<name>_medium` | no |
+  | Focus | `gfx/interface/goals` | `interface/LOK_focus_icons.gfx` | `<name>` | yes |
+  | National spirit | `gfx/interface/ideas` | `interface/LOK_idea_icons.gfx` | `GFX_idea_<name>` | no |
+  | Decision | `gfx/interface/decisions` | `interface/LOK_decision_icons.gfx` | `GFX_decision_<name>` | no |
+  | Decision category | `gfx/interface/decisions` | `interface/LOK_decision_icons.gfx` | `GFX_decision_category_<name>` | no |
+  | Technology | `gfx/interface/technologies` | `interface/LOK_technology_icons.gfx` | `GFX_<name>_medium` | no |
 
   Use the name without the prefix in script (`picture = <name>` in an idea,
   `icon = <name>` in a decision or category); the status line says so after
@@ -144,7 +144,7 @@ shape layer, and both follow the same tag.
   an existing technology**: pick one from the list (every technology in
   `common/technologies`, with its current icon file) and the icon is named after
   it; no script line changes. A same-named sprite in another sprite file
-  (`Technologies.gfx`, `lok_misc_icons.gfx`, ...) is replaced, and its old icon
+  (`Technologies.gfx`, `LOK_miscellaneous_icons.gfx`, ...) is replaced, and its old icon
   file is deleted only if nothing else uses it; you are asked first. Without
   ticking it, type a name (a new technology's id). Technology icons start with
   an empty background and no layers; the output folder works as for the other
@@ -154,7 +154,7 @@ shape layer, and both follow the same tag.
   Save); setups remember it. **Generate…** asks for a group (batch:
   `<folder>/<group>/LOK_<group>_<TAG>.tga`) or a sprite name (bespoke:
   `<folder>/LOK_develop_chalsace.tga`) and adds plain + `_shine` sprites to
-  `interface/lok_national_focus_icons.gfx`.
+  `interface/LOK_focus_icons.gfx`.
   replaces instead of duplicating: names match whatever the letter case, an
   existing definition in any other `.gfx` is removed, and old icon files no
   sprite uses any more are deleted. Regenerating a group with fewer tags asks
@@ -192,10 +192,12 @@ Estalai, Basilisk, …) with the same rows. An empty field shows, in grey, what 
 shows instead: the default name or the list's pattern. **Apply names** stages the loc
 and the regenerated rename effects as one Undo step; Save writes them.
 
-- Names: `localisation/english/localized_state_names/names_<SUFFIX>_l_english.yml`, one
-  file per list, by state ID (`# <id> - <default>` then the state and its VPs). Only names
-  that differ from the default are written; VP names of provinces that are no longer
-  VPs are kept under `# Unused`.
+- Names live in paired state and victory point files under localisation/english/geography/.
+  KTZ uses katzen, ROQ roqualian, KUS estalai and BASILISK basilisk.
+  New lists use their lowercase suffix. Display label edits leave paths unchanged.
+  Save copies defaults for new states and VPs, or uses the configured pattern.
+  Auto rows follow changes to defaults. Enter a name to override it, or clear the
+  field to resume automatic naming. Unused overrides are retained for later.
 - Lists: `legacy_of_kattail_painter/painter_data/state_name_lists.json` (name, suffix, effect, flag,
   VPs yes/no, optional patterns). **Name lists…** creates, edits, reorders and deletes
   lists (it warns when an effect is still called somewhere).
@@ -526,7 +528,7 @@ roles, traits and stats. Repeated roles remain independent. The role editor
 includes the native script for conditions and fields beyond the basic controls.
 Unknown existing fields are preserved. Changing the starting country changes
 only undated `recruit_character` statements. Empty country means unrecruited.
-New characters use `common/characters/zz_painter_characters.txt`.
+New characters use `common/characters/TAG.txt`.
 
 **Portrait definitions** is a separate library of large/small pairs. Each has a
 unique sprite ID, a three-character uppercase tag, art source and notes. The tag
@@ -548,10 +550,8 @@ it with a backup. Cancel discards the dialog's changes. You can also import a
 hand-made small image. New large imports fit a transparent 156 × 210 px canvas;
 small imports fit 65 × 67 px. Existing art is not resized merely by opening it.
 
-Save dynamically organises `characters_l_english.yml` as `#TAG - neutral name`
-sections sorted by tag, then by displayed character name with related strings
-together. Unrecruited characters have an `UNASSIGNED` section. Existing authored
-values, tokens and BOM are preserved. `lok_leader_portraits.gfx` groups native
+Save sorts national_attributes/LOK_characters_l_english.yml by key under country headers. Recruitment changes preserve the original definition file. Existing authored
+values, tokens and BOM are preserved. `LOK_named_leader_portraits.gfx` groups native
 sprite pairs by their portrait tag; simple sprites remain single-line entries,
 with name, `texturefile` and closing brace lined up in columns over the whole file
 (spaces; the Save formatter leaves this file alone).
@@ -643,7 +643,7 @@ mod, resolving its file-local constants first. Existing mod traits edit their
 own source so existing public IDs/conditions are preserved. Added definitions go
 into `common/unit_leader/lok_traits.txt` or
 `common/country_leader/lok_traits.txt`, alphabetically by ID. Their names and
-descriptions go into `localisation/english/painter/traits_l_english.yml` with
+descriptions go into `localisation/english/national_attributes/LOK_character_traits_l_english.yml` with
 UTF-8 BOM and alphabetic keys. The distinct subfolder retains the requested
 basename without writing over the installed file. Empty descriptions stay empty;
 the editor invents no lore or traits. Files are created only when a new draft is
@@ -920,7 +920,7 @@ Names use existing native localization owners; state attributes/buildings and
 VP values use their state histories, while region data uses
 `map/strategicregions/*.txt`. Applying a VP consolidates exact base
 `VICTORY_POINTS_<province ID>` names into the existing
-`localisation/english/victory_points_l_english.yml`, sorted alphabetically by
+`localisation/english/geography/LOK_victory_points_l_english.yml`, sorted alphabetically by
 displayed place name, then numeric province ID for ties. Original version markers
 and inline comments are retained. Country-specific suffixed VP variants remain
 in their original files; conflicting base names stop the operation. Removing a
@@ -943,7 +943,7 @@ picks a state's category. **New definition**, **Edit selected**, or the database
 **New category** edit native category names, colors, base shared slots and extra
 script fields. Existing categories keep their original file. New categories are
 appended to a selected existing `common/state_category/*.txt`; new names use the
-existing `localisation/english/lok_misc_l_english.yml` unless already owned elsewhere.
+existing `localisation/english/global/LOK_generic_l_english.yml` unless already owned elsewhere.
 
 Category and state-building views mark **over capacity with red stripes**, and
 **exactly full with faint yellow stripes**. Category labels show used/total shared

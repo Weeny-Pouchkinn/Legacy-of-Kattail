@@ -11,9 +11,9 @@ Usage (from the mod root):
 Batch icons go to gfx/interface/goals/<folder>/<group>/LOK_<group>_<TAG>.tga, bespoke
 icons to gfx/interface/goals/<folder>/<name>.tga (--folder, default: the setup's output
 folder, else country_targets); both get plain and _shine sprites in
-interface/lok_national_focus_icons.gfx. Setups made for national spirits or decisions
-write to gfx/interface/ideas or gfx/interface/decisions and interface/lok_ideas.gfx or
-interface/lok_decisions.gfx instead (sprites GFX_idea_ / GFX_decision_ / GFX_decision_category_). Shapes of a
+interface/LOK_focus_icons.gfx. Setups made for national spirits or decisions
+write to gfx/interface/ideas or gfx/interface/decisions and interface/LOK_idea_icons.gfx or
+interface/LOK_decision_icons.gfx instead (sprites GFX_idea_ / GFX_decision_ / GFX_decision_category_). Shapes of a
 dynamic shape layer are dumped to legacy_of_kattail_painter/painter_data/generated_shapes/<group>/.
 Listing TAGs limits a batch to those tags (the setup's filters still apply).
 """
@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "legacy_of_kattail_painter/painter_data"))
 
 from model import World  # noqa: E402
+import file_layout as layout
 import focus_icon_model as fim  # noqa: E402
 
 
@@ -101,7 +102,9 @@ def main():
         sys.exit("Sprite names used by another .gfx file: " + ", ".join(sorted(clash)))
     gfx = ROOT / spec.gfx
     text = gfx.read_bytes().decode("utf-8-sig") if gfx.is_file() else ""
-    gfx.write_bytes(fim.merge_sprites(text, sprites, spec.shine).encode("utf-8"))
+    names = layout.names_from((ROOT / layout.ATTRS["countries"]).read_text("utf-8-sig"))
+    updated = layout.ordered_script(fim.merge_sprites(text, sprites, spec.shine), spec.gfx, names)
+    gfx.write_bytes(updated.encode("utf-8"))
     print(f"Updated {spec.gfx} ({len(sprites) * (2 if spec.shine else 1)} sprites written)")
 
 

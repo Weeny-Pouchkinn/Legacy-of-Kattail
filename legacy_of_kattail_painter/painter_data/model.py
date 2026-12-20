@@ -296,7 +296,14 @@ class Documents:
     def save(self):
         if self.before_save is not None:
             self.before_save()
+        from file_layout import problem, prepare
+        for path in self.changed:
+            if self.snapshots[path] is None and (self.root / 'agent_configuration/file_layout.json').exists():
+                error = problem(path)
+                if error:
+                    raise ValueError(path + ': ' + error)
         self.format_script_drafts()
+        prepare(self)
         self.validate_localisation_changes()
         changes = {}
         for relative in self.changed:

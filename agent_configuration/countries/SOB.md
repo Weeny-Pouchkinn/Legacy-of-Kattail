@@ -8,12 +8,13 @@ _None yet. Add path logic, gotchas and design decisions here._
 
 ## Generated overview
 
-No focus tree runs on this tag.
+No local focus definitions found. Check explicit loads above.
 
 ### Files
 
 - Ideas: `common/ideas/lok_SOB_ideas.txt`
-- Localisation: `localisation/english/SOB_l_english.yml`
+- Characters: `common/characters/SOB.txt`
+- Localisation: `localisation/english/countries/SOB_l_english.yml`
 - History: `history/countries/SOB - Sobakiland.txt`
 
 <!-- GENERATED END -->
