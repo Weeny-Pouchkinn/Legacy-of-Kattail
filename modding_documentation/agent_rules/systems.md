@@ -71,3 +71,5 @@
 - Verify syntax in the installed version or a known working local example.
   Balanced braces and passing source checks do not prove that the engine accepts
   a scope, evaluates an eligibility condition or renders a tooltip correctly.
+
+- Check enabled equipment definitions and their actual technology unlocks before choosing between fixed models and designer variants. For individually progressed builds, create one line per unit and verify progress after a game tick.

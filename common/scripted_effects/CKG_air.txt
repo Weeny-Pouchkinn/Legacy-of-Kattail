@@ -1,0 +1,635 @@
+CKG_air_snapshot = {
+	# Called only by select_effect. Freeze participating IDs and effective power.
+	clear_array = CKG_air_roster
+	set_variable = { CKG_air_choice = 0 }
+	clear_array = CKG_air_power
+	resize_array = { array = CKG_air_power size = 4 value = 0 }
+	clear_array = CKG_air_qty
+	resize_array = { array = CKG_air_qty size = 4 value = 0 }
+	clear_array = CKG_air_tier
+	resize_array = { array = CKG_air_tier size = 4 value = 0 }
+	clear_array = CKG_air_uses
+	resize_array = { array = CKG_air_uses size = 4 value = 0 }
+	for_each_loop = {
+		array = CKG_accepted_houses_array
+		value = ckg_h
+		add_to_array = { array = CKG_air_roster value = ckg_h }
+		set_temp_variable = { ckg_position = CKG_stance_air^ckg_h }
+		add_to_variable = { CKG_air_power^ckg_position = CKG_weight^ckg_h }
+	}
+}
+
+CKG_air_open_doctrine = {
+	CKG_air_snapshot = yes
+	set_variable = { CKG_air_qty^1 = CKG_air_power^1 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_qty^1 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_air_qty^1 = ckg_army_remainder }
+	divide_variable = { CKG_air_qty^1 = 10 }
+	set_variable = { CKG_air_qty^2 = CKG_air_power^2 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_qty^2 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_air_qty^2 = ckg_army_remainder }
+	divide_variable = { CKG_air_qty^2 = 10 }
+	set_variable = { CKG_air_qty^3 = CKG_air_power^3 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_qty^3 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_air_qty^3 = ckg_army_remainder }
+	divide_variable = { CKG_air_qty^3 = 10 }
+	country_event = { id = CKG_air.1 }
+}
+
+CKG_air_open_order = {
+	CKG_air_snapshot = yes
+	set_variable = { CKG_air_uses^1 = CKG_air_power^1 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_uses^1 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_air_uses^1 = ckg_army_remainder }
+	divide_variable = { CKG_air_uses^1 = 150 }
+	add_to_variable = { CKG_air_uses^1 = 1 }
+	set_variable = { CKG_air_uses^2 = CKG_air_power^2 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_uses^2 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_air_uses^2 = ckg_army_remainder }
+	divide_variable = { CKG_air_uses^2 = 150 }
+	add_to_variable = { CKG_air_uses^2 = 1 }
+	set_variable = { CKG_air_uses^3 = CKG_air_power^3 }
+	set_temp_variable = { ckg_army_remainder = CKG_air_uses^3 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_air_uses^3 = ckg_army_remainder }
+	divide_variable = { CKG_air_uses^3 = 150 }
+	add_to_variable = { CKG_air_uses^3 = 1 }
+	if = {
+		limit = { check_variable = { CKG_air_doctrine = 1 } }
+		set_variable = { CKG_air_qty^1 = CKG_air_power^1 }
+		multiply_variable = { CKG_air_qty^1 = 1.6 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^1 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = CAS3 }
+			set_variable = { CKG_air_tier^1 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = CAS2 }
+			set_variable = { CKG_air_tier^1 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^1 = 0 }
+		}
+		set_variable = { CKG_air_qty^2 = CKG_air_power^2 }
+		multiply_variable = { CKG_air_qty^2 = 1 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^2 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = attack_helicopter4 }
+			set_variable = { CKG_air_tier^2 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = attack_helicopter3 }
+			set_variable = { CKG_air_tier^2 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = attack_helicopter2 }
+			set_variable = { CKG_air_tier^2 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = attack_helicopter1 }
+			set_variable = { CKG_air_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^2 = 0 }
+		}
+		set_variable = { CKG_air_transports = CKG_air_power^2 }
+		multiply_variable = { CKG_air_transports = 2 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_transports }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_transports = ckg_army_remainder }
+		if = {
+			limit = { has_tech = transport_helicopter3 }
+			set_variable = { CKG_air_lift_tier = 2 }
+		}
+		else_if = {
+			limit = { has_tech = transport_helicopter2 }
+			set_variable = { CKG_air_lift_tier = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_lift_tier = 0 }
+		}
+		set_variable = { CKG_air_qty^3 = CKG_air_power^3 }
+		multiply_variable = { CKG_air_qty^3 = 0.8 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^3 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_tactical_bomber2 }
+			set_variable = { CKG_air_tier^3 = 5 }
+		}
+		else_if = {
+			limit = { has_tech = jet_tactical_bomber1 }
+			set_variable = { CKG_air_tier^3 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber3 }
+			set_variable = { CKG_air_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber2 }
+			set_variable = { CKG_air_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber1 }
+			set_variable = { CKG_air_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^3 = 0 }
+		}
+		country_event = { id = CKG_air.2 }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 2 } }
+		set_variable = { CKG_air_qty^1 = CKG_air_power^1 }
+		multiply_variable = { CKG_air_qty^1 = 0.6 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^1 = ckg_army_remainder }
+		set_variable = { CKG_air_tier^1 = 0 }
+		set_variable = { CKG_air_qty^2 = CKG_air_power^2 }
+		multiply_variable = { CKG_air_qty^2 = 1.2 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^2 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_heavy_fighter2 }
+			set_variable = { CKG_air_tier^2 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = jet_heavy_fighter1 }
+			set_variable = { CKG_air_tier^2 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = heavy_fighter3 }
+			set_variable = { CKG_air_tier^2 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = heavy_fighter2 }
+			set_variable = { CKG_air_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^2 = 0 }
+		}
+		set_variable = { CKG_air_qty^3 = CKG_air_power^3 }
+		multiply_variable = { CKG_air_qty^3 = 0.8 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^3 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_tactical_bomber2 }
+			set_variable = { CKG_air_tier^3 = 5 }
+		}
+		else_if = {
+			limit = { has_tech = jet_tactical_bomber1 }
+			set_variable = { CKG_air_tier^3 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber3 }
+			set_variable = { CKG_air_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber2 }
+			set_variable = { CKG_air_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber1 }
+			set_variable = { CKG_air_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^3 = 0 }
+		}
+		country_event = { id = CKG_air.3 }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 3 } }
+		set_variable = { CKG_air_qty^1 = CKG_air_power^1 }
+		multiply_variable = { CKG_air_qty^1 = 0.8 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^1 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_tactical_bomber2 }
+			set_variable = { CKG_air_tier^1 = 5 }
+		}
+		else_if = {
+			limit = { has_tech = jet_tactical_bomber1 }
+			set_variable = { CKG_air_tier^1 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber3 }
+			set_variable = { CKG_air_tier^1 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber2 }
+			set_variable = { CKG_air_tier^1 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = tactical_bomber1 }
+			set_variable = { CKG_air_tier^1 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^1 = 0 }
+		}
+		set_variable = { CKG_air_qty^2 = CKG_air_power^2 }
+		multiply_variable = { CKG_air_qty^2 = 1.2 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^2 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_heavy_fighter2 }
+			set_variable = { CKG_air_tier^2 = 4 }
+		}
+		else_if = {
+			limit = { has_tech = jet_heavy_fighter1 }
+			set_variable = { CKG_air_tier^2 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = heavy_fighter3 }
+			set_variable = { CKG_air_tier^2 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = heavy_fighter2 }
+			set_variable = { CKG_air_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^2 = 0 }
+		}
+		set_variable = { CKG_air_qty^3 = CKG_air_power^3 }
+		multiply_variable = { CKG_air_qty^3 = 0.4 }
+		set_temp_variable = { ckg_army_remainder = CKG_air_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_air_qty^3 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = jet_strategic_bomber1 }
+			set_variable = { CKG_air_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = strategic_bomber3 }
+			set_variable = { CKG_air_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = strategic_bomber2 }
+			set_variable = { CKG_air_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_air_tier^3 = 0 }
+		}
+		country_event = { id = CKG_air.4 }
+	}
+}
+
+CKG_air_offer_1 = {
+	if = {
+		limit = { check_variable = { CKG_air_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_air_qty^1 > 0 } }
+			air_experience = CKG_air_qty^1
+		}
+		else = { custom_effect_tooltip = CKG_air_zero_tt }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 1 } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^1 = 2 } }
+			add_equipment_to_stockpile = { type = CAS_equipment_3 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^1 = 1 } }
+			add_equipment_to_stockpile = { type = CAS_equipment_2 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = CAS_equipment_1 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = cas_bomber
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^1|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 2 } }
+		add_equipment_to_stockpile = { type = transport_plane_equipment_1 amount = var:CKG_air_qty^1 producer = TAI }
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = heavy_air
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^1|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 3 } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^1 = 5 } }
+			add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_2 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^1 = 4 } }
+			add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_1 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^1 = 3 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_3 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^1 = 2 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_2 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^1 = 1 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_1 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_0 amount = var:CKG_air_qty^1 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = tactical_bomber
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^1|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_air_1_tt
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 101 } } custom_effect_tooltip = CKG_army_gain_101_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 104 } } custom_effect_tooltip = CKG_army_gain_104_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 107 } } custom_effect_tooltip = CKG_army_gain_107_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 109 } } custom_effect_tooltip = CKG_army_gain_109_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 111 } } custom_effect_tooltip = CKG_army_gain_111_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 117 } } custom_effect_tooltip = CKG_army_gain_117_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 102 } } custom_effect_tooltip = CKG_army_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 103 } } custom_effect_tooltip = CKG_army_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 105 } } custom_effect_tooltip = CKG_army_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 106 } } custom_effect_tooltip = CKG_army_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 108 } } custom_effect_tooltip = CKG_army_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 110 } } custom_effect_tooltip = CKG_army_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 112 } } custom_effect_tooltip = CKG_army_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 114 } } custom_effect_tooltip = CKG_army_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 115 } } custom_effect_tooltip = CKG_army_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 116 } } custom_effect_tooltip = CKG_army_loss_116_tt }
+}
+
+CKG_air_offer_2 = {
+	if = {
+		limit = { check_variable = { CKG_air_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_air_qty^2 > 0 } }
+			air_experience = CKG_air_qty^2
+		}
+		else = { custom_effect_tooltip = CKG_air_zero_tt }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 1 } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^2 = 4 } }
+			add_equipment_to_stockpile = { type = attack_helicopter_equipment_4 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 3 } }
+			add_equipment_to_stockpile = { type = attack_helicopter_equipment_3 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 2 } }
+			add_equipment_to_stockpile = { type = attack_helicopter_equipment_2 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 1 } }
+			add_equipment_to_stockpile = { type = attack_helicopter_equipment_1 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = attack_helicopter_equipment_0 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		if = {
+			limit = { check_variable = { CKG_air_lift_tier = 2 } }
+			add_equipment_to_stockpile = { type = transport_helicopter_equipment_3 amount = var:CKG_air_transports producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_lift_tier = 1 } }
+			add_equipment_to_stockpile = { type = transport_helicopter_equipment_2 amount = var:CKG_air_transports producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = transport_helicopter_equipment_1 amount = var:CKG_air_transports producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = helicopter
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^2|0]"
+		}
+	}
+	else_if = {
+		limit = { OR = { check_variable = { CKG_air_doctrine = 2 } check_variable = { CKG_air_doctrine = 3 } } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^2 = 4 } }
+			add_equipment_to_stockpile = { type = jet_heavy_fighter_equipment_2 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 3 } }
+			add_equipment_to_stockpile = { type = jet_heavy_fighter_equipment_1 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 2 } }
+			add_equipment_to_stockpile = { type = heavy_fighter_equipment_3 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^2 = 1 } }
+			add_equipment_to_stockpile = { type = heavy_fighter_equipment_2 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = heavy_fighter_equipment_1 amount = var:CKG_air_qty^2 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = cat_heavy_fighter
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^2|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_air_2_tt
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 102 } } custom_effect_tooltip = CKG_army_gain_102_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 103 } } custom_effect_tooltip = CKG_army_gain_103_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 106 } } custom_effect_tooltip = CKG_army_gain_106_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 110 } } custom_effect_tooltip = CKG_army_gain_110_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 112 } } custom_effect_tooltip = CKG_army_gain_112_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 101 } } custom_effect_tooltip = CKG_army_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 104 } } custom_effect_tooltip = CKG_army_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 105 } } custom_effect_tooltip = CKG_army_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 107 } } custom_effect_tooltip = CKG_army_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 108 } } custom_effect_tooltip = CKG_army_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 109 } } custom_effect_tooltip = CKG_army_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 111 } } custom_effect_tooltip = CKG_army_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 114 } } custom_effect_tooltip = CKG_army_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 115 } } custom_effect_tooltip = CKG_army_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 116 } } custom_effect_tooltip = CKG_army_loss_116_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 117 } } custom_effect_tooltip = CKG_army_loss_117_tt }
+}
+
+CKG_air_offer_3 = {
+	if = {
+		limit = { check_variable = { CKG_air_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_air_qty^3 > 0 } }
+			air_experience = CKG_air_qty^3
+		}
+		else = { custom_effect_tooltip = CKG_air_zero_tt }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { CKG_air_doctrine = 1 } check_variable = { CKG_air_doctrine = 2 } } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^3 = 5 } }
+			add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_2 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 4 } }
+			add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_1 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 3 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_3 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 2 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_2 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 1 } }
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_1 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = tac_bomber_equipment_0 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = tactical_bomber
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^3|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_doctrine = 3 } }
+		if = {
+			limit = { check_variable = { CKG_air_tier^3 = 3 } }
+			add_equipment_to_stockpile = { type = jet_strat_bomber_equipment_1 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 2 } }
+			add_equipment_to_stockpile = { type = strat_bomber_equipment_3 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_air_tier^3 = 1 } }
+			add_equipment_to_stockpile = { type = strat_bomber_equipment_2 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = strat_bomber_equipment_1 amount = var:CKG_air_qty^3 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_air_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = cat_strategic_bomber
+				}
+			}
+			ROUND = "[?CKG_air_round|0]"
+			COUNT = "[?CKG_air_uses^3|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_air_3_tt
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 105 } } custom_effect_tooltip = CKG_army_gain_105_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 108 } } custom_effect_tooltip = CKG_army_gain_108_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 114 } } custom_effect_tooltip = CKG_army_gain_114_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 115 } } custom_effect_tooltip = CKG_army_gain_115_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 116 } } custom_effect_tooltip = CKG_army_gain_116_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 101 } } custom_effect_tooltip = CKG_army_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 102 } } custom_effect_tooltip = CKG_army_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 103 } } custom_effect_tooltip = CKG_army_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 104 } } custom_effect_tooltip = CKG_army_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 106 } } custom_effect_tooltip = CKG_army_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 107 } } custom_effect_tooltip = CKG_army_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 109 } } custom_effect_tooltip = CKG_army_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 110 } } custom_effect_tooltip = CKG_army_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 111 } } custom_effect_tooltip = CKG_army_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 112 } } custom_effect_tooltip = CKG_army_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_air_roster value = 117 } } custom_effect_tooltip = CKG_army_loss_117_tt }
+}
+
+CKG_air_selected_offer = {
+	if = {
+		limit = { check_variable = { CKG_air_choice = 1 } }
+		CKG_air_offer_1 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_choice = 2 } }
+		CKG_air_offer_2 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_air_choice = 3 } }
+		CKG_air_offer_3 = yes
+	}
+}
+
+CKG_air_finish = {
+	if = {
+		limit = { check_variable = { CKG_air_round = 0 } }
+		set_variable = { CKG_air_doctrine = CKG_air_choice }
+	}
+	for_each_loop = {
+		array = CKG_air_roster
+		value = ckg_h
+		if = {
+			limit = { check_variable = { CKG_stance_air^ckg_h = CKG_air_choice } }
+			add_to_variable = { noble_house_opinion_array^ckg_h = constant:ckg_nobles.army_opinion }
+		}
+		else = { subtract_from_variable = { noble_house_opinion_array^ckg_h = constant:ckg_nobles.army_opinion } }
+	}
+	CKG_refresh_houses = yes
+	clear_array = CKG_air_roster
+	set_variable = { CKG_air_choice = 0 }
+	set_variable = { CKG_air_round = -1 }
+	country_event = { id = CKG_event.9 hours = 1 }
+}

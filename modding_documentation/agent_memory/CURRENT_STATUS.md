@@ -2,6 +2,14 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-19 - Mewtail recovery - Codex
+
+TAI recovery replaces the old decisions. Verify the four payments, controller notice, free Meo bypass and party leadership before coronation.
+
+## 2026-12-19 - Royal commissions and Zuspri - Codex
+
+Royal service branches and the Zuspri settlement implemented. Estates validator and 19 replay tests pass. Verify ship lines and diplomatic replies in game. Global newline check flags unrelated remove_culture_group_18_tt.
+
 ## 2026-12-19 - Royal Army - Codex
 
 Five 70-day army stages share (2,7). Coronation initializes 16 house profiles. Selection opens CKG_army.1 to .5 immediately. Check in-game previews, stockpile models, research uses and automatic replacement. Run tools/validate_ckg.py and tools/test_ckg_estate_counting.py.

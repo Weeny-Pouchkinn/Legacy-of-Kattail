@@ -14,6 +14,7 @@ SIZE = (3024, 2020)
 INK = (74, 166, 255, 255)
 OUTER = (255, 210, 68, 255)
 DASH = (232, 210, 169, 205)
+PERIPHERY = {'ZUS': (26, 3)}
 SCALE = 1.84
 ORIGIN = (2028, 1813)
 ANCHOR = (1152, 910)
@@ -27,10 +28,11 @@ def split_inlay(image):
     image = image.convert('RGBA')
     mask = ImageDraw.Draw(image)
     with (PLAN / 'ckg-herzlands-grid.csv').open(encoding='utf-8-sig', newline='') as f:
-        for row in csv.DictReader(f):
-            x, y = int(row['pixel_x']), int(row['pixel_y'])
-            mask.rounded_rectangle((x-52, y-51, x+52, y+43), 15, fill=(0, 0, 0, 0))
-            mask.rounded_rectangle((x-87, y+23, x+87, y+75), 10, fill=(0, 0, 0, 0))
+        positions = [(int(row['pixel_x']), int(row['pixel_y'])) for row in csv.DictReader(f)]
+    positions.extend((96*x, 130*y) for x,y in PERIPHERY.values())
+    for x,y in positions:
+        mask.rounded_rectangle((x-52, y-51, x+52, y+43), 15, fill=(0, 0, 0, 0))
+        mask.rounded_rectangle((x-87, y+23, x+87, y+75), 10, fill=(0, 0, 0, 0))
     for i in range(6):
         x, y = i % 3 * 1008, i // 3 * 1010
         tile = image.crop((x, y, x + 1008, y + 1010))
@@ -97,6 +99,8 @@ def render():
         rows = list(csv.DictReader(f))
     points = {row['tag']: (96 * int(row['grid_x']), 130 * int(row['grid_y'])) for row in rows}
     groups, _, edges = geography(rows)
+    points.update({tag: (96*x, 130*y) for tag,(x,y) in PERIPHERY.items()})
+    edges.add(("IMF", "ZUS"))
     transform = np.float32([[SCALE, 0, ANCHOR[0] - ORIGIN[0] * SCALE],
                             [0, SCALE, ANCHOR[1] - ORIGIN[1] * SCALE]])
     image = Image.new('RGBA', SIZE)

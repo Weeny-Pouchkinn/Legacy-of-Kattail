@@ -975,12 +975,17 @@ focus_tree = {
 		x = 23
 		y = 3
 		cost = 10
-		allow_branch = { has_completed_focus = CKG_reclaim_the_frontier NOT = { has_completed_focus = CKG_integrate_IMF } }
+		allow_branch = {
+			has_completed_focus = CKG_reclaim_the_frontier
+			NOT = { has_completed_focus = CKG_integrate_IMF }
+			OR = { NOT = { has_country_flag = CKG_zuspri_pact } CKG_owns_frontier = yes }
+		}
 		available = {
 			OR = {
 				CKG_has_parliamentary_support = yes
 				hidden_trigger = { focus_progress = { focus = CKG_integrate_IMF progress > 0 } }
 			}
+			custom_trigger_tooltip = { tooltip = CKG_zuspri_resolved_tt CKG_frontier_settled = yes }
 			all_of_scopes = { array = CKG_region_IMF is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 		completion_reward = {
@@ -2999,7 +3004,7 @@ focus_tree = {
 	focus = {
 		id = CKG_military_reborn
 		icon = GFX_goal_generic_army_doctrines
-		x = 2
+		x = 0
 		y = 7
 		cost = 10
 		allow_branch = { NOT = { has_completed_focus = CKG_military_reborn } }
@@ -3037,7 +3042,7 @@ focus_tree = {
 	focus = {
 		id = CKG_procurement_1
 		icon = GFX_goal_generic_military_deal
-		x = 2
+		x = 0
 		y = 7
 		cost = 10
 		allow_branch = { has_completed_focus = CKG_military_reborn NOT = { has_completed_focus = CKG_procurement_1 } }
@@ -3075,7 +3080,7 @@ focus_tree = {
 	focus = {
 		id = CKG_procurement_2
 		icon = GFX_goal_generic_military_deal
-		x = 2
+		x = 0
 		y = 7
 		cost = 10
 		allow_branch = { has_completed_focus = CKG_procurement_1 NOT = { has_completed_focus = CKG_procurement_2 } }
@@ -3113,7 +3118,7 @@ focus_tree = {
 	focus = {
 		id = CKG_procurement_3
 		icon = GFX_goal_generic_military_deal
-		x = 2
+		x = 0
 		y = 7
 		cost = 10
 		allow_branch = { has_completed_focus = CKG_procurement_2 NOT = { has_completed_focus = CKG_procurement_3 } }
@@ -3151,7 +3156,7 @@ focus_tree = {
 	focus = {
 		id = CKG_procurement_4
 		icon = GFX_goal_generic_military_deal
-		x = 2
+		x = 0
 		y = 7
 		cost = 10
 		allow_branch = { has_completed_focus = CKG_procurement_3 }
@@ -3182,6 +3187,424 @@ focus_tree = {
 				hidden_effect = { CKG_army_finish = yes }
 			}
 			else = { custom_effect_tooltip = CKG_army_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	# Royal Air Force. Each completed stage reveals its replacement.
+	focus = {
+		id = CKG_air_reborn
+		icon = GFX_goal_generic_air_doctrine
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { NOT = { has_completed_focus = CKG_air_reborn } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_air_reborn progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_support_tt check_variable = { CKG_total > CKG_weight^113 } }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_air_round = 0 }
+				CKG_air_open_doctrine = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_air_round = 0 }
+					check_variable = { CKG_air_choice > 0 }
+				}
+				CKG_air_selected_offer = yes
+				hidden_effect = { CKG_air_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_air_choose_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_air_order_1
+		icon = GFX_goal_generic_air_production
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_air_reborn NOT = { has_completed_focus = CKG_air_order_1 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_air_order_1 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_air_valid_tt CKG_air_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_air_round = 1 }
+				CKG_air_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_air_round = 1 }
+					check_variable = { CKG_air_choice > 0 }
+				}
+				CKG_air_selected_offer = yes
+				hidden_effect = { CKG_air_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_air_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_air_order_2
+		icon = GFX_goal_generic_air_production
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_air_order_1 NOT = { has_completed_focus = CKG_air_order_2 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_air_order_2 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_air_valid_tt CKG_air_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_air_round = 2 }
+				CKG_air_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_air_round = 2 }
+					check_variable = { CKG_air_choice > 0 }
+				}
+				CKG_air_selected_offer = yes
+				hidden_effect = { CKG_air_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_air_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_air_order_3
+		icon = GFX_goal_generic_air_production
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_air_order_2 NOT = { has_completed_focus = CKG_air_order_3 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_air_order_3 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_air_valid_tt CKG_air_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_air_round = 3 }
+				CKG_air_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_air_round = 3 }
+					check_variable = { CKG_air_choice > 0 }
+				}
+				CKG_air_selected_offer = yes
+				hidden_effect = { CKG_air_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_air_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_air_order_4
+		icon = GFX_goal_generic_air_production
+		x = 2
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_air_order_3 }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_air_order_4 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_air_valid_tt CKG_air_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_air_round = 4 }
+				CKG_air_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_air_round = 4 }
+					check_variable = { CKG_air_choice > 0 }
+				}
+				CKG_air_selected_offer = yes
+				hidden_effect = { CKG_air_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_air_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	# Royal Navy. Each completed stage reveals its replacement.
+	focus = {
+		id = CKG_navy_reborn
+		icon = GFX_goal_generic_navy_doctrines_tactics
+		x = 4
+		y = 7
+		cost = 10
+		allow_branch = { NOT = { has_completed_focus = CKG_navy_reborn } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_navy_reborn progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_army_support_tt check_variable = { CKG_total > CKG_weight^113 } }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_navy_round = 0 }
+				CKG_navy_open_doctrine = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_navy_round = 0 }
+					check_variable = { CKG_navy_choice > 0 }
+				}
+				CKG_navy_selected_offer = yes
+				hidden_effect = { CKG_navy_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_navy_choose_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_navy_order_1
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 4
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_navy_reborn NOT = { has_completed_focus = CKG_navy_order_1 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_navy_order_1 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_navy_valid_tt CKG_navy_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_navy_round = 1 }
+				CKG_navy_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_navy_round = 1 }
+					check_variable = { CKG_navy_choice > 0 }
+				}
+				CKG_navy_selected_offer = yes
+				hidden_effect = { CKG_navy_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_navy_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_navy_order_2
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 4
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_navy_order_1 NOT = { has_completed_focus = CKG_navy_order_2 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_navy_order_2 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_navy_valid_tt CKG_navy_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_navy_round = 2 }
+				CKG_navy_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_navy_round = 2 }
+					check_variable = { CKG_navy_choice > 0 }
+				}
+				CKG_navy_selected_offer = yes
+				hidden_effect = { CKG_navy_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_navy_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_navy_order_3
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 4
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_navy_order_2 NOT = { has_completed_focus = CKG_navy_order_3 } }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_navy_order_3 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_navy_valid_tt CKG_navy_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_navy_round = 3 }
+				CKG_navy_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_navy_round = 3 }
+					check_variable = { CKG_navy_choice > 0 }
+				}
+				CKG_navy_selected_offer = yes
+				hidden_effect = { CKG_navy_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_navy_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_navy_order_4
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 4
+		y = 7
+		cost = 10
+		allow_branch = { has_completed_focus = CKG_navy_order_3 }
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_navy_order_4 progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_navy_valid_tt CKG_navy_can_order = yes }
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = {
+			hidden_effect = {
+				set_variable = { CKG_navy_round = 4 }
+				CKG_navy_open_order = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { CKG_navy_round = 4 }
+					check_variable = { CKG_navy_choice > 0 }
+				}
+				CKG_navy_selected_offer = yes
+				hidden_effect = { CKG_navy_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_navy_order_tt }
+		}
+		ai_will_do = { factor = 1 }
+	}
+
+	focus = {
+		id = CKG_zuspri_question
+		icon = CKG_an_alliance_with_the_zuspri
+		x = 26
+		y = 3
+		cost = 5
+		allow_branch = {
+			OR = { country_exists = ZUS has_completed_focus = CKG_zuspri_question }
+		}
+		available = {
+			OR = {
+				hidden_trigger = { focus_progress = { focus = CKG_zuspri_question progress > 0 } }
+				AND = {
+					CKG_has_parliamentary_support = yes
+					custom_trigger_tooltip = { tooltip = CKG_zuspri_owns_tt CKG_owns_frontier = yes }
+					custom_trigger_tooltip = {
+						tooltip = CKG_zuspri_valid_tt
+						OR = { CKG_march_possible = yes CKG_pact_possible = yes CKG_fortify_possible = yes }
+					}
+				}
+			}
+		}
+		cancelable = no
+		cancel_if_invalid = no
+		select_effect = { hidden_effect = { CKG_zuspri_start = yes } }
+		completion_reward = {
+			if = {
+				limit = { check_variable = { CKG_foreign_choice > 0 } }
+				CKG_zuspri_selected = yes
+				hidden_effect = { CKG_zuspri_finish = yes }
+			}
+			else = { custom_effect_tooltip = CKG_zuspri_start_tt }
 		}
 		ai_will_do = { factor = 1 }
 	}

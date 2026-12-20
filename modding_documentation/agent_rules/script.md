@@ -57,3 +57,5 @@
   common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt. Check the
   startup log for dynamic token warnings. Apply modifiers before normalization
   and rounding. Use unrounded values for thresholds and rounded values for display.
+
+- For delayed diplomatic offers, recheck eligibility at delivery and acceptance. Gate irreversible transfers on confirmed success and clear pending flags on refusal or invalidation.

@@ -241,10 +241,7 @@ focus_tree = {
 		cost = 5
 		available = {
 			has_country_flag = doing_cat_kingdom_path_mewtail
-			custom_trigger_tooltip = {
-				tooltip = TAI_the_legitimate_heir_trigger
-				NOT = { has_global_flag = mewtail_recovered }
-			}
+			tag = TAI
 		}
 		prerequisite = { focus = TAI_the_heir_debacle }
 		mutually_exclusive = { focus = TAI_local_heir }
@@ -260,12 +257,34 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = TAI_recover_mewtail
+		icon = TAI_the_legitimate_heir
+		relative_position_id = TAI_the_legitimate_heir
+		x = 0
+		y = 1
+		cost = 10
+		prerequisite = { focus = TAI_the_legitimate_heir }
+		cancelable = no
+		cancel_if_invalid = no
+		bypass = {
+			has_completed_focus = TAI_the_legitimate_heir
+			controls_state = 29
+		}
+		bypass_effect = { TAI_appoint_mewtail = yes }
+		select_effect = {
+			custom_effect_tooltip = TAI_recover_mewtail_tt
+			hidden_effect = { country_event = { id = CKG_pretree.34 } }
+		}
+		completion_reward = { TAI_appoint_mewtail = yes }
+		ai_will_do = { factor = 5 }
+	}
+	focus = {
 		id = TAI_reinstate_noble_titles
 		icon = TAI_reinstate_noble_titles
 		x = -1
 		y = 3
 		cost = 5
-		prerequisite = { focus = TAI_local_heir focus = TAI_the_legitimate_heir }
+		prerequisite = { focus = TAI_local_heir focus = TAI_recover_mewtail }
 		relative_position_id = TAI_the_heir_debacle
 		completion_reward = {
 			add_political_power = 100
@@ -279,9 +298,9 @@ focus_tree = {
 		ai_will_do = { factor = 2 }
 		icon = TAI_mewtail_propaganda
 		x = 0
-		y = 2
+		y = 3
 		cost = 5
-		prerequisite = { focus = TAI_local_heir focus = TAI_the_legitimate_heir }
+		prerequisite = { focus = TAI_local_heir focus = TAI_recover_mewtail }
 		relative_position_id = TAI_the_heir_debacle
 		completion_reward = {
 			add_popularity = { ideology = neutrality popularity = 0.10 }
@@ -293,7 +312,7 @@ focus_tree = {
 		x = 1
 		y = 3
 		cost = 5
-		prerequisite = { focus = TAI_local_heir focus = TAI_the_legitimate_heir }
+		prerequisite = { focus = TAI_local_heir focus = TAI_recover_mewtail }
 		relative_position_id = TAI_the_heir_debacle
 		completion_reward = {
 			add_war_support = 0.10
@@ -441,19 +460,7 @@ focus_tree = {
 			}
 			if = {
 				limit = { has_country_flag = mewtail_recovered }
-				hidden_effect = {
-					TAI = { TAI_King_Mewtail = { set_nationality = ROOT } }
-				}
 				set_politics = { ruling_party = neutrality elections_allowed = no }
-				TAI_King_Mewtail = {
-					add_country_leader_role = {
-						country_leader={
-							expire = "1965.1.1"
-							ideology = absolutism
-						}
-						promote_leader = yes
-					}
-				}
 			}
 			set_country_flag = forming_cat_kingdom
 			CKG_nobles_setup = yes

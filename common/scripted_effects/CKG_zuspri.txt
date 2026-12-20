@@ -1,0 +1,135 @@
+CKG_zuspri_start = {
+	clear_array = CKG_foreign_roster
+	set_variable = { CKG_foreign_choice = 0 }
+	for_each_loop = {
+		array = CKG_accepted_houses_array
+		value = ckg_h
+		add_to_array = { array = CKG_foreign_roster value = ckg_h }
+	}
+	country_event = { id = CKG_zuspri.1 }
+}
+
+CKG_zuspri_notify = {
+	clr_country_flag = CKG_zuspri_pending
+	country_event = { id = CKG_demands.12 }
+	country_event = { id = CKG_event.9 hours = 1 }
+}
+
+CKG_zuspri_lapse = {
+	set_country_flag = CKG_zuspri_expired
+	CKG_zuspri_notify = yes
+}
+
+CKG_foreign_offer_1 = {
+	if = {
+		limit = { CKG_march_possible = yes }
+		create_wargoal = { type = puppet_wargoal_focus target = ZUS }
+	}
+	custom_effect_tooltip = CKG_pleases_foreign_1_tt
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 102 } } custom_effect_tooltip = CKG_foreign_gain_102_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 105 } } custom_effect_tooltip = CKG_foreign_gain_105_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 106 } } custom_effect_tooltip = CKG_foreign_gain_106_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 109 } } custom_effect_tooltip = CKG_foreign_gain_109_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 110 } } custom_effect_tooltip = CKG_foreign_gain_110_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 116 } } custom_effect_tooltip = CKG_foreign_gain_116_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 101 } } custom_effect_tooltip = CKG_foreign_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 103 } } custom_effect_tooltip = CKG_foreign_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 104 } } custom_effect_tooltip = CKG_foreign_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 107 } } custom_effect_tooltip = CKG_foreign_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 108 } } custom_effect_tooltip = CKG_foreign_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 111 } } custom_effect_tooltip = CKG_foreign_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 112 } } custom_effect_tooltip = CKG_foreign_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 114 } } custom_effect_tooltip = CKG_foreign_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 115 } } custom_effect_tooltip = CKG_foreign_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 117 } } custom_effect_tooltip = CKG_foreign_loss_117_tt }
+}
+
+CKG_foreign_offer_2 = {
+	custom_effect_tooltip = CKG_zuspri_offer_tt
+	hidden_effect = {
+		if = {
+			limit = { CKG_pact_possible = yes }
+			set_country_flag = CKG_zuspri_pending
+			ZUS = { country_event = { id = CKG_demands.11 } }
+		}
+		else = { CKG_zuspri_lapse = yes }
+	}
+	custom_effect_tooltip = CKG_pleases_foreign_2_tt
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 101 } } custom_effect_tooltip = CKG_foreign_gain_101_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 104 } } custom_effect_tooltip = CKG_foreign_gain_104_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 108 } } custom_effect_tooltip = CKG_foreign_gain_108_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 111 } } custom_effect_tooltip = CKG_foreign_gain_111_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 115 } } custom_effect_tooltip = CKG_foreign_gain_115_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 117 } } custom_effect_tooltip = CKG_foreign_gain_117_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 102 } } custom_effect_tooltip = CKG_foreign_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 103 } } custom_effect_tooltip = CKG_foreign_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 105 } } custom_effect_tooltip = CKG_foreign_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 106 } } custom_effect_tooltip = CKG_foreign_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 107 } } custom_effect_tooltip = CKG_foreign_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 109 } } custom_effect_tooltip = CKG_foreign_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 110 } } custom_effect_tooltip = CKG_foreign_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 112 } } custom_effect_tooltip = CKG_foreign_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 114 } } custom_effect_tooltip = CKG_foreign_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 116 } } custom_effect_tooltip = CKG_foreign_loss_116_tt }
+}
+
+CKG_foreign_offer_3 = {
+	every_owned_state = {
+		limit = { any_neighbor_state = { is_owned_by = ZUS } }
+		add_building_construction = {
+			type = bunker
+			level = 4
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border_country = ZUS }
+		}
+		add_building_construction = { type = anti_air_building level = 4 instant_build = yes }
+	}
+	custom_effect_tooltip = CKG_pleases_foreign_3_tt
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 103 } } custom_effect_tooltip = CKG_foreign_gain_103_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 107 } } custom_effect_tooltip = CKG_foreign_gain_107_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 112 } } custom_effect_tooltip = CKG_foreign_gain_112_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 114 } } custom_effect_tooltip = CKG_foreign_gain_114_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 101 } } custom_effect_tooltip = CKG_foreign_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 102 } } custom_effect_tooltip = CKG_foreign_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 104 } } custom_effect_tooltip = CKG_foreign_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 105 } } custom_effect_tooltip = CKG_foreign_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 106 } } custom_effect_tooltip = CKG_foreign_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 108 } } custom_effect_tooltip = CKG_foreign_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 109 } } custom_effect_tooltip = CKG_foreign_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 110 } } custom_effect_tooltip = CKG_foreign_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 111 } } custom_effect_tooltip = CKG_foreign_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 115 } } custom_effect_tooltip = CKG_foreign_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 116 } } custom_effect_tooltip = CKG_foreign_loss_116_tt }
+	if = { limit = { is_in_array = { array = CKG_foreign_roster value = 117 } } custom_effect_tooltip = CKG_foreign_loss_117_tt }
+}
+
+CKG_zuspri_selected = {
+	if = {
+		limit = { check_variable = { CKG_foreign_choice = 1 } }
+		CKG_foreign_offer_1 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_foreign_choice = 2 } }
+		CKG_foreign_offer_2 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_foreign_choice = 3 } }
+		CKG_foreign_offer_3 = yes
+	}
+}
+
+CKG_zuspri_finish = {
+	for_each_loop = {
+		array = CKG_foreign_roster
+		value = ckg_h
+		if = {
+			limit = { check_variable = { CKG_stance_foreign^ckg_h = CKG_foreign_choice } }
+			add_to_variable = { noble_house_opinion_array^ckg_h = 0.10 }
+		}
+		else = { subtract_from_variable = { noble_house_opinion_array^ckg_h = 0.10 } }
+	}
+	clear_array = CKG_foreign_roster
+	set_variable = { CKG_foreign_choice = 0 }
+	CKG_refresh_houses = yes
+	country_event = { id = CKG_event.9 hours = 1 }
+}

@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-19 - Mewtail recovery - Codex
+
+Keep Mewtail recruited without roles in TAI history. Add his absolutism role on recovery or bypass and change the government only at coronation.
+
+## 2026-12-19 - Royal commissions and Zuspri - Codex
+
+Snapshot support at focus start. All orders get one research use plus one per 150 power. Use fixed aircraft, separate 75% ship lines and acceptance-only IMF transfers.
+
 ## 2026-12-19 - Royal Army - Codex
 
 The army doctrine choice gives XP only, leaving the engine doctrine unchanged. Snapshot participating houses and effective weights once per focus. Each procurement gives one 100% research use per full 150 supporting weight. Plain house names in event prose and labels, colored names in tooltips.

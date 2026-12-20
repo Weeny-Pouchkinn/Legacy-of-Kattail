@@ -1,0 +1,816 @@
+CKG_navy_snapshot = {
+	# Called only by select_effect. Freeze participating IDs and effective power.
+	clear_array = CKG_navy_roster
+	set_variable = { CKG_navy_choice = 0 }
+	clear_array = CKG_navy_power
+	resize_array = { array = CKG_navy_power size = 4 value = 0 }
+	clear_array = CKG_navy_qty
+	resize_array = { array = CKG_navy_qty size = 4 value = 0 }
+	clear_array = CKG_navy_tier
+	resize_array = { array = CKG_navy_tier size = 4 value = 0 }
+	clear_array = CKG_navy_uses
+	resize_array = { array = CKG_navy_uses size = 4 value = 0 }
+	for_each_loop = {
+		array = CKG_accepted_houses_array
+		value = ckg_h
+		add_to_array = { array = CKG_navy_roster value = ckg_h }
+		set_temp_variable = { ckg_position = CKG_stance_navy^ckg_h }
+		add_to_variable = { CKG_navy_power^ckg_position = CKG_weight^ckg_h }
+	}
+}
+
+CKG_navy_open_doctrine = {
+	CKG_navy_snapshot = yes
+	set_variable = { CKG_navy_qty^1 = CKG_navy_power^1 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_qty^1 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_navy_qty^1 = ckg_army_remainder }
+	divide_variable = { CKG_navy_qty^1 = 10 }
+	set_variable = { CKG_navy_qty^2 = CKG_navy_power^2 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_qty^2 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_navy_qty^2 = ckg_army_remainder }
+	divide_variable = { CKG_navy_qty^2 = 10 }
+	set_variable = { CKG_navy_qty^3 = CKG_navy_power^3 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_qty^3 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 10 }
+	subtract_from_variable = { CKG_navy_qty^3 = ckg_army_remainder }
+	divide_variable = { CKG_navy_qty^3 = 10 }
+	country_event = { id = CKG_navy.1 }
+}
+
+CKG_navy_open_order = {
+	CKG_navy_snapshot = yes
+	set_variable = { CKG_navy_uses^1 = CKG_navy_power^1 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_uses^1 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_navy_uses^1 = ckg_army_remainder }
+	divide_variable = { CKG_navy_uses^1 = 150 }
+	add_to_variable = { CKG_navy_uses^1 = 1 }
+	set_variable = { CKG_navy_uses^2 = CKG_navy_power^2 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_uses^2 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_navy_uses^2 = ckg_army_remainder }
+	divide_variable = { CKG_navy_uses^2 = 150 }
+	add_to_variable = { CKG_navy_uses^2 = 1 }
+	set_variable = { CKG_navy_uses^3 = CKG_navy_power^3 }
+	set_temp_variable = { ckg_army_remainder = CKG_navy_uses^3 }
+	modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+	subtract_from_variable = { CKG_navy_uses^3 = ckg_army_remainder }
+	divide_variable = { CKG_navy_uses^3 = 150 }
+	add_to_variable = { CKG_navy_uses^3 = 1 }
+	if = {
+		limit = { check_variable = { CKG_navy_doctrine = 1 } }
+		set_variable = { CKG_navy_qty^1 = CKG_navy_power^1 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 200 }
+		subtract_from_variable = { CKG_navy_qty^1 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^1 = 200 }
+		add_to_variable = { CKG_navy_qty^1 = 1 }
+		if = {
+			limit = { has_tech = advanced_battleship }
+			set_variable = { CKG_navy_tier^1 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_battleship }
+			set_variable = { CKG_navy_tier^1 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_battleship }
+			set_variable = { CKG_navy_tier^1 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^1 = 0 }
+		}
+		set_variable = { CKG_navy_qty^2 = CKG_navy_power^2 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 150 }
+		subtract_from_variable = { CKG_navy_qty^2 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^2 = 150 }
+		add_to_variable = { CKG_navy_qty^2 = 1 }
+		if = {
+			limit = { has_tech = heavy_submarine2 }
+			set_variable = { CKG_navy_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^2 = 0 }
+		}
+		set_variable = { CKG_navy_qty^3 = CKG_navy_power^3 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 75 }
+		subtract_from_variable = { CKG_navy_qty^3 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^3 = 75 }
+		add_to_variable = { CKG_navy_qty^3 = 1 }
+		if = {
+			limit = { has_tech = advanced_heavy_cruiser }
+			set_variable = { CKG_navy_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_heavy_cruiser }
+			set_variable = { CKG_navy_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_heavy_cruiser }
+			set_variable = { CKG_navy_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^3 = 0 }
+		}
+		country_event = { id = CKG_navy.2 }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 2 } }
+		set_variable = { CKG_navy_qty^1 = CKG_navy_power^1 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 75 }
+		subtract_from_variable = { CKG_navy_qty^1 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^1 = 75 }
+		add_to_variable = { CKG_navy_qty^1 = 1 }
+		if = {
+			limit = { has_tech = advanced_light_cruiser }
+			set_variable = { CKG_navy_tier^1 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_light_cruiser }
+			set_variable = { CKG_navy_tier^1 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_light_cruiser }
+			set_variable = { CKG_navy_tier^1 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^1 = 0 }
+		}
+		set_variable = { CKG_navy_qty^2 = CKG_navy_power^2 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 25 }
+		subtract_from_variable = { CKG_navy_qty^2 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^2 = 25 }
+		add_to_variable = { CKG_navy_qty^2 = 1 }
+		if = {
+			limit = { has_tech = advanced_submarine }
+			set_variable = { CKG_navy_tier^2 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_submarine }
+			set_variable = { CKG_navy_tier^2 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_submarine }
+			set_variable = { CKG_navy_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^2 = 0 }
+		}
+		set_variable = { CKG_navy_qty^3 = CKG_navy_power^3 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 30 }
+		subtract_from_variable = { CKG_navy_qty^3 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^3 = 30 }
+		add_to_variable = { CKG_navy_qty^3 = 1 }
+		if = {
+			limit = { has_tech = advanced_destroyer }
+			set_variable = { CKG_navy_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_destroyer }
+			set_variable = { CKG_navy_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_destroyer }
+			set_variable = { CKG_navy_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^3 = 0 }
+		}
+		country_event = { id = CKG_navy.3 }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 3 } }
+		set_variable = { CKG_navy_qty^1 = CKG_navy_power^1 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^1 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 300 }
+		subtract_from_variable = { CKG_navy_qty^1 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^1 = 300 }
+		add_to_variable = { CKG_navy_qty^1 = 1 }
+		if = {
+			limit = { has_tech = heavy_battleship2 }
+			set_variable = { CKG_navy_tier^1 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^1 = 0 }
+		}
+		set_variable = { CKG_navy_qty^2 = CKG_navy_power^2 }
+		multiply_variable = { CKG_navy_qty^2 = 1.2 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^2 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
+		subtract_from_variable = { CKG_navy_qty^2 = ckg_army_remainder }
+		if = {
+			limit = { has_tech = naval_bomber3 }
+			set_variable = { CKG_navy_tier^2 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = naval_bomber2 }
+			set_variable = { CKG_navy_tier^2 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^2 = 0 }
+		}
+		set_variable = { CKG_navy_qty^3 = CKG_navy_power^3 }
+		set_temp_variable = { ckg_army_remainder = CKG_navy_qty^3 }
+		modulo_temp_variable = { var = ckg_army_remainder value = 200 }
+		subtract_from_variable = { CKG_navy_qty^3 = ckg_army_remainder }
+		divide_variable = { CKG_navy_qty^3 = 200 }
+		add_to_variable = { CKG_navy_qty^3 = 1 }
+		if = {
+			limit = { has_tech = advanced_carrier }
+			set_variable = { CKG_navy_tier^3 = 3 }
+		}
+		else_if = {
+			limit = { has_tech = improved_carrier }
+			set_variable = { CKG_navy_tier^3 = 2 }
+		}
+		else_if = {
+			limit = { has_tech = basic_carrier }
+			set_variable = { CKG_navy_tier^3 = 1 }
+		}
+		else = {
+			set_variable = { CKG_navy_tier^3 = 0 }
+		}
+		country_event = { id = CKG_navy.4 }
+	}
+}
+
+CKG_navy_offer_1 = {
+	if = {
+		limit = { check_variable = { CKG_navy_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_navy_qty^1 > 0 } }
+			navy_experience = CKG_navy_qty^1
+		}
+		else = { custom_effect_tooltip = CKG_navy_zero_tt }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 1 } }
+		custom_effect_tooltip = CKG_ship_bb_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^1 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 3 } }
+					add_equipment_production = {
+						equipment = { type = battleship_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 2 } }
+					add_equipment_production = {
+						equipment = { type = battleship_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 1 } }
+					add_equipment_production = {
+						equipment = { type = battleship_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = battleship_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = bb_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^1|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 2 } }
+		custom_effect_tooltip = CKG_ship_cl_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^1 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 3 } }
+					add_equipment_production = {
+						equipment = { type = light_cruiser_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 2 } }
+					add_equipment_production = {
+						equipment = { type = light_cruiser_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 1 } }
+					add_equipment_production = {
+						equipment = { type = light_cruiser_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = light_cruiser_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = cl_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^1|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 3 } }
+		custom_effect_tooltip = CKG_ship_shbb_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^1 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^1 = 1 } }
+					add_equipment_production = {
+						equipment = { type = SH_battleship_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = SH_battleship_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = shbb_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^1|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_navy_1_tt
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 101 } } custom_effect_tooltip = CKG_army_gain_101_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 105 } } custom_effect_tooltip = CKG_army_gain_105_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 106 } } custom_effect_tooltip = CKG_army_gain_106_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 107 } } custom_effect_tooltip = CKG_army_gain_107_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 111 } } custom_effect_tooltip = CKG_army_gain_111_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 116 } } custom_effect_tooltip = CKG_army_gain_116_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 102 } } custom_effect_tooltip = CKG_army_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 103 } } custom_effect_tooltip = CKG_army_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 104 } } custom_effect_tooltip = CKG_army_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 108 } } custom_effect_tooltip = CKG_army_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 109 } } custom_effect_tooltip = CKG_army_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 110 } } custom_effect_tooltip = CKG_army_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 112 } } custom_effect_tooltip = CKG_army_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 114 } } custom_effect_tooltip = CKG_army_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 115 } } custom_effect_tooltip = CKG_army_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 117 } } custom_effect_tooltip = CKG_army_loss_117_tt }
+}
+
+CKG_navy_offer_2 = {
+	if = {
+		limit = { check_variable = { CKG_navy_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_navy_qty^2 > 0 } }
+			navy_experience = CKG_navy_qty^2
+		}
+		else = { custom_effect_tooltip = CKG_navy_zero_tt }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 1 } }
+		custom_effect_tooltip = CKG_ship_bn_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^2 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^2 = 1 } }
+					add_equipment_production = {
+						equipment = { type = ballistic_submarine_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = ballistic_submarine_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = heavy_submarine_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^2|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 2 } }
+		custom_effect_tooltip = CKG_ship_ss_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^2 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^2 = 3 } }
+					add_equipment_production = {
+						equipment = { type = submarine_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^2 = 2 } }
+					add_equipment_production = {
+						equipment = { type = submarine_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^2 = 1 } }
+					add_equipment_production = {
+						equipment = { type = submarine_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = submarine_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = ss_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^2|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 3 } }
+		if = {
+			limit = { check_variable = { CKG_navy_tier^2 = 2 } }
+			add_equipment_to_stockpile = { type = nav_bomber_equipment_3 amount = var:CKG_navy_qty^2 producer = TAI }
+		}
+		else_if = {
+			limit = { check_variable = { CKG_navy_tier^2 = 1 } }
+			add_equipment_to_stockpile = { type = nav_bomber_equipment_2 amount = var:CKG_navy_qty^2 producer = TAI }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = nav_bomber_equipment_1 amount = var:CKG_navy_qty^2 producer = TAI }
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = naval_air
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^2|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_navy_2_tt
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 103 } } custom_effect_tooltip = CKG_army_gain_103_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 108 } } custom_effect_tooltip = CKG_army_gain_108_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 109 } } custom_effect_tooltip = CKG_army_gain_109_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 112 } } custom_effect_tooltip = CKG_army_gain_112_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 101 } } custom_effect_tooltip = CKG_army_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 102 } } custom_effect_tooltip = CKG_army_loss_102_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 104 } } custom_effect_tooltip = CKG_army_loss_104_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 105 } } custom_effect_tooltip = CKG_army_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 106 } } custom_effect_tooltip = CKG_army_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 107 } } custom_effect_tooltip = CKG_army_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 110 } } custom_effect_tooltip = CKG_army_loss_110_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 111 } } custom_effect_tooltip = CKG_army_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 114 } } custom_effect_tooltip = CKG_army_loss_114_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 115 } } custom_effect_tooltip = CKG_army_loss_115_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 116 } } custom_effect_tooltip = CKG_army_loss_116_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 117 } } custom_effect_tooltip = CKG_army_loss_117_tt }
+}
+
+CKG_navy_offer_3 = {
+	if = {
+		limit = { check_variable = { CKG_navy_round = 0 } }
+		if = {
+			limit = { check_variable = { CKG_navy_qty^3 > 0 } }
+			navy_experience = CKG_navy_qty^3
+		}
+		else = { custom_effect_tooltip = CKG_navy_zero_tt }
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 1 } }
+		custom_effect_tooltip = CKG_ship_ca_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^3 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 3 } }
+					add_equipment_production = {
+						equipment = { type = heavy_cruiser_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 2 } }
+					add_equipment_production = {
+						equipment = { type = heavy_cruiser_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 1 } }
+					add_equipment_production = {
+						equipment = { type = heavy_cruiser_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = heavy_cruiser_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = ca_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^3|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 2 } }
+		custom_effect_tooltip = CKG_ship_dd_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^3 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 3 } }
+					add_equipment_production = {
+						equipment = { type = destroyer_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 2 } }
+					add_equipment_production = {
+						equipment = { type = destroyer_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 1 } }
+					add_equipment_production = {
+						equipment = { type = destroyer_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = destroyer_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = dd_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^3|0]"
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_doctrine = 3 } }
+		custom_effect_tooltip = CKG_ship_cv_tt
+		hidden_effect = {
+			set_temp_variable = { ckg_lines_left = CKG_navy_qty^3 }
+			while_loop_effect = {
+				limit = { check_variable = { ckg_lines_left > 0 } }
+				if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 3 } }
+					add_equipment_production = {
+						equipment = { type = carrier_4 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 2 } }
+					add_equipment_production = {
+						equipment = { type = carrier_3 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else_if = {
+					limit = { check_variable = { CKG_navy_tier^3 = 1 } }
+					add_equipment_production = {
+						equipment = { type = carrier_2 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				else = {
+					add_equipment_production = {
+						equipment = { type = carrier_1 creator = "TAI" }
+						requested_factories = 1
+						progress = 0.75
+						amount = 1
+					}
+				}
+				subtract_from_temp_variable = { ckg_lines_left = 1 }
+			}
+		}
+		meta_effect = {
+			text = {
+				add_tech_bonus = {
+					name = CKG_navy_research_[ROUND]
+					bonus = 1.0
+					uses = [COUNT]
+					category = cv_tech
+				}
+			}
+			ROUND = "[?CKG_navy_round|0]"
+			COUNT = "[?CKG_navy_uses^3|0]"
+		}
+	}
+	custom_effect_tooltip = CKG_pleases_navy_3_tt
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 102 } } custom_effect_tooltip = CKG_army_gain_102_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 104 } } custom_effect_tooltip = CKG_army_gain_104_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 110 } } custom_effect_tooltip = CKG_army_gain_110_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 114 } } custom_effect_tooltip = CKG_army_gain_114_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 115 } } custom_effect_tooltip = CKG_army_gain_115_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 117 } } custom_effect_tooltip = CKG_army_gain_117_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 101 } } custom_effect_tooltip = CKG_army_loss_101_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 103 } } custom_effect_tooltip = CKG_army_loss_103_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 105 } } custom_effect_tooltip = CKG_army_loss_105_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 106 } } custom_effect_tooltip = CKG_army_loss_106_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 107 } } custom_effect_tooltip = CKG_army_loss_107_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 108 } } custom_effect_tooltip = CKG_army_loss_108_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 109 } } custom_effect_tooltip = CKG_army_loss_109_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 111 } } custom_effect_tooltip = CKG_army_loss_111_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 112 } } custom_effect_tooltip = CKG_army_loss_112_tt }
+	if = { limit = { is_in_array = { array = CKG_navy_roster value = 116 } } custom_effect_tooltip = CKG_army_loss_116_tt }
+}
+
+CKG_navy_selected_offer = {
+	if = {
+		limit = { check_variable = { CKG_navy_choice = 1 } }
+		CKG_navy_offer_1 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_choice = 2 } }
+		CKG_navy_offer_2 = yes
+	}
+	else_if = {
+		limit = { check_variable = { CKG_navy_choice = 3 } }
+		CKG_navy_offer_3 = yes
+	}
+}
+
+CKG_navy_finish = {
+	if = {
+		limit = { check_variable = { CKG_navy_round = 0 } }
+		set_variable = { CKG_navy_doctrine = CKG_navy_choice }
+	}
+	for_each_loop = {
+		array = CKG_navy_roster
+		value = ckg_h
+		if = {
+			limit = { check_variable = { CKG_stance_navy^ckg_h = CKG_navy_choice } }
+			add_to_variable = { noble_house_opinion_array^ckg_h = constant:ckg_nobles.army_opinion }
+		}
+		else = { subtract_from_variable = { noble_house_opinion_array^ckg_h = constant:ckg_nobles.army_opinion } }
+	}
+	CKG_refresh_houses = yes
+	clear_array = CKG_navy_roster
+	set_variable = { CKG_navy_choice = 0 }
+	set_variable = { CKG_navy_round = -1 }
+	country_event = { id = CKG_event.9 hours = 1 }
+}

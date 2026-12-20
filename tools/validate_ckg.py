@@ -72,10 +72,10 @@ def check_estate_ui():
         expected = master.convert('RGBA')
         draw = ImageDraw.Draw(expected)
         with (ROOT / 'modding_documentation/agent_memory/plans/ckg-herzlands-grid.csv').open(encoding='utf-8-sig') as file:
-            for row in csv.DictReader(file):
-                x, y = int(row['pixel_x']), int(row['pixel_y'])
-                for box, radius in [((x-52,y-51,x+52,y+43),15), ((x-87,y+23,x+87,y+75),10)]:
-                    draw.rounded_rectangle(box, radius, fill=(0,0,0,0))
+            points = [(int(row['pixel_x']), int(row['pixel_y'])) for row in csv.DictReader(file)]
+        for x,y in points+[(26*96,3*130)]:
+            for box, radius in [((x-52,y-51,x+52,y+43),15), ((x-87,y+23,x+87,y+75),10)]:
+                draw.rounded_rectangle(box, radius, fill=(0,0,0,0))
         for i in range(6):
             name = f'ckg_herzlands_{i}'
             x, y = i % 3 * 1008, i // 3 * 1010
@@ -117,6 +117,68 @@ def check_estate_ui():
             assert f'[CKGWeekly{h}]' in detail and f'[CKGOvershadowed{h}]' in detail
 
 
+def check_commissions(focuses, kingdom, decisions, houses):
+    labels = (ROOT / 'localisation/english/CKG_commissions_l_english.yml').read_text(encoding='utf-8-sig')
+    definitions = {}
+    for family in ['air','navy','zuspri']:
+        fx,_ = load('common/scripted_effects/CKG_'+family+'.txt')
+        gates,_ = load('common/scripted_triggers/CKG_'+family+'.txt')
+        events,nodes = load('events/CKG_'+family+'.txt')
+        definitions[family] = (fx,gates)
+        assert not re.search(r'\$\w+\$',fx+events+gates)
+        for key in re.findall(r'^\s*(?:title|desc|name|custom_effect_tooltip) = (CKG_[\w.]+)$',events,re.M):
+            assert f' {key}:0 "' in labels or key=='CKG_army_due_tt',key
+        branch = 'foreign' if family=='zuspri' else family
+        event_nodes = [n for n in nodes if n.key == 'country_event']
+        assert len(event_nodes) == (1 if family=='zuspri' else 4)
+        for n in event_nodes:
+            options = [opt for opt in n.children if opt.key == 'option']
+            assert len(options)==3
+            for i,opt in enumerate(options,1):
+                text = events[opt.start:opt.end]
+                assert f'effect_tooltip = {{ CKG_{branch}_offer_{i} = yes }}' in text
+                assert f'CKG_{branch}_choice = {i}' in text and 'trigger =' in text
+        for i in range(1,4):
+            part = block(fx,'CKG_'+branch+'_offer_'+str(i))
+            assert set(map(int,re.findall(r'_(?:gain|loss)_(\d+)_tt',part)))==houses
+        if family=='zuspri':
+            continue
+        p = 'CKG_'+family
+        stages = [p+'_reborn']+[p+'_order_'+str(j) for j in range(1,5)]
+        for j,key in enumerate(stages):
+            body = focuses[key]
+            assert 'x = '+('2' if family=='air' else '4')+'\n\t\ty = 7' in body
+            assert 'cost = 10' in body and 'cancelable = no' in body and 'cancel_if_invalid = no' in body
+            assert 'CKG_has_parliamentary_support = yes' in body
+            assert p+('_open_order' if j else '_open_doctrine') in body.split('select_effect = {')[1].split('completion_reward = {')[0]
+            assert f'{p}_round = {j}' in body and p+'_finish = yes' in body
+            if j:
+                assert 'has_completed_focus = '+stages[j-1] in body
+                assert f' {p}_research_{j}:0' in labels
+        assert fx.count('add_to_variable = { '+p+'_uses^')==3
+        assert 'airframe' not in fx and 'has_dlc' not in fx
+        assert 'CKG_'+family+'_snapshot' not in gates
+    naval = definitions['navy'][0]
+    for line in re.findall(r'add_equipment_production = \{(.*?)\n\s*\}\n\s*\}',naval,re.S):
+        assert 'amount = 1' in line and 'progress = 0.75' in line and 'requested_factories = 1' in line
+    fx,gates = definitions['zuspri']
+    assert 'CKG_zuspri_alliance' not in decisions
+    assert 'CKG_frontier_settled = yes' in focuses['CKG_integrate_IMF']
+    assert 'CKG_owns_frontier = yes' in focuses['CKG_zuspri_question']
+    assert 'x = 26\n\t\ty = 3' in focuses['CKG_zuspri_question']
+    assert 'NOT = { has_country_flag = CKG_zuspri_pending }' in gates
+    assert 'puppet_wargoal_focus' in fx and 'add_claim' not in fx
+    assert 'limit_to_border_country = ZUS' in fx and fx.count('level = 4')==2
+    assert 'transfer_state_to' not in fx and 'create_faction' not in fx
+    offer = kingdom.split('id = CKG_demands.11\n')[1].split('id = CKG_demands.12\n')[0]
+    yes,no = offer.split('name = CKG_zuspri_no')
+    assert 'CKG_pact_possible = yes' in yes and 'has_country_flag = CKG_zuspri_pending' in yes
+    assert yes.index('add_to_faction = ZUS') < yes.index('is_in_faction_with = ZUS') < yes.index('transfer_state_to = ZUS')
+    assert 'array = CKG_region_IMF' in yes and 'add_core_of = ZUS' in yes and 'PTQ' not in offer
+    assert 'transfer_state_to' not in no and 'create_faction' not in no
+    assert 'CKG_zuspri_notify = yes' in no and 'clr_country_flag = CKG_zuspri_pending' in fx
+
+
 def main():
     check_estate_ui()
     plan = ROOT / 'modding_documentation/agent_memory/plans'
@@ -149,7 +211,7 @@ def main():
             assert f.read(4) == b'DDS '
             f.seek(12)
             assert struct.unpack('<II', f.read(8)) == size
-    assert len(rows) == 27 and len(focuses) == 84
+    assert len(rows) == 27 and len(focuses) == 95
     assert 'prerequisite =' not in tree and 'relative_position_id =' not in tree
     assert 'inlay_window = { id = ckg_herzlands position = { x = 135 y = 68 }' in tree
     assert effects.count('add_ideas = CKG_estates_baseline') == 1
@@ -316,10 +378,11 @@ def main():
                     reaction = 'gain' if int(k) == pos else 'loss'
                     assert f'CKG_army_{reaction}_{h}_tt' in offer
     stages = ['CKG_military_reborn'] + ['CKG_procurement_'+str(n) for n in range(1,5)]
-    assert min(x for x,y in grid) > 2
+    assert min(x for x,y in grid) > 4
+    check_commissions(focuses, kingdom_events, decisions, houses)
     for index,key in enumerate(stages):
         focus = focuses[key]
-        for token in ('x = 2\n\t\ty = 7', 'cost = 10','cancelable = no','cancel_if_invalid = no',
+        for token in ('x = 0\n\t\ty = 7', 'cost = 10','cancelable = no','cancel_if_invalid = no',
                       'CKG_has_parliamentary_support = yes','CKG_army_selected_offer = yes','CKG_army_finish = yes'):
             assert token in focus, (key,token)
         select = focus.split('select_effect = {')[1].split('completion_reward = {')[0]
@@ -354,7 +417,7 @@ def main():
     assert 'set_state_flag = { flag = CKG_recent_transfer days = 30 }' in effects
     assert 'CKG_entrusted' in block(effects, 'CKG_transfer_estate')
     assert 'add_political_power = -50' in effects
-    print('Estates General: 27 regions, 282 unique states, 84 focuses, 16 houses, 300 seats verified.')
+    print('Estates General: 27 regions, 282 unique states, 95 focuses, 16 houses, 300 seats verified.')
 
 
 if __name__ == '__main__':

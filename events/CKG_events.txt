@@ -456,7 +456,6 @@ add_namespace = CKG_pretree
 # 	option = {
 # 		name = CKG_pretree.1.a
 # 		set_country_flag = doing_cat_kingdom_path
-# 		set_variable = { global.nations_seeking_mewtail = -1 }
 # 	}
 
 # 	option = {
@@ -475,9 +474,8 @@ country_event = {
 	#Sure ig
 	option = {
 		name = CKG_pretree.2.a
-		trigger = { NOT = { has_global_flag = mewtail_recovered } }
+		trigger = { tag = TAI }
 		set_country_flag = doing_cat_kingdom_path_mewtail
-		add_to_variable = { global.nations_seeking_mewtail = 1 }
 	}
 
 	option = {
@@ -487,105 +485,105 @@ country_event = {
 }
 
 country_event = {
-	id = CKG_pretree.3
-	title = CKG_pretree.3.t
-	desc = CKG_pretree.3.d
+	id = CKG_pretree.34
+	title = CKG_pretree.34.t
+	desc = CKG_pretree.34.d
 	picture = GFX_report_event_kattail
-
 	is_triggered_only = yes
-
-	#Sure ig
+	immediate = {
+		29 = { controller = { save_event_target_as = TAI_meo_holder } }
+		if = {
+			limit = {
+				event_target:TAI_meo_holder = { has_war = yes }
+				29 = { NOT = { is_fully_controlled_by = event_target:TAI_meo_holder } }
+			}
+			set_country_flag = TAI_meo_chaos
+		}
+	}
 	option = {
-		name = CKG_pretree.3.a
-		FROM = { clr_country_flag = trying_to_get_mewtail_back set_country_flag = mewtail_recovered save_global_event_target_as = mewtail_nation country_event = LOK_proposal.1 }
-		set_global_flag = mewtail_recovered
+		name = CKG_pretree.34.a
+		add_manpower = -15000
+		add_stability = -0.10
+		event_target:TAI_meo_holder = { add_opinion_modifier = { target = ROOT modifier = TAI_meo_raid } }
 		hidden_effect = {
-			TAI = { TAI_King_Mewtail = { set_nationality = ROOT.FROM } }
-			every_country = {
-				limit = {
-					NOT = { tag = FROM }
-					has_country_flag = doing_cat_kingdom_path_mewtail
-				}
-				country_event = { id = CKG_pretree.33 days = 2 }
-			}
+			set_variable = { TAI_meo_method = 1 }
+			clr_country_flag = TAI_meo_chaos
+			event_target:TAI_meo_holder = { country_event = { id = CKG_pretree.35 } }
 		}
-		ai_chance = {
-			base = 1
-			modifier = {
-				factor = 3
-				has_neutrality_gov_group = yes
-			}
-		}
+		ai_chance = { base = 1 }
 	}
-
 	option = {
-		name = CKG_pretree.3.b
-		FROM = { clr_country_flag = trying_to_get_mewtail_back country_event = LOK_proposal.2 }
-		ai_chance = {
-			base = 5
-		}
-	}
-}
-
-
-#got mewtail
-country_event = {
-	id = CKG_pretree.31
-	title = CKG_pretree.31.t
-	desc = CKG_pretree.31.d
-	picture = GFX_report_event_kattail
-
-	is_triggered_only = yes
-
-	#Sure ig
-	option = {
-		name = CKG_pretree.31.a
-		set_country_flag = mewtail_recovered
-		set_global_flag = mewtail_recovered
-		save_global_event_target_as = mewtail_nation
+		name = CKG_pretree.34.b
+		add_political_power = -100
+		event_target:TAI_meo_holder = { add_political_power = 100 }
 		hidden_effect = {
-			TAI = { TAI_King_Mewtail = { set_nationality = ROOT } }
-			every_country = {
-				limit = {
-					NOT = { tag = ROOT }
-					has_country_flag = doing_cat_kingdom_path_mewtail
-				}
-				country_event = { id = CKG_pretree.33 days = 2 }
-			}
+			set_variable = { TAI_meo_method = 2 }
+			clr_country_flag = TAI_meo_chaos
+			event_target:TAI_meo_holder = { country_event = { id = CKG_pretree.35 } }
 		}
+		ai_chance = { base = 5 }
+	}
+	option = {
+		name = CKG_pretree.34.c
+		trigger = {
+			any_owned_state = { industrial_complex > 0 }
+			any_owned_state = { arms_factory > 0 }
+		}
+		random_owned_state = {
+			limit = { industrial_complex > 0 }
+			remove_building = { type = industrial_complex level = 1 }
+		}
+		random_owned_state = {
+			limit = { arms_factory > 0 }
+			remove_building = { type = arms_factory level = 1 }
+		}
+		29 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+		hidden_effect = {
+			set_variable = { TAI_meo_method = 3 }
+			clr_country_flag = TAI_meo_chaos
+			event_target:TAI_meo_holder = { country_event = { id = CKG_pretree.35 } }
+		}
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_pretree.34.e
+		trigger = { has_country_flag = TAI_meo_chaos }
+		add_manpower = -5000
+		hidden_effect = {
+			set_variable = { TAI_meo_method = 4 }
+			clr_country_flag = TAI_meo_chaos
+			event_target:TAI_meo_holder = { country_event = { id = CKG_pretree.35 } }
+		}
+		ai_chance = { base = 100 }
 	}
 }
 
-#failed mewtail
 country_event = {
-	id = CKG_pretree.32
-	title = CKG_pretree.32.t
-	desc = CKG_pretree.32.d
+	id = CKG_pretree.35
+	title = CKG_pretree.35.t
 	picture = GFX_report_event_kattail
-
 	is_triggered_only = yes
-
-	#Sure ig
-	option = {
-		name = CKG_pretree.32.a
+	desc = {
+		trigger = { FROM = { check_variable = { TAI_meo_method = 1 } } }
+		text = CKG_pretree.35.raid
 	}
-}
-
-#mewtail found by someone, announce to all
-country_event = {
-	id = CKG_pretree.33
-	title = CKG_pretree.33.t
-	desc = CKG_pretree.33.d
-	picture = GFX_report_event_kattail
-
-	is_triggered_only = yes
-
-	#Sure ig
-	option = {
-		name = CKG_pretree.33.a
-		complete_national_focus = KTZ_local_heir
-		activate_mission = CKG_looking_for_heir
+	desc = {
+		trigger = { FROM = { check_variable = { TAI_meo_method = 2 } } }
+		text = CKG_pretree.35.political
 	}
+	desc = {
+		trigger = { FROM = { check_variable = { TAI_meo_method = 3 } } }
+		text = CKG_pretree.35.industry
+	}
+	desc = {
+		trigger = { FROM = { check_variable = { TAI_meo_method = 4 } } }
+		text = CKG_pretree.35.chaos
+	}
+	option = { name = CKG_pretree.35.a }
 }
 
 #search results - No heir
@@ -885,144 +883,68 @@ country_event = {
 	}
 }
 
-#Ask Zuspri for alliance
+# The Zuspri answer the Crown. No faction or land changes before acceptance.
 country_event = {
 	id = CKG_demands.11
-	immediate = { log = "[GetDateText]: [Root.GetName]: event CKG_demands.11"}
-	title = CKG_demands.11.t
-	desc = CKG_demands.11.d
+	title = CKG_zuspri_offer_title
+	desc = CKG_zuspri_offer_desc
 	picture = GFX_report_event_kattail
-
 	is_triggered_only = yes
+	trigger = { tag = ZUS TAI = { has_country_flag = CKG_zuspri_pending } }
 
-	#Accept - join Katzen Pact
 	option = {
-		name = CKG_demands.11.a
-		FROM = {
-			country_event = { id = CKG_demands.12 days = 1 }
-			set_country_flag = zus_accepted
+		name = CKG_zuspri_yes
+		trigger = { TAI = { CKG_pact_possible = yes } }
+		custom_effect_tooltip = CKG_zuspri_join_tt
+		hidden_effect = {
+			TAI = {
+				if = {
+					limit = { has_country_flag = CKG_zuspri_pending CKG_pact_possible = yes }
+					if = { limit = { is_in_faction = no } create_faction = "Katzen Pact" }
+					add_to_faction = ZUS
+					if = {
+						limit = { is_in_faction_with = ZUS }
+						for_each_scope_loop = {
+							array = CKG_region_IMF
+							add_core_of = ZUS
+							transfer_state_to = ZUS
+						}
+						set_country_flag = CKG_zuspri_pact
+						CKG_zuspri_notify = yes
+					}
+					else = { CKG_zuspri_lapse = yes }
+				}
+				else = { CKG_zuspri_lapse = yes }
+			}
 		}
 		ai_chance = {
 			base = 2000
-			modifier = {
-				has_opinion = { target = FROM value > 25 }
-				factor = 2
-			}
-			modifier = {
-				strength_ratio = { tag = FROM ratio > 1 }
-				factor = 0.5
-			}
+			modifier = { has_opinion = { target = TAI value > 25 } factor = 2 }
+			modifier = { strength_ratio = { tag = TAI ratio > 1 } factor = 0.5 }
 		}
 	}
-
-	#Refuse
 	option = {
-		name = CKG_demands.11.b
-		add_political_power = 50
-		FROM = {
-			country_event = { id = CKG_demands.12 }
-			set_country_flag = zus_refused
-		}
+		name = CKG_zuspri_no
+		hidden_effect = { TAI = { CKG_zuspri_notify = yes } }
 		ai_chance = {
 			base = 500
-			modifier = {
-				has_opinion = { target = FROM value < -25 }
-				factor = 2
-			}
-			modifier = {
-				has_war_with = FROM
-				factor = 0
-			}
+			modifier = { has_opinion = { target = TAI value < -25 } factor = 2 }
 		}
 	}
 }
 
-#Zuspri response
 country_event = {
 	id = CKG_demands.12
-	immediate = { log = "[GetDateText]: [Root.GetName]: event CKG_demands.12"}
 	title = CKG_demands.12.t
+	desc = { text = CKG_zuspri_agreed trigger = { has_country_flag = CKG_zuspri_pact } }
+	desc = { text = CKG_zuspri_lapsed trigger = { has_country_flag = CKG_zuspri_expired } }
 	desc = {
-		text = CKG_demands.12.d.yes
-		trigger = { has_country_flag = zus_accepted }
-	}
-	desc = {
-		text = CKG_demands.12.d.no
-		trigger = { has_country_flag = zus_refused }
+		text = CKG_zuspri_declined
+		trigger = { NOT = { has_country_flag = CKG_zuspri_pact } NOT = { has_country_flag = CKG_zuspri_expired } }
 	}
 	picture = GFX_report_event_kattail
-
 	is_triggered_only = yes
-
-	option = {
-		name = CKG_demands.12.a
-		add_to_faction = ZUS
-		if = {
-			limit = { country_exists = IMF }
-			if = {
-				limit = { ROOT = { CKG_has_parliamentary_support = yes } }
-				declare_war_on = {
-					target = IMF
-					type = annex_everything
-				}
-			}
-			else = { create_wargoal = { target = IMF type = annex_everything } }
-			ZUS = {
-				if = {
-					limit = { ROOT = { CKG_has_parliamentary_support = yes } }
-					declare_war_on = {
-						target = IMF
-						type = annex_everything
-					}
-				}
-				else = { create_wargoal = { target = IMF type = annex_everything } }
-			}
-		}
-		PTQ = {
-			every_core_state = {
-				limit = {
-					is_controlled_by_ROOT_or_subject = yes
-					check_variable = { minority = 4 }
-				}
-				transfer_state_to = ZUS
-				add_core_of = ZUS
-			}
-		}
-		IMF = {
-			every_core_state = {
-				limit = { is_controlled_by_ROOT_or_subject = yes }
-				transfer_state_to = ZUS
-				add_core_of = ZUS
-			}
-		}
-		if = {
-			limit = { is_in_array = { array = CKG_accepted_houses_array value = 107 } }
-			every_owned_state = {
-				limit = { is_core_of = PTQ }
-				transfer_state_to = STR
-			}
-		}
-		trigger = { has_country_flag = zus_accepted }
-	}
-
-	option = {
-		name = CKG_demands.12.b
-		if = {
-			limit = { is_in_array = { array = CKG_accepted_houses_array value = 107 } }
-			every_owned_state = {
-				limit = { is_core_of = PTQ }
-				transfer_state_to = STR
-			}
-		}
-		# ai_chance = {
-		# 	base = 50
-		# 	modifier = {
-		# 		has_war_with = FROM
-		# 		factor = 0
-		# 	}
-		# }
-		trigger = { has_country_flag = zus_refused }
-	}
+	option = { name = CKG_zuspri_ack }
 }
 
 #Ask Himezulte to submit
