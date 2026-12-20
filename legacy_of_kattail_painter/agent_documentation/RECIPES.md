@@ -88,7 +88,7 @@ Follow `StateNames.render_effects` / `sync`:
 ## A command-line tool that uses painter code
 
 ```python
-ROOT = Path(__file__).resolve().parents[1]                      # mod root (tool in <mod>/tools/)
+ROOT = Path(__file__).resolve().parents[1]                      # mod root (tool in <mod>/agent_tools/)
 sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
 from model import World
 world = World(ROOT)

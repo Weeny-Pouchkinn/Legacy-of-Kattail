@@ -105,7 +105,7 @@ class CoreTests(unittest.TestCase):
         tags=self.root/'common/country_tags/tags.txt';tags.write_text(tags.read_text()+'\nSIL="countries/SIL.txt" KTW="countries/KTW.txt"')
         for sid in (34,36,44,45):
             (self.root/f'history/states/{sid}-exception.txt').write_text(f'state={{id={sid} name=EXCEPTION provinces={{}} history={{owner=SIL add_core_of=KTW set_demilitarized_zone=yes}}}}')
-        spec=importlib.util.spec_from_file_location('audit_owner_cores_test',Path(__file__).resolve().parents[2]/'tools/audit_owner_cores.py')
+        spec=importlib.util.spec_from_file_location('audit_owner_cores_test',Path(__file__).resolve().parents[2]/'agent_tools/audit_owner_cores.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         changes,report=module.build(self.root)
         self.assertEqual(report['changed_states'],1);self.assertEqual(len(report['exceptions']),4)

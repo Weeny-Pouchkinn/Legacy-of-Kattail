@@ -12,6 +12,6 @@ actual delivery. CKG_army_finish applies the roster opinion changes once.
 For a balance change, update the matching minimum delivery threshold in
 common/scripted_triggers/CKG_army.txt. Keep stance initialization, reactions,
 availability groups and the recruitment/management descriptions in sync.
-Run tools/validate_ckg.py and tools/test_ckg_estate_counting.py.
+Run agent_tools/validate_ckg.py and agent_tools/test_ckg_estate_counting.py.
 
 All three services award one 100% research use plus one per full 150 supporting power on procurement.

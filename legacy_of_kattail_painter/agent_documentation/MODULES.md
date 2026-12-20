@@ -55,6 +55,6 @@ values.
 | `psd_import.py` | Imports PSD layers as flag templates. |
 | `make_shortcut.py` | Rebuilds `../Legacy of Kattail Painter.lnk`. |
 
-Tools in the mod's `tools/` folder import painter modules with
+Tools in the mod's `agent_tools/` folder import painter modules with
 `sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))`. Examples are
 `validate_startup.py`, `country_overview.py` and `generate_invasion_focus_icons.py`.

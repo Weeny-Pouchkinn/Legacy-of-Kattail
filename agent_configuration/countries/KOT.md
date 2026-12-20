@@ -1,0 +1,17 @@
+# KOT: Roquijgrad
+
+## Notes (hand-written)
+
+LOK_WSF.15 releases KOT peacefully on day 3 in states 230, 235 and 1115–1120. Max Katzburg leads the emergency government from Katzburg (1119). KOT has no reclamation decision.
+
+<!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
+
+## Generated overview
+
+No focus tree runs on this tag.
+
+### Files
+
+- History: `history/countries/KOT - Roquijgrad.txt`
+
+<!-- GENERATED END -->

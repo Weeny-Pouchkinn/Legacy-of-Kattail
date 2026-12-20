@@ -1,0 +1,874 @@
+# Current status
+
+Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
+
+## 2026-12-20 - Repository layout - Codex
+
+Moved tools and documentation into agent_tools and agent_configuration. Run python agent_tools/check.py. Map validation and tool tests passed. Original HEAD validators reproduced failures in moon map checksum, Kusnurk, playtest mesh and WSF startup flag checks. The protected .agents guide remains a legacy copy.
+
+## 2026-12-19 - Mewtail recovery - Codex
+
+TAI recovery replaces the old decisions. Verify the four payments, controller notice, free Meo bypass and party leadership before coronation.
+
+## 2026-12-19 - Royal commissions and Zuspri - Codex
+
+Royal service branches and the Zuspri settlement implemented. Estates validator and 19 replay tests pass. Verify ship lines and diplomatic replies in game. Global newline check flags unrelated remove_culture_group_18_tt.
+
+## 2026-12-19 - Royal Army - Codex
+
+Five 70-day army stages share (2,7). Coronation initializes 16 house profiles. Selection opens CKG_army.1 to .5 immediately. Check in-game previews, stockpile models, research uses and automatic replacement. Run tools/validate_ckg.py and tools/test_ckg_estate_counting.py.
+
+## 2026-12-18 - Cat Kingdom Estates General - Codex
+
+Petition draws now zero invalid weights and verify membership before dispatch. Advisor callbacks explicitly enter TAI scope. Registered 18 synchronized modifier tokens. External Toolpack errors remain separate.
+
+Startup repair for the 19:55 crash: Mewry now uses direct advisor effects. Removed the unsupported inlay container property. Confirm startup in game.
+
+Added escalating demands, three dynamic monthly petitions and a debug dispatcher. All 16 houses have influence factors and colored affiliations. Mewry alone uses the cabinet pilot. Test on a new coronation.
+
+All 27 investment focuses now expose the actual rewards in explicit state scopes.
+
+Implemented the Estates General, transferable Crownland, 16 houses and 27 regional positions. CKG_event.9 refreshes stages one hour after ordinary conquest/integration completion only. Removed the bypass and save recovery refreshes. All houses enter at 50% opinion. Founders get three local estates each. Thinned all 34 seat outlines. The chart groups supporters and opponents. Strict majorities for laws and new focuses, Overmighty penalties and weekly opinion tooltips are active. Removed the obsolete pre-coronation history call. The blue core and yellow periphery use starting state borders. Conquest checks and dashed links derive from tools/ckg_inlay.py. Coronation claims the global Herzlands states and changes TAI to uniter. Only six smaller tiles load in game because the full DDS exceeded MAX_TEXTURE_SIZE. Manage and seat tooltips share delegation strings. House decisions follow Pawlissier formatting. A separate majority line sits below the chamber. The hidden baseline cancels default PP and the coronation stability anchor. Verify the screenshot-derived inlay offset in game. Run tools/ckg_inlay.py to rebuild. Check in-game focus transitions, chart placement and economy on a fresh coronation.
+
+## 2026-12-16 - Startup log repairs - Codex
+
+Restored TEM capital 1315 and faction_members, synchronized siegebreaker_walker_chassis, removed the buildings EOF blank and widened bridges 20032/20035/20036/20056 without changing borders. Map validator passed. Existing Moon digest, tooltip newline and WSF_communism alpha failures remain. Verify on fresh launch against local error.log.
+
+## 2026-12-15 - Land and northern sea consolidation - Codex
+
+Applied Land_Exclusions preview to 765c5e1b4. 21,384 provinces, 63,968 unique borders. Kept all 1,476 active VP provinces and 44 fleet home bases. Reassigned 43 unit locations, rebuilt affected model slots, verified 3,223 port exits, rerouted 15 railway links and remapped crossing scripts. Map validator and 12 tests passed. Checks retain prior Moon export digest and tooltip failures. Startup validator also flags unchanged TEM capital 1514 owned by KKN. In game verify border rendering, unit models, ports and crossing routes. See DECISIONS for ID mapping.
+
+## 2026-12-15 - Planetary sea split - Codex
+
+500 to 2,085 planetary sea provinces. Verified unchanged land, space, small tiles and region masks against 0f817a2fa. All 3,328 port exits and 26 explicit spawns touch their assigned sea, all 45 fleet bases and 49 locations still resolve. Map, WSF and naval designer validators pass. Existing Moon export digest and one tooltip newline still fail. In game check fleet exits, Duuhr crossings, bridge rules, canal routes and speed.
+
+## 2026-12-15 - Painter national spirit speed - Codex
+
+Incremental Tk icon scan and picker batches, deferred new spirit choices. 65 tests passed. First form 4.03 to 0.92 s in hidden no-Save benchmark. Immediate icon access can still wait for the remaining scan.
+
+## 2026-12-15 - West Flusion reunification - Codex
+
+Added seven victory names and defeated claimant core removal, fixed popularity splits, Arlenisk Bridge for PRO, mixed deployments, models, voices and news art. validate_wsf.py passed. Asset comparison matched 69 voice pools, 112 model aliases and both pictures. Scoped check.py still reports the tooltip newline and WSF_communism flag failures. Verify cosmetic model and voice fallback and eliminated cores after victory in game.
+
+## 2026-12-15 - Indexed mod lookup and static checks - Codex
+
+See tools/lok.md for lookup, editing, generation, audits and benchmarks. Split
+AGENTS.md into task rules, added 11 mechanic notes, refreshed CKG/TAI/TAK.
+Seven fixtures passed, source links current, validate_ckg passed. Targeted
+CKG mission audit found no advisories. Its global tooltip check still flags
+remove_culture_group_18_tt in HEAD. No gameplay changes. Refresh mechanic
+links with tools/mechanic_sources.py --write after moving definitions.
+
+## 2026-12-14 - Eligible house draws - Codex
+
+Monthly and debug draws now sample explicit eligible lists, skipping singleton rolls. Chameownix uses country events with a generic portrait. Added draw and offer logs. validate_ckg, event references and diff checks passed. Targeted check.py flags existing culture tooltip newline. Verify consecutive founding house offers in game.
+
+## 2026-12-14 - Shared mission dispatcher - Codex
+
+Removed 24 debug demand buttons and ten debug events. CKG_debug_dispatch uses the monthly draw and normal offers. Three Alice fallbacks remain. validate_ckg, event references and diff checks passed. Targeted check.py still flags the unrelated tooltip newline.
+
+## 2026-12-14 - Crown Authority - Codex
+
+TAI starts with 84 as Crownland. Manage Crownland reuses state actions and ID 113. CKG_increase_crown_authority is called by CKG_event.1.b and .4.c. Restored constitution offer at the Heart focus. Updated Borehole and AA eligibility. TAI overview regenerated. validate_ckg and diff check passed. Targeted check.py flagged only the unrelated culture tooltip at line 541. Verify the category display and state action in game.
+
+## 2026-12-14 - Direct debug mission offers - Codex
+
+Individual debug decisions call country events directly. Random debug draw also uses country offers. Monthly leader offers unchanged in normal play. validate_ckg and 24 offer checks passed. Targeted check.py flagged the existing culture tooltip newline. Confirm actual window in game with CKG_debug_mission_101 or event CKG_missions.3101 TAI.
+
+## 2026-12-14 - House mission offers - Codex
+
+Explicit Pawlliam, Alice and Meorner portraits. Removed resource gates from all 27 offers while keeping costs. Debug decisions hide acceptance previews. validate_ckg traced 24 buttons to offers. Targeted check.py only flagged existing culture tooltip newline. Verify portraits and resource shortfalls in game.
+
+## 2026-12-14 - Restore forced estate redraws - Codex
+
+Restored forced redraws on establishment and grant, with daily updates off. All 14 bursts of 104 Getting continent IDs matched the exact set of strategic regions containing sea provinces. Likely engine logging. Both files match HEAD. Targeted check.py passed validate_ckg and flagged the existing culture tooltip newline.
+
+## 2026-12-14 - Norweskian Viaduct and bridge models - Codex
+
+1903 starts WSF-owned and cored with level 5 rail. Removed its project and
+news.31. Startup places all seven spans in WSF scope after the log reported
+None. Map, WSF, model/reset and rail checks passed. Scoped check.py still
+flags tooltip newlines, Loxian mesh and WSF flag. Verify models on a new start.
+
+## 2026-12-14 - Estate redraws and cooldowns - Codex
+
+Removed both forced substate redraws after 104-line log bursts. Daily redraw may lag while paused. Explicit TAI scope for leader offers, 16 literal cooldown flags, 24 issue guards and 48 PP rewards updated. TAI overview regenerated. validate_ckg passed, targeted check.py reported the unrelated culture tooltip newline. Verify paused grants and 180-day lockouts in game.
+
+## 2026-12-14 - Painter flag setups and ordering - Codex
+
+Country flag designer reorders tabs and saves standalone flag_setups/<name>.json with embedded masks. All 36 test_countries tests passed. Manual layout check remains open.
+
+## 2026-12-14 - Cat Kingdom houses and missions - Codex
+
+Added Clatz, head transfers, estate moods, paid refusals, 16 land and eight unique missions. Restored automatic thresholds with replacement PP penalties. CKG_debug_dispatch runs the normal draw. Regenerated TAI overview. validate_ckg and mission reference checks passed. Targeted check.py flags culture tooltip, KUS marker, Loxian mesh and WSF flag. Verify transfers, marriage, mission counters and tier swaps in game.
+
+## 2026-12-14 - WSF victory and KOT - Codex
+
+Replaced KJG with KOT, moved Max Katzburg and the two species assignments, and updated the four claimant governments. LOK_WSF.12 arms victory directly. Country on_weekly checks WSF_active_claimant and dispatches news using WSF_claimant_id. No conclusive runtime error in the latest log. Static WSF checks and a parsed simulation of 256 claimant subsets and 8 news routes passed. Scoped check.py still flags tooltip newlines and WSF_communism.tga. Verify news and journal access within a week of the last rival falling in a fresh campaign.
+
+## 2026-12-14 - Painter country flag emblems - Codex
+
+Country flag designer reads personal alpha masks from painter_data/custom_emblems on browsing and offers four built-in shapes. All 35 test_countries tests passed. Manual folder opening remains unchecked.
+
+## 2026-12-14 - WSF breakaway repairs and Kotijgrad - Codex
+
+The game log rejected PARTY/COSMETIC/CAPITAL and skipped LOK_WSF.6/.8/.10. Replaced with literal setup. LOK_WSF.17 runs on each new claimant an hour later for ROOT war targets and fixed Katzen deployments. KJG secedes on day 3, final uprising day 17. No KJG reclamation. validate_wsf and validate_interceptor_constellation passed. Scoped check.py only reports the existing tooltip newline issue. Verify all splinters, deployments and wars on a fresh game after day 17.
+
+## 2026-12-14 - West Flusion civil war - Codex
+
+WSF_events and WSF_effects replace the old journal collapse and Droogian intervention. NWG/PRO secede peacefully, then seven claimants join WSF in two waves. ZZZ checks for a winner after day 16. VAR now receives the Droogian species idea. See countries/WSF.md.
+Static validate_wsf.py passed. Scoped check.py passed WSF, CKG and interceptor checks but still reports the culture group 18 tooltip, KUS marker, mesh and WSF_communism flag failures seen before this change. Verify day 16 wars, transfer rounding, victory and ultimatum responses in game.
+
+## 2026-12-14 - Noble house missions - Codex
+
+Added mandatory monthly Pawlissier and Chameownix assignments in CKG_politics_cat
+with six character events and debug buttons. See CKG_missions.md and TAI.md.
+validate_ckg.py, mission wiring and farm capacity checks passed. check.py flags
+the existing remove_culture_group_18_tt newline. Verify portraits and deadlines in game.
+
+## 2026-12-14 - Crossing crash repair - Codex
+
+The 12:27 crash log showed invalid STATE parameters and railway parse errors
+for 1911. Switched all crossing helpers to explicit state scopes with yes
+calls and native create_entity blocks. Static checks passed for seven projects,
+debug resets, rail paths and 19 spans. Scoped check.py reports the existing
+tooltip newline issue. Retest Paluushian after restart and check the new log.
+
+## 2026-12-14 - Flusion crossings - Codex
+
+States 1903-1911, provinces 21522-21545. Six new projects plus Solakean
+share finish effects in LOK_crossing_effects.txt, news LOK_news.31-37.
+Arlenisk, Western Kastra and Northern Crabpsian start open. Map validation,
+ID checks and static route, rail, model, port and access checks passed.
+Scoped check.py also flagged the old moon export hash (already differs in HEAD),
+culture group 18 tooltip, CKG category, WSF flag and Loxian mesh. Check naval
+routing, level 5 rails and model alignment in game, especially the world seam.
+
+## 2026-12-13 - Amphibian pockets - Codex
+
+Applied MAP VIEW TOO. Static reparse verified 102 ACR, 36 NKR, 8 ENO and 10 FOD marked provinces, all 421 land placements and grace scopes across 32 states. NKR uses 1487 and NKR_1936. ACR air wing moved from contested 227 to 266. check.py flagged unrelated tooltip newline, validate_startup passed history then failed WSF_communism.tga. Verify pre-start control, locked deployments and supply grace in game.
+
+## 2026-12-13 - Amphibian front - Codex
+
+Restored c6af924b ownership and control within the 96-state ACR footprint. WAC untouched. FOD capital 1519, TEM 1514. All 287 divisions on contact provinces, including KKN on allied FOD soil. Province changes proposed only. Static bitmap, border, core, OOB and diff checks passed. Scoped check.py flagged unrelated remove_culture_group_18_tt, validate_startup passed history then failed on WSF_communism.tga. Verify allied KKN deployments in game.
+
+## Canal construction - Codex (2026-12-13)
+
+Economic decisions open Kattenburg (LOK_news.29) and Felindaltenkat (.30).
+Debug toggles skip rewards/news. No map changes. ID, state coverage, cancellation,
+tooltip and diff checks passed for canals. Scoped check.py still flags existing
+culture group 18 tooltip and Loxian mesh issues. Verify naval rerouting and
+world news after completion in game.
+
+## Cat Kingdom houses - Codex (2026-12-13)
+
+Filled 103/106/112 branches and updated claims including 101. Replaced house GUI
+with Manage/Summon decisions. Debug event CKG_nobles.<ID> for all 16 houses.
+Natural .106/.112 invitations follow settlements by 30 days. See TAI.md.
+validate_ckg.py, static claim/slot/province checks passed. check.py reports
+existing culture tooltip 18, KUS marker and Loxian mesh failures confirmed in HEAD.
+Follow-up to 15:50 log: removed unsupported parameter blocks from estate
+checks, arrivals and TAI rebel general generation. Guard array removals.
+validate_ckg.py passed. Recheck fresh startup and coronation log in game.
+
+## Militarist Resistance - Codex (2026-12-13)
+
+Removed TAI approval. TAI_opening.5-.7 announce paths (empty descriptions
+for authoring). .8/.9 resolve the eight-state decision. Take Down Militarists
+ends resistance peacefully or fires the same revolt as .9. Weekly WS stays
+at -0.20%. Static layout, subset modeling, CKG, startup and interceptor
+checks passed. Scoped check.py still flags culture tooltip, Kusnurk and mesh
+issues plus three old TAI keys. Verify retry, lock and rebel transfers in game.
+
+## Tailsbaden rebel references - Codex (2026-12-13)
+
+TAI_opening.4 logged undefined local event targets. Each dynamic country now
+gets states, leaders and forces inside its creation block. TAI stores the
+Front ID until the second block finishes declaring the three wars. Parsed
+scope references, 5/7/1 ownership and all three war pairs checked statically.
+validate_ckg passed. Scoped check.py still flags the unrelated tooltip newline.
+Next verify event TAI_opening.4 as TAI from a pre-split save.
+
+## Tailsbaden opening - Codex (2026-12-13)
+
+Elliaw and TAI start authdem. TAI_opening.1 through .4 replace the opening
+PP reward and administration review with the report, two hearings and the
+double-pledge crisis. See countries/TAI.md for routing. Static checks passed
+for both orders of all four choices, the 5/7/1 state split, all three war
+pairs, sprites, TAI tooltip endings, layout and validate_ckg.py. Scoped
+check.py still flags remove_culture_group_18_tt (unchanged in HEAD) and lists
+three old TAI localisation gaps. Next verify the long event text, leaders,
+colours and unit transfers in a fresh TAI campaign.
+
+## Startup log repairs - Codex (2026-12-13)
+
+Corrected BSS localisation and all 13 text.log conflicts. The renamed naval IDs
+are lok_light_plating_1..3 and lok_strike_battery. Fixed duplicate light hull
+windows, the mine tech category, AI tender production and Blast Plate fitting.
+Registered the two defence tokens and max_strength_factor. Removed dangling
+KUS mission calls and the parked CKG exclusion. TEM now starts in 1315.
+Static checks covered all five affected designs, mission references, ownership
+and collisions. CKG, interceptor and naval validators passed. Scoped check.py
+still reports the unrelated culture tooltip, KUS flag and Loxian mesh checks.
+Next check fresh error.log and text.log after starting a campaign.
+
+## Naval Support research and Kaisertech - Codex (2026-12-13)
+
+Renamed six hulls, their shared variants and 848 starting references across 33
+fleets. Naval Systems links all support rows. Shifted the year headers to
+100–112 AKA, used small engine and reactor graphics and added project-only
+lok_fleet_auxiliaries and lok_fleet_replenishment before their upgrades.
+validate_naval_designer.py passed. Checked seven 64 px icons, year positions
+and eight DLC layouts statically. Scoped check.py still flags the unrelated
+remove_culture_group_18_tt newline, KUS_nuked_state and Loxian mesh checks.
+Check connector rendering and both project awards in game.
+
+## Railgun Emplacement - Codex (2026-12-13)
+
+Removed railway_building_1. The Gotterdammerung land project now requires the
+Heavy Electromagnetic Howitzer and is the sole unlock. Shortened English text
+and set barrage range to 1,200 km in emplacement_gun_ammo.txt.
+
+Static checks passed for the vanilla project chain, range, other stats, loc
+references and git diff --check. Scoped tools/check.py flagged only the existing
+state_core_threshold_set_100 newline. Verify the range overlay and DLC visibility
+in game.
+
+## Naval command and logistics - Codex (2026-12-12)
+
+[Implementation](plans/naval-command-and-logistics.md). Level 8 construction
+requirement retained. NAV starts with a DLC-gated HQ in Pawmuda and FOD with a
+supply hub at Katlantropa. Fixed tenders, replenishment, damage control, new
+invasion limits and naval AI restored. Escort carrier branch removed. GAL moved
+to 1374. IZW’s 13 ships removed. Refreshed GAL and IZW overviews.
+
+Naval validator passed (40 orders of battle, 1,537 ships and owned home ports).
+Map validation, atlas comparison, plan links and git diff --check passed.
+Scoped tools/check.py still reports the known state_core_threshold_set_100
+newline, missing KUS_nuked_state marker and playtest repairs mesh assertion.
+Check Pawmuda’s level 5 exception, DLC combinations, AI tender assignment,
+convoy costs and effective invasion caps in game.
+
+## Modular naval designer - Codex (2026-12-12)
+
+[Implementation and cost table](plans/navy-designer.md). Migrated five hull
+files, 101 modules including six cores, Navy and Naval Support, six blueprint
+layouts, AI, doctrine rewards, focuses and starting fleets. Option 8A retains
+47 Fleet Cruisers at 18 heavy attack. Keep battlecruiser_supremacy as the
+internal spirit key and ship_armor_bc_* as light armour only.
+
+python tools/validate_naval_designer.py passed (28 modular, 3 fixed, 1,550
+ships, 56 AI targets, 6 named modular rewards). ID checks, git diff --check
+and sprite reference checks ran. Refreshed AUR, KUS and TAK overviews.
+tools/check.py on the naval file set reproduced baseline failures for the
+state_core_threshold_set_100 newline, validate_kusnurk.py missing marker
+and validate_playtest_repairs.py mesh assertion. Next in game verify the
+fixed ships, project access, reactor fuel and refits, Pythagoras before its
+project, starting orders of battle and AI design selection.
+
+## Space AI and silent Orbital Rocketry grant - Claude Code (2026-12-07)
+
+`lok_olc_ai` rewritten (plan `plans/ai-space-program.md`, all 8 questions answered with the
+recommendations): AI space tier `lok_olc_ai_tier` from civilian factories, war rules,
+satellite pick by need (interceptor vs nuclear enemies/neighbours, GPS/relay at war, spy with
+an agency, solar on energy deficit, fewer points per completed tier), colony scoring by
+resources/shortages/adjacency with contest and friend checks, search every 28 days, abandon
+after 4 weeks clearly behind, upgrades lowest level first. Tuning: `ai_*` in
+`lok_olc_constants.txt`; triggers `lok_olc_ai_*` in `lok_olc_triggers.txt`; `ai_will_do` on the
+four space projects. Orbital Rocketry moved from the startup on-action to 214 history files
+(not PLR/HAR/KAR/MUN/XEN; includes the untracked new EHA/FEN/JAA/KIP/PEN/ULA/WHA files).
+Validation: new `tools/validate_olc_ai.py` passes; `validate_interceptor_constellation.py`
+passes (startup check now checks history grants); check.py only pre-existing problems
+(lok_culture tooltip, validate_kusnurk, validate_playtest_repairs); OLC `validate.py` baseline.
+Not run in game: check that no popup shows at start and watch an AI's Space Program.
+
+## Scripted resource bonuses replaced by vanilla modifiers - Claude Code (2026-12-07)
+
+Removed `calculate_bonus_resources_from_modifiers`, dynamic modifier
+`LOK_extra_resources_modifier`, the hidden event `LOK_tech.1` (and its four food-tech calls),
+plus the custom modifiers `lok_mineral/food/oil/fissiles_resources_factor` (definitions,
+synchronized tokens, loc). Every use now names vanilla modifiers:
+`lok_mineral_resources_factor` became seven `local_resources_<res>_factor` lines (oil,
+aluminium, tungsten, steel, chromium, fissiles, supertensiles; not rubber, energy or food).
+The other three map one-to-one to `local_resources_food/oil/fissiles_factor`. The wonder modifier
+slots 17/42 and `CKG_nobles_provide` read the same variables as before. The food state pass
+(`country_food_consumption_states`, `lok_controlled_population_k`) moved into
+`calculate_total_food_consumption`. New loc: food/fissiles gain efficiency; oil is now named
+"Fossil Fuels Gain Efficiency". check.py: only pre-existing problems (lok_culture tooltip,
+validate_kusnurk, validate_playtest_repairs mesh check). Not run in game.
+
+## Event loc TODO list - Claude Code (2026-12-07)
+
+New read-only `tools/event_loc_todo.py` lists non-hidden, non-debug events whose title/desc/option
+loc is missing, empty, `PLACEHOLDER`-style or marked `#AI-Generated...`/`#TODO`; `--write`
+regenerates the user's checklist `modding_documentation/event_loc_todo.md` (106 events, 20 files
+at writing). Keys defined only in vanilla loc count as fine. The user asked to leave out routine
+demand/offer events and their accepted/refused replies: those IDs are in
+`tools/data/event_loc_todo_skip.txt` (add new ones there). No mod script or loc changed.
+
+## Space resources: supertensiles, food, energy - Claude Code (2026-12-07)
+
+Controlled space colonies now also return supertensiles, food and energy (`lok_space_res_*`,
+summed in `lok_olc_resolve`, granted by `lok_space_exploitation`, counted in
+`lok_has_space_gains`). The panel's Space Resources block is a 3x3 grid (group x 686, width 184,
+cells 61 px apart). No moon state has these deposits yet (`sprinkle_moon_resources.py` only
+places oil/steel/chromium/aluminium/tungsten/fissiles). check.py: only pre-existing problems
+(lok_culture tooltip newline, TAI loc key from other work); OLC validate.py baseline only;
+preview_gui schematic fits. Not run in game.
+
+## BSS collapse tweaks + 7 new High Command members - Claude Code (2026-12-07)
+
+BSS: claims on the 27 southern states; on collapse heartland states turn Haranian/Katzen
+minority, Kipu Katzen only, the blimp carrier is rebuilt for Kipu, Kipu gets level 4 land/coastal
+forts and AA. New Journal Entry `bss_hrn_reclaim_kipu`; Birthright now gives cores. South pole
+decisions are in `lok_journal_entries_cat` (user moved them; no new category).
+KHC: the user's GUI edits (1151x775 panel, 4 columns, no scrollbar) ported into
+`tools/templates/lok_khc.gui.in`; `test_khc.py` now checks the roster fits the 700 px viewport
+when there is no scrollbar (20 members = 672 px, a 21st needs a scrollbar or taller viewport).
+New members 14-20: OST_Stron (Space Construction), KTW_Steve_von_Stevensson (Imperial Advisor),
+FRA_Pawllas (Education Head), FRA_Pawlbert (Research Head), PTQ_Pawl_Birch (Megaconstruction),
+PTQ_Strobel_Tarbel (Extraction Minister), SIL_Mark_Ungers (Warforge Overseer). The five new
+characters are hired political advisors with new traits in `common/country_leader/lok_traits.txt`;
+portraits via painter (backup `save_20261207_174358_486183`), Stron reuses his existing TGAs.
+Static: check.py on changed files (only the pre-existing lok_culture tooltip and validate_kusnurk
+items), validate_startup.py passed, KHC generator --check, test_khc.py 16 OK. Not run in game.
+Unverified: `local_resources_supertensiles_factor` for a mod resource; "factory resource usage"
+has no vanilla modifier, approximated with `production_lack_of_resource_penalty_factor`.
+
+## Sudflusionien (BSS) collapse skeleton + KHC scroll layout - Claude Code (2026-12-07)
+
+Plan, event tree and "events to write" list: `plans/bss-collapse.md`. New tags WHA EHA KIP
+FEN PEN JAA ULA (painter one-off, backup `painter_data/backups/save_20261207_164054_379295`),
+cosmetic HRN. 27 southern states demilitarized and lose the BSS core; successor cores added;
+southern demographics Penguin/Loxian with Katzen minority. New files: `events/BSS_collapse_events.txt`
+(namespace `bss_collapse`), `common/scripted_effects/BSS_collapse_effects.txt` (+ .md),
+`common/decisions/BSS_collapse_decisions.txt` (in Journal Entries),
+`common/on_actions/BSS_collapse_on_actions.txt`, `lok_bss_collapse_constants.txt`,
+`localisation/english/BSS_l_english.yml` (placeholders). Kattman Pawburg (`BSS_Kattman_Pawburg`,
+user portrait) recruited/hired by BSS; `BSS_Kattman_trait` now +15% special project speed.
+KHC members 12 Dietrich (Intelligence Head), 13 Kattman (Esoteric Researcher). KHC grid columns
+narrowed (template `tools/templates/lok_khc.gui.in`: slot 278, card 285) so the third column clears
+the scrollbar; 13 members now scroll 146 px. Static: check.py on the changed files (only the
+pre-existing lok_culture tooltip item and validate_kusnurk failing on a line absent from HEAD),
+validate_startup.py passed, KHC generator --check, test_khc.py 16 OK. Not run in game.
+Unverified engine points: `transfer_units_fraction` size via meta_effect, units to a successor
+spawned in the same effect, `change_tag_from` while the old tag is being dissolved.
+
+## Katzen High Command: every member showed Missing - Claude Code (2026-12-07)
+
+All KHC cards read "Missing / Unknown Location": the owner checks used
+`country_exists = OWNER` in character scope, which never resolves there (vanilla never
+uses it). Replaced with `owner = { exists = yes ... }` in `lok_khc_effects.txt` and in
+`tools/generate_khc_registry.py` (regenerated effects/triggers); `test_khc.py` now rejects
+`country_exists`. This also restores the legacy member counters and `lok_khc_location_<id>`
+snapshots taken at registration. Needs a new game. Static: generator --check, test_khc.py
+(16 pass), check.py on the changed files (only the tooltip-newline item from other loc).
+
+## Cat Kingdom noble houses round 4 (layout, tiers, Heart root) - Claude Code (2026-12-07)
+
+All 16 house trees now use the user's Pawlissier layout (Ascendant = `_3`, needs 30 states;
+`_1` Bolster / `_2` Elevate / `_3` Ascendant are taken by the player, only `_0` auto-completes).
+Eight house slots. Königplan roots hang off the new `CKG_at_the_heart_of_the_herzlands`
+(the user's Königplan edits kept; only the roots were patched). validate_ckg.py PASS;
+check.py on the changed files only the tooltip-newline item already in HEAD. Not run in game.
+`CKG_a_deal_with_alice` (commented out by the user) removed from `CKG_crush_silly_mechanists`'
+prerequisites at the user's request.
+
+## Release-after-war rework - Claude Code (2026-12-07)
+
+Plan and audit: `plans/release-after-war-rework.md`; effect docs `LOK_release_effects.md`.
+Release/merge effects moved from `LOK_scripted_effects.txt` to new
+`common/scripted_effects/LOK_release_effects.txt`; triggers added to `lok_peace_triggers.txt`;
+constants `lok_release_constants.txt`. `decide_fate_of_nation` now allows surviving nations,
+hides for our own nation, highlights land, and checks `lok_released_nations` instead of subjects.
+`return_occupied_cores_to_puppet` targets `lok_released_nations` (fixes federal KUS union members),
+returns puppet cores + homeland array, highlights states, new tooltip
+`return_occupied_cores_to_puppet_tt`. `lok_apply_release_style` (ROQ periphery, KUS union, default
+puppet). Merges re-enabled monthly with three rules (fixed the temp-variable survivor bug, added
+gov group/war/faction checks, overlord absorbs = new event `lok_puppet_management.4`). Vanilla
+releases blocked (game rule default, defines, AI peace). Leak sweep `tools/release_leak_audit.py`:
+guarded AUR law removal (`_economic.txt`, `_manpower.txt`) and the KUS Estalai recore; remaining
+7 hits reviewed safe. `validate_playtest_repairs.py` now reads the new effects file.
+Static: check.py on the changed files (braces, encoding, loc, tooltip rule all clean for these
+edits); validator failures are pre-existing or other uncommitted work (validate_ckg,
+validate_kusnurk, validate_playtest_repairs mesh check, lok_culture tooltip). Not run in game.
+Unverified: `any_country_with_original_tag` without `original_tag_to_check` uses the scope's own
+original tag (per docs); peace-cost x100 factor actually prices out every puppet/liberate.
+Fix after first test: lok_peace.1 release option was never shown (also before this rework):
+its trigger used `is_core_of = var:lok_pending_release_country` inside a state, which reads a
+state variable. It now checks `any_of_scopes` over `lok_pending_occupation_puppet_states`.
+Real-tag first release: if the nation does not exist and is not `cannot_release_as_real_nation`
+(ROQ KUS AUR TAK TAI, in lok_peace_triggers.txt), lok_peace.1 brings back the real tag via
+`release_puppet` trimmed to the pending land, `nation_content_ended`, `generic_focus`. Bound/merge
+checks now use flag `lok_released_nation` (both kinds). Unverified: whether game rule BLOCKED
+also blocks scripted `release_puppet`; the log line "real-tag release failed" shows if so.
+User decision: any held non-core land stays releasable, not only land taken in war (AI may release in the first days).
+Next: in game, two occupiers release one nation; free both and align ideology; check merges.
+
+## State productivity regen fixes - Claude Code (2026-12-07)
+
+Regen is now modifier-driven: `regenerate_state_productivity_modifier` adds
+(`constant:lok_productivity.weekly_regen` + controller's `lok_country_weekly_productivity_regen`)
+x (1 + state's `lok_state_weekly_productivity_regen`), capped at the gap to base, so
+Reconstruction Funds (+100%) now doubles it. The 0.0005 line left the hidden base idea (now the
+constant). Regen is skipped in weeks with newly damaged infrastructure (temp `lok_new_infra_damage`;
+the old state-variable check was always 0). Removed the wrong clamp and the duplicate modifier
+conversion from the regen effect. New `common/script_constants/lok_productivity_constants.txt`
+(default/megacity base, weekly regen, infra divisor 100 = 1% per level, capture loss, modifier
+clamp); megacity IDs moved to trigger `lok_is_megacity_state`. Loc for both regen modifiers;
+both added to synchronized_dynamic_tokens. Static: check.py on the changed files; failures are
+pre-existing or other uncommitted work (validate_ckg, validate_kusnurk, validate_playtest_repairs,
+tooltip newline in lok_culture). Not run in game. Not done (user deferred): productivity floor,
+drift above base.
+Follow-up same day: `lok_state_productivity_modifier` now scales every resource except food
+(`state_resources_<type>_factor`, list must follow `common/resources`); the old `local_resources = 0`
+is gone. Tooltip shows the real regen rate from state variable `lok_state_productivity_regen_rate`
+(`lok_calculate_state_productivity_regen_rate`: weekly, at game start, on Reconstruction Funds
+start/end) and reads `FROM` for Current Productivity (was `FROM.FROM`).
+
+## AI nuclear retaliation rework - Claude Code (2026-12-07)
+
+AI victims owe `hits x weight x lok_nuclear_retaliation_factor` (min 1 per cycle, also when all
+warheads were intercepted) via `lok_register_nuclear_strike` at the end of
+`fire_thermonuclear_salvo`; `on_nuke_drop` bookkeeping removed. `ai_fire_nuke` rewritten: one
+salvo per week, one type, at the best state (factories, silos, enemy divisions, minus own
+divisions; priority divided by estimated warheads incl. defense overhead), sized so expected hits
+after Superweapon Defense cover the debt; debt drops by actual hits. AI fires Sturmers; AI
+retaliation creates no debt; debt dropped when no longer at war with an attacker. Variable
+renamed `lok_nuke_retaliation_score` -> `lok_nuke_retaliation_debt`. Docs:
+`common/scripted_effects/LOK_nuclear_retaliation_effects.md`. Static: check.py on the changed
+files, only failures that are pre-existing or from other uncommitted work (validate_ckg,
+validate_kusnurk, validate_playtest_repairs, tooltip newline). Not run in game. Unverified:
+`if` inside `every_state_division`, `num_equipment@` per type for the AI's stock.
+
+## Superweapon Defense as state modifiers - Claude Code (2026-12-07)
+
+New state modifiers `lok_state_superweapon_defense` / `_factor` (lok_modifier_definitions.txt,
+loc in lok_misc). AA +2 and Anti-ICBM Network +20 per level, Autonomous Fortification Network
+(`stronghold_network`) +25% factor, all in building `state_modifiers`. `lok_calculate_superweapon_defense`
+reads them; the factor multiplies flat state + controller country defense. Constants
+`defense_per_aa_level` / `defense_per_anti_wmd_level` removed; `anti_wmd_desc` no longer lists
+numbers. validate_interceptor_constellation.py updated (factor case added): PASS. Not run in game.
+Check in game: building tooltips show the values; whether damaged levels still give defense.
+
+## Cat Kingdom noble houses round 2 (feedback fixes) - Claude Code (2026-12-06)
+
+Focus x spacing doubled; Königplans pruned to conquest focuses (15 more parked, 38 total);
+blank trees + `CKG_unlock_house_<name>` effects for all 16 houses; overmighty reworked (no
+outrage, new modifiers, events CKG_nobles.1/.2, State Action warning); house list rows are
+single buttons (selection fix) with land share (red above 50%); Crown land = not held by an
+accepted house, so conquered states are grantable. validate_ckg.py extended: PASS. check.py:
+only the 3 failures already present at HEAD. Not run in game. No route to CKG_event.1
+(absolute/constitutional) remains in the live tree. Fix after test: the house list value was named
+`substate_id`; that temp hid the state variable in CKG_refresh_houses when run from a click
+(all states counted for the clicked house). Renamed to `ckg_list_house`.
+
+## Cat Kingdom noble houses + Königplans (phases 1-8) - Claude Code (2026-12-06)
+
+CAT_KINGDOM_TREE rebuilt: six Königplans (44 old conquest focuses, coring effects and
+Parliament gates removed) above ten house slots. House branches `CKG_<House>_<n>` move into
+their slot with `offset`; empty slots show "Unrevealed Noble House". Pawlissier full (tier
+spirits, The Nobles Provide, stewards, Punchiestadt ×2, Ascendant farm prod); Chameownix,
+Kattensbach, Bayarn, Ludenclaw empty test trees; arrival events CKG_nobles.105/.107/.108.
+Coring only via grants (60%, 40% if claimed); State Action grant-only with claim list; house
+list = compact rows (select / summon). New `cat_food` tech category. 23 economy focuses
+parked (CKG_parked_focuses.txt). Parliament/agendas/revocation disconnected, not deleted.
+Static checks: validate_ckg.py (rewritten) PASS, check.py only pre-existing failures
+(validate_kusnurk, validate_playtest_repairs, one tooltip newline; all also at HEAD).
+Not run in game. Unverified: offset/allow_branch refresh after acceptance, complete_national_focus
+right after load_focus_tree, research_bonus with a mod category. Plan:
+plans/ckg-noble-houses-rework.md. Next: in-game test, then cleanup (phase 9).
+
+## Solar Constellation, 10 tiers, constellation modifiers - Claude Code (2026-12-06)
+
+Fifth constellation `solar` (tan, `§L`; -5% factory_energy_consumption per tier, shared cost
+curve, event lok_olc.10). All constellations go to tier 10 (per-tier values unchanged). Tiers are
+unlocked by base constants plus new modifier `lok_<type>_sat_max_tier` on techs (Solar base 0:
+solar_power_generation_tech +4, _tech_2 +3, _tech_3 +3; others base 10). New modifiers: per-type
+efficiency/cost/max tier, all-constellation efficiency and cost, `lok_olc_factor`, `lok_olc_flat`
+(free OLC, used before factory OLC), `lok_ott_cost_factor`; all OLC modifiers have vanilla-style
+names and `_desc`. Solar construction techs -25% tier cost, output techs +10% efficiency. Tier costs
+recompute every update, also mid-tier. Panel 900x756 with a Solar row, legend entry, pie wedge and
+"Requires Research" state. Static checks: validate_interceptor_constellation.py (extended) PASS,
+olc validate.py baseline only, check.py only the pre-existing lok_culture tooltip newline. Not run
+in game; unverified: custom modifiers inside technology blocks. Plan: plans/solar-constellation.md.
+
+## KUS focus tooltip crash fix - Claude Code (2026-12-06)
+
+Four crashes (2026-12-05/06) shared one stack; crash data log gave LastScript KUS.txt in
+`KUS_ensure_we_can_strike_back`. Its two `add_equipment_production` used `creator = ROOT`
+(error.log: "ROOT - is not in the tag list"; ROOT only works in `create_ship`) and no
+`version_name`. Now: variant `name = "Gegenschlag"` (placeholder) and production uses
+`creator = "KUS"` + `version_name`. `tools/validate_playtest_repairs.py` updated to match.
+check.py: only pre-existing failures (validate_kusnurk.py KUS_nuked_state marker, one tooltip
+newline). Not run in game. Open: KUS.txt `KUS_proclaim_new_kusnurk` has an `else_if` with no
+`if` (~line 4106), so its follow-up events never fire.
+
+## Painter: technology icons and folder libraries - Claude Code (2026-12-06)
+
+GFX maker has a Technology type (64x64, sprites GFX_<name>_medium in
+interface/zz_lok_tech_icons.gfx, no batches). "Use it as the icon of an existing technology"
+names the icon after the picked tech and replaces its old sprite elsewhere. Image libraries
+are the folders of painter_data/focus_icon_library (New library / Open folder / Refresh in the
+picker). 328 painter tests pass; hidden-window smoke run; not run in game.
+
+## KUS idea icons and white culture map colours - Claude Code (2026-12-06)
+
+common/ideas/lok_KUS_ideas.txt: 13 national spirits (KUS_linguistic_centralization through
+KUS_curtailed_persona_inc, incl. KUS_radiation_treatment_infrastructure and
+KUS_eyes_towards_roqualian_sphere) sat inside `industrial_concern`; moved into `country`
+unchanged. LOK_culture_map_mode.txt: the "no culture -> grey" fallback is last again, after
+cultures 104-113 (it was adding 0.5 grey to them); painter set_map_color fixed to insert before
+it. Culture 71 Crumblumbian (ex-"Galletian") is stored as near-white #FFFDE6 since April, not
+a save bug. 324 painter tests pass; check.py shows only pre-existing problems. Not run in game.
+
+## Painter GFX maker: cast shadow, hue/tint, import fit, speed - Claude Code (2026-12-06)
+
+Layers gained a cast shadow, hue shift and tint; new outlines default to 0.5/0.5; imported
+images and flags shrink to fit the icon; Load setup lists only the current icon type. Redraws
+are 4-30x faster (masked layers, shape drags, rescaling) and drags update continuously. 323
+painter tests pass; hidden-window smoke run; not run in game. Details: painter MODLOG.
+
+## Painter portrait maker, relative masks, aligned portrait sprites - Claude Code (2026-12-06)
+
+GFX maker has a Portrait type (156x210, grey gradient default background, no batches). Generate
+asks new pair or replace an existing definition, then opens the portrait pair window with the
+image, a generated small portrait and credit "Elowiny Kitbash". Layer masks can follow the layer
+(default) or stay fixed on the background. interface/lok_leader_portraits.gfx is now column
+aligned (whitespace only, tokens identical) and the Save formatter skips it. 315 painter tests
+pass; hidden-window smoke run on a fixture; not run in game. Details: painter MODLOG.
+
+## Painter moved to painter_data; agent docs and launcher - Claude Code (2026-12-06)
+
+All painter code/data now lives in legacy_of_kattail_painter/painter_data/ (imports: sys.path
+ROOT/'legacy_of_kattail_painter/painter_data'). Agent docs: legacy_of_kattail_painter/agent_documentation/
+(read README.md first). Launcher: legacy_of_kattail_painter/Legacy of Kattail Painter.lnk (rebuild with
+painter_data/make_shortcut.py). 310 tests pass; window/taskbar icon not yet seen by the user.
+
+## Agent tooling for cheaper sessions - Claude Code (2026-12-06)
+
+New read-only tools: `tools/check.py` (one validation command over changed
+files; new problems only, HEAD problems shown as pre-existing),
+`tools/focus_info.py`, `tools/id_check.py`, `tools/focus_layout.py`. Pure Python,
+no ripgrep (in Claude Code `rg` is only a shell shim). `country_overview.py` now
+assigns trees by their country selector (Cat Kingdom tree in TAI.md, CAT.md
+removed) and lists other content prefixes (`CKG_` under TAI). Story notes added
+to KUS/AUR/TAI/TAK country docs (drafted from focus text; user to correct lore).
+Guide: dead `~/projects`, chaosx and mtth-skill references replaced, cost and
+requirement examples condensed. AGENTS.md: guide duplicates removed, tool
+pointers added. Entries before 2026-12-01 moved to CURRENT_STATUS_ARCHIVE.md.
+
+Validation: each tool run on real IDs/trees; check.py negative test (planted
+brace, `>=`, LF, missing BOM, duplicate and missing loc keys: all caught, then
+deleted). Pre-existing validator failures at the time: validate_kusnurk
+(`KUS_nuked_state` marker missing), validate_interceptor_constellation
+(unsupported trigger `has_variable`), validate_moon_map (post-export change to
+provinces.bmp). Not touched.
+
+## Country-load crash - source repaired; engine retest blocked (2026-12-05)
+
+Three native crashes today (_095813, _095913, _100043) have identical stacks and
+error.log lines 130-131 warning that coastal provinces 21519/21520 have no nudger
+port positions and may crash. Both were added by the December 3 filler subdivision
+in impassable Jublio state 1902 / region 413. The bitmap scan confirms they were
+the only coastal land provinces without naval-base placements. Prior map-validator
+success did not cover unbuilt ports and must not be treated as proof of safety.
+
+Added naval_base and paired naval_base_spawn positions in map/buildings.txt at
+1916/2335 and 2427/2335 (world X/Z), height 9.70, pointing to bitmap-verified
+adjacent sea provinces 21514 and 21510. State ownership/impassability and physical
+map assets were not changed. tools/validate_map.py now requires naval-base model
+positions for ALL coastal land, including impassable states with no built port.
+
+Negative control: new validator failed on precisely 21519 and 21520 before the
+map fix; repaired map passes. Also passed 12 existing map helper tests, Python
+compilation, installed-game startup validator and git diff --check. No fresh-game
+claim: Windows game launch was rejected with "Computer Use was not approved to use
+hoi4". Next concrete action: restart HOI4, start a country and inspect the new log;
+confirm the missing-port warnings disappear and campaign initialization succeeds.
+Full evidence, commands and scope: plans/country-load-crash-20261205.md.
+
+
+## Katzenursk playtest repairs - source applied; addon installation pending (2026-12-03)
+
+User authorized all 35 catalogue groups after the audit. Applied KUS submarine
+prototype/compliance repairs, launcher-scoped nuclear threat, one-pass native
+retirement, persistent occupation country pointer, database PM roles on actual
+characters, real MEW garrison spawns, NEU/PAW state coring, war/treaty guards,
+generic reward and stability scale. High Command owner guards preserve dossiers;
+generator inputs preserve authored labels/layout and restore functional scrolling.
+Missing sprites/icons, Loxian material paths, event DDS mip metadata and 44.1 kHz
+attack sound repaired. KRO capital is owned highest-VP Magnitokronsk (1045).
+Six impassable filler subdivisions add provinces 21516-21521 within the same state
+1902/region 413 footprint; definitions/coasts/adjacency/stacks synchronized. Thirty-
+eight river pixels corrected, recorded with before/after hashes in map_repairs.json.
+
+All 35 outcomes, exact files/IDs, decisions and command results:
+katzenursk_log_audit_20261203/FIXES.md and repair_status.json. Earlier audit remains
+historical. V-01 empty-icon producer still unproven: actual missing PAW/UMR icons
+supplied; only a fresh engine log can establish whether all 5082 entries disappear.
+
+Installed Toolpack+ and TFR music are outside writable roots. Prepared 39 source/
+GUI/descriptor fixes and ten audio conversions, review.patch/manifest.json under
+the audit's addon_fixes directory. tools/apply_playtest_addon_fixes.py defaults to
+preview; --apply is the local installation step. Application to temporary copies
+passes (49 repairs), repeat is a no-op (49 already repaired), ten converted audio
+rates verified, 48 original installed input hashes unchanged. Do not claim the
+installed addons were patched. No speculative engine-AI/front-summary changes.
+
+Validation passed: validate_playtest_repairs, validate_kusnurk, validate_ckg,
+15 High Command tests, nine agendas tests, four counting tests, 12 map helper tests,
+generator --check, validate_map (max ID 21521; 20932 assigned; 413 regions; no X),
+validate_startup (129 modern/83 basic equipment contexts), Python compilation,
+30 changed HOI4 block/brace checks, BOM/header/duplicates, git diff --check.
+Global localisation heuristic still reports 2286 missing candidates/8053 unused;
+not a localisation-clean claim. No game/CWTools run. Next concrete actions: apply
+the external installer locally and verify affected paths with fresh game logs.
+Latest ideology mapping preserved; earlier F-2 Dominion design remains deferred.
+
+## Bare English localisation audit - report only (2026-12-03)
+
+Scanned 4,221 script/UI files and 106 English localisation files on the current
+new-muno-xenon dirty checkout. 482 distinct missing-key candidates at 502 references;
+these include dormant content and are not 482 confirmed runtime exposures. Main
+repairs: TAI new-monarchy title/reward and heir requirement, DRO journal names and
+requirements, called AUR/CKG/journal event text, PAW/FRA names, custom UI hovers and
+research-bonus labels. No gameplay or localisation was changed by this audit.
+
+Complete source-linked findings, repair order, uncertainty and excluded cases:
+bare_localisation_audit_20261203/{README.md,candidates.csv,evidence.json}.
+Read-only rerunnable tool: tools/audit_bare_localisation.py. Milestones:
+plans/bare-localisation-audit.md. Generated lookup branches, GUI templates, debug
+content, hidden references, data tokens, optional descriptions and normal vanilla
+fallbacks are separate statuses. Do not equate every absent definition with bare UI.
+
+Additional risks: called CKG text uses [FROM]; five faction strings call removed
+vanilla GetCountryContinent; two authored localisation lines have malformed syntax.
+The TAI house-entry stubs, old food/IPF spirits and several KUS opinion definitions
+lack proven direct callers. No speculative text, deletion or renaming was performed.
+Installed game is 1.20.1.0 versus descriptor supported 1.17.* / version 1.15.*;
+vanilla fallback on the declared target and dynamic engine presentation are untested.
+
+Validation: full scan parsed all files without exceptions; Python compile and CLI
+help passed; CSV counts, source paths/line ranges, report links and source hashes
+were checked. Concurrent High Command edits caused the first hash check to fail;
+refreshed evidence retains the same findings. Task-owned whitespace checks passed.
+Whole-worktree git diff --check reports unrelated trailing whitespace in
+tools/templates/lok_khc.gui.in:133; it was left untouched. No game/CWTools run.
+Next: implement the report's small mechanical/UI batch using approved visible text,
+then playtest the exact hovers, decisions and event chains against a fresh log.
+
+
+## Custom focus bypass audit - proposal only (2026-12-03)
+
+Screened 780 custom authored focus definitions plus the 56-focus modified generic
+tree on new-muno-xenon / e788fa5e2. Quote/comment-aware inventory includes mixed-case
+UMR definitions; counts and balanced braces do not prove engine load/reachability.
+23 straightforward candidates, 1 conditional candidate, 63 excluded/already-covered
+near misses and 10 existing bypasses requiring review. No gameplay changes by this
+audit. Full source links, exact IDs, per-focus inventory, source hashes and acceptance
+matrix: focus_bypass_audit_20261203/{README.md,inventory.csv,candidates.csv,evidence.json}.
+Milestones: plans/custom-focus-bypass-audit.md.
+
+KUS A Lesson Well-Taught must require ownership of 293 plus every LMB/RQA core AND
+peace with ROQ: normal completion also makes white peace. Do not bypass mixed
+war/compliance, claim, research, sanity, estate or scripted-choice rewards. PAW's
+three-state transfer is pure ownership; CKG has 13 pure declaration candidates.
+FRA's NAV integration stages can use absence-only tests. TAK's exact civilian law
+is a candidate; AUR's total-mobilisation law has a Herald sanity on_add callback.
+
+Existing reward-loss risks include naval/landing research, FRA core 543, KUS core
+claims, AUR sanity, TAK dam rewards, KUS forts and Quepler's untested PLA target.
+Do not treat these as repaired. AUR's pure five-target declaration needs all five
+targets resolved, not just one absent target. All 18 focus source files pass the
+final independent brace scan; no structural defect is alleged by this audit.
+
+Validation: full text/reference scan, source/core lookup, independent brace scan,
+inventory/count/link/hash checks and documentation diff review. No game/CWTools or
+gameplay-validator run for this proposal. Other work edited sources concurrently;
+check evidence hashes before implementing. Audit-only diff checks pass; whole-tree
+diff --check flags concurrent whitespace in tools/templates/lok_khc.gui.in:133.
+Next: apply the reviewed narrow bypass
+batch, then address reward-losing existing bypasses in a separate patch and playtest.
+
+## Katzenursk playtest log audit — proposals only (2026-12-03)
+
+Audited native 17:45–18:48 logs, gameplay 102.7.22–107.5.31, on current
+new-muno-xenon / 7f2a8e1cb dirty checkout. No gameplay changes. Catalogue covers
+all 12,078 timestamped error entries / 229 exact messages in 35 groups, including
+external-provider diagnostics, cosmetics and informational summaries.
+Report, precise source/log evidence, input hashes, complete counts and proposed
+acceptance checks: katzenursk_log_audit_20261203/{README.md,catalogue.csv,evidence.json}.
+Milestones: plans/katzenursk-playtest-log-audit.md.
+
+Confirmed KUS reward failures: Unification compliance on states without resistance
+(2), Strike Back missing local ballistic-submarine designs (2). Shared nuclear
+threat effects run in state scope (124). Occupation target localisation fails
+(874), but its cause and puppet-effect impact need reproduction. Other confirmed
+defects: character retirement in character scope plus nested accumulating loop
+(4,465); NEU coring helper called in country scope (80); MEW missing partisan
+template/spawn errors (192); generic Secret Weapons missing spirit (79); obsolete
+mobilisation idea (543); stability threshold 60 instead of 0.6 (4).
+
+Fresh log supersedes the earlier CKG “source complete; engine pending” assumption:
+all six scripted PM roles retain visible/available triggers and produce 24 startup
+diagnostics. Database-gated roles on the actual characters are the proposed repair.
+Do not treat these as fixed. Empty `_small` icon source (5,082) remains unresolved;
+PAW/UMR missing focus icons are candidates, not a proven attribution. High Command
+owner failure is also a candidate requiring tracing. Preserve those distinctions.
+
+Validation: python -B tools/validate_kusnurk.py passed earlier-fix checks; startup
+validator with installed --game failed on KRO foreign capital 1044, matching log.
+Catalogue count/link checks and git diff --check passed; source hashes recorded.
+No game launch/CWTools run, map edits, binary changes or fix implementation.
+Next: implement the prioritized proposals if requested, starting with submarine
+design initialization, launcher-scoped nuclear threat and compliance eligibility.
+Previously deferred Dominion F-2 remains deferred; ideology mapping is unchanged.
+
+## TAI / CKG agendas and actual PMs - source complete, engine check pending (2026-12-01)
+
+User confirmed house state counts now work. Preserve unconditional clear/resize of
+all tally caches, bounded lowercase iterators and private loop-break variables.
+Founders retain the 6/6 starting-TAI split excluding capital 84; other estates keep
+regional thirds. Revocation stays 50 PP, all-house -5 opinion, protected final state
+and 30-day state cooldown. Compact rows and removed focus background remain.
+
+Seven agendas implemented: Catburg regional +5/-2 grant bursts (no Crown-return
+penalty); Kibbles weekly trade law; Purrsen strict <20% / >40% FACTORY-weighted Crown
+power; Kattensbach no rival regional holdings; Pawlissier monthly owned-state farm
+growth with ownership baselines; Ludenclaw nine excavation research bursts;
+Chameownix regional +1 grants. Book icons expose bullet lists; weekly opinion
+reasons say Agenda Fulfilled / Agenda Unfulfilled. State grants preview burst gains.
+
+Six PM copies removed. Appointments transfer the actual TAI/FOD/CAT/MEO/FRA/LIO
+characters, create and activate hidden-until-appointed head_of_gov roles, and update
+High Command records. Dismissal removes only the PM role. Literal native effects
+avoid unsupported argument blocks; dynamic advisor roles omit allowed. Estate
+State Actions and establishment force-update LOK_substates_map_mode.
+
+Validation: nine agenda model tests, four count regression tests, validate_ckg.py,
+Python compile and diff --check pass. No fresh game/CWTools run; fresh campaign
+recommended for PM history changes. Exact paths, IDs, accepted rules and limitations:
+plans/ckg-house-agendas.md. Previous source audits/reports below are historical.
+
+## Kusnurk free market (ancap) path: implemented; engine checks pending (2026-12-01)
+
+Market Liberal (`democratic`) > 50% at Proclaim fires KUS_free_market.1 (flag
+`KUS_free_market_path`). 19 focuses at x-8..x-3 / y+1..y+10 from Proclaim. The 15
+democratic-only post-Proclaim focuses (Crown, Roqualian Alliance, Anti-Katzen,
+Operations, Union and Flusiobalkan economy chain, Appease) now exclude the path.
+New files: KUS_free_market_{effects,decisions,events,on_actions,scripted_loc},
+ideas/lok_market_appeal_ideas.txt, cosmetic flags KUS_SOLAKATZEN_ENTERPRISE_ZONE.
+SFTZ dynamic modifier `KUS_solakatzen_free_trade_zone` (vars `KUS_sftz_*`), synced
+to Reshaping-the-World puppets by `KUS_sync_sftz` (hook in LOK_scripted_effects.txt).
+Hooks: private-sector build loop in LOK_private_sector.1; trade/economy/conscription
+law `available` lock flags; on_capitulation now releases BAS (ROQ guarantee, Kibbles,
+food top-up) instead of the Roqualia flip, and PRL's fall to AUR sends KUS investors
+(+10% Market Liberal). PRL_event.4 keeps Kibbles as a USF advisor.
+Market Appeal: shared `lok_market_appeal_cat` (5 decisions) for KUS and the target;
+globals `lok_ma_challenger_appeal`/`lok_ma_target_appeal`; 730-day mission resolves.
+Persona event (.25) description is "PLACEHOLDER" for the user.
+Validation: validate_kusnurk.py passes, braces, duplicate focus IDs/loc keys,
+referenced loc keys, BOM/line endings, git diff --check. No game/CWTools run.
+Unverified engine behaviour: meta_effect generate_character with scripted-loc trait,
+start_civil_war states_filter, random_owned_state prioritize, release + immediate
+promote_character in on_capitulation_immediate.
+2026-12-01 follow-up: KUS_free_market.1 option B keeps Gemeetra (KUS_confederal_path) and
+spawns the Enterprise Zone as a dynamic rebel (213, 1564, 1402, 1403; 45% forces); if KUS
+capitulates, the rebel loads KUS_TREE with KUS_free_market_path. on_weekly_KUS was replaced by
+the hidden self-rescheduling KUS_free_market.40 so a dynamic winner still runs the radar and
+Red Meddling checks. Script advisor roles no longer carry `allowed` (engine error at PRL_events:121).
+
+## TAI / CKG source audit (2026-12-01)
+
+Audited current working tree on new-muno-xenon, HEAD 0208e1f83 (not the branch
+named in root instructions). Gameplay was not changed. Full evidence, source
+lines, 13-house matrix and ordered repair backlog:
+plans/tai-ckg-content-audit.md.
+
+14 TAI focuses, 68 CKG focuses (67 substantive rewards), 30 distinct CKG events;
+all 82 focus icons and 13 house portrait references resolve to existing textures.
+The restoration campaign is substantially authored; Estates General is partial.
+Only houses 102/104/106/109/111 have normal focus unlocks; even those have incomplete
+initialisation/assignment. Management only selects an ID; support has no approval
+gates. The old category points to a commented-out GUI window. Assignment scopes a
+temporary variable as TAI.substate_id_temp and hardcodes TAI cores; Purrsen raises
+in state scope. NAV refusal calls the OST response; Meon uses an unsaved Purrsia
+target; fallback actions reference nonexistent KTZ_local_heir. Local monarchy,
+Klaus and status-quo follow-through remain incomplete. Scandal has no caller.
+
+Validation: 18 coupled files pass quote/comment-aware brace checks; no duplicate
+TAI/CKG focus IDs or CKG event IDs; feature localisation BOM/header retained and
+relevant duplicate keys absent. Existing loc_analyzer functions invoked read-only;
+false positives separated from actual missing keys. No game/CWTools run.
+git -c core.fsmonitor=false diff --check passed; diff/stat reviewed, source links
+resolve. Existing unrelated EOL notices only. No gameplay identifiers changed.
+
+Next: repair assignment/initialisation and concrete routing/reference defects,
+then finish management and agree the missing house roles/approval thresholds.
+Existing puppet implementations are not proof of completed Estates integration.
+
+## Kusnurk current ideology mapping: unitary SC, technocrat authdem (2026-12-01)
+
+User supersedes prior mappings: nationalist/unitary -> social_conservative /
+conservatism; technocrats -> authoritarian_democratic / technocracy; neutrality
+reserved for a possible kingdom. Both unitary outcomes/leaders, all event support
+shares and One People, One Government drift/tooltip follow SC. Jon's old 20 SC +
+10 authdem support merges to 30 SC. 21 unitary focuses / 3 decisions require SC;
+28 coup focuses/support/drift and Roko/provisional roles use authdem. Names,
+party labels and 9 flag assets reassigned; neutrality has only the prior Kingdom
+name/pre-Roko flag and a generic party label, no new kingdom mechanics.
+All prior audit fixes and concurrent focus-icon work retained. Exact paths,
+IDs, hashes and checks: plans/kusnurk-final-ideology-mapping.md.
+Dedicated regressions and Python compile pass; all 5 event popularity totals are
+100, 218 focus IDs/links resolve, BOM/newline/duplicate and source-byte checks
+pass. Loc analyser current global snapshot: 2283 missing / 8049 unused; not a
+clean whole-repository result. No game/CWTools run; F-2 remains deferred.
+Next: fresh unitary/coup outcomes, decision/drift, cosmetic names/flags and later
+gestalt checks. Older Kusnurk ideology mapping notes are historical.
+
+## Custom tooltip line breaks: convention applied; verified in game (2026-12-05)
+
+In-game test (lok_debug.99, now removed) showed custom_effect_tooltip lines get indent + text but
+NO line break. Convention: custom tooltip loc ENDS with \n and never STARTS with one.
+tools/fix_custom_tooltip_newlines.py --write fixed 508 entries in 30 English loc files and removed
+the LOK_change_state_manpower_tooltip spacer (call + loc). Left alone: 26 tech advice tooltips and
+state_core_threshold_set_100 (embedded in journal loc). Backup
+legacy_of_kattail_painter/painter_data/backups/tooltip_newlines_20261205_215347. Run
+`python tools/fix_custom_tooltip_newlines.py --check` after adding tooltips (exit 1 = breaks rule).
+Plan: plans/tooltip-line-breaks.md. Verified in game on the KUS Isle of Nyan decision (user screenshot).
+
+## Localized state names: painter-owned name lists; migrated, no game run (2026-12-05)
+
+LOK_rename_state_effects.txt is now GENERATED by the painter (state_names_model.py) from
+localisation/english/localized_state_names/names_<KTZ|ROQ|KUS|BASILISK>_l_english.yml and
+legacy_of_kattail_painter/painter_data/state_name_lists.json; do not hand-edit those effects (non-generated
+definitions such as create_petite_charles are kept). Rename effects only touch states that have
+differing names in the list; missing names reset to default. Old state_names_/victory_points_
+files for those 4 lists were removed (backup save_20261205_204857_769713). TAK and Petite Charles
+untouched. Plan: plans/state-localized-names.md. Needs an in-game check with lok_debug.15-18.
+
+## Painter icon generator: assign to existing things (2026-12-05)
+
+Bespoke Generate can also point an existing focus / idea / decision / decision
+category at the new sprite (opt-in box + searchable list); only that icon =/picture =
+line changes, old sprites stay. 303 painter tests pass; Tk smoke run for all four
+types, nothing saved. Nothing generated or assigned in the mod yet.
+
+## Painter icon generator: national spirits and decisions (2026-12-03)
+
+The GFX tab's Icon type dropdown now also makes national spirit (60x68,
+gfx/interface/ideas, GFX_idea_ in interface/lok_ideas.gfx), decision (33x32) and
+decision category (52x40) icons (gfx/interface/decisions, GFX_decision_ /
+GFX_decision_category_ in the new interface/lok_decisions.gfx, created on first
+Save), no shine sprites; separate background pools, Empty background, shared images.
+297 painter tests pass; Tk smoke run staged correct files, nothing saved. No icons
+generated into the mod yet; nothing in game.
+
+## Focus icon sprites moved into lok_national_focus_icons.gfx (2026-12-01)
+
+interface/lok_national_focus_country_targets_icons.gfx was merged into
+interface/lok_national_focus_icons.gfx (446 sprites appended, 2218 unique) and removed;
+the painter GFX tab and tools/generate_invasion_focus_icons.py write there now and let
+the user pick the folder inside gfx/interface/goals. Older notes naming the targets
+file are historical. No game run.

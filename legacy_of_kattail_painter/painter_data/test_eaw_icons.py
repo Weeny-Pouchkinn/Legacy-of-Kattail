@@ -106,7 +106,7 @@ class EawIconTests(unittest.TestCase):
         self.assertFalse((self.root/EAW_TEXTURES/'shared_3.tga').exists())
 
     def migration_module(self):
-        spec=importlib.util.spec_from_file_location('flatten_eaw_icons_test',Path(__file__).resolve().parents[2]/'tools/flatten_eaw_icons.py')
+        spec=importlib.util.spec_from_file_location('flatten_eaw_icons_test',Path(__file__).resolve().parents[2]/'agent_tools/flatten_eaw_icons.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
     def test_flatten_saved_legacy_paths_credits_guarded_writes_and_idempotence(self):

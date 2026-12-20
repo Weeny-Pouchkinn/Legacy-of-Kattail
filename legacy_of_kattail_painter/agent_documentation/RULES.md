@@ -1,7 +1,7 @@
 # Rules for changing the painter
 
 The painter edits a real mod that the user plays and tests. These rules keep that safe. The mod-level
-rules in `../../AGENTS.md` and `../../.agents/rules/hoi4-modding-guide.md` also apply. They cover the
+rules in `../../AGENTS.md` and `../../agent_configuration/rules/hoi4-modding-guide.md` also apply. They cover the
 user's working style, localisation conventions and shared-repo etiquette.
 
 ## 1. All mod edits go through the draft store

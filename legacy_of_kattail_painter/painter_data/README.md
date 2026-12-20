@@ -177,7 +177,7 @@ shape layer, and both follow the same tag.
   copies of every static file it uses; **Load setup…** restores it and lists
   only the setups made for the icon type being edited (setups from before icon
   types count as Focus).
-  `python tools/generate_invasion_focus_icons.py --group NAME --setup SETUP`
+  `python agent_tools/generate_invasion_focus_icons.py --group NAME --setup SETUP`
   regenerates a batch headlessly.
 - Flag templates live in `flag_templates/`; `psd_import.py` re-imports them
   from the icon repo (PSD smart-object corner transforms, custom warp mesh and
@@ -476,7 +476,7 @@ This is initial undated setup. The painter does not simulate arbitrary events,
 DLC conditions, dated bookmarks or every on_action. Moving definitions before
 startup changes their availability to earlier startup scripts. Engine validation
 in a fresh campaign remains required; none is claimed here. Native evidence:
-`modding_documentation/wiki_doc/State modding - Hearts of Iron 4 Wiki.md`, History
+`agent_configuration/references/wiki_doc/State modding - Hearts of Iron 4 Wiki.md`, History
 section (state histories are effect blocks), and installed
 `history/states/271-ethiopia.txt` (native `set_variable` effects in history).
 
@@ -570,7 +570,7 @@ The second command checks the migration snapshot against its original-byte
 backup, all moved hashes, authored localisation, recruitment/roles and repeat
 Save stability. Deliberate subsequent edits invalidate that snapshot. The exact
 changed paths, hashes and pre-existing unresolved portrait references are in
-`modding_documentation/agent_memory/plans/character-refactor-audit.json`.
+`agent_configuration/memory/plans/character-refactor-audit.json`.
 
 ## Character performance
 
@@ -618,7 +618,7 @@ including `army_core_defence_factor`. Categories such as army/defensive describe
 tooltip grouping, not a country-idea whitelist. Military trait stat bonuses
 remain in their proper editor. Documented Boolean modifiers accept `yes`/`no`;
 numeric modifiers use finite game-unit numbers. Counts, sources and validation:
-`modding_documentation/agent_memory/vanilla_modifier_catalog/README.md`.
+`agent_configuration/memory/vanilla_modifier_catalog/README.md`.
 
 National-spirit editing now has **Modifiers**, **Research bonuses** and
 **Equipment bonuses** tabs. Research bonuses choose a searchable technology
@@ -636,7 +636,7 @@ Apply stages native `research_bonus` and `equipment_bonus` blocks in the spirit'
 own file. Existing repeated blocks, untouched variable values, comments and
 unrelated conditions/effects are retained. Cancel discards the dialog's changes;
 Undo/Redo and guarded Save work as usual. See exact files, sources and checks in
-`modding_documentation/agent_memory/spirit_research_equipment_bonuses/README.md`.
+`agent_configuration/memory/spirit_research_equipment_bonuses/README.md`.
 
 Vanilla definitions are read-only. **Clone with new ID** copies one into the
 mod, resolving its file-local constants first. Existing mod traits edit their
@@ -1156,7 +1156,7 @@ Existing recognized Koppen regions were reapplied with geographic seasons while
 preserving their classes: 276 main-planet regions checked, 29 weather files
 updated (including nine hemisphere corrections). Custom/off-world weather stays
 as authored. Exact audit, sources and validation:
-`modding_documentation/agent_memory/map_labels_latitude_export/README.md`.
+`agent_configuration/memory/map_labels_latitude_export/README.md`.
 
 ### Native species/culture colors and optional culture groups
 
@@ -1172,7 +1172,7 @@ Culture group now includes **No group** for new and existing cultures. It create
 no fake group, array or trigger. Removing/adding a group updates memberships;
 authored ungrouped descriptions are preserved. Native Undo/Redo and guarded Save
 work as usual. Exact files, tests, sources and rendering limits:
-`modding_documentation/agent_memory/demographic_map_colors/README.md`.
+`agent_configuration/memory/demographic_map_colors/README.md`.
 
 ### Katzenartig Imperium elements
 
@@ -1200,7 +1200,7 @@ strings. Restart HOI4 and start a new campaign to load edited state history; the
 new **Katzenartig Imperium** scripted mapmode uses those assignments. Initial
 definitions and territory are empty so you can author the historical extent.
 Game rendering has not been exercised. Files, identifiers and checks:
-`modding_documentation/agent_memory/katzenartig_imperium/README.md`.
+`agent_configuration/memory/katzenartig_imperium/README.md`.
 
 ### Generic Portrait Groups
 
@@ -1242,7 +1242,7 @@ country uses the group, its native portrait block contains the pools the game
 loads. Country tags and pool changes share the normal guarded Save workflow.
 The existing special-group sprite references were corrected to their registered
 names. Details, sources and validation limits:
-`modding_documentation/agent_memory/generic_portrait_groups/README.md`.
+`agent_configuration/memory/generic_portrait_groups/README.md`.
 
 ### Generated script layout
 
@@ -1254,7 +1254,7 @@ formatter checks that every token and comment is unchanged before writing.
 
 Historical painter output has also been repaired where native Save backups prove
 which containers the painter edited. Exact paths, backups, audit and validation:
-`modding_documentation/agent_memory/painter_script_formatting/README.md`.
+`agent_configuration/memory/painter_script_formatting/README.md`.
 
 ### EaW national-spirit icons and credits
 
@@ -1275,7 +1275,7 @@ path, the spirit ID/name and the imported texture path in
 `credits/EaW Credits.txt`. This is a draft until Save; Undo and enclosing Cancel
 also restore credits. Repeating the same use does not duplicate its credit.
 Source images do not need to remain installed once their imported copies are
-saved. Full files/validation: `modding_documentation/agent_memory/eaw_spirit_assets/README.md`.
+saved. Full files/validation: `agent_configuration/memory/eaw_spirit_assets/README.md`.
 
 ### Owners: Ownership and Cores/Claims
 
@@ -1305,7 +1305,7 @@ not automatically transfer that state or relocate the capital.
 
 The initial core audit added 167 missing owner cores; SIL's demilitarized Katown
 states 34/36/44/45 were preserved. Exact files/backups/validation:
-`modding_documentation/agent_memory/core_audit/README.md`.
+`agent_configuration/memory/core_audit/README.md`.
 
 ### Flat EaW paths and importing your own spirit icons
 
@@ -1324,4 +1324,4 @@ spirit; Cancel and Undo include its imported art. **Save** writes the draft with
 normal conflict checks/backups. Imported custom art is reusable by other spirits.
 
 Restart the painter after this update. Exact migration, files and validation:
-`modding_documentation/agent_memory/eaw_flat_paths/README.md`.
+`agent_configuration/memory/eaw_flat_paths/README.md`.

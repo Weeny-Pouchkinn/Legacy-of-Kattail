@@ -56,6 +56,6 @@ Never use real mouse or keyboard automation. The user may be in a game.
 ## What tests cannot tell you
 
 - Whether HOI4 accepts the result. The user checks in game. Mod-level static validators live in
-  `../../tools/`, for example `validate_startup.py` and `fix_custom_tooltip_newlines.py --check`.
+  `../../agent_tools/`, for example `validate_startup.py` and `fix_custom_tooltip_newlines.py --check`.
 - How the real window looks. If layout matters, ask the user to look, or describe what you could not
   verify.

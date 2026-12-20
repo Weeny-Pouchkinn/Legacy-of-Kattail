@@ -12,7 +12,7 @@
    errors remain unchanged; no game launch is claimed.
 
 Current controls and limits: README.md. Exact validation: MODLOG.md. Project
-milestones: ../modding_documentation/agent_memory/plans/painter-editing.md.
+milestones: ../agent_configuration/memory/plans/painter-editing.md.
 # 2026-11-24: Existing-source culture/species/wonder editors
 
 - [x] Trace native catalogs, culture group arrays/triggers, species traits and
@@ -158,7 +158,7 @@ Use the existing Documents drafts, grouped Undo/Redo, nested Cancel and backed-u
 Save. No railway JSON, painter-specific native files or disk graph caches.
 
 Build a cached in-memory graph from actual bitmap land adjacency, including the
-horizontal map wrap as in `tools/validate_map.py:122`. Check IDs and province types
+horizontal map wrap as in `agent_tools/validate_map.py:122`. Check IDs and province types
 against `map/definition.csv`. Imported adjacency CSVs can assist inspection but
 must agree with the active bitmap. Restrict generated paths to confirmed land
 neighbors; special straits/sea links need verified engine rules before support.
@@ -183,7 +183,7 @@ changed routes so ordinary map painting remains responsive.
 4. [ ] Native read-only/full-scale performance probe, validator and actual in-game
    inspection of newly authored routes in a disposable fixture/copy before shipping.
 
-Current baseline: `python -B tools/validate_map.py` reports railway non-neighbor
+Current baseline: `python -B agent_tools/validate_map.py` reports railway non-neighbor
 jumps on lines 893-894 (20839-20841 and 20841-19461). Inspect/highlight these in the
 first phase. Preserve unrelated existing routes; new edits must introduce no new
 topology errors. Fixing these two live defects is a separate explicit action.
@@ -216,7 +216,7 @@ unchanged unless independently edited through their own existing controls.
 provinces and 46 hub logos; 4,224 source hashes unchanged, no remaining drafts or
 callback errors. Map validator retains the two known jumps; the railway layer
 also identifies two original links crossing explicit impassable borders. No game
-launch. Current milestone details: ../modding_documentation/agent_memory/plans/railway-painting.md.
+launch. Current milestone details: ../agent_configuration/memory/plans/railway-painting.md.
 
 GFX tab / Focus Icon Generator — implemented 2026-11-30; validation in MODLOG.md,
-plan in ../modding_documentation/agent_memory/plans/painter-focus-icon-generator.md.
+plan in ../agent_configuration/memory/plans/painter-focus-icon-generator.md.

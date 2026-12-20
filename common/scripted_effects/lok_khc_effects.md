@@ -12,15 +12,15 @@ do not emulate UI rendering.
 ## Adding a member
 
 1. Define/recruit the real character and their existing name and portrait normally.
-2. Add one object to `tools/data/katzen_high_command_members.json`. Required fields:
+2. Add one object to `agent_tools/data/katzen_high_command_members.json`. Required fields:
    unique positive `id`, `character` token, starting `country` tag, `role` text and
    boolean `initial`. List order controls display order. IDs must not be reused
    for another person. Optional `name_key` and `portrait` override inference from
    the character definition; they must reference existing localisation/sprites.
-3. Run `python -B tools/generate_khc_registry.py --dry-run`, then `--write`, then
+3. Run `python -B agent_tools/generate_khc_registry.py --dry-run`, then `--write`, then
    `--check`. The helper validates every record before writing; handwritten
    character/gameplay files are never generation targets. Inspect its diff.
-4. Run `python -B tools/test_khc.py`. Start a fresh game to test initial members.
+4. Run `python -B agent_tools/test_khc.py`. Start a fresh game to test initial members.
 
 `initial: true` registers the character in the existing post-recruitment startup
 block. Ensure their country history actually recruits them at startup.
@@ -86,7 +86,7 @@ No per-member dead texture, alternate portrait sprite or grayscale generation is
 needed. The original portrait lookup does not branch on death. Death/last-known
 location persistence and the visible Dead status still use the same dossier flags.
 
-Edit GUI layout in `tools/templates/lok_khc.gui.in`, then regenerate. The helper
+Edit GUI layout in `agent_tools/templates/lok_khc.gui.in`, then regenerate. The helper
 reads column count and row step from this source template and writes the marked
 `interface/lok_khc.gui` with a content height covering every registered row. With
 11 entries it is 600 pixels, exceeding the 526-pixel viewport; with 13/30 entries
@@ -105,7 +105,7 @@ category description; existing character localisation is reused, not overwritten
 
 ## Verification
 
-`python -B tools/test_khc.py` interprets the actual native effect/trigger subset
+`python -B agent_tools/test_khc.py` interprets the actual native effect/trigger subset
 with explicit scopes and fails on unsupported operations. It covers idempotent
 registration, late registration, empty and 1/11/12/13/30-member registries, death
 after target loss, missing owners/targets, jail/retired/pending states, foreign

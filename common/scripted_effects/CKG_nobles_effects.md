@@ -2,10 +2,10 @@
 
 CKG_found_house_lands grants three fixed local claims per founder without opinion bonuses. All houses enter at 50%.
 
-Call CKG_invest_state visibly once per regional state in the focus reward. Keep the final CKG_refresh_houses hidden. tools/validate_ckg.py checks the state lists against the grid CSV.
+Call CKG_invest_state visibly once per regional state in the focus reward. Keep the final CKG_refresh_houses hidden. agent_tools/validate_ckg.py checks the state lists against the grid CSV.
 
 The coronation initializes regional state arrays, claims and seats. Use a new run before coronation.
-See [regional coordinates and state IDs](../../modding_documentation/agent_memory/plans/ckg-herzlands-grid.csv).
+See [regional coordinates and state IDs](../../agent_configuration/memory/plans/ckg-herzlands-grid.csv).
 The independent regional stages share coordinates. Only integration opens transfers.
 State 84 and the six founding grants skip transfer opinions, prices and cooldowns.
 

@@ -1,5 +1,5 @@
 @AGENTS.md
-@.agents/rules/hoi4-modding-guide.md
+@agent_configuration/rules/hoi4-modding-guide.md
 
 ## Claude Code specifics
 
@@ -13,5 +13,5 @@
 - Edit keeps CRLF and the loc BOM. Write can produce LF: check new or
   rewritten files with `file` and convert them to CRLF.
 - Auto-memory is invisible to the other agents working here. Durable project
-  facts and rule changes go in the repo (AGENTS.md, `modding_documentation/agent_memory/`),
+  facts and rule changes go in the repo (AGENTS.md, `agent_configuration/memory/`),
   with auto-memory only pointing at them.

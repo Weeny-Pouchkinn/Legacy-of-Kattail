@@ -1,7 +1,7 @@
 # BSS collapse effects
 
 Sudflusionien (BSS) breaks up in two phases. Plan and event tree:
-`modding_documentation/agent_memory/plans/bss-collapse.md`. Successor regions are the
+`agent_configuration/memory/plans/bss-collapse.md`. Successor regions are the
 successors' starting cores in `history/states`, so no state list lives in script.
 
 | Effect | Scope | Inputs | Does |

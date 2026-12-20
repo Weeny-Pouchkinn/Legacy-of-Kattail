@@ -21,6 +21,6 @@ LOK_WSF.17 runs with the new country as ROOT one hour later. Katzen claimants lo
 
 LOK_WSF.12 sets WSF_war_ready directly. The weekly country hook runs WSF_reunite on the sole independent, uncapitulated claimant controlling eligible starting territory. WSF_claimant_id (101–108) selects the deployment and victory announcement independently of the cosmetic tag. It closes the check, absorbs remaining defeated opponents and its own claimant puppets, moves the capital to Crngrad and unlocks the decisions through WSF_reunified. The seven splinters use _UNITED cosmetic tags upon victory. The federal government retains its name. The global WSF_claimants array records all eight tags at entry. Reunification checks even annexed countries against that array and removes every core of each losing claimant before clearing the array.
 
-Run python tools/validate_wsf.py after changing the schedule, borders, capitals or outcomes.
+Run python agent_tools/validate_wsf.py after changing the schedule, borders, capitals or outcomes.
 
 WSF_raise_standard_army runs only on WSF during the startup fallback. Each pair of eligible states receives three foot divisions and one motorized division. The Katzen templates are separate and their four deployments fix the mix at 40 foot and 14 motorized divisions. The zz_WSF_units and zz_WSF_voices assets mirror ROQ models with Polish samples and SIL models with German samples.

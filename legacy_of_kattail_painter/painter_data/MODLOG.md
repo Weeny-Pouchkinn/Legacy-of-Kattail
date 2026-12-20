@@ -21,7 +21,7 @@ fixtures cover provenance without a library, collisions, exact bytes, guarded
 writes, idempotence, alpha/aspect, UI/filter activation and Save/reload. Real
 native spirit/gallery custom imports and Cancel pass, Save forbidden, zero
 callbacks and 4,226 native hashes unchanged. No game launch. Full evidence/files:
-modding_documentation/agent_memory/eaw_flat_paths/README.md.
+agent_configuration/memory/eaw_flat_paths/README.md.
 
 ## 2026-11-27 - Owner-core audit, transfers and Cores/Claims view
 
@@ -45,7 +45,7 @@ invalid capital IDs remain blocked. No automatic capital/ownership migration.
 Validation: 224 tests pass, 10 Python files compile, map checks pass before/after;
 real native UI/Undo with landless AAA passes, Save forbidden, zero callbacks and
 4,225 native hashes unchanged. All repair/exception hashes rechecked. No game
-launch. Full files and evidence: modding_documentation/agent_memory/core_audit/README.md.
+launch. Full files and evidence: agent_configuration/memory/core_audit/README.md.
 
 ## 2026-11-27 - EaW spirit assets, attribution, source filters and credits
 
@@ -69,7 +69,7 @@ images decode (five PSD working files are excluded). Native catalog has 2,219
 selectable EaW assets and 4,420 total choices. Native Tk filter/search/select/
 preview/Cancel passed with Save forbidden, no callback errors and 4,226 native
 hashes unchanged. Diff checks pass; game not launched. Exact files, proof and
-limits: modding_documentation/agent_memory/eaw_spirit_assets/README.md.
+limits: agent_configuration/memory/eaw_spirit_assets/README.md.
 
 ## 2026-11-27 - Exclude minister portraits from national-spirit icon pickers
 
@@ -89,7 +89,7 @@ portraits, real Tk dropdown/gallery/search/Apply, existing icon preservation,
 image-draft invalidation and Undo. All 212 tests pass; three Python files compile;
 git diff --check passes. No game assets changed; game not launched.
 Exact files, classification limits and sources:
-modding_documentation/agent_memory/spirit_icon_picker.md.
+agent_configuration/memory/spirit_icon_picker.md.
 
 ## 2026-11-26 - Native script layout audit and existing-output repair
 
@@ -108,7 +108,7 @@ tests pass; 11 Python files compile; map validation passes before/after. Existin
 and new spirit native UI Apply/Undo probes pass with Save forbidden and 4,325
 native hashes unchanged. Game/CWTools not run. Global whitespace check still
 reports inherited untouched portrait carriage returns. Exact paths, backup and
-validation: modding_documentation/agent_memory/painter_script_formatting/README.md.
+validation: agent_configuration/memory/painter_script_formatting/README.md.
 ## 2026-11-26 - National-spirit research and equipment bonus editors
 
 Spirit editor now has separate Modifiers, Research bonuses and Equipment bonuses
@@ -129,7 +129,7 @@ Validation: seven focused regressions and all 204 painter tests pass; four Pytho
 files compile. Real mapped AUR spirit UI loading/search/Add/Apply/Undo/Cancel
 passed with live Save forbidden, no callback errors and 4,324 native sources
 unchanged. No live spirits or game objects seeded. Game/CWTools untested.
-Details/paths/sources: modding_documentation/agent_memory/
+Details/paths/sources: agent_configuration/memory/
 spirit_research_equipment_bonuses/README.md and verification.json.
 
 ## 2026-11-26 - Complete vanilla modifier catalog and spirit filtering
@@ -151,7 +151,7 @@ catalog and spirit picker (722 fixed + 3,806 generated from 42 template sections
 Total 4,581 with custom definitions and 12 military stat fields; spirit list
 4,569. No built-in game definitions or live content were written. Detailed
 coverage, files, primary sources and actual checks:
-modding_documentation/agent_memory/vanilla_modifier_catalog/README.md.
+agent_configuration/memory/vanilla_modifier_catalog/README.md.
 
 ## 2026-11-26 - Symbol picker with small checkerboard background
 
@@ -162,7 +162,7 @@ represent eight checkerboard columns. Validation now uses the existing 144x92
 thumbnail dimensions, retaining validation before the modal window opens.
 
 Changed country_ui.py and test_countries.py in legacy_of_kattail_painter/painter_data, plus
-this MODLOG and agent_memory/CURRENT_STATUS.md under modding_documentation.
+this MODLOG and memory/CURRENT_STATUS.md under agent_configuration.
 No identifiers or game data changed. The mapped Tk regression opens and accepts
 both galleries over both checkerboards with two symbols, preserving the green
 second symbol's 2x horizontal stretch and the first symbol, and releases grabs.
@@ -209,7 +209,7 @@ Save forbidden, no callbacks and 4,328 native sources unchanged by the probe.
 Scoped code whitespace is clean. Global Git whitespace check flags the portrait
 file's inherited CRCRLF endings on changed lines; exact byte comparison proves
 the original line endings were retained. No game/CWTools test. Full files, IDs,
-backup and audit: modding_documentation/agent_memory/generic_portrait_groups/.
+backup and audit: agent_configuration/memory/generic_portrait_groups/.
 
 ## 2026-11-25 - Katzenartig Imperium reusable elements and state mapmode
 
@@ -230,8 +230,8 @@ Validation: 169 painter tests pass, eight Python files compile, map validator
 passes. Real mapped Tk New/Edit/paint/erase/Undo/shared-edit/timed-hover probe
 passes with Save forbidden, no callback errors and 4,321 native hashes unchanged.
 Scoped whitespace clean; global pre-existing data whitespace remains. No engine
-or CWTools test. Exact paths, identifiers and audit: agent_memory/
-katzenartig_imperium/README.md under modding_documentation.
+or CWTools test. Exact paths, identifiers and audit: memory/
+katzenartig_imperium/README.md under agent_configuration.
 
 ## 2026-11-24 - Trait database and commander randomizers
 
@@ -287,8 +287,8 @@ Files changed for this task (relative to mod root):
 - legacy_of_kattail_painter/painter_data/character_ui.py
 - legacy_of_kattail_painter/painter_data/install.py
 - legacy_of_kattail_painter/painter_data/README.md and MODLOG.md
-- modding_documentation/agent_memory/CURRENT_STATUS.md and DECISIONS.md
-- modding_documentation/agent_memory/plans/trait-database-randomizers.md
+- agent_configuration/memory/CURRENT_STATUS.md and DECISIONS.md
+- agent_configuration/memory/plans/trait-database-randomizers.md
 
 No live common/history/localisation/GFX files were written by this task. The
 managed trait/localisation files are generated when the user creates and saves
@@ -389,7 +389,7 @@ Files changed (relative to mod root):
   `painter.py`, `install.py`, new `select_ui.py`, `test_selectors.py` and
   `benchmark_characters.py`.
 - `legacy_of_kattail_painter/painter_data/README.md`, `MODLOG.md`.
-- `modding_documentation/agent_memory/CURRENT_STATUS.md`, `DECISIONS.md` and
+- `agent_configuration/memory/CURRENT_STATUS.md`, `DECISIONS.md` and
   `plans/character-performance-selectors.md`.
 
 Identifiers: no game IDs changed. New Python controls are Choice, ChoiceIndex,
@@ -469,7 +469,7 @@ and allocates a different destination rather than overwriting unrelated files.
 This is covered by regression tests. Restore provenance is in the audit.
 
 Files: exact source paths and before/after hashes are in
-`modding_documentation/agent_memory/plans/character-refactor-audit.json`;
+`agent_configuration/memory/plans/character-refactor-audit.json`;
 `character-workspace-files.txt` in that directory adds implementation/docs paths.
 The two older root portrait tools received canonical-path updates only.
 Concurrent state-history/importer/validator work was preserved separately.
@@ -496,7 +496,7 @@ Validation actually performed:
 - Searched 4,231 active native script files: no stale moved-asset references.
   All 44 generated/alias sprite IDs are globally unique. Applying a character
   without changing its primary country preserves multiple native recruitments.
-- `python -B tools/validate_map.py`: only the two previously documented railway
+- `python -B agent_tools/validate_map.py`: only the two previously documented railway
   non-neighbor links at lines 893-894. No map inputs changed by this task.
 
 Removed trailing whitespace outside two regrouped localisation strings so the
@@ -545,7 +545,7 @@ python -B legacy_of_kattail_painter/painter_data/verify_real.py --mod . --output
 # succeeded and 10,786 source hashes stayed identical during these UI-only tests.
 # Same four pre-existing OOB brace errors: EUL/GAL/KKN/KTZ.
 
-python -B tools/validate_map.py
+python -B agent_tools/validate_map.py
 # Before and after: same non-neighbor railway errors at lines 893 and 894
 # (20839/20841 and 20841/19461). Map inputs were not changed.
 
@@ -574,9 +574,9 @@ legacy_of_kattail_painter/painter_data/painter.py
 legacy_of_kattail_painter/painter_data/test_painter.py
 legacy_of_kattail_painter/painter_data/README.md
 legacy_of_kattail_painter/painter_data/MODLOG.md
-modding_documentation/agent_memory/CURRENT_STATUS.md
-modding_documentation/agent_memory/DECISIONS.md
-modding_documentation/agent_memory/plans/painter-boundaries.md
+agent_configuration/memory/CURRENT_STATUS.md
+agent_configuration/memory/DECISIONS.md
+agent_configuration/memory/plans/painter-boundaries.md
 ```
 
 ## 2026-11-24 — Persistent painting and applied state migration
@@ -633,7 +633,7 @@ python -B legacy_of_kattail_painter/painter_data/verify_real.py --mod . --output
 # 1,026 mask-size renders and 10,786 unchanged hashes during unsaved UI tests.
 # Reported the same 4 pre-existing OOB parser errors (EUL/GAL/KKN/KTZ).
 
-python -B tools/validate_map.py
+python -B agent_tools/validate_map.py
 # Before and after: same 2 failures, railways.txt:893 (20839/20841) and
 # :894 (20841/19461), both non-neighbor jumps. No map inputs changed.
 
@@ -682,7 +682,7 @@ Validation commands:
   navigation, all eight map views, state-form scrolling and flag-preview sizing
   at 1500x900 and 1050x680. Native `vista` theme remained selected. Preview sizes
   were 492x312 and 391x248 respectively.
-- `python -B tools/validate_map.py` — failed on the two previously documented
+- `python -B agent_tools/validate_map.py` — failed on the two previously documented
   railway non-neighbor links at lines 893-894; map inputs were not changed.
 - `git diff --check`, `git diff --stat`, `git diff` and `git diff --no-index
   --check -- /dev/null legacy_of_kattail_painter/painter_data/painter.py` — reviewed; no
@@ -818,7 +818,7 @@ Validation actually performed:
   now resizes 1-D coordinate ramps with Pillow to match its RGB sampling exactly.
 - git -c core.fsmonitor=false diff --check for the four Python files: passed.
   Full relevant diffs reviewed, including preserved earlier catalog-editor work.
-- python -B tools/validate_map.py: the same two existing railway errors at
+- python -B agent_tools/validate_map.py: the same two existing railway errors at
   lines 893-894 (20839/20841 and 20841/19461). Map sources were untouched.
 
 No identifiers, game variables, sprites or runtime scripts were added/renamed by
@@ -855,8 +855,8 @@ Tool files changed:
   from native drafts after create/Apply/Cancel/Undo/Redo; detect duplicate tags
   and duplicate country history sources instead of silently choosing one.
 - legacy_of_kattail_painter/painter_data/install.py: include the new tool modules/tests.
-- Existing README.md, PLAN.md, modding_documentation/agent_memory/CURRENT_STATUS.md
-  and modding_documentation/agent_memory/DECISIONS.md document the workflow.
+- Existing README.md, PLAN.md, agent_configuration/memory/CURRENT_STATUS.md
+  and agent_configuration/memory/DECISIONS.md document the workflow.
 
 Game write destinations (on user Save only):
 - Existing common/country_tags/00_countries.txt for new tag registrations.
@@ -929,7 +929,7 @@ Primary local references inspected:
   lok_misc_ideas.txt, interface/lok_ideas.gfx and countries_l_english.yml.
 - Existing LOK_on_actions.txt country attribute setup (1556 onward) and country
   species setup (1611 onward); native trigger definitions for initial classifiers.
-- EU4 tools/culture_painter/culture_painter.py background renderer around 4102
+- EU4 agent_tools/culture_painter/culture_painter.py background renderer around 4102
   and CountryDialog pattern list around 7909. Read-only comparison; no EU4 imports
   or writes. Existing IZW_emblem.png, ROQ_emblem.png and TAK_emblem.png verified.
 
@@ -962,7 +962,7 @@ Validation performed:
 - Scoped git diff --check passed for tracked code; new modules/tests were checked
   explicitly for trailing whitespace. Relevant diffs reviewed; package manifest
   includes the new modules. No new user/lore data was installed in the live mod.
-- python -B tools/validate_map.py still reports only the existing two railway
+- python -B agent_tools/validate_map.py still reports only the existing two railway
   jumps on lines 893-894 (20839/20841, 20841/19461). Map files were untouched.
 
 No game launch, CWTools run or screenshot-based visual review. Static/Tk checks
@@ -1069,7 +1069,7 @@ Files changed:
 - legacy_of_kattail_painter/painter_data/test_painter.py — existing drag fixture includes the
   new map state; its behavior assertions remain unchanged.
 - legacy_of_kattail_painter/painter_data/README.md and PLAN.md; project memory
-  modding_documentation/agent_memory/{CURRENT_STATUS,DECISIONS}.md.
+  agent_configuration/memory/{CURRENT_STATUS,DECISIONS}.md.
 
 No game IDs, state/province geometry, default authored setup or painter-specific
 game-data files were created. Names/values refer to existing native name keys,
@@ -1099,7 +1099,7 @@ Validation actually performed:
   source hashes were unchanged. Initial probes found a Tk method-name collision
   in the state form and the incorrect sea-only terrain restriction; both were
   fixed before the passing probe.
-- python -B tools/validate_map.py: only two established unrelated errors remain,
+- python -B agent_tools/validate_map.py: only two established unrelated errors remain,
   railways.txt:893 (20839–20841) and :894 (20841–19461).
 - Scoped Git whitespace/diff review passed. No game launch, CWTools validation,
   live Save or screenshot-based visual review is claimed.
@@ -1177,7 +1177,7 @@ Files: legacy_of_kattail_painter/painter_data/flag_designer.py (new reusable con
 country_model.py (procedural backgrounds/transforms/outlines, source preflight),
 country_ui.py (layer-aware galleries, confirmation and designer integration),
 install.py (package the module), test_countries.py (five additional checks),
-README.md, MODLOG.md, PLAN.md; modding_documentation/agent_memory/CURRENT_STATUS.md
+README.md, MODLOG.md, PLAN.md; agent_configuration/memory/CURRENT_STATUS.md
 and DECISIONS.md. No game IDs, native authoring defaults, assets or source data
 were changed directly by this implementation.
 
@@ -1265,7 +1265,7 @@ Validation actually performed:
   were 2082/1158 (two items per shadowed label). These are local timings only.
 - py_compile.compile(..., doraise=True), outputs in Temp, passed for all seven
   changed Python files. Scoped whitespace checks and diff review passed.
-- python -B tools/validate_map.py: only the known unrelated railway jumps at
+- python -B agent_tools/validate_map.py: only the known unrelated railway jumps at
   893–894 remain (20839–20841 and 20841–19461).
 
 No live mod Save, new game IDs/data sidecars, game launch or screenshot review.
@@ -1356,7 +1356,7 @@ Validation actually performed:
 - py_compile.compile(..., doraise=True) passed for all ten changed Python
   files with output in Temp. Scoped tracked/new-module whitespace checks passed;
   implementation and fixture diff review completed.
-- python -B tools/validate_map.py still reports only the two known unrelated
+- python -B agent_tools/validate_map.py still reports only the two known unrelated
   railway jumps at lines 893-894: 20839-20841 and 20841-19461.
 
 No live mod Save, game launch, CWTools run or screenshot review. Restart the
@@ -1430,7 +1430,7 @@ Validation actually performed:
   code. No callback errors/drafts remained; 2,097 native source hashes unchanged.
 - py_compile.compile(..., doraise=True), outputs in Temp: six modified Python files
   passed. Scoped git diff --check and implementation/fixture diff review passed.
-- python -B tools/validate_map.py: only the pre-existing non-neighbor railway jumps
+- python -B agent_tools/validate_map.py: only the pre-existing non-neighbor railway jumps
   at lines 893-894 remain (20839-20841 and 20841-19461). No game launch or CWTools.
 
 Restart the painter to load the new controls. Native files were changed only in
@@ -1471,8 +1471,8 @@ Files changed in this task:
 - legacy_of_kattail_painter/painter_data/README.md
 - legacy_of_kattail_painter/painter_data/PLAN.md
 - legacy_of_kattail_painter/painter_data/MODLOG.md
-- modding_documentation/agent_memory/CURRENT_STATUS.md
-- modding_documentation/agent_memory/DECISIONS.md
+- agent_configuration/memory/CURRENT_STATUS.md
+- agent_configuration/memory/DECISIONS.md
 Identifiers: reused Koppen presets map layer, CLIMATES, KOPPEN_COLORS and
 WEATHER_FIELDS; added only Python methods/UI state, including paint_climate,
 koppen_paint, koppen_south, koppen_paint_changed and koppen_help. No native IDs.
@@ -1499,7 +1499,7 @@ Validation actually performed:
   changes prevents a clean global check. Scoped check of all task files passed.
   git diff --stat and implementation/test diff were inspected; earlier user work
   was retained. No native files were written by this task.
-- python -B tools/validate_map.py: only the previously documented railway jumps
+- python -B agent_tools/validate_map.py: only the previously documented railway jumps
   at lines 893-894 remain (20839-20841 and 20841-19461).
 
 No game launch or CWTools diagnostics. Restart the painter to load these controls;
@@ -1550,9 +1550,9 @@ Files changed for this task:
 - legacy_of_kattail_painter/painter_data/README.md
 - legacy_of_kattail_painter/painter_data/PLAN.md
 - legacy_of_kattail_painter/painter_data/MODLOG.md
-- modding_documentation/agent_memory/CURRENT_STATUS.md
-- modding_documentation/agent_memory/DECISIONS.md
-- modding_documentation/agent_memory/plans/railway-painting.md (new)
+- agent_configuration/memory/CURRENT_STATUS.md
+- agent_configuration/memory/DECISIONS.md
+- agent_configuration/memory/plans/railway-painting.md (new)
 Identifiers: Python RailwayStore, compact_routes, Railways palette/map layer,
 railway_operation/amount/existing_only, display_supply_hubs and MapConfig.supply_hubs.
 Reuses native NSupply.MAX_RAILWAY_LEVEL and GFX_supply_hub_icon_strip. No game IDs.
@@ -1578,7 +1578,7 @@ Validation actually performed:
   Final native model probe after rule-cache changes retained the same graph and
   four baseline invalid links; edit/compaction took 29.6 ms, with no live writes.
   Saved preview inspected for route colors/province borders/native hub rendering.
-- python -B tools/validate_map.py: existing non-neighbor jumps remain only at
+- python -B agent_tools/validate_map.py: existing non-neighbor jumps remain only at
   railways.txt:893 (20839–20841) and :894 (20841–19461). Native files were unchanged.
   The new railway layer additionally identifies existing links 12662–12701 and
   13081–13092 across explicit impassable entries in map/adjacencies.csv:39 and :32.
@@ -1646,7 +1646,7 @@ Validation actually performed:
 
 The later, separately requested masked EU4 terrain import did write five map
 assets; it did not change native supply nodes, state history or VP data. Its exact
-changes, mask, tests and recovery are in agent_memory/masked_eu4_terrain_import.
+changes, mask, tests and recovery are in memory/masked_eu4_terrain_import.
 Restart the painter to load the corrected hub reader.
 
 ## 2026-11-25: Province subcategories, native terrain blend/trees and popularity
@@ -1679,8 +1679,8 @@ Map validator retains only known railway jumps at lines 1308-1309. No engine
 launch/CWTools check; fresh campaign visual/popularity validation remains.
 
 Exact files, identifiers, commands, source locations, preview, audits/backups:
-modding_documentation/agent_memory/terrain_refinement/README.md. Popularity values:
-modding_documentation/agent_memory/popularity_precision_repair/audit.json.
+agent_configuration/memory/terrain_refinement/README.md. Popularity values:
+agent_configuration/memory/popularity_precision_repair/audit.json.
 
 ## 2026-11-25: Resolve the two non-neighbor railway jumps
 
@@ -1689,10 +1689,10 @@ Explicit follow-up: removed only the two level-3 routes 19461-20841 and
 valid replacement land route. Every other link/level and the mainland connection
 remain intact; province shapes and other native files unchanged. Exact expected
 two-line deletion checked against backup; native graph probe confirms no new
-edges and all remaining levels preserved. python -B tools/validate_map.py now
+edges and all remaining levels preserved. python -B agent_tools/validate_map.py now
 passes (21,515 provinces, 20,926 state-assigned, 413 regions, no X crossings).
 git diff --check/stat and railway diff reviewed. No game launch. Audit/recovery:
-modding_documentation/agent_memory/railway_jump_repair/README.md and audit.json.
+agent_configuration/memory/railway_jump_repair/README.md and audit.json.
 
 ## 2026-11-25: Names, geographic Koppen seasons, equator and viewport PNG
 
@@ -1722,10 +1722,10 @@ Python files compile. Native mapped Tk control/form/PNG checks passed; exported
 1055x733 image matched fresh viewport pixels and was inspected visually. No
 callback errors/drafts; live UI Save forbidden; 4,213 native hashes unchanged.
 All 29 native changes verified weather-only with BOM/newline style retained.
-python -B tools/validate_map.py passes; git diff checks/stat and changed diffs
+python -B agent_tools/validate_map.py passes; git diff checks/stat and changed diffs
 reviewed. No game launch/CWTools. Exact files/region paths, commands, sources,
 audits, preview and remaining engine check:
-modding_documentation/agent_memory/map_labels_latitude_export/README.md.
+agent_configuration/memory/map_labels_latitude_export/README.md.
 
 ## 2026-11-25: Native map colors and optional culture groups
 
@@ -1751,7 +1751,7 @@ checks pass; global whitespace in retained/user data is pre-existing. Native
 staged repair backed up through source_io. No game/CWTools check: whether the
 undefined overlay caused Altarian's reported white appearance is not proven.
 Full files, source locations, audit, recovery and limits:
-modding_documentation/agent_memory/demographic_map_colors/README.md.
+agent_configuration/memory/demographic_map_colors/README.md.
 
 ## 2026-11-25: Startup-error repairs and painter safeguards
 
@@ -1771,14 +1771,14 @@ Imperium assignments and authored text remain intact.
 
 Thirteen focused save/format regressions accompany the existing suite. Full
 verification, engine-log evidence, exact paths/IDs and recovery manifests:
-../modding_documentation/agent_memory/error_log_repair_20261125/README.md.
+../agent_configuration/memory/error_log_repair_20261125/README.md.
 
 ## 2026-11-30: GFX tab and Focus Icon Generator
 
 Added `focus_icon_model.py` (no Tk), `focus_icon_ui.py`, `psd_import.py`,
 `test_focus_icons.py`, `flag_templates/` (four imported templates),
 `focus_icon_assets/` (default background, grime, shading), a GFX workspace and a
-multi-state map picker in `painter.py`. `tools/generate_invasion_focus_icons.py`
+multi-state map picker in `painter.py`. `agent_tools/generate_invasion_focus_icons.py`
 now wraps the model (scipy no longer needed).
 
 Validation: 16 new tests and 258 existing painter tests pass (test_performance
@@ -1932,7 +1932,7 @@ checkbox (a plain click selects a state), default names plus one box per list, A
 names (one Undo step), **Name lists…** dialog (new / edit / reorder / delete). Every
 Save re-syncs pattern names and the effects.
 
-Migration (`tools/migrate_localized_state_names.py --write`, backup
+Migration (`agent_tools/migrate_localized_state_names.py --write`, backup
 `backups/save_20261205_204857_769713`): the 8 `state_names_<S>` / `victory_points_<S>`
 files of KTZ/ROQ/KUS/BASILISK became 4 `names_<S>_l_english.yml` (only differing names:
 Katzen 1041 states + 598 VPs, Roqualian 1212 + 885, Estalai 39 + 9, Basilisk 1902 + 1476
@@ -1956,7 +1956,7 @@ Undo restored, a new list "Old Kattish" got its file and effect. Not run in game
 
 Moved every painter file into legacy_of_kattail_painter/painter_data/ (plain move, git not
 touched; backups/ moved with it). Mod-relative constants, backup paths, mod-root lookups
-(parents[2]), tests, 25 tools in tools/, docs and the generated rename-effects header now
+(parents[2]), tests, 25 tools in agent_tools/, docs and the generated rename-effects header now
 point there. New legacy_of_kattail_painter/agent_documentation/ (README, RULES, ARCHITECTURE,
 MODULES, RECIPES, TESTING, PITFALLS), agent-neutral; the mod AGENTS.md points to it.
 Launcher "Legacy of Kattail Painter.lnk" (pythonw, no console) next to the two folders,
@@ -1964,7 +1964,7 @@ rebuilt by make_shortcut.py; icon from "Kattail Painter Flat.png" as assets/pain
 and .png. painter.py sets its own AppUserModelID and window/taskbar icon.
 
 Validation: 310 tests pass before and after the move; tooltip --check and
-country_overview run from tools/; hidden Tk root accepts the icon (root and Toplevel).
+country_overview run from agent_tools/; hidden Tk root accepts the icon (root and Toplevel).
 The window itself was not opened. Not run in game.
 
 ## 2026-12-06: Portrait maker, relative layer masks, aligned portrait sprites

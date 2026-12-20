@@ -16,7 +16,7 @@ from script_format import tokens
 
 def verify(root):
     root = Path(root).resolve()
-    audit = json.loads((root / 'modding_documentation/agent_memory/plans/character-refactor-audit.json').read_text(encoding='utf-8'))
+    audit = json.loads((root / 'agent_configuration/memory/plans/character-refactor-audit.json').read_text(encoding='utf-8'))
     backup = root / audit['initial_backup']
     sha = lambda b: hashlib.sha256(b).hexdigest() if b is not None else None
     for relative, hashes in audit['files'].items():

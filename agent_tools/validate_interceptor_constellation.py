@@ -1,0 +1,460 @@
+"""Read-only satellite constellation regression checks (interceptor, solar, tiers, unlocks,
+cost/efficiency modifiers, flat OLC, transport cost); run from any working directory.
+
+Executes the relevant numeric/flag subset of the actual Clausewitz effects with
+three-decimal arithmetic. This is not an engine or CWTools substitute: graphics,
+special-project completion and custom modifier support still need an engine run.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_UP
+from pathlib import Path
+import re
+import sys
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))
+from model import child, parse, scalar, walk
+
+
+def document(relative):
+    source = (ROOT / relative).read_text(encoding='utf-8-sig')
+    return source, parse(source)
+
+
+class NumericEffects:
+    """Fail closed on unsupported effects rather than silently skipping logic."""
+
+    def __init__(self):
+        self.sources = {}
+        self.effects = self.load('common/scripted_effects/lok_olc_effects.txt')
+        all_effects = self.load('common/scripted_effects/LOK_scripted_effects.txt')
+        self.effects['lok_calculate_superweapon_defense'] = all_effects['lok_calculate_superweapon_defense']
+        self.effects.update(self.load('common/scripted_effects/lok_ott_effects.txt'))
+        self.triggers = self.load('common/scripted_triggers/lok_olc_triggers.txt')
+        self.dynamic = self.load('common/dynamic_modifiers/lok_olc_dynamic_modifiers.txt')
+        self.constants = {}
+        for relative, group in [('common/script_constants/lok_olc_constants.txt', 'lok_olc'),
+                                ('common/script_constants/lok_wmd_constants.txt', 'lok_wmd')]:
+            source, nodes = document(relative)
+            for node in child(nodes, group).children:
+                if node.children is None:
+                    self.constants[f'{group}.{node.key}'] = Decimal(source[node.value_start:node.end])
+        self.temp = {}
+        self.country = {'flags': set(), 'projects': {'sp:sp_lok_orbital_rocketry'},
+                        'dynamic': set(), 'states': [], 'tag': 'AUR', 'is_ai': 'no'}
+        self.scope = self.country
+        self.events = []
+
+    def load(self, relative):
+        source, nodes = document(relative)
+        for _, node in walk(nodes):
+            self.sources[id(node)] = source
+        return {n.key: n for n in nodes}
+
+    def token(self, node):
+        return self.sources[id(node)][node.value_start:node.end].strip('"')
+
+    def number(self, token):
+        try:
+            return Decimal(token)
+        except InvalidOperation:
+            pass
+        if token.startswith('constant:'):
+            return self.constants[token[9:]]
+        if token.startswith('ROOT.'):
+            return Decimal(self.country.get(token[5:], 0))
+        if token.startswith('modifier@'):
+            key = token[9:]
+            total = Decimal(self.scope.get(token, 0))
+            for modifier in self.scope.get('dynamic', set()):
+                for n in self.dynamic[modifier].children:
+                    if n.key == key:
+                        total += self.number(self.token(n))
+            return total
+        if token.endswith('^num'):
+            return Decimal(len(self.scope.get(token[:-4], [])))
+        return Decimal(self.temp.get(token, self.scope.get(token, 0)))
+
+    def condition(self, nodes):
+        return all(self.test(n) for n in nodes)
+
+    def test(self, node):
+        key, items = node.key, node.children
+        if key == 'NOT':
+            return not self.condition(items)
+        if key == 'OR':
+            return any(self.test(n) for n in items)
+        if key == 'check_variable':
+            fields = {n.key: self.token(n) for n in items}
+            if 'var' in fields:
+                left, right, op = self.number(fields['var']), self.number(fields['value']), fields.get('compare', 'equals')
+            else:
+                n = items[0]
+                left, right, op = self.number(n.key), self.number(self.token(n)), n.op
+            return {'=': left == right, 'equals': left == right, '<': left < right,
+                    '>': left > right, 'greater_than_or_equals': left >= right,
+                    'less_than_or_equals': left <= right}[op]
+        if key == 'has_variable':
+            name = self.token(node)
+            return name in self.temp or name in self.scope
+        if key == 'has_dynamic_modifier':
+            return self.token(items[0]) in self.scope.get('dynamic', set())
+        if key == 'has_country_flag':
+            return self.token(node) in self.scope['flags']
+        if key == 'is_special_project_completed':
+            return self.token(node) in self.scope['projects']
+        if key == 'always':
+            return self.token(node) == 'yes'
+        if key in {'is_ai', 'has_war', 'tag'}:
+            return self.scope.get(key, 'no') == self.token(node)
+        if key in self.triggers:
+            return self.condition(self.triggers[key].children)
+        raise AssertionError(('unsupported trigger', key))
+
+    def run(self, key):
+        self.execute(self.effects[key].children)
+
+    def execute(self, nodes):
+        branch_taken = False
+        for node in nodes:
+            key, items = node.key, node.children
+            if key in {'if', 'else_if', 'else'}:
+                if key == 'if':
+                    branch_taken = False
+                matches = key == 'else' or self.condition(child(items, 'limit').children)
+                if not branch_taken and matches:
+                    self.execute([n for n in items if n.key != 'limit'])
+                    branch_taken = True
+                continue
+            branch_taken = False
+            if key in self.effects:
+                self.run(key)
+            elif key in {'set_country_flag', 'clr_country_flag'}:
+                getattr(self.scope['flags'], 'add' if key.startswith('set') else 'discard')(self.token(node))
+            elif key == 'add_dynamic_modifier':
+                self.scope['dynamic'].add(self.token(items[0]))
+            elif key == 'remove_dynamic_modifier':
+                self.scope['dynamic'].discard(self.token(items[0]))
+            elif key == 'complete_special_project':
+                self.scope['projects'].add(self.token(items[0]))
+            elif key == 'country_event':
+                self.events.append(self.token(items[0]))
+            elif key == 'force_update_dynamic_modifier':
+                pass  # Modifier reads above always use the current variable values.
+            elif key == 'clear_array':
+                self.scope[self.token(node)] = []
+            elif key in {'every_owned_state', 'for_each_scope_loop', 'random_scope_in_array'}:
+                # These test countries have no colonies: do not emulate colony mechanics.
+                assert not self.scope.get('lok_colonies')
+                if key != 'every_owned_state':
+                    assert not self.scope.get(self.token(items[0]))
+            elif key in {'every_controlled_state', 'var:controller'}:
+                previous = self.scope
+                scopes = previous.get('states', []) if key == 'every_controlled_state' else [previous['controller']]
+                for scope in scopes:
+                    self.scope = scope
+                    self.execute(items)
+                self.scope = previous
+            elif key == 'for_loop_effect':
+                fields = {n.key: self.token(n) for n in items if n.children is None}
+                for value in range(int(self.number(fields.get('start', '0'))), int(self.number(fields['end'])) + 1):
+                    if self.temp.get(fields.get('break'), 0):
+                        break
+                    self.temp[fields.get('value', 'loop_index')] = Decimal(value)
+                    self.execute([n for n in items if n.key not in {'start', 'end', 'value', 'break'}])
+            elif key.startswith(('set_', 'add_to_', 'subtract_from_', 'multiply_', 'divide_', 'clamp_', 'round_')):
+                target = self.temp if 'temp_variable' in key else self.scope
+                if key.startswith('round_'):
+                    name = self.token(node)
+                    target[name] = self.number(name).quantize(Decimal('1'), rounding=ROUND_HALF_UP)
+                elif key.startswith('clamp_'):
+                    fields = {n.key: self.token(n) for n in items}
+                    name = fields['var']
+                    result = self.number(name)
+                    if 'min' in fields:
+                        result = max(result, self.number(fields['min']))
+                    if 'max' in fields:
+                        result = min(result, self.number(fields['max']))
+                    target[name] = result
+                else:
+                    field = items[0]
+                    name, right = field.key, self.number(self.token(field))
+                    left = self.number(name)
+                    if key.startswith('set_'): result = right
+                    elif key.startswith('add_to_'): result = left + right
+                    elif key.startswith('subtract_from_'): result = left - right
+                    elif key.startswith('multiply_'): result = left * right
+                    elif key.startswith('divide_'): result = left / right
+                    else: raise AssertionError(key)
+                    target[name] = result.quantize(Decimal('.001'), rounding=ROUND_DOWN)
+            else:
+                raise AssertionError(('unsupported effect', key))
+
+    def plan(self):
+        # Each update starts a new temporary-variable context, as an event/on-action does.
+        self.temp = {}
+        self.run('lok_olc_load_constants')
+        self.run('lok_olc_plan')
+        self.run('lok_olc_apply')
+
+
+KINDS = ['spy', 'gps', 'relay', 'interceptor', 'solar']
+
+
+def check_mechanics():
+    for level, cost in enumerate([400, 700, 1100, 1600, 2200, 2900, 3700, 4600, 5600, 6700]):
+        vm = NumericEffects()
+        vm.run('lok_olc_init_country')
+        vm.country['lok_sat_level_interceptor'] = Decimal(level)
+        vm.run('lok_olc_start_satellite_interceptor')
+        assert vm.country['lok_sat_cost_interceptor'] == cost
+        vm.country['lok_sat_progress_interceptor'] = Decimal('123.5')
+        vm.run('lok_olc_cancel_satellite_interceptor')
+        vm.run('lok_olc_start_satellite_interceptor')
+        assert vm.country['lok_sat_progress_interceptor'] == Decimal('123.5')
+    for priority in [0, 1, 5, 10]:
+        vm = NumericEffects()
+        vm.run('lok_olc_init_country')
+        vm.country.update(num_of_civilian_factories_available_for_projects=100, lok_olc_civ_share=100,
+                          lok_olc_w_interceptor=priority)
+        vm.country['modifier@lok_solar_sat_max_tier'] = Decimal(10)
+        vm.run('lok_olc_init_country')
+        for kind in KINDS:
+            vm.run('lok_olc_start_satellite_' + kind)
+            assert 'lok_sat_active_' + kind in vm.country['flags'], kind
+        vm.plan()
+        assert 0 <= vm.country['lok_olc_used'] <= 100
+        rates = [vm.country['lok_olc_rate_' + k] for k in KINDS + ['colony', 'upgrade', 'transport']]
+        assert sum(rates) == vm.country['lok_olc_used']
+        assert (vm.country['lok_sat_rate_interceptor'] == 0) == (priority == 0)
+        if priority == 5:
+            assert len(set(rates[:5])) == 1, rates
+        if priority == 10:
+            assert vm.country['lok_sat_rate_interceptor'] > vm.country['lok_sat_rate_spy']
+    vm = NumericEffects()
+    vm.run('lok_olc_init_country')
+    vm.country.update(num_of_civilian_factories_available_for_projects=100, lok_olc_civ_share=100)
+    vm.run('lok_olc_start_satellite_interceptor')
+    vm.plan()
+    assert vm.country['lok_sat_rate_interceptor'] == Decimal('61.538')
+    vm.country['global.num_days'] = 7
+    vm.run('lok_olc_accrue')
+    assert vm.country['lok_sat_progress_interceptor'] == Decimal('61.538')
+    vm.run('lok_olc_cancel_satellite_interceptor')
+    vm.plan()
+    assert vm.country['lok_olc_used'] == vm.country['lok_olc_civs_in_use'] == 0
+    vm.country['global.num_days'] = 14
+    vm.run('lok_olc_accrue')
+    assert vm.country['lok_sat_progress_interceptor'] == Decimal('61.538')
+    vm.run('lok_olc_start_satellite_interceptor')
+    vm.country['lok_sat_progress_interceptor'] = Decimal('399.5')
+    vm.run('lok_olc_resolve')
+    vm.plan()
+    assert vm.country['lok_sat_level_interceptor'] == 1
+    assert vm.country['lok_sat_interceptor_defense'] == 2
+    assert vm.country['lok_olc_used'] == 0
+    assert vm.events == ['lok_olc.6']
+    vm.country['lok_sat_level_interceptor'] = 10
+    vm.run('lok_olc_start_satellite_interceptor')
+    assert 'lok_sat_active_interceptor' not in vm.country['flags']
+    # Protection follows the controller even when ROOT and the owner are attackers.
+    for level in [0, 1, 5]:
+        defender = NumericEffects()
+        defender.run('lok_olc_init_country')
+        defender.country['lok_sat_level_interceptor'] = level
+        defender.plan()
+        assert defender.country['lok_sat_interceptor_defense'] == 2 * level
+        # Building state modifiers: 2 AA levels (+2 each) and 1 Anti-ICBM Network (+20).
+        state = {'controller': defender.country, 'owner': vm.country,
+                 'modifier@lok_state_superweapon_defense': 24}
+        vm.country['modifier@lok_country_superweapon_defense'] = 99
+        vm.country['lok_sat_interceptor_defense'] = 0
+        vm.scope = state
+        vm.run('lok_calculate_superweapon_defense')
+        assert state['lok_superweapon_defense'] == 24 + 2 * level
+        defender.country['modifier@lok_country_superweapon_defense'] = 3
+        vm.run('lok_calculate_superweapon_defense')
+        assert state['lok_superweapon_defense'] == 27 + 2 * level
+        # The state factor (Autonomous Fortification Network) multiplies the whole state defense.
+        state['modifier@lok_state_superweapon_defense_factor'] = Decimal('0.25')
+        vm.run('lok_calculate_superweapon_defense')
+        assert state['lok_superweapon_defense'] == (27 + 2 * level) * Decimal('1.25')
+        state['modifier@lok_state_superweapon_defense_factor'] = 0
+        state['controller'] = vm.country
+        vm.run('lok_calculate_superweapon_defense')
+        assert state['lok_superweapon_defense'] == 123
+    # Completion refreshes cached defence for all this country's controlled states.
+    vm = NumericEffects()
+    vm.run('lok_olc_init_country')
+    state = {'controller': vm.country}
+    vm.country.update(states=[state], lok_sat_level_interceptor=5)
+    vm.plan()
+    assert state['lok_superweapon_defense'] == 10
+    # AI behaviour (tiers, satellite need, colonies) is checked by agent_tools/validate_olc_ai.py.
+
+
+def fresh(**country):
+    vm = NumericEffects()
+    vm.run('lok_olc_init_country')  # first-time set-up, then the test values, then the refresh
+    vm.country.update({k: Decimal(v) if isinstance(v, (int, float, str)) else v for k, v in country.items()})
+    vm.run('lok_olc_init_country')
+    vm.run('lok_olc_load_constants')
+    return vm
+
+
+def check_solar_and_modifiers():
+    curve = [200, 350, 550, 800, 1100, 1450, 1850, 2300, 2800, 3350]
+    # Unlocks: no research = no tiers; techs add tiers; clamped to the 10-tier maximum.
+    for bonus, unlocked in [(0, 0), (4, 4), (7, 7), (10, 10), (12, 10)]:
+        vm = fresh(**{'modifier@lok_solar_sat_max_tier': bonus})
+        assert vm.country['lok_sat_unlocked_solar'] == unlocked, bonus
+        assert vm.country['lok_sat_unlocked_spy'] == 10
+        vm.country['lok_sat_level_solar'] = Decimal(max(unlocked - 1, 0))
+        vm.run('lok_olc_start_satellite_solar')
+        assert ('lok_sat_active_solar' in vm.country['flags']) == (unlocked > 0), bonus
+        vm.country['flags'].discard('lok_sat_active_solar')
+        vm.country['lok_sat_level_solar'] = Decimal(unlocked)
+        vm.run('lok_olc_start_satellite_solar')
+        assert 'lok_sat_active_solar' not in vm.country['flags'], bonus
+    # Costs: shared curve; type and all-constellation cost modifiers add up.
+    for level, cost in enumerate(curve):
+        for type_mod, all_mod, factor in [(0, 0, 1), ('-0.5', 0, '0.5'), ('-0.5', '-0.1', '0.4'), ('-2', 0, 0)]:
+            vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, 'modifier@lok_solar_sat_cost_factor': type_mod,
+                          'modifier@lok_sat_cost_factor': all_mod, 'lok_sat_level_solar': level})
+            vm.run('lok_olc_start_satellite_solar')
+            expected = max(1, (Decimal(cost) * Decimal(factor)).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+            assert vm.country['lok_sat_cost_solar'] == expected, (level, type_mod, all_mod)
+    # A cost reduction during a tier applies at once and keeps the progress.
+    vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10})
+    vm.run('lok_olc_start_satellite_solar')
+    assert vm.country['lok_sat_cost_solar'] == 200
+    vm.country['lok_sat_progress_solar'] = Decimal(150)
+    vm.country['modifier@lok_solar_sat_cost_factor'] = Decimal('-0.5')
+    vm.run('lok_olc_resolve')
+    assert vm.country['lok_sat_level_solar'] == 1 and vm.events == ['lok_olc.10']
+    vm.plan()
+    assert vm.country['lok_sat_cost_solar'] == 175  # tier 2 (350) at -50%
+    # Effects: per tier = base x (1 + type efficiency + all-constellation efficiency).
+    vm = fresh(**{'lok_sat_level_solar': 4, 'lok_sat_level_spy': 2,
+                  'modifier@lok_solar_sat_efficiency': '0.2', 'modifier@lok_sat_efficiency': '0.1'})
+    vm.plan()
+    assert vm.country['lok_sat_solar_energy_per_tier'] == Decimal('-0.065')
+    assert vm.country['lok_sat_solar_energy'] == Decimal('-0.26')
+    assert vm.country['lok_sat_spy_intel_per_tier'] == Decimal('0.055')
+    assert vm.country['lok_sat_spy_intel'] == Decimal('0.11')
+    assert vm.country['lok_sat_eff_solar'] == Decimal('0.3')
+    assert 'lok_space_exploitation' in vm.country['dynamic']
+    assert vm.number('modifier@factory_energy_consumption') == Decimal('-0.26')
+    vm = fresh(**{'lok_sat_level_interceptor': 10, 'modifier@lok_interceptor_sat_efficiency': '0.5'})
+    vm.plan()
+    assert vm.country['lok_sat_interceptor_defense'] == 30
+    # Flat OLC is used first and draws no factories; the OLC factor adds to the source factors.
+    vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, 'modifier@lok_olc_flat': 50})
+    vm.run('lok_olc_start_satellite_solar')
+    vm.plan()
+    assert vm.country['lok_olc_theoretical'] == 50
+    assert vm.country['lok_olc_used'] == Decimal('30.769')
+    assert vm.country['lok_olc_civs_in_use'] == 0
+    vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, 'modifier@lok_olc_flat': 20,
+                  'num_of_civilian_factories_available_for_projects': 100, 'lok_olc_civ_share': 100,
+                  'modifier@lok_olc_factor': '0.5', 'modifier@lok_olc_from_civs_factor': '0.25'})
+    vm.run('lok_olc_start_satellite_solar')
+    vm.plan()
+    assert vm.country['lok_olc_per_civ_total'] == Decimal('1.75')
+    assert vm.country['lok_olc_theoretical'] == 195
+    assert vm.country['lok_olc_civs_in_use'] == 7  # (30.769 - 20) / 175 x 100 civs, rounded up
+    # Orbital troop transport cost.
+    for count, modifier, cost in [(10, 0, 50), (10, '-0.3', 35), (1, '-0.99', 1), (0, 0, 0)]:
+        vm = fresh(**{'modifier@lok_ott_cost_factor': modifier})
+        vm.temp['t_ott_count'] = Decimal(count)
+        vm.run('lok_ott_compute_cost')
+        assert vm.country['lok_ott_cost'] == cost, (count, modifier)
+
+
+def check_startup():
+    # Orbital Rocketry is granted in country history (no popup), never by an on-action effect.
+    source, nodes = document('common/on_actions/LOK_on_actions.txt')
+    all_grants = [n for _, n in walk(nodes) if n.key == 'complete_special_project' and
+                  scalar(source, n.children, 'project') == 'sp:sp_lok_orbital_rocketry']
+    assert not all_grants, 'Orbital Rocketry must be granted in history, not on startup'
+    inits = [n for _, n in walk(nodes) if n.key == 'every_country' and n.children
+             and any(x.key == 'lok_olc_init_country' for x in n.children)]
+    assert len(inits) == 1, 'One starting OLC initialisation'
+    limit = source[child(inits[0].children, 'limit').start:child(inits[0].children, 'limit').end]
+    assert 'is_special_project_completed = sp:sp_lok_orbital_rocketry' in limit
+    excluded = {'PLR', 'HAR', 'KAR', 'MUN', 'XEN'}
+    history = ROOT / 'history' / 'countries'
+    tags = set()
+    for path in history.glob('*.txt'):
+        tag = path.name[:3]
+        tags.add(tag)
+        hsource, hnodes = document(str(path.relative_to(ROOT)))
+        granted = any(n.key == 'complete_special_project' and
+                      scalar(hsource, n.children, 'project') == 'sp:sp_lok_orbital_rocketry'
+                      for n in hnodes)
+        assert granted == (tag not in excluded), path.name
+        assert not any(n.key == 'complete_special_project' and
+                       scalar(hsource, n.children, 'project') == 'sp:sp_lok_sustained_offworld_habitation'
+                       for n in hnodes) or tag in {'ROQ', 'GAL', 'KTN'}, path.name
+    assert excluded <= tags
+
+
+def check_assets():
+    source, nodes = document('interface/lok_olc.gui')
+    names = Counter(scalar(source, n.children, 'name') for _, n in walk(nodes) if n.children)
+    for kind in ['interceptor', 'solar']:
+        for prefix in ['lok_olc_sat_%s_group', 'lok_olc_legend_%s_group', 'lok_olc_pie_%s']:
+            assert names[prefix % kind] == 1, prefix % kind
+    for kind in KINDS:
+        assert names['lok_olc_sat_%s_text_locked' % kind] == 1, kind
+    assert not {name: count for name, count in names.items() if name and count > 1}, 'Duplicate GUI names'
+    gui_source, gui_nodes = document('common/scripted_guis/lok_olc_guis.txt')
+    panel = child(child(gui_nodes, 'scripted_gui').children, 'lok_olc_panel')
+    for section in ['properties', 'effects', 'triggers']:
+        keys = [n.key for n in child(panel.children, section).children]
+        assert len(keys) == len(set(keys)), ('Duplicate scripted GUI binding', section)
+    for name in ['interceptor', 'solar', 'colony']:
+        with Image.open(ROOT / f'gfx/interface/olc/lok_olc_pie_{name}.png') as image:
+            assert image.size == (128 * 51, 128)
+    with Image.open(ROOT / 'gfx/interface/olc/lok_olc_pie_swatches.png') as image:
+        assert image.size == (16 * 9, 16)
+        assert image.getpixel((16 * 3 + 8, 8))[:3] == (226, 64, 52)
+        assert image.getpixel((16 * 4 + 8, 8))[:3] == (160, 90, 210)
+        assert image.getpixel((16 * 8 + 8, 8))[:3] == (195, 176, 145)
+    path = ROOT / 'localisation/english/lok_olc_l_english.yml'
+    raw = path.read_bytes()
+    assert raw.startswith(b'\xef\xbb\xbfl_english:')
+    keys = re.findall(r'^\s*([^\s:#]+):\d*\s*"', raw.decode('utf-8-sig'), re.M)
+    assert len(keys) == len(set(keys)), 'Duplicate OLC localisation keys'
+    assert all(k in keys for k in ['lok_country_superweapon_defense', 'lok_olc_sat_interceptor_tt', 'lok_olc.6.t',
+                                   'lok_olc_sat_solar_tt', 'lok_olc_legend_solar', 'lok_olc.10.t'])
+    # Every custom OLC modifier has a name and a description, and is synchronised for modifier@.
+    mod_source, mod_nodes = document('common/modifier_definitions/lok_olc_modifier_definitions.txt')
+    tokens = set((ROOT / 'common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt').read_text(encoding='utf-8-sig').split())
+    for node in mod_nodes:
+        assert node.key in keys and node.key + '_desc' in keys, node.key
+        assert node.key in tokens, node.key
+    # Check the cached defence refresh remains on the existing state-control hook.
+    source, nodes = document('common/on_actions/LOK_on_actions.txt')
+    hook = next(n for _, n in walk(nodes) if n.key == 'on_state_control_changed')
+    state_scope = next(n for _, n in walk(hook.children) if n.key == 'FROM.FROM')
+    assert any(n.key == 'lok_calculate_superweapon_defense' for n in state_scope.children)
+
+
+def main():
+    check_mechanics()
+    check_solar_and_modifiers()
+    check_startup()
+    check_assets()
+    print('PASS: constellation costs (10 tiers), allocation, pause/resume, completion, cap, tech unlocks, cost and\n'
+          'efficiency stacking, solar effect, flat OLC draw, transport cost, controller defence, starting grants and assets.')
+    print('Numeric/static regression checks only; not engine validation.')
+
+
+if __name__ == '__main__':
+    main()
