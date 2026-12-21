@@ -29,6 +29,9 @@
   hidden `complete_effect`.
 
 ## Scope, selection and persistent state
+- A bare on_startup effect has no scope. Enter a concrete state or country
+  before calling a scripted effect. For a single global pass use one stable
+  scope and explicit targets inside the effect, avoiding a call per state.
 
 - Check the scope of each callback independently. In advisor on_add and on_remove,
   explicitly enter the intended country before checking its flags, changing national

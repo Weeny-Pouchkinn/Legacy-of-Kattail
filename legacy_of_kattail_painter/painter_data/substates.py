@@ -336,7 +336,7 @@ def edit(world, i, block, kind, name, desc, rgb, tags=None):
                                   trigger, 'substate_id_name_'+('state_itself' if i < 100 else str(i)))
             lines = ['\t'*5+'else_if = {', '\t'*6+'limit = { FROM = { check_variable = { substate_id = '+str(i)+' } } }']
             for c, v in zip(('red','green','blue'), rgb):
-                val = 'FROM.state_color_'+c if i < 100 else f'{v/255:.6f}'
+                val = 'FROM.state_color_'+c if i < 100 else f'{v/255:.3f}'
                 lines.append('\t'*6+'set_temp_variable = { '+c+' = '+val+' }')
             mode = before(mode, '# Average with country color', '\n'.join(lines+['\t'*5+'}']))
         else:
@@ -351,7 +351,7 @@ def edit(world, i, block, kind, name, desc, rgb, tags=None):
                 def recolor(m):
                     if len(re.findall(RGB,m[0])) != 3:
                         raise ValueError('Custom colour branch. Cannot safely edit.')
-                    return re.sub(RGB,lambda v:v[0].replace(v[1],f'{next(vals)/255:.6f}'),m[0])
+                    return re.sub(RGB,lambda v:v[0].replace(v[1],f'{next(vals)/255:.3f}'),m[0])
                 mode, count = re.subn(pat,recolor,mode)
                 if count != 1:
                     raise ValueError('Missing or ambiguous colour branch.')

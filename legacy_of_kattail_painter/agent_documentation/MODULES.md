@@ -68,3 +68,5 @@ Tools in the mod's `agent_tools/` folder import painter modules with
 substate_ui.Controls drives substates.py. The catalogue reads the map-mode localisation, scripted text, map colours and LOK_on_actions arrays. Edits splice those files through grouped Documents drafts. LOK_painter_substates.txt contains the rule records, reservations and overrides plus generated effects. Keep it in script_format.OWN_LAYOUT so formatter changes cannot break the round-trip guard. Apply control after owner cleanup and check journal IDs when changing country rules. Estate IDs are external.
 
 Keep owner colours in the Owners layer. Substates uses neutral direct administration and raw procedural state colours. Invalidate country boundary masks on draft revisions including undo and redo.
+
+For map colour channels, write RGB / 255 with three decimal places on both create and edit. Six-place Laurnaise entries appeared white in game. Three places preserve every 8-bit channel on readback.

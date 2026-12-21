@@ -2108,3 +2108,11 @@ Added family, type and assignment editors, protected estate inspection, acquisit
 ## 2026-12-21: Independent country borders
 
 Added optional country borders and removed national tinting from Substates. Static fixture coverage checks palette isolation and border updates after ownership edits and undo. No interactive UI or game launch.
+
+## 2026-12-21: Startup assignment scope
+
+Run the Painter startup effect once from state 1. Added a regression check for the scoped call and isolated miniature fixtures from painted territories. Seven substate tests passed. Verified 28 LAU assignments across 11 IDs in memory. No game or UI launch.
+
+## 2026-12-21: Substate map colour precision
+
+Aligned creation and recolouring with Superregions. Checked all 33 Laurnaise channels for lossless 8-bit readback. No game or UI launch.

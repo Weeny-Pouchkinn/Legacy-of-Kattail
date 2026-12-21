@@ -26,6 +26,19 @@ class SubstateTests(unittest.TestCase):
             self.put('common/country_tags/'+tag+'.txt',tag+' = "countries/test.txt"')
             self.put('history/countries/'+tag+' - TEST.txt','capital = 359')
         self.w = World(self.root)
+        # Discard real painted territories outside this miniature test world.
+        data = deepcopy(sub.read(self.w)[0])
+        data['paint'] = {}
+        data['plans'] = {}
+        self.put(sub.FILE,sub.generate(data))
+        self.w = World(self.root)
+
+    def test_startup_has_a_single_explicit_scope(self):
+        startup = self.w.docs.text(sub.START)
+        call = 'lok_painter_start_substates = yes'
+        self.assertEqual(startup.count(call), 1)
+        self.assertRegex(startup, r'(?m)^\s*1\s*=\s*\{\s*lok_painter_start_substates = yes\s*\}')
+        self.assertLess(startup.index(call),startup.index('# Track previous owner'))
 
     def put(self,path,text):
         p = self.root/path
@@ -78,6 +91,17 @@ class SubstateTests(unittest.TestCase):
         self.assertEqual(sub.assignments(w)[418][0],0)
         w.docs.undo()
         self.assertFalse(sub.read(w)[0]['plans'])
+
+    def test_map_colour_precision(self):
+        import re
+        w = self.w
+        i = sub.allocate(w,2)
+        for rgb in [(184,241,141),(255,0,193)]:
+            sub.edit(w,i,2,'inner_mayorland','Test','',rgb)
+            branch = w.docs.text(sub.MAP).split('substate_id = '+str(i)+' ',1)[1]
+            channels = re.findall(sub.RGB,branch)[:3]
+            self.assertEqual(channels,[f'{v/255:.3f}' for v in rgb])
+            self.assertEqual(sub.read(w)[3][i],rgb)
 
     def test_roundtrip(self):
         w = self.w
