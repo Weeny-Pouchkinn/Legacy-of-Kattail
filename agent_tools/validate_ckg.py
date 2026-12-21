@@ -193,7 +193,17 @@ def main():
     assert 'hidden = yes' in event and 'mark_focus_tree_layout_dirty = yes' in event
     effects, _ = load('common/scripted_effects/CKG_nobles_effects.txt')
     constants, _ = load('common/script_constants/CKG_nobles_constants.txt')
-    assert re.search(r'(?m)^\s*initial_approval = 0\.5\s*$', constants)
+    assert re.search(r'(?m)^\s*initial_approval = 0\.65\s*$', constants)
+    assert re.search(r'(?m)^\s*founder_approval = 0\.5\s*$', constants)
+    assert 'noble_house_opinion_array^substate_id_temp = constant:ckg_nobles.initial_approval' in effects
+    assert re.findall(r'noble_house_opinion_array\^(\d+) = constant:ckg_nobles.founder_approval', effects) == ['101','103']
+    for number, mode in [(901,'integration'), (902,'conquest'), (903,'industry')]:
+        toggle = kingdom_events.split(f'id = CKG_event.{number}\n')[1].split('\n}')[0]
+        assert f'set_country_flag = CKG_debug_{mode}' in toggle
+        for layer in ('integration', 'conquest', 'industry'):
+            assert f'clr_country_flag = CKG_debug_{layer}' in toggle
+        assert 'mark_focus_tree_layout_dirty = yes' in toggle and 'load_focus_tree' not in toggle
+        assert tree.count(f'has_country_flag = CKG_debug_{mode}') == 78
     founding = effects.split('CKG_found_house_lands = {')[1].split('CKG_init_house_claims = {')[0]
     for house, expected in [(101, {'535','536','1453'}), (103, {'78','1452','1454'})]:
         grants = founding.split(f'substate_id_temp = {house} }}')[1].split('set_temp_variable')[0]
@@ -287,6 +297,16 @@ def main():
         assert reward.count('CKG_invest_state = yes') == len(ids), tag
         assert 'custom_effect_tooltip' not in visible, tag
     assert len(seen) == 282
+    claim_sets = {}
+    for chunk in block(effects, 'CKG_init_house_claims').split('ckg_claim_house = ')[1:]:
+        house = chunk.split()[0]
+        ids = re.findall(r'(\d+) = \{ CKG_add_house_claim = yes', chunk)
+        assert len(ids) == len(set(ids)) and set(ids) <= seen, house
+        claim_sets[house] = set(ids)
+    coverage = {i: sum(i in claims for claims in claim_sets.values()) for i in seen}
+    assert sorted(coverage.values()) == [0]*94 + [1]*94 + [2]*94
+    assert all(any(coverage[i] == 1 for i in claims) for claims in claim_sets.values())
+    assert claim_sets['101'] & claim_sets['103'] == {'539'} and not coverage['84']
     houses = set(range(101, 133)) - {104,113,115}
     loc = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     petitions, petition_nodes = load('common/scripted_effects/CKG_petitions.txt')
@@ -426,6 +446,7 @@ def main():
         assert f'substate_id_temp = {house} ' in option
         grants = re.findall(r'(\d+) = \{ if = \{ limit = \{ is_owned_by = ROOT CKG_state_unassigned', option)
         assert len(set(grants)) == len(grants) == {'118': 4, '106': 5}.get(house, 3), (tag, grants)
+        assert set(grants) <= claim_sets[house], (tag, house)
         assert f'CKG_entrust_preview_{house}' in labels
     economy = block(load('common/ideas/00_lok_economy_laws.txt')[0].replace('\t', ''), 'economy_laws')
     law = block(economy, 'CKG_herzlandish_feudalism')

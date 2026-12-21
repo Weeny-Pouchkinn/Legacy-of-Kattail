@@ -62,3 +62,9 @@ Tools in the mod's `agent_tools/` folder import painter modules with
 ## Superregions
 
 `superregions.py` reads the startup rules in LOK_on_actions.txt and owns only the delimited Painter override block. Preserve array order and remove duplicate memberships before adding the selected state. Definitions span LOK_superregion_map_mode.txt, GetSuperregionName in LOK_scripted_localisation.txt and LOK_map_mode_l_english.yml. Test parsers after a formatted Save and fresh reload, since inserted branches can change indentation.
+
+### Substates
+
+substate_ui.Controls drives substates.py. The catalogue reads the map-mode localisation, scripted text, map colours and LOK_on_actions arrays. Edits splice those files through grouped Documents drafts. LOK_painter_substates.txt contains the rule records, reservations and overrides plus generated effects. Keep it in script_format.OWN_LAYOUT so formatter changes cannot break the round-trip guard. Apply control after owner cleanup and check journal IDs when changing country rules. Estate IDs are external.
+
+Keep owner colours in the Owners layer. Substates uses neutral direct administration and raw procedural state colours. Invalidate country boundary masks on draft revisions including undo and redo.

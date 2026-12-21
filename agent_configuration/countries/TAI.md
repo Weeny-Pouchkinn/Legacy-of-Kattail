@@ -72,12 +72,14 @@ cliques are competing for control of the countryside.
   Coronation switches TAI from independentist to uniter, claims the global Herzlands
   list and removes those entries from pending coring. Other coring projects survive.
 - Tailsbaden (84) starts as Crownland. Pawlissier receives 535, 536 and 1453. Chameownix receives 78, 1452 and 1454.
-  Other local states remain unallocated. All houses enter at 50% opinion. Integration offers the other houses once. Debug events use
+  Other local states remain unallocated. Founders start at 50% opinion and later recruits at 65%. Integration offers the other houses once. Debug events use
   CKG_nobles.<house ID> for 101 through 132, except 104, 113 and 115. Summons cost 150 PP.
 - Manage a delegation by decision, then transfer integrated land by state action.
   All grants core immediately. Crownland costs 50 PP. Claims double the recipient gain to two points and rival claimants lose one.
   Herzlandish Feudalism sets 40% expected private sector and penalizes non-core factories and manpower by 100%.
   Noble Estate scales factories, manpower and non-food resources with house approval. Authority starts at one. Absolute monarchy and exile add one each.
+  Across all 29 houses the 282 states split evenly between zero, one and two claims.
+  Console events CKG_event.901, CKG_event.902 and CKG_event.903 show integration, conquest and industry respectively. Repeat to clear the override.
   Investment pays each holder and entrusts noble land until reassigned.
 - Starting a focus or changing laws requires more than half of total weight in support.
   A house above half the weight triggers the Overmighty spirit and costs each other
@@ -114,9 +116,9 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
+- `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
 - `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:483 (CKG_pretree.2)
@@ -135,7 +137,7 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 - Characters: `common/characters/TAI.txt`
 - Localisation: `localisation/english/countries/CKG_l_english.yml`, `localisation/english/countries/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
-- Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_integration` (25 events, CKG_integration.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (30 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
+- Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (12 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_integration` (25 events, CKG_integration.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (30 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`
 - Validators: `agent_tools/validate_ckg.py`
 

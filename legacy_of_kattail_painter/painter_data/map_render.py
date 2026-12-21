@@ -26,10 +26,11 @@ class MapConfig:
     oob_template:str=''
     oob_global:bool=False
     oob_source:str=''
+    country_borders:bool=False
 
     @property
     def name_scope(self):
-        if self.layer in {'States','State categories','Resources','Population','Katzenartig Imperium','Cores/Claims'} or self.layer=='Buildings' and self.building_scope=='State':return 'States'
+        if self.layer in {'States','Substates','State categories','Resources','Population','Katzenartig Imperium','Cores/Claims'} or self.layer=='Buildings' and self.building_scope=='State':return 'States'
         if self.layer in {'Strategic regions','Koppen presets'}:return 'Strategic regions'
         if self.layer=='VPs':return 'VPs'
         return None
@@ -167,7 +168,7 @@ class MapRenderer:
 
     def render(self,config,size,box,zoom,numbers=True):
         image=self.world.map_image(config.layer,size,box,building_key=config.building_key,building_scope=config.building_scope,resource_key=config.resource_key,resource_highlight=config.resource_highlight,country_tag=config.country_tag,state_preview=config.state_preview,state_target=config.state_target,oob_template=config.oob_template,oob_global=config.oob_global,oob_source=config.oob_source)
-        image=self.world.boundary_overlay(image,config.province_borders,config.state_borders,config.region_borders,size,box)
+        image=self.world.boundary_overlay(image,config.province_borders,config.state_borders,config.region_borders,size,box,country=config.country_borders)
         if config.layer=='Railways':self.railway_lines(image,box,zoom)
         draw=ImageDraw.Draw(image)
         for row in self.annotations(config,zoom,box,numbers):

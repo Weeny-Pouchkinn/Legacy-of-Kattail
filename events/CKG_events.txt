@@ -1039,3 +1039,63 @@ country_event = {
 		trigger = { has_country_flag = him_refused }
 	}
 }
+
+# Console only. Repeat the same event to restore normal regional progression.
+country_event = {
+	id = CKG_event.901
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { has_focus_tree = CAT_KINGDOM_TREE }
+			clr_country_flag = CKG_debug_industry
+			clr_country_flag = CKG_debug_conquest
+			if = {
+				limit = { has_country_flag = CKG_debug_integration }
+				clr_country_flag = CKG_debug_integration
+			}
+			else = { set_country_flag = CKG_debug_integration }
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+}
+
+# Console only. Repeat the same event to restore normal regional progression.
+country_event = {
+	id = CKG_event.902
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { has_focus_tree = CAT_KINGDOM_TREE }
+			clr_country_flag = CKG_debug_industry
+			clr_country_flag = CKG_debug_integration
+			if = {
+				limit = { has_country_flag = CKG_debug_conquest }
+				clr_country_flag = CKG_debug_conquest
+			}
+			else = { set_country_flag = CKG_debug_conquest }
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+}
+
+# Console only. Repeat the same event to restore normal regional progression.
+country_event = {
+	id = CKG_event.903
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { has_focus_tree = CAT_KINGDOM_TREE }
+			clr_country_flag = CKG_debug_integration
+			clr_country_flag = CKG_debug_conquest
+			if = {
+				limit = { has_country_flag = CKG_debug_industry }
+				clr_country_flag = CKG_debug_industry
+			}
+			else = { set_country_flag = CKG_debug_industry }
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+}

@@ -191,6 +191,19 @@ class FixtureTests(unittest.TestCase):
         self.assertFalse(world.docs.changed)
         self.assertFalse(world.docs.undo_stack)
 
+    def test_country_borders_follow_drafts_and_undo(self):
+        world = self.regional_world()
+        world.map_ids[:, :3] = 0
+        def row():
+            return np.flatnonzero(np.asarray(world.boundary_mask('Country', (32,12)))[5]).tolist()
+        self.assertEqual(row(), [16,17,18])
+        world.set_owner_draft(2, 'AAA', False)
+        self.assertEqual(row(), [24,25,26])
+        world.docs.undo()
+        self.assertEqual(row(), [16,17,18])
+        image = Image.new('RGB', (32,12))
+        self.assertEqual(world.boundary_overlay(image,country=True).getpixel((16,5)),(255,195,55))
+
     def test_boundary_levels_are_independent_and_keep_display_pixel_widths(self):
         world = self.regional_world()
         image = Image.new('RGB', (32, 12), (100, 150, 200))

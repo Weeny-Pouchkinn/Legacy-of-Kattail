@@ -46,8 +46,10 @@
   `state_core_threshold_set_<XX>`. Pattern: `custom_effect_tooltip` + hidden
   flag and `add_to_array` (see `KUS_add_state_to_coring_array`).
 - **Substates**: state variable `substate_id`; `set_substate` (temp
-  `substate_id_temp`) / `clear_substate`. `LOK_substate_colors_on_startup.txt`
-  sets substates on control change for PRL, KUS and PLR.
+  `substate_id_temp`) / `clear_substate`. Use Painter Substates for definitions,
+  painted overrides and expansion rules. Keep journal grants in sync with
+  core-based rules by ID and test both routes. Resolve control rules after
+  ownership cleanup, then apply acquisition overrides. See the Painter manual.
 - **State renames**: `rename_state_<suffix>` (KTZ, ROQ, KUS, BASILISK),
   painter-generated (see below).
 - **Dynamic modifiers driven by focuses**: every value is a variable; focuses

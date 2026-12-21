@@ -2100,3 +2100,11 @@ Added a state brush, startup preview, restore and unassign options, and editing 
 ## 2026-12-21: Superregions in States
 
 Moved the brush and layer into States alongside Katzenartig Imperium. Retained both paint scopes. 32 focused tests passed. No live UI or game launched.
+
+## 2026-12-21: Substates
+
+Added family, type and assignment editors, protected estate inspection, acquisition and control preview, and scripted plans. Tested 14 cases with test_substates, test_superregions and test_script_format. Rendered all five layers on the real map in memory. No interactive UI or game launch.
+
+## 2026-12-21: Independent country borders
+
+Added optional country borders and removed national tinting from Substates. Static fixture coverage checks palette isolation and border updates after ownership edits and undo. No interactive UI or game launch.

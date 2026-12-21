@@ -1,0 +1,61 @@
+# Painter substates. Edit through the Substates map mode.
+# families {"0": {"name": "Procedural", "tags": []}, "1": {"name": "Noble Houses", "tags": ["CKG", "TAI"]}, "2": {"name": "Mayorlands", "tags": ["PLR"]}, "3": {"name": "Commonwealth subdivisions", "tags": ["KTN"]}}
+# links {"1": "0", "2": "0", "3": "2"}
+# paint {}
+# plans {}
+# restrictions {"1": ["PRL"], "2": ["KUS"]}
+# retired []
+# rules {"Control/KUS": [["No flag", "KUS_one_people_one_government", 2]], "Control/PLR": [["Core", "HAR", 204], ["Core", "KAR", 205], ["Always", "", 3]], "Control/PRL": [["Always", "", 1]], "Start/KUS": [["Always", "", 2]], "Start/PRL": [["Always", "", 1]]}
+
+lok_painter_start_substates = {
+	KUS = { every_controlled_state = {
+		if = {
+			limit = { always = yes }
+			set_variable = { substate_id = 2 }
+		}
+	} }
+	PRL = { every_controlled_state = {
+		if = {
+			limit = { always = yes }
+			set_variable = { substate_id = 1 }
+		}
+	} }
+}
+
+lok_painter_control_substates = {
+	if = {
+		limit = { controller = { tag = KUS } }
+		if = {
+			limit = { controller = { NOT = { has_country_flag = KUS_one_people_one_government } } }
+			set_variable = { substate_id = 2 }
+		}
+	}
+	if = {
+		limit = { controller = { tag = PLR } }
+		if = {
+			limit = { is_core_of = HAR }
+			set_variable = { substate_id = 204 }
+		}
+		else_if = {
+			limit = { is_core_of = KAR }
+			set_variable = { substate_id = 205 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_variable = { substate_id = 3 }
+		}
+	}
+	if = {
+		limit = { controller = { tag = PRL } }
+		if = {
+			limit = { always = yes }
+			set_variable = { substate_id = 1 }
+		}
+	}
+}
+
+lok_painter_expand_substates = {
+}
+
+lok_painter_apply_substate_plan = {
+}

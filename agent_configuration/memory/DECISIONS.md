@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-21 - Painter substates and PLR - Codex
+
+Reserve 1-99 for procedural definitions and one 100-ID block per named family. Resolve control after cleanup and let acquisition override it. Scripted plans require explicit activation. Keep estate allocations external.
+
+## 2026-12-21 - Kingdom claims and focus views - Codex
+
+Count claims across all houses, including alternative recruits. Keep 94 states in each claim tier. Debug views override only regional allow_branch checks, preserve progress and leave investment-only TAI visible.
+
 ## 2026-12-20 - Kingdom estates - Codex
 
 Reserve house IDs 104 and 115. Keep 113 for Crownland. Integration options hide accepted houses. Fixed starting packages round half demand up. Growlzi follows the Southern Trader Guilds after Glong retired. Automatic grants leave initial opinion at 50%.

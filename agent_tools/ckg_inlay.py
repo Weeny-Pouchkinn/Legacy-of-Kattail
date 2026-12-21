@@ -111,7 +111,7 @@ def render():
         for contour in cv2.findContours(np.uint8(coast > 112), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]:
             path = [tuple(p) for p in cv2.approxPolyDP(contour, 1.3, True).reshape(-1, 2)]
             if len(path) > 2:
-                draw.line(path + path[:1], color, 5, joint='curve')
+                draw.line(path + path[:1], color, 2, joint='curve')
     for u, v in sorted(edges):
         start, end = points[u], points[v]
         length = math.dist(start, end)
@@ -122,7 +122,7 @@ def render():
             for t in (.16, .84):
                 f = (48 + (length - 96) * (i + t) / count) / length
                 seg.append(tuple(round(a + (b - a) * f) for a, b in zip(start, end)))
-            draw.line(seg, DASH, 4)
+            draw.line(seg, DASH, 1)
     image.save(ROOT / 'gfx/interface/focus_inlay_windows/ckg_herzlands.dds')
     split_inlay(image)
     preview = Image.new('RGB', SIZE, '#101e2b')

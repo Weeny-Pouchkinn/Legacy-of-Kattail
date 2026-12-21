@@ -2,6 +2,14 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-21 - Painter substates and PLR - Codex
+
+Painter Substates supports startup, control, acquisition and scripted plans. PLR grants HAR 204 and KAR 205. Paidi explicitly sets AuthDem. Fourteen tests and five in-memory renders passed. Check.py still reports tooltip newlines, the Loxian mesh and WSF flag. Verify controls and both annexations in game.
+
+## 2026-12-21 - Kingdom claims and focus views - Codex
+
+Rebalanced the 29-house claim roster and preserved all initial grants. The two founders start at 50% and recruits at 65%. Console events CKG_event.901 and .902 toggle the regional integration and conquest layers. Regenerated the thinner map inlay. validate_ckg and 20 estate tests passed. Check layer switching in game.
+
 ## 2026-12-20 - Kingdom estates - Codex
 
 TAI coronation initializes Herzlandish Feudalism and 29 possible delegations plus Crownland. Test from before coronation. Compare a non-core state before and after transfer, then change approval and check local penalties. Verify regional grants and pending integration locks.

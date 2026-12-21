@@ -418,6 +418,9 @@ class World:
                 raise ValueError(f'{Path(path).name[:3]}: choose a defined capital state')
 
     def prepare_save(self):
+        import substates
+        if substates.FILE in self.docs.changed:
+            substates.save(self, substates.read(self)[0])
         self.validate_capitals()
         self.normalise_demographics()
 
@@ -690,8 +693,8 @@ class World:
         return country_colours
 
     def boundary_mask(self, kind, size, box=None):
-        """Crisp display-space lines: province 1 px, state 2 px, region 3 px."""
-        if kind not in {'Province', 'State', 'Strategic region'}:
+        """Crisp display-space lines: province 1 px, state 2 px, region and country 3 px."""
+        if kind not in {'Province', 'State', 'Strategic region', 'Country'}:
             raise ValueError('Unknown boundary type: ' + kind)
         self.load_map()
         box = box or (0, 0, *size)
@@ -699,6 +702,9 @@ class World:
         if key != self._boundary_size:
             self._boundary_cache.clear()
             self._boundary_size = key
+        if kind == 'Country' and self._boundary_cache.get('owner_revision') != self.docs.revision:
+            self._boundary_cache.pop(kind, None)
+            self._boundary_cache['owner_revision'] = self.docs.revision
         if kind in self._boundary_cache:
             return self._boundary_cache[kind]
         if 'ids' not in self._boundary_cache:
@@ -711,14 +717,28 @@ class World:
             labels = ids
         else:
             lookup = np.zeros(max(self.provinces) + 1, dtype=np.int32)
-            mapping = self.province_states if kind == 'State' else self.province_regions
-            for pid, group in mapping.items():
-                lookup[pid] = group
+            if kind == 'Country':
+                codes = {'': 0}
+                owners = {}
+                for sid in self.states:
+                    tag = self.state_relations(sid)['owner']
+                    owners[sid] = codes.setdefault(tag, len(codes))
+                for pid, sid in self.province_states.items():
+                    lookup[pid] = owners.get(sid, 0)
+            else:
+                mapping = self.province_states if kind == 'State' else self.province_regions
+                for pid, group in mapping.items():
+                    lookup[pid] = group
             labels = lookup[ids]
         edge = np.zeros(labels.shape, dtype=bool)
-        edge[:, 1:] |= labels[:, 1:] != labels[:, :-1]
-        edge[1:, :] |= labels[1:, :] != labels[:-1, :]
-        thickness = {'Province': 1, 'State': 2, 'Strategic region': 3}[kind]
+        def differs(a, b):
+            changed = a != b
+            if kind == 'Country':
+                changed &= (a > 0) & (b > 0)  # Skip sea and unowned land.
+            return changed
+        edge[:, 1:] |= differs(labels[:, 1:], labels[:, :-1])
+        edge[1:, :] |= differs(labels[1:, :], labels[:-1, :])
+        thickness = {'Province': 1, 'State': 2, 'Strategic region': 3, 'Country': 3}[kind]
         expanded = edge.copy()
         for dy in range(thickness):
             for dx in range(thickness):
@@ -730,13 +750,14 @@ class World:
         self._boundary_cache[kind] = mask
         return mask
 
-    def boundary_overlay(self, image, province=False, state=False, strategic=False, size=None, box=None):
-        if not any((province, state, strategic)):
+    def boundary_overlay(self, image, province=False, state=False, strategic=False, size=None, box=None, country=False):
+        if not any((province, state, strategic, country)):
             return image
         result = image.copy()
         for visible, kind, colour_value in [(province, 'Province', (55, 55, 55)),
                                             (state, 'State', (15, 15, 15)),
-                                            (strategic, 'Strategic region', (245, 245, 245))]:
+                                            (strategic, 'Strategic region', (245, 245, 245)),
+                                            (country, 'Country', (255, 195, 55))]:
             if visible:
                 result.paste(colour_value, mask=self.boundary_mask(kind, size or image.size, box))
         return result
@@ -778,6 +799,10 @@ class World:
             owned_states=np.zeros(len(state_colors),dtype=bool)
             minority_colors = np.zeros_like(state_colors); has_minority = np.zeros(len(state_colors), dtype=bool)
             country_colors = self.country_colours() if layer == 'Owners' else {}
+            if layer == 'Substates':
+                import substates
+                sub_colors = substates.palette(self)
+                sub_ids = substates.assignments(self)
             if layer == 'Superregions':
                 import superregions
                 regions = superregions.definitions(self)
@@ -796,6 +821,9 @@ class World:
                     text, nodes = self.state_nodes(sid); history = child(nodes, 'history')
                     tag = scalar(text, history.children, 'owner') if history else ''
                     rgb = country_colors.get(tag) or (colour(tag) if tag else (65, 69, 78))
+                elif layer == 'Substates':
+                    rgb = sub_colors[sid]
+                    owned_states[sid] = sub_ids[sid][0] == state_target
                 elif layer == 'Superregions':
                     rgb = regions.get(membership.get(sid), ('', (128,128,128)))[1]
                 elif layer=='Cores/Claims':
@@ -872,6 +900,14 @@ class World:
             ids = self.map_ids; xs = np.arange(width); ys = np.arange(height)
         else: ids, xs, ys = self.map_sample(size, box)
         pixels = palette[ids]
+        if layer == 'Substates' and state_target and state_target > 0:
+            selected = owned_states[self._province_state_ids[ids]] & self._land_provinces[ids]
+            edges = np.zeros_like(selected)
+            edges[1:] |= selected[1:] != selected[:-1]
+            edges[:-1] |= selected[1:] != selected[:-1]
+            edges[:,1:] |= selected[:,1:] != selected[:,:-1]
+            edges[:,:-1] |= selected[:,1:] != selected[:,:-1]
+            pixels[edges] = (255,255,255)
         if layer=='Cores/Claims':
             stripes=(ys[:,None]+xs[None,:])%32<9
             stripes &= owned_states[self._province_state_ids[ids]] & self._land_provinces[ids]

@@ -1,6 +1,6 @@
 # The Estates General
 
-CKG_found_house_lands grants three fixed local claims per founder without opinion bonuses. All houses enter at 50%.
+CKG_found_house_lands grants three fixed local claims per founder without opinion bonuses. Founders enter at 50%. Subsequent recruitment starts at 65%. CKG_init_house_claims has 94 states each with zero, one or two claims.
 
 Call CKG_invest_state visibly once per regional state in the focus reward. Keep the final CKG_refresh_houses hidden. agent_tools/validate_ckg.py checks the state lists against the grid CSV.
 
