@@ -73,3 +73,7 @@
   a scope, evaluates an eligibility condition or renders a tooltip correctly.
 
 - Check enabled equipment definitions and their actual technology unlocks before choosing between fixed models and designer variants. For individually progressed builds, create one line per unit and verify progress after a game tick.
+
+## Private sector and roster changes
+
+For planned or market economy alternatives use economy_laws and lok_ps_share_base. Check both weekly selection and compatibility gates. Leave mobilization alone. When expanding numeric rosters, check array capacity, unused IDs, debug and appointment gates, map colors and sprite frame counts together.

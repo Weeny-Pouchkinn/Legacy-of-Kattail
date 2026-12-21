@@ -45,6 +45,8 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
 - Painter writes common/characters/TAG.txt. The permanent home is independent
   of later recruitment. Unowned definitions can use LOK_shared.txt. Keep one
   characters wrapper, a country header and alphabetical character IDs.
+- For scripted mapmode icons, draw the one-pixel gold frame inside the selected
+  texture only. Verify all four edges and preserve the working sprite aliases.
 - Use the sprite registry by asset type. Decision categories and decisions
   have separate destinations. Keep names and texture references intact.
   Sort by country then sprite ID. Portrait pairs retain their dedicated formatter.

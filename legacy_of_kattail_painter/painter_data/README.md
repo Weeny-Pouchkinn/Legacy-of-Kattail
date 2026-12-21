@@ -1325,3 +1325,10 @@ normal conflict checks/backups. Imported custom art is reusable by other spirits
 
 Restart the painter after this update. Exact migration, files and validation:
 `agent_configuration/memory/eaw_flat_paths/README.md`.
+
+## Superregions
+
+Choose **States**, then **Superregions** beside Katzenartig Imperium. Select a region and click or drag over states. Shift-click picks the displayed region. The strategic region scope paints all its states.
+**Unassigned** forces the grey fallback. **Restore startup rules** removes the override so the original ownership, continent and state rules apply again.
+
+Use **New definition** to choose a permanent lowercase ID, tooltip name and map colour. Edit a selected definition to change its name or colour without changing its ID. Keep any desired tooltip articles and colour codes in the name. Undo and Save work as for other brushes. Saved overrides apply at game startup and change the shared superregion arrays.

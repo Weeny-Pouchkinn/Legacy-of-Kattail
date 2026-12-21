@@ -557,6 +557,9 @@ class World:
     def paint(self, pid, scope, mode, target, operation='Set', exclude=(),transfer_cores=True):
         from demographics import set_local_draft
         states = tuple(s for s in self.paint_targets(pid, scope) if s not in exclude)
+        if mode == 'Superregions':
+            import superregions
+            return superregions.paint(self, states, target)
         if mode == 'Wonder':
             return self.catalog_store.paint_wonder(states, target, operation)
         before = {s: {**self.demographics[s], 'culture': list(self.demographics[s]['culture'])} for s in states}
@@ -775,6 +778,10 @@ class World:
             owned_states=np.zeros(len(state_colors),dtype=bool)
             minority_colors = np.zeros_like(state_colors); has_minority = np.zeros(len(state_colors), dtype=bool)
             country_colors = self.country_colours() if layer == 'Owners' else {}
+            if layer == 'Superregions':
+                import superregions
+                regions = superregions.definitions(self)
+                membership = superregions.assignments(self)
             sites = self.catalog_store.wonder_sites() if layer == 'Wonder' else {}
             categories=self.geography_store.categories() if layer=='State categories' else {}
             slots=self.geography_store.slot_summary() if layer=='State categories' else {}
@@ -789,6 +796,8 @@ class World:
                     text, nodes = self.state_nodes(sid); history = child(nodes, 'history')
                     tag = scalar(text, history.children, 'owner') if history else ''
                     rgb = country_colors.get(tag) or (colour(tag) if tag else (65, 69, 78))
+                elif layer == 'Superregions':
+                    rgb = regions.get(membership.get(sid), ('', (128,128,128)))[1]
                 elif layer=='Cores/Claims':
                     relations=self.state_relations(sid)
                     rgb=(55,180,90) if country_tag in relations['cores'] else (240,205,55) if country_tag in relations['claims'] else (65,69,78)

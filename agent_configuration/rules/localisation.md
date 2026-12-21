@@ -16,6 +16,12 @@ Read [file layout](file_layout.md) before choosing a destination. Cosmetic names
   `localisation/english/replace/lok_modifiers_l_english.yml`. Grep the exact
   case: `$MODIFIER_STABILITY_WEEKLY$` but `$economy_cost_factor$`.
 - Never overwrite human-written loc.
+- Check mapmode tooltip FROM separately from the colour scope. Food showed a
+  state name (Aurlean, state 743) despite country colouring. Resolve the name
+  and country variable through the same country scope. HOI4 logged invalid
+  variable syntax for [?FROM.controller.country_food_needs_met_perc].
+  Use a direct state variable for the tooltip, refreshed on recalculation
+  and control changes.
 
 ## Context and effect previews
 

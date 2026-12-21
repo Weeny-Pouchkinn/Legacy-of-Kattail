@@ -66,17 +66,18 @@ cliques are competing for control of the countryside.
   Conquest bypasses on full ownership or disappearance of a single-country target.
   The three composite SIL regions check ownership only. CKG_event.9 refreshes
   the stacked stage one game hour after normal completion only. Bypasses schedule no refresh.
-  Western SIL offers Kattensbach. Greater Katown (strategic region 2) offers Clatz.
+  See events/CKG_integration.txt for the 25 regional choices and fixed grants.
   Potkin is on the map. WAC, SOB, NMI and ZUS are yellow peripheral outlines only.
   Conquests use control of bordering states. MEC uses 283, 577, 90, 584 or 1447.
   Coronation switches TAI from independentist to uniter, claims the global Herzlands
   list and removes those entries from pending coring. Other coring projects survive.
 - Tailsbaden (84) starts as Crownland. Pawlissier receives 535, 536 and 1453. Chameownix receives 78, 1452 and 1454.
   Other local states remain unallocated. All houses enter at 50% opinion. Integration offers the other houses once. Debug events use
-  CKG_nobles.<house ID> for 101 through 117, except 113. Summons cost 150 PP.
+  CKG_nobles.<house ID> for 101 through 132, except 104, 113 and 115. Summons cost 150 PP.
 - Manage a delegation by decision, then transfer integrated land by state action.
-  House coring uses 60% compliance or 40% for claims. Crownland costs 50 PP
-  and uses 40%. Authority starts at one. Absolute monarchy and exile add one each.
+  All grants core immediately. Crownland costs 50 PP. Claims double the recipient gain to two points and rival claimants lose one.
+  Herzlandish Feudalism sets 40% expected private sector and penalizes non-core factories and manpower by 100%.
+  Noble Estate scales factories, manpower and non-food resources with house approval. Authority starts at one. Absolute monarchy and exile add one each.
   Investment pays each holder and entrusts noble land until reassigned.
 - Starting a focus or changing laws requires more than half of total weight in support.
   A house above half the weight triggers the Overmighty spirit and costs each other
@@ -113,9 +114,9 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 
 ### Country flags gating focuses (count, x range, where set)
 
+- `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
-- `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
 - `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:483 (CKG_pretree.2)
@@ -125,16 +126,16 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 
 - Content prefixes: `TAI_`, `CKG_`
 - Focus trees: `common/national_focus/CAT_KINGDOM.txt`, `common/national_focus/TAI.txt`
-- Events: `events/CKG_air.txt`, `events/CKG_army.txt`, `events/CKG_events.txt`, `events/CKG_navy.txt`, `events/CKG_nobles_events.txt`, `events/CKG_petitions.txt`, `events/CKG_zuspri.txt`, `events/TAI_opening_events.txt`
+- Events: `events/CKG_air.txt`, `events/CKG_army.txt`, `events/CKG_events.txt`, `events/CKG_integration.txt`, `events/CKG_navy.txt`, `events/CKG_nobles_events.txt`, `events/CKG_petitions.txt`, `events/CKG_zuspri.txt`, `events/TAI_opening_events.txt`
 - Decisions: `common/decisions/CKG_decisions.txt`, `common/decisions/TAI_estates_decisions.txt`, `common/decisions/TAI_resistance.txt`
-- Scripted effects: `common/scripted_effects/CKG_air.md`, `common/scripted_effects/CKG_air.txt`, `common/scripted_effects/CKG_army.md`, `common/scripted_effects/CKG_army.txt`, `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_navy.md`, `common/scripted_effects/CKG_navy.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/CKG_petitions.txt`, `common/scripted_effects/CKG_zuspri.md`, `common/scripted_effects/CKG_zuspri.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
+- Scripted effects: `common/scripted_effects/CKG_air.md`, `common/scripted_effects/CKG_air.txt`, `common/scripted_effects/CKG_army.md`, `common/scripted_effects/CKG_army.txt`, `common/scripted_effects/CKG_estates_effects.txt`, `common/scripted_effects/CKG_integration.txt`, `common/scripted_effects/CKG_navy.md`, `common/scripted_effects/CKG_navy.txt`, `common/scripted_effects/CKG_nobles_effects.md`, `common/scripted_effects/CKG_nobles_effects.txt`, `common/scripted_effects/CKG_petitions.txt`, `common/scripted_effects/CKG_zuspri.md`, `common/scripted_effects/CKG_zuspri.txt`, `common/scripted_effects/TAI_estates_scripted_effects.txt`, `common/scripted_effects/TAI_resistance.md`, `common/scripted_effects/TAI_resistance.txt`
 - Scripted triggers: `common/scripted_triggers/CKG_air.txt`, `common/scripted_triggers/CKG_army.txt`, `common/scripted_triggers/CKG_estates_triggers.txt`, `common/scripted_triggers/CKG_navy.txt`, `common/scripted_triggers/CKG_nobles_triggers.txt`, `common/scripted_triggers/CKG_zuspri.txt`
 - Dynamic modifiers: `common/dynamic_modifiers/CKG_dynamic_modifiers.txt`
 - Ideas: `common/ideas/lok_CKG_ideas.txt`, `common/ideas/lok_CKG_nobles_ideas.txt`, `common/ideas/lok_TAI_ideas.txt`
 - Characters: `common/characters/TAI.txt`
 - Localisation: `localisation/english/countries/CKG_l_english.yml`, `localisation/english/countries/TAI_l_english.yml`
 - History: `history/countries/TAI - Tailsbaden.txt`
-- Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (17 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
+- Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (10 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_integration` (25 events, CKG_integration.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (30 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`
 - Validators: `agent_tools/validate_ckg.py`
 

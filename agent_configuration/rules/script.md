@@ -59,3 +59,11 @@
   and rounding. Use unrounded values for thresholds and rounded values for display.
 
 - For delayed diplomatic offers, recheck eligibility at delivery and acceptance. Gate irreversible transfers on confirmed success and clear pending flags on refusal or invalidation.
+
+## Scripted map modes
+
+- A layer’s color block is a trigger (vanilla common/map_modes/documentation.md).
+  Check its return condition separately from RGB, alpha and thickness. Resetting
+  those values alone did not clear Species outlines when switching to Substates.
+  An explicit alpha > 0 trigger also failed in that transition. Test switching
+  between modes as well as opening each mode on its own.

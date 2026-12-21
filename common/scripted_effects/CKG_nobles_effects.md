@@ -4,9 +4,11 @@ CKG_found_house_lands grants three fixed local claims per founder without opinio
 
 Call CKG_invest_state visibly once per regional state in the focus reward. Keep the final CKG_refresh_houses hidden. agent_tools/validate_ckg.py checks the state lists against the grid CSV.
 
+Herzlandish Feudalism occupies economy_laws. CKG_core_estate immediately removes the non-core factory penalty. CKG_count_votes refreshes the Noble Estate penalty (opinion minus one) for factories, manpower and non-food resources. National investment rewards accumulate in CKG_nobles_provide. Tune opinion changes in common/script_constants/CKG_nobles_constants.txt.
+
 The coronation initializes regional state arrays, claims and seats. Use a new run before coronation.
 See [regional coordinates and state IDs](../../agent_configuration/memory/plans/ckg-herzlands-grid.csv).
-The independent regional stages share coordinates. Only integration opens transfers.
+The independent regional stages share coordinates. Transfers open after integration and resolution of the regional event.
 State 84 and the six founding grants skip transfer opinions, prices and cooldowns.
 
 - CKG_accept_house takes substate_id_temp. House 113 represents the Crown and only appears in CKG_delegations.

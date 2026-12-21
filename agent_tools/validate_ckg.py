@@ -103,7 +103,7 @@ def check_estate_ui():
         value = loc.split(f'{prefix}{i}:0 "')[1].split('"')[0]
         return re.sub(r'\u00a7.\$CKG_\w+_0\$', 'HOUSE', value).replace(str(i), 'ID')
 
-    for h in range(101, 118):
+    for h in sorted(set(range(101, 133)) - {104,115}):
         decision = 'crownland' if h == 113 else str(h)
         key = f'CKG_delegate_{h}'
         assert f'CKG_manage_{decision}_desc:0 "${key}$"' in loc
@@ -206,7 +206,7 @@ def main():
     coords, _ = load('common/scripted_effects/TAI_estates_scripted_effects.txt')
     for axis in 'xy':
         assert coords.count(f'add_to_array = {{ TAI_estates_seat_{axis} = ') == 300
-    for file, size in [('focus_inlay_windows/ckg_herzlands', (2020, 3024)), ('TAI_estates/CKG_delegations', (18, 612))]:
+    for file, size in [('focus_inlay_windows/ckg_herzlands', (2020, 3024)), ('TAI_estates/CKG_delegations', (18, 1152))]:
         with (ROOT / f'gfx/interface/{file}.dds').open('rb') as f:
             assert f.read(4) == b'DDS '
             f.seek(12)
@@ -221,8 +221,8 @@ def main():
     visible = (ROOT / 'common/dynamic_modifiers/CKG_dynamic_modifiers.txt').read_text(encoding='utf-8-sig')
     assert 'political_power_gain = CKG_base_pp' in visible and 'stability_factor = CKG_support' in visible
     assert 'CKG_unlock_initial_houses' not in (ROOT / 'history/countries/TAI - Tailsbaden.txt').read_text(encoding='utf-8-sig')
-    assert 'CKG_nobles.111' in focuses['CKG_integrate_KTW']
-    assert 'CKG_nobles.105' in focuses['CKG_integrate_WSIL']
+    assert 'CKG_integration.20' in focuses['CKG_integrate_KTW']
+    assert 'CKG_integration.18' in focuses['CKG_integrate_WSIL']
     from ckg_inlay import geography
     _, borders, links = geography(rows)
     assert not {'SOB', 'WAC', 'ZUS', 'NMI'}.intersection(borders)
@@ -287,7 +287,7 @@ def main():
         assert reward.count('CKG_invest_state = yes') == len(ids), tag
         assert 'custom_effect_tooltip' not in visible, tag
     assert len(seen) == 282
-    houses = set(range(101, 118)) - {113}
+    houses = set(range(101, 133)) - {104,113,115}
     loc = (ROOT / 'localisation/english/countries/CKG_l_english.yml').read_text(encoding='utf-8-sig')
     petitions, petition_nodes = load('common/scripted_effects/CKG_petitions.txt')
     audience, event_nodes = load('events/CKG_petitions.txt')
@@ -324,12 +324,12 @@ def main():
         assert {k for k,v in blocked.items() if v in pool} == pool
     assert petitions.count('array = CKG_accepted_houses_array value = CKG_petition_a') == 3
     assert 'array = CKG_accepted_houses_array value = CKG_petition_b' in petitions
-    assert petitions.count('modifier = { factor = 0') == 19
+    assert petitions.count('modifier = { factor = 0') == 3 + len(houses)
     names = (ROOT / 'common/scripted_localisation/CKG_nobles_scripted_loc.txt').read_text(encoding='utf-8-sig')
     for target in 'AB':
         section = names.split('name = CKGPetitioner'+target)[1].split('\n}')[0]
         assert 'CKG_reward_' not in section
-        assert len(re.findall(r'localization_key = CKG_\w+_0 ', section)) == 16
+        assert len(re.findall(r'localization_key = CKG_\w+_0 ', section)) == len(houses)
     tokens = (ROOT / 'common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt').read_text(encoding='utf-8-sig').splitlines()
     for token in set(re.findall(r'modifier@(CKG_\w+)', effects)):
         assert tokens.count(token) == 1, token
@@ -371,7 +371,8 @@ def main():
         if axis == 'army':
             for h,k in prefs:
                 assert f'CKG_weight^{h}' in gates.split('ckg_gate_'+k+' = 0')[1].split('OR = {')[0]
-                assert f'$CKG_stances_{h}$' in loc
+                assert f'$CKG_entrust_preview_{h}$\\n$CKG_stance_list_{h}$' in loc
+                assert f'CKG_stances_{h}:0 "$CKG_stance_list_{h}$\\n"' in loc
                 assert f'custom_effect_tooltip = CKG_stances_{h}' in events and f'custom_effect_tooltip = CKG_stances_{h}' in decisions
                 for pos in range(1,5):
                     offer = block(army, 'CKG_army_offer_'+str(pos))
@@ -405,8 +406,35 @@ def main():
             assert 'CKG_army_finish' not in text and 'add_equipment_to_stockpile' not in text
     for name in re.findall(r'^\s*(?:title|desc|name|custom_effect_tooltip) = (CKG_\w+[\w.]*)$', choices, re.M):
         assert f' {name}:0 "' in labels, name
-    offers = re.findall(r'country_event = \{ id = CKG_nobles\.(\d+)', tree)
-    assert sorted(map(int, offers)) == sorted(houses - {101, 103})
+    integration, regional = load('events/CKG_integration.txt')
+    offered = re.findall(r'country_event = \{ id = CKG_integration\.(\d+)', tree)
+    assert sorted(map(int,offered)) == list(range(1,26))
+    assert 'country_event = { id = CKG_nobles.' not in tree
+    assert len([e for e in regional if e.key=='country_event']) == 25
+    recruits = re.findall(r'substate_id_temp = (\d+) \}', integration)
+    assert set(map(int,recruits)) == houses - {101,103} | {113}
+    assert integration.count('CKG_accept_house_silent = yes') == 30
+    assert integration.count('CKG_integration_distribute_gain = yes') == 16
+    assert 'add_core_of = ROOT' in block(effects, 'CKG_core_estate')
+    assert 'CKG_core_estate = yes' in block(effects,'CKG_grant_state_to_house')
+    assert 'state_resources_food_factor' not in block(load('common/dynamic_modifiers/CKG_dynamic_modifiers.txt')[0],'CKG_noble_estate')
+    for option in integration.split('option = {')[1:]:
+        if 'CKG_accept_house_silent = yes' not in option:
+            continue
+        tag, house = re.search(r'CKG_package_(\w+)_(\d+)', option).groups()
+        assert f'NOT = {{ is_in_array = {{ array = CKG_accepted_houses_array value = {house} }} }}' in option
+        assert f'substate_id_temp = {house} ' in option
+        grants = re.findall(r'(\d+) = \{ if = \{ limit = \{ is_owned_by = ROOT CKG_state_unassigned', option)
+        assert len(set(grants)) == len(grants) == {'118': 4, '106': 5}.get(house, 3), (tag, grants)
+        assert f'CKG_entrust_preview_{house}' in labels
+    economy = block(load('common/ideas/00_lok_economy_laws.txt')[0].replace('\t', ''), 'economy_laws')
+    law = block(economy, 'CKG_herzlandish_feudalism')
+    assert 'lok_ps_share_base = 0.40' in law and 'non_core_manpower = -1' in law
+    assert 'local_factories = -1' in block(load('common/dynamic_modifiers/CKG_dynamic_modifiers.txt')[0], 'CKG_feudal_noncore')
+    assert 'CKG_herzlandish_feudalism' in effects
+    for axis in ['army','navy','air','space','foreign']:
+        counts = [int(x) for x in re.findall(fr'CKG_stance_{axis}\^\d+ = (\d+)',army)]
+        assert len(counts) == 29 and max(counts.count(x) for x in set(counts))-min(counts.count(x) for x in set(counts)) <= 1
     for h in houses:
         assert events.count(f'id = CKG_nobles.{h}\n') == 1
         for action in ['manage', 'summon']:
@@ -417,7 +445,7 @@ def main():
     assert 'set_state_flag = { flag = CKG_recent_transfer days = 30 }' in effects
     assert 'CKG_entrusted' in block(effects, 'CKG_transfer_estate')
     assert 'add_political_power = -50' in effects
-    print('Estates General: 27 regions, 282 unique states, 95 focuses, 16 houses, 300 seats verified.')
+    print('Estates General: 27 regions, 282 unique states, 95 focuses, 29 houses, 300 seats verified.')
 
 
 if __name__ == '__main__':

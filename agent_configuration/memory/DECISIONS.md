@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-20 - Kingdom estates - Codex
+
+Reserve house IDs 104 and 115. Keep 113 for Crownland. Integration options hide accepted houses. Fixed starting packages round half demand up. Growlzi follows the Southern Trader Guilds after Glong retired. Automatic grants leave initial opinion at 50%.
+
 ## 2026-12-20 - Geography lists - Codex
 
 Use paired geography files with stable list suffixes and automatic default copies.

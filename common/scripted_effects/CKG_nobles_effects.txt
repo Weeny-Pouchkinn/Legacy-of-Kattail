@@ -13,6 +13,7 @@ TAI_appoint_mewtail = {
 }
 
 CKG_nobles_setup = {
+	custom_effect_tooltip = CKG_founder_warning_tt
 	custom_effect_tooltip = CKG_nobles_setup_tt
 	if = {
 		limit = { has_character = TAI_Maximilian_von_Pawlissier }
@@ -34,21 +35,28 @@ CKG_nobles_setup = {
 			set_variable = { CKG_navy_round = -1 }
 			CKG_init_regions = yes
 			CKG_seat_coordinates = yes
-			resize_array = { array = noble_house_states_array size = 118 value = 0 }
-			resize_array = { array = noble_house_expected_states_array size = 118 value = 0 }
-			resize_array = { array = noble_house_opinion_array size = 118 value = 0 }
-			resize_array = { array = CKG_people size = 118 value = 0 }
-			resize_array = { array = CKG_industry size = 118 value = 0 }
-			resize_array = { array = CKG_influence_bonus size = 118 value = 0 }
-			resize_array = { array = CKG_base_weight size = 118 value = 0 }
-			resize_array = { array = CKG_weight size = 118 value = 0 }
-			resize_array = { array = CKG_influence size = 118 value = 0 }
-			resize_array = { array = CKG_votes size = 118 value = 0 }
-			resize_array = { array = CKG_ent_count size = 118 value = 0 }
-			resize_array = { array = CKG_weekly size = 118 value = 0 }
-			resize_array = { array = CKG_seats size = 118 value = 0 }
-			resize_array = { array = CKG_fraction size = 118 value = 0 }
+			resize_array = { array = noble_house_states_array size = 133 value = 0 }
+			resize_array = { array = noble_house_expected_states_array size = 133 value = 0 }
+			resize_array = { array = noble_house_opinion_array size = 133 value = 0 }
+			resize_array = { array = CKG_people size = 133 value = 0 }
+			resize_array = { array = CKG_industry size = 133 value = 0 }
+			resize_array = { array = CKG_influence_bonus size = 133 value = 0 }
+			resize_array = { array = CKG_base_weight size = 133 value = 0 }
+			resize_array = { array = CKG_weight size = 133 value = 0 }
+			resize_array = { array = CKG_influence size = 133 value = 0 }
+			resize_array = { array = CKG_votes size = 133 value = 0 }
+			resize_array = { array = CKG_ent_count size = 133 value = 0 }
+			resize_array = { array = CKG_weekly size = 133 value = 0 }
+			resize_array = { array = CKG_seats size = 133 value = 0 }
+			resize_array = { array = CKG_fraction size = 133 value = 0 }
 			CKG_init_house_claims = yes
+			add_ideas = CKG_herzlandish_feudalism
+			calculate_private_sector_modifiers = yes
+			add_dynamic_modifier = { modifier = CKG_nobles_provide }
+			every_controlled_state = {
+				limit = { NOT = { is_core_of = ROOT } }
+				add_dynamic_modifier = { modifier = CKG_feudal_noncore }
+			}
 			CKG_clear_kingdom_coring = yes
 			every_owned_state = {
 				set_variable = { substate_id = 0 }
@@ -408,7 +416,7 @@ CKG_found_house_lands = {
 }
 
 CKG_init_house_claims = {
-	# Pawlissier: eastern estates plus OST CLE starting territory
+	# Von Pawlissier
 	set_temp_variable = { ckg_claim_house = 101 }
 	65 = { CKG_add_house_claim = yes }
 	66 = { CKG_add_house_claim = yes }
@@ -439,7 +447,31 @@ CKG_init_house_claims = {
 	1552 = { CKG_add_house_claim = yes }
 	1553 = { CKG_add_house_claim = yes }
 	1558 = { CKG_add_house_claim = yes }
-	# Chameownix: western estates plus CLE ELO starting territory plus CLE cores in SIL
+	# Von Catburg
+	set_temp_variable = { ckg_claim_house = 102 }
+	168 = { CKG_add_house_claim = yes }
+	169 = { CKG_add_house_claim = yes }
+	177 = { CKG_add_house_claim = yes }
+	204 = { CKG_add_house_claim = yes }
+	206 = { CKG_add_house_claim = yes }
+	496 = { CKG_add_house_claim = yes }
+	513 = { CKG_add_house_claim = yes }
+	529 = { CKG_add_house_claim = yes }
+	530 = { CKG_add_house_claim = yes }
+	531 = { CKG_add_house_claim = yes }
+	532 = { CKG_add_house_claim = yes }
+	533 = { CKG_add_house_claim = yes }
+	534 = { CKG_add_house_claim = yes }
+	591 = { CKG_add_house_claim = yes }
+	1430 = { CKG_add_house_claim = yes }
+	1438 = { CKG_add_house_claim = yes }
+	1439 = { CKG_add_house_claim = yes }
+	1440 = { CKG_add_house_claim = yes }
+	1441 = { CKG_add_house_claim = yes }
+	1449 = { CKG_add_house_claim = yes }
+	1504 = { CKG_add_house_claim = yes }
+	1554 = { CKG_add_house_claim = yes }
+	# Von Chameownix
 	set_temp_variable = { ckg_claim_house = 103 }
 	47 = { CKG_add_house_claim = yes }
 	57 = { CKG_add_house_claim = yes }
@@ -471,115 +503,113 @@ CKG_init_house_claims = {
 	1452 = { CKG_add_house_claim = yes }
 	1454 = { CKG_add_house_claim = yes }
 	1552 = { CKG_add_house_claim = yes }
-	# Purrsen: FRA NAV NEU NKB PTQ PAW starting territory
-	set_temp_variable = { ckg_claim_house = 106 }
-	22 = { CKG_add_house_claim = yes }
-	24 = { CKG_add_house_claim = yes }
-	25 = { CKG_add_house_claim = yes }
-	32 = { CKG_add_house_claim = yes }
-	37 = { CKG_add_house_claim = yes }
-	40 = { CKG_add_house_claim = yes }
+	# Von Kattensbach
+	set_temp_variable = { ckg_claim_house = 105 }
+	19 = { CKG_add_house_claim = yes }
+	23 = { CKG_add_house_claim = yes }
 	41 = { CKG_add_house_claim = yes }
-	48 = { CKG_add_house_claim = yes }
-	54 = { CKG_add_house_claim = yes }
-	58 = { CKG_add_house_claim = yes }
-	60 = { CKG_add_house_claim = yes }
-	62 = { CKG_add_house_claim = yes }
-	70 = { CKG_add_house_claim = yes }
-	79 = { CKG_add_house_claim = yes }
-	88 = { CKG_add_house_claim = yes }
-	324 = { CKG_add_house_claim = yes }
+	42 = { CKG_add_house_claim = yes }
+	43 = { CKG_add_house_claim = yes }
+	282 = { CKG_add_house_claim = yes }
+	375 = { CKG_add_house_claim = yes }
 	474 = { CKG_add_house_claim = yes }
-	475 = { CKG_add_house_claim = yes }
+	655 = { CKG_add_house_claim = yes }
+	656 = { CKG_add_house_claim = yes }
+	661 = { CKG_add_house_claim = yes }
+	662 = { CKG_add_house_claim = yes }
+	663 = { CKG_add_house_claim = yes }
+	664 = { CKG_add_house_claim = yes }
+	665 = { CKG_add_house_claim = yes }
+	# Von Pawlliam
+	set_temp_variable = { ckg_claim_house = 106 }
+	40 = { CKG_add_house_claim = yes }
+	48 = { CKG_add_house_claim = yes }
+	58 = { CKG_add_house_claim = yes }
 	477 = { CKG_add_house_claim = yes }
-	479 = { CKG_add_house_claim = yes }
-	481 = { CKG_add_house_claim = yes }
-	542 = { CKG_add_house_claim = yes }
 	543 = { CKG_add_house_claim = yes }
-	544 = { CKG_add_house_claim = yes }
-	564 = { CKG_add_house_claim = yes }
-	565 = { CKG_add_house_claim = yes }
-	566 = { CKG_add_house_claim = yes }
-	567 = { CKG_add_house_claim = yes }
-	568 = { CKG_add_house_claim = yes }
 	585 = { CKG_add_house_claim = yes }
 	586 = { CKG_add_house_claim = yes }
 	587 = { CKG_add_house_claim = yes }
 	588 = { CKG_add_house_claim = yes }
 	589 = { CKG_add_house_claim = yes }
 	590 = { CKG_add_house_claim = yes }
-	601 = { CKG_add_house_claim = yes }
-	602 = { CKG_add_house_claim = yes }
-	603 = { CKG_add_house_claim = yes }
-	604 = { CKG_add_house_claim = yes }
-	645 = { CKG_add_house_claim = yes }
-	646 = { CKG_add_house_claim = yes }
-	647 = { CKG_add_house_claim = yes }
-	648 = { CKG_add_house_claim = yes }
-	649 = { CKG_add_house_claim = yes }
 	650 = { CKG_add_house_claim = yes }
-	652 = { CKG_add_house_claim = yes }
 	1414 = { CKG_add_house_claim = yes }
-	1415 = { CKG_add_house_claim = yes }
 	1416 = { CKG_add_house_claim = yes }
-	1450 = { CKG_add_house_claim = yes }
-	1458 = { CKG_add_house_claim = yes }
 	1459 = { CKG_add_house_claim = yes }
 	1460 = { CKG_add_house_claim = yes }
 	1461 = { CKG_add_house_claim = yes }
 	1462 = { CKG_add_house_claim = yes }
 	1463 = { CKG_add_house_claim = yes }
-	1464 = { CKG_add_house_claim = yes }
-	1466 = { CKG_add_house_claim = yes }
 	1502 = { CKG_add_house_claim = yes }
-	1503 = { CKG_add_house_claim = yes }
-	# Meorner: LIO MEO KPK HIM starting territory
-	set_temp_variable = { ckg_claim_house = 112 }
-	131 = { CKG_add_house_claim = yes }
-	132 = { CKG_add_house_claim = yes }
-	135 = { CKG_add_house_claim = yes }
-	146 = { CKG_add_house_claim = yes }
-	153 = { CKG_add_house_claim = yes }
-	159 = { CKG_add_house_claim = yes }
+	# Von Bayarn
+	set_temp_variable = { ckg_claim_house = 107 }
+	95 = { CKG_add_house_claim = yes }
+	98 = { CKG_add_house_claim = yes }
+	103 = { CKG_add_house_claim = yes }
+	104 = { CKG_add_house_claim = yes }
+	111 = { CKG_add_house_claim = yes }
+	113 = { CKG_add_house_claim = yes }
+	121 = { CKG_add_house_claim = yes }
+	548 = { CKG_add_house_claim = yes }
+	551 = { CKG_add_house_claim = yes }
+	552 = { CKG_add_house_claim = yes }
+	553 = { CKG_add_house_claim = yes }
+	554 = { CKG_add_house_claim = yes }
+	555 = { CKG_add_house_claim = yes }
+	558 = { CKG_add_house_claim = yes }
+	# Von Ludenclaw
+	set_temp_variable = { ckg_claim_house = 108 }
+	32 = { CKG_add_house_claim = yes }
+	37 = { CKG_add_house_claim = yes }
+	54 = { CKG_add_house_claim = yes }
+	70 = { CKG_add_house_claim = yes }
+	88 = { CKG_add_house_claim = yes }
+	324 = { CKG_add_house_claim = yes }
+	470 = { CKG_add_house_claim = yes }
+	481 = { CKG_add_house_claim = yes }
+	564 = { CKG_add_house_claim = yes }
+	565 = { CKG_add_house_claim = yes }
+	566 = { CKG_add_house_claim = yes }
+	567 = { CKG_add_house_claim = yes }
+	568 = { CKG_add_house_claim = yes }
+	570 = { CKG_add_house_claim = yes }
+	# Von Goridolf
+	set_temp_variable = { ckg_claim_house = 109 }
+	87 = { CKG_add_house_claim = yes }
+	89 = { CKG_add_house_claim = yes }
+	97 = { CKG_add_house_claim = yes }
+	99 = { CKG_add_house_claim = yes }
+	486 = { CKG_add_house_claim = yes }
+	539 = { CKG_add_house_claim = yes }
+	540 = { CKG_add_house_claim = yes }
+	541 = { CKG_add_house_claim = yes }
+	544 = { CKG_add_house_claim = yes }
+	560 = { CKG_add_house_claim = yes }
+	651 = { CKG_add_house_claim = yes }
+	1427 = { CKG_add_house_claim = yes }
+	1428 = { CKG_add_house_claim = yes }
+	1436 = { CKG_add_house_claim = yes }
+	1443 = { CKG_add_house_claim = yes }
+	1444 = { CKG_add_house_claim = yes }
+	1553 = { CKG_add_house_claim = yes }
+	1558 = { CKG_add_house_claim = yes }
+	# Von Highclaw
+	set_temp_variable = { ckg_claim_house = 110 }
 	174 = { CKG_add_house_claim = yes }
 	197 = { CKG_add_house_claim = yes }
-	206 = { CKG_add_house_claim = yes }
-	220 = { CKG_add_house_claim = yes }
-	492 = { CKG_add_house_claim = yes }
-	532 = { CKG_add_house_claim = yes }
-	545 = { CKG_add_house_claim = yes }
-	546 = { CKG_add_house_claim = yes }
 	547 = { CKG_add_house_claim = yes }
-	548 = { CKG_add_house_claim = yes }
-	549 = { CKG_add_house_claim = yes }
-	550 = { CKG_add_house_claim = yes }
-	591 = { CKG_add_house_claim = yes }
-	592 = { CKG_add_house_claim = yes }
 	593 = { CKG_add_house_claim = yes }
 	594 = { CKG_add_house_claim = yes }
 	595 = { CKG_add_house_claim = yes }
-	596 = { CKG_add_house_claim = yes }
-	597 = { CKG_add_house_claim = yes }
-	598 = { CKG_add_house_claim = yes }
-	599 = { CKG_add_house_claim = yes }
-	1438 = { CKG_add_house_claim = yes }
-	1439 = { CKG_add_house_claim = yes }
-	1445 = { CKG_add_house_claim = yes }
-	1446 = { CKG_add_house_claim = yes }
-	1469 = { CKG_add_house_claim = yes }
 	1504 = { CKG_add_house_claim = yes }
-	# Clatz: AUR and ELO starting land, all KVK starting cores, four Stri estates.
+	# Von Clatz
 	set_temp_variable = { ckg_claim_house = 111 }
-	23 = { CKG_add_house_claim = yes }
-	29 = { CKG_add_house_claim = yes }
-	90 = { CKG_add_house_claim = yes }
 	94 = { CKG_add_house_claim = yes }
 	106 = { CKG_add_house_claim = yes }
 	115 = { CKG_add_house_claim = yes }
 	116 = { CKG_add_house_claim = yes }
-	283 = { CKG_add_house_claim = yes }
 	488 = { CKG_add_house_claim = yes }
-	511 = { CKG_add_house_claim = yes }
 	517 = { CKG_add_house_claim = yes }
 	519 = { CKG_add_house_claim = yes }
 	520 = { CKG_add_house_claim = yes }
@@ -587,44 +617,321 @@ CKG_init_house_claims = {
 	522 = { CKG_add_house_claim = yes }
 	523 = { CKG_add_house_claim = yes }
 	562 = { CKG_add_house_claim = yes }
-	577 = { CKG_add_house_claim = yes }
-	578 = { CKG_add_house_claim = yes }
-	579 = { CKG_add_house_claim = yes }
-	664 = { CKG_add_house_claim = yes }
-	665 = { CKG_add_house_claim = yes }
 	1407 = { CKG_add_house_claim = yes }
 	1408 = { CKG_add_house_claim = yes }
 	1409 = { CKG_add_house_claim = yes }
-	1410 = { CKG_add_house_claim = yes }
 	1411 = { CKG_add_house_claim = yes }
 	1435 = { CKG_add_house_claim = yes }
 	1451 = { CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 102 }
-	for_each_scope_loop = { array = CKG_region_CAT CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 104 }
-	for_each_scope_loop = { array = CKG_region_CLE CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 105 }
+	# Knights of the Feline Frontier
+	set_temp_variable = { ckg_claim_house = 112 }
+	131 = { CKG_add_house_claim = yes }
+	132 = { CKG_add_house_claim = yes }
+	135 = { CKG_add_house_claim = yes }
+	153 = { CKG_add_house_claim = yes }
+	159 = { CKG_add_house_claim = yes }
+	174 = { CKG_add_house_claim = yes }
+	492 = { CKG_add_house_claim = yes }
+	545 = { CKG_add_house_claim = yes }
+	546 = { CKG_add_house_claim = yes }
+	547 = { CKG_add_house_claim = yes }
+	548 = { CKG_add_house_claim = yes }
+	549 = { CKG_add_house_claim = yes }
+	550 = { CKG_add_house_claim = yes }
+	593 = { CKG_add_house_claim = yes }
+	597 = { CKG_add_house_claim = yes }
+	1438 = { CKG_add_house_claim = yes }
+	1439 = { CKG_add_house_claim = yes }
+	1445 = { CKG_add_house_claim = yes }
+	1446 = { CKG_add_house_claim = yes }
+	1469 = { CKG_add_house_claim = yes }
+	# Von Beumien
+	set_temp_variable = { ckg_claim_house = 114 }
+	22 = { CKG_add_house_claim = yes }
+	24 = { CKG_add_house_claim = yes }
+	32 = { CKG_add_house_claim = yes }
+	60 = { CKG_add_house_claim = yes }
+	110 = { CKG_add_house_claim = yes }
+	113 = { CKG_add_house_claim = yes }
+	118 = { CKG_add_house_claim = yes }
+	122 = { CKG_add_house_claim = yes }
+	135 = { CKG_add_house_claim = yes }
+	475 = { CKG_add_house_claim = yes }
+	487 = { CKG_add_house_claim = yes }
+	556 = { CKG_add_house_claim = yes }
+	557 = { CKG_add_house_claim = yes }
+	558 = { CKG_add_house_claim = yes }
+	559 = { CKG_add_house_claim = yes }
+	649 = { CKG_add_house_claim = yes }
+	652 = { CKG_add_house_claim = yes }
+	1459 = { CKG_add_house_claim = yes }
+	# Von Krallenzollern
+	set_temp_variable = { ckg_claim_house = 116 }
+	13 = { CKG_add_house_claim = yes }
+	21 = { CKG_add_house_claim = yes }
+	31 = { CKG_add_house_claim = yes }
+	38 = { CKG_add_house_claim = yes }
+	39 = { CKG_add_house_claim = yes }
+	47 = { CKG_add_house_claim = yes }
+	50 = { CKG_add_house_claim = yes }
+	57 = { CKG_add_house_claim = yes }
+	653 = { CKG_add_house_claim = yes }
+	654 = { CKG_add_house_claim = yes }
+	657 = { CKG_add_house_claim = yes }
+	658 = { CKG_add_house_claim = yes }
+	659 = { CKG_add_house_claim = yes }
+	660 = { CKG_add_house_claim = yes }
+	665 = { CKG_add_house_claim = yes }
+	# Von Verrater
+	set_temp_variable = { ckg_claim_house = 117 }
+	47 = { CKG_add_house_claim = yes }
+	62 = { CKG_add_house_claim = yes }
+	65 = { CKG_add_house_claim = yes }
+	66 = { CKG_add_house_claim = yes }
+	74 = { CKG_add_house_claim = yes }
+	580 = { CKG_add_house_claim = yes }
+	581 = { CKG_add_house_claim = yes }
+	582 = { CKG_add_house_claim = yes }
+	583 = { CKG_add_house_claim = yes }
+	584 = { CKG_add_house_claim = yes }
+	656 = { CKG_add_house_claim = yes }
+	1429 = { CKG_add_house_claim = yes }
+	1447 = { CKG_add_house_claim = yes }
+	1552 = { CKG_add_house_claim = yes }
+	# Southern Trader Guilds
+	set_temp_variable = { ckg_claim_house = 118 }
+	115 = { CKG_add_house_claim = yes }
+	138 = { CKG_add_house_claim = yes }
+	140 = { CKG_add_house_claim = yes }
+	156 = { CKG_add_house_claim = yes }
+	173 = { CKG_add_house_claim = yes }
+	191 = { CKG_add_house_claim = yes }
+	192 = { CKG_add_house_claim = yes }
+	510 = { CKG_add_house_claim = yes }
+	511 = { CKG_add_house_claim = yes }
+	512 = { CKG_add_house_claim = yes }
+	513 = { CKG_add_house_claim = yes }
+	514 = { CKG_add_house_claim = yes }
+	515 = { CKG_add_house_claim = yes }
+	516 = { CKG_add_house_claim = yes }
+	517 = { CKG_add_house_claim = yes }
+	518 = { CKG_add_house_claim = yes }
+	520 = { CKG_add_house_claim = yes }
+	529 = { CKG_add_house_claim = yes }
+	562 = { CKG_add_house_claim = yes }
+	1401 = { CKG_add_house_claim = yes }
+	1405 = { CKG_add_house_claim = yes }
+	1406 = { CKG_add_house_claim = yes }
+	1413 = { CKG_add_house_claim = yes }
+	1417 = { CKG_add_house_claim = yes }
+	# Von Lomer
+	set_temp_variable = { ckg_claim_house = 119 }
+	57 = { CKG_add_house_claim = yes }
+	65 = { CKG_add_house_claim = yes }
+	66 = { CKG_add_house_claim = yes }
+	74 = { CKG_add_house_claim = yes }
+	90 = { CKG_add_house_claim = yes }
+	94 = { CKG_add_house_claim = yes }
+	283 = { CKG_add_house_claim = yes }
+	577 = { CKG_add_house_claim = yes }
+	578 = { CKG_add_house_claim = yes }
+	579 = { CKG_add_house_claim = yes }
+	580 = { CKG_add_house_claim = yes }
+	581 = { CKG_add_house_claim = yes }
+	582 = { CKG_add_house_claim = yes }
+	583 = { CKG_add_house_claim = yes }
+	584 = { CKG_add_house_claim = yes }
+	653 = { CKG_add_house_claim = yes }
+	1410 = { CKG_add_house_claim = yes }
+	1429 = { CKG_add_house_claim = yes }
+	1447 = { CKG_add_house_claim = yes }
+	1552 = { CKG_add_house_claim = yes }
+	# Von Clawdenburg
+	set_temp_variable = { ckg_claim_house = 120 }
+	95 = { CKG_add_house_claim = yes }
+	98 = { CKG_add_house_claim = yes }
+	103 = { CKG_add_house_claim = yes }
+	104 = { CKG_add_house_claim = yes }
+	111 = { CKG_add_house_claim = yes }
+	121 = { CKG_add_house_claim = yes }
+	132 = { CKG_add_house_claim = yes }
+	146 = { CKG_add_house_claim = yes }
+	551 = { CKG_add_house_claim = yes }
+	552 = { CKG_add_house_claim = yes }
+	553 = { CKG_add_house_claim = yes }
+	554 = { CKG_add_house_claim = yes }
+	555 = { CKG_add_house_claim = yes }
+	564 = { CKG_add_house_claim = yes }
+	# Royal Logistics Clique
+	set_temp_variable = { ckg_claim_house = 121 }
+	87 = { CKG_add_house_claim = yes }
+	89 = { CKG_add_house_claim = yes }
+	97 = { CKG_add_house_claim = yes }
+	99 = { CKG_add_house_claim = yes }
+	486 = { CKG_add_house_claim = yes }
+	527 = { CKG_add_house_claim = yes }
+	539 = { CKG_add_house_claim = yes }
+	540 = { CKG_add_house_claim = yes }
+	541 = { CKG_add_house_claim = yes }
+	542 = { CKG_add_house_claim = yes }
+	560 = { CKG_add_house_claim = yes }
+	651 = { CKG_add_house_claim = yes }
+	1419 = { CKG_add_house_claim = yes }
+	1427 = { CKG_add_house_claim = yes }
+	1436 = { CKG_add_house_claim = yes }
+	1444 = { CKG_add_house_claim = yes }
+	1553 = { CKG_add_house_claim = yes }
+	1558 = { CKG_add_house_claim = yes }
+	# Von Anders
+	set_temp_variable = { ckg_claim_house = 122 }
+	79 = { CKG_add_house_claim = yes }
+	542 = { CKG_add_house_claim = yes }
+	543 = { CKG_add_house_claim = yes }
+	544 = { CKG_add_house_claim = yes }
+	588 = { CKG_add_house_claim = yes }
+	645 = { CKG_add_house_claim = yes }
+	650 = { CKG_add_house_claim = yes }
+	1414 = { CKG_add_house_claim = yes }
+	1415 = { CKG_add_house_claim = yes }
+	1450 = { CKG_add_house_claim = yes }
+	1502 = { CKG_add_house_claim = yes }
+	# Von Pawsmarck
+	set_temp_variable = { ckg_claim_house = 123 }
+	40 = { CKG_add_house_claim = yes }
+	48 = { CKG_add_house_claim = yes }
+	58 = { CKG_add_house_claim = yes }
+	477 = { CKG_add_house_claim = yes }
+	585 = { CKG_add_house_claim = yes }
+	586 = { CKG_add_house_claim = yes }
+	587 = { CKG_add_house_claim = yes }
+	588 = { CKG_add_house_claim = yes }
+	589 = { CKG_add_house_claim = yes }
+	590 = { CKG_add_house_claim = yes }
+	602 = { CKG_add_house_claim = yes }
+	604 = { CKG_add_house_claim = yes }
+	646 = { CKG_add_house_claim = yes }
+	1414 = { CKG_add_house_claim = yes }
+	1416 = { CKG_add_house_claim = yes }
+	1459 = { CKG_add_house_claim = yes }
+	1460 = { CKG_add_house_claim = yes }
+	1461 = { CKG_add_house_claim = yes }
+	1462 = { CKG_add_house_claim = yes }
+	1463 = { CKG_add_house_claim = yes }
+	# Von Elowien
+	set_temp_variable = { ckg_claim_house = 124 }
+	90 = { CKG_add_house_claim = yes }
+	283 = { CKG_add_house_claim = yes }
+	488 = { CKG_add_house_claim = yes }
+	577 = { CKG_add_house_claim = yes }
+	578 = { CKG_add_house_claim = yes }
+	579 = { CKG_add_house_claim = yes }
+	1409 = { CKG_add_house_claim = yes }
+	1410 = { CKG_add_house_claim = yes }
+	1411 = { CKG_add_house_claim = yes }
+	# Von Katzger
+	set_temp_variable = { ckg_claim_house = 125 }
+	132 = { CKG_add_house_claim = yes }
+	146 = { CKG_add_house_claim = yes }
+	555 = { CKG_add_house_claim = yes }
+	597 = { CKG_add_house_claim = yes }
+	598 = { CKG_add_house_claim = yes }
+	599 = { CKG_add_house_claim = yes }
+	1445 = { CKG_add_house_claim = yes }
+	# Pawtterston Mining Guilds
+	set_temp_variable = { ckg_claim_house = 126 }
+	32 = { CKG_add_house_claim = yes }
+	37 = { CKG_add_house_claim = yes }
+	54 = { CKG_add_house_claim = yes }
+	70 = { CKG_add_house_claim = yes }
+	88 = { CKG_add_house_claim = yes }
+	95 = { CKG_add_house_claim = yes }
+	324 = { CKG_add_house_claim = yes }
+	481 = { CKG_add_house_claim = yes }
+	564 = { CKG_add_house_claim = yes }
+	565 = { CKG_add_house_claim = yes }
+	566 = { CKG_add_house_claim = yes }
+	567 = { CKG_add_house_claim = yes }
+	568 = { CKG_add_house_claim = yes }
+	570 = { CKG_add_house_claim = yes }
+	# Von Lilienthal
+	set_temp_variable = { ckg_claim_house = 127 }
+	22 = { CKG_add_house_claim = yes }
+	24 = { CKG_add_house_claim = yes }
+	32 = { CKG_add_house_claim = yes }
+	60 = { CKG_add_house_claim = yes }
+	475 = { CKG_add_house_claim = yes }
+	568 = { CKG_add_house_claim = yes }
+	649 = { CKG_add_house_claim = yes }
+	652 = { CKG_add_house_claim = yes }
+	1459 = { CKG_add_house_claim = yes }
+	# Von Teppich
+	set_temp_variable = { ckg_claim_house = 128 }
 	13 = { CKG_add_house_claim = yes }
 	21 = { CKG_add_house_claim = yes }
 	27 = { CKG_add_house_claim = yes }
 	30 = { CKG_add_house_claim = yes }
+	31 = { CKG_add_house_claim = yes }
+	38 = { CKG_add_house_claim = yes }
+	47 = { CKG_add_house_claim = yes }
+	57 = { CKG_add_house_claim = yes }
+	62 = { CKG_add_house_claim = yes }
+	65 = { CKG_add_house_claim = yes }
+	474 = { CKG_add_house_claim = yes }
+	479 = { CKG_add_house_claim = yes }
+	645 = { CKG_add_house_claim = yes }
+	646 = { CKG_add_house_claim = yes }
+	647 = { CKG_add_house_claim = yes }
+	648 = { CKG_add_house_claim = yes }
+	653 = { CKG_add_house_claim = yes }
+	654 = { CKG_add_house_claim = yes }
+	657 = { CKG_add_house_claim = yes }
+	658 = { CKG_add_house_claim = yes }
+	659 = { CKG_add_house_claim = yes }
 	660 = { CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 107 }
-	for_each_scope_loop = { array = CKG_region_STR CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 108 }
-	for_each_scope_loop = { array = CKG_region_PTQ CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 109 }
-	for_each_scope_loop = { array = CKG_region_MEC CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 110 }
-	for_each_scope_loop = { array = CKG_region_MEO CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 114 }
-	for_each_scope_loop = { array = CKG_region_FRA CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 115 }
-	for_each_scope_loop = { array = CKG_region_PRL CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 116 }
-	for_each_scope_loop = { array = CKG_region_MEW CKG_add_house_claim = yes }
-	set_temp_variable = { ckg_claim_house = 117 }
-	for_each_scope_loop = { array = CKG_region_OST CKG_add_house_claim = yes }
+	1464 = { CKG_add_house_claim = yes }
+	# Von Nordikat
+	set_temp_variable = { ckg_claim_house = 129 }
+	7 = { CKG_add_house_claim = yes }
+	8 = { CKG_add_house_claim = yes }
+	11 = { CKG_add_house_claim = yes }
+	14 = { CKG_add_house_claim = yes }
+	661 = { CKG_add_house_claim = yes }
+	1467 = { CKG_add_house_claim = yes }
+	# Von Rastovich
+	set_temp_variable = { ckg_claim_house = 130 }
+	62 = { CKG_add_house_claim = yes }
+	474 = { CKG_add_house_claim = yes }
+	479 = { CKG_add_house_claim = yes }
+	604 = { CKG_add_house_claim = yes }
+	645 = { CKG_add_house_claim = yes }
+	646 = { CKG_add_house_claim = yes }
+	647 = { CKG_add_house_claim = yes }
+	648 = { CKG_add_house_claim = yes }
+	1415 = { CKG_add_house_claim = yes }
+	1416 = { CKG_add_house_claim = yes }
+	1464 = { CKG_add_house_claim = yes }
+	# Von Meoheim
+	set_temp_variable = { ckg_claim_house = 131 }
+	23 = { CKG_add_house_claim = yes }
+	43 = { CKG_add_house_claim = yes }
+	62 = { CKG_add_house_claim = yes }
+	474 = { CKG_add_house_claim = yes }
+	479 = { CKG_add_house_claim = yes }
+	645 = { CKG_add_house_claim = yes }
+	646 = { CKG_add_house_claim = yes }
+	647 = { CKG_add_house_claim = yes }
+	648 = { CKG_add_house_claim = yes }
+	655 = { CKG_add_house_claim = yes }
+	1464 = { CKG_add_house_claim = yes }
+	# Von Pawtrii
+	set_temp_variable = { ckg_claim_house = 132 }
+	206 = { CKG_add_house_claim = yes }
+	220 = { CKG_add_house_claim = yes }
+	531 = { CKG_add_house_claim = yes }
+	591 = { CKG_add_house_claim = yes }
+	592 = { CKG_add_house_claim = yes }
+	596 = { CKG_add_house_claim = yes }
+	1440 = { CKG_add_house_claim = yes }
 }
 
 CKG_add_house_claim = {
@@ -664,19 +971,21 @@ CKG_clear_compliance_flags = {
 	clr_state_flag = compliance_100_@ROOT
 }
 
-CKG_set_noble_coring_threshold = {
+CKG_core_estate = {
 	CKG_clear_compliance_flags = yes
-	set_temp_variable = { ckg_core_threshold = constant:ckg_nobles.grant_compliance }
+	clr_state_flag = CKG_noble_coring
+	set_temp_variable = { ckg_core_state = THIS }
+	ROOT = {
+		if = {
+			limit = { is_in_array = { array = potential_cores_array value = ckg_core_state } }
+			remove_from_array = { array = potential_cores_array value = ckg_core_state }
+		}
+	}
+	if = { limit = { NOT = { is_core_of = ROOT } } add_core_of = ROOT }
 	if = {
-		limit = { OR = { check_variable = { substate_id_temp = 113 } is_in_array = { array = CKG_claiming_houses value = substate_id_temp } } }
-		set_temp_variable = { ckg_core_threshold = constant:ckg_nobles.claim_compliance }
+		limit = { has_dynamic_modifier = { modifier = CKG_feudal_noncore } }
+		remove_dynamic_modifier = { modifier = CKG_feudal_noncore }
 	}
-	meta_effect = {
-		text = { set_state_flag = compliance_[THRESHOLD]_@ROOT }
-		THRESHOLD = "[?ckg_core_threshold|0]"
-	}
-	KUS_add_state_to_coring_array = yes
-	set_state_flag = CKG_noble_coring
 }
 
 CKG_accept_house = {
@@ -710,6 +1019,10 @@ CKG_accept_house_silent = {
 		if = {
 			limit = { check_variable = { substate_id_temp = 106 } }
 			set_variable = { noble_house_expected_states_array^substate_id_temp = constant:ckg_nobles.purrssen_demand }
+		}
+		if = {
+			limit = { check_variable = { substate_id_temp = 118 } }
+			set_variable = { noble_house_expected_states_array^substate_id_temp = constant:ckg_nobles.trader_demand }
 		}
 		CKG_receive_house_head = yes
 		if = {
@@ -749,13 +1062,6 @@ CKG_unlock_house_chameownix = {
 	}
 }
 
-CKG_unlock_house_kibbles = {
-	set_temp_variable = { substate_id_temp = 104 }
-	if = {
-		limit = { CKG_can_accept_house = yes }
-		CKG_accept_house = yes
-	}
-}
 
 CKG_unlock_house_kattensbach = {
 	set_temp_variable = { substate_id_temp = 105 }
@@ -829,13 +1135,6 @@ CKG_unlock_house_beumien = {
 	}
 }
 
-CKG_unlock_house_glong = {
-	set_temp_variable = { substate_id_temp = 115 }
-	if = {
-		limit = { CKG_can_accept_house = yes }
-		CKG_accept_house = yes
-	}
-}
 
 CKG_unlock_house_krallenzollern = {
 	set_temp_variable = { substate_id_temp = 116 }
@@ -847,6 +1146,111 @@ CKG_unlock_house_krallenzollern = {
 
 CKG_unlock_house_verratel = {
 	set_temp_variable = { substate_id_temp = 117 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_southerntraderguilds = {
+	set_temp_variable = { substate_id_temp = 118 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_lomer = {
+	set_temp_variable = { substate_id_temp = 119 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_clawdenburg = {
+	set_temp_variable = { substate_id_temp = 120 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_royallogisticsclique = {
+	set_temp_variable = { substate_id_temp = 121 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_anders = {
+	set_temp_variable = { substate_id_temp = 122 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_pawsmarck = {
+	set_temp_variable = { substate_id_temp = 123 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_elowien = {
+	set_temp_variable = { substate_id_temp = 124 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_katzger = {
+	set_temp_variable = { substate_id_temp = 125 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_pawtterstonminingguilds = {
+	set_temp_variable = { substate_id_temp = 126 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_lilienthal = {
+	set_temp_variable = { substate_id_temp = 127 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_teppich = {
+	set_temp_variable = { substate_id_temp = 128 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_nordikat = {
+	set_temp_variable = { substate_id_temp = 129 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_rastovich = {
+	set_temp_variable = { substate_id_temp = 130 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_meoheim = {
+	set_temp_variable = { substate_id_temp = 131 }
+	if = {
+		limit = { CKG_can_accept_house = yes }
+		CKG_accept_house = yes
+	}
+}
+CKG_unlock_house_pawtrii = {
+	set_temp_variable = { substate_id_temp = 132 }
 	if = {
 		limit = { CKG_can_accept_house = yes }
 		CKG_accept_house = yes
@@ -894,6 +1298,7 @@ CKG_on_noble_state_lost = {
 			}
 		}
 	}
+	if = { limit = { has_dynamic_modifier = { modifier = CKG_noble_estate } } remove_dynamic_modifier = { modifier = CKG_noble_estate } }
 	clr_state_flag = CKG_allocated
 	clr_state_flag = CKG_entrusted
 	clr_state_flag = CKG_recent_transfer
@@ -956,17 +1361,36 @@ CKG_grant_state_to_house = {
 	set_variable = { substate_id = substate_id_temp }
 	set_variable = { previous_owner = owner }
 	set_state_flag = CKG_allocated
+	CKG_core_estate = yes
 	if = {
 		limit = { check_variable = { substate_id_temp = 113 } }
+		if = { limit = { has_dynamic_modifier = { modifier = CKG_noble_estate } } remove_dynamic_modifier = { modifier = CKG_noble_estate } }
 		add_dynamic_modifier = { modifier = CKG_crownland }
 	}
-	if = {
-		limit = { NOT = { is_core_of = ROOT } }
-		CKG_set_noble_coring_threshold = yes
+	else = {
+		set_variable = { CKG_estate_penalty = ROOT.noble_house_opinion_array^substate_id_temp }
+		subtract_from_variable = { CKG_estate_penalty = 1 }
+		if = { limit = { NOT = { has_dynamic_modifier = { modifier = CKG_noble_estate } } } add_dynamic_modifier = { modifier = CKG_noble_estate } }
 	}
 }
 
 CKG_transfer_estate = {
+	set_temp_variable = { ckg_grant_change = constant:ckg_nobles.grant_gain }
+	if = {
+		limit = { is_in_array = { array = CKG_claiming_houses value = substate_id_temp } }
+		set_temp_variable = { ckg_grant_change = constant:ckg_nobles.claimed_grant_gain }
+	}
+	for_each_loop = {
+		array = CKG_claiming_houses
+		value = ckg_rival
+		if = {
+			limit = {
+				NOT = { check_variable = { ckg_rival = substate_id_temp } }
+				ROOT = { is_in_array = { array = CKG_accepted_houses_array value = ckg_rival } }
+			}
+			ROOT = { subtract_from_variable = { noble_house_opinion_array^ckg_rival = constant:ckg_nobles.competing_claim_loss } }
+		}
+	}
 	set_temp_variable = { ckg_old = substate_id }
 	if = {
 		limit = { has_state_flag = CKG_allocated }
@@ -1006,7 +1430,7 @@ CKG_transfer_estate = {
 					add_to_variable = { CKG_petition_target = 1 }
 				}
 			}
-			add_to_variable = { noble_house_opinion_array^substate_id_temp = constant:ckg_nobles.grant_gain }
+			add_to_variable = { noble_house_opinion_array^substate_id_temp = ckg_grant_change }
 		}
 	}
 	CKG_grant_state_to_house = yes
@@ -1019,7 +1443,7 @@ CKG_invest_state = {
 		ROOT = { add_political_power = 50 }
 	}
 	else_if = {
-		limit = { has_state_flag = CKG_allocated }
+		limit = { has_state_flag = CKG_allocated NOT = { has_state_flag = CKG_entrusted } }
 		custom_effect_tooltip = CKG_entrust_state_tt
 		hidden_effect = { set_state_flag = CKG_entrusted }
 		if = {
@@ -1042,7 +1466,8 @@ CKG_invest_state = {
 		}
 		else_if = {
 			limit = { check_variable = { substate_id = 103 } }
-			ROOT = { add_stability = 0.01 }
+			custom_effect_tooltip = CKG_benefit_103
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_stability_factor = constant:ckg_nobles.CKG_np_stability_factor } } }
 		}
 		else_if = {
 			limit = { check_variable = { substate_id = 105 } }
@@ -1055,9 +1480,198 @@ CKG_invest_state = {
 			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 		}
 		else_if = {
+			limit = { check_variable = { substate_id = 107 } }
+			custom_effect_tooltip = CKG_benefit_107
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_army_speed_factor = constant:ckg_nobles.CKG_np_army_speed_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 108 } }
+			set_temp_variable = { ckg_ore = resource@oil }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = oil amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@aluminium }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = aluminium amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@tungsten }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = tungsten amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@steel }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = steel amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@chromium }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = chromium amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@fissiles }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = fissiles amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+			set_temp_variable = { ckg_ore = resource@supertensiles }
+			divide_temp_variable = { ckg_ore = 2 }
+			subtract_from_temp_variable = { ckg_ore = 0.499 }
+			round_temp_variable = ckg_ore
+			if = {
+				limit = { check_variable = { ckg_ore > 0 } }
+				meta_effect = {
+					text = { add_resource = { type = supertensiles amount = [ORE] } }
+					ORE = "[?ckg_ore|0]"
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 109 } }
+			custom_effect_tooltip = CKG_benefit_109
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_special_project_speed_factor = constant:ckg_nobles.CKG_np_special_project_speed_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 110 } }
+			add_building_construction = { type = nuclear_reactor level = 1 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 111 } }
+			custom_effect_tooltip = CKG_benefit_111
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_industry_repair_factor = constant:ckg_nobles.CKG_np_industry_repair_factor } } }
+		}
+		else_if = {
 			limit = { check_variable = { substate_id = 112 } }
 			add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
 			add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 114 } }
+			custom_effect_tooltip = CKG_benefit_114
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_industrial_capacity_dockyard = constant:ckg_nobles.CKG_np_industrial_capacity_dockyard } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 116 } }
+			add_building_construction = { type = renewable_power_plant level = 2 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 117 } }
+			add_extra_state_shared_building_slots = 4
+			add_building_construction = { type = food_silo level = 2 instant_build = yes }
+			add_building_construction = { type = hydroponics_farm level = 2 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 118 } }
+			if = { limit = { NOT = { free_building_slots = { building = industrial_complex size > 0 include_locked = no } } } add_extra_state_shared_building_slots = 1 }
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 119 } }
+			custom_effect_tooltip = CKG_benefit_119
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_compliance_growth = constant:ckg_nobles.CKG_np_compliance_growth } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 120 } }
+			add_resource = { type = chromium amount = 5 }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 121 } }
+			add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 122 } }
+			custom_effect_tooltip = CKG_benefit_122
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_production_speed_rail_way_factor = constant:ckg_nobles.CKG_np_production_speed_rail_way_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 123 } }
+			custom_effect_tooltip = CKG_benefit_123
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_research_speed_factor = constant:ckg_nobles.CKG_np_research_speed_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 124 } }
+			custom_effect_tooltip = CKG_benefit_124
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_production_speed_bunker_factor = constant:ckg_nobles.CKG_np_production_speed_bunker_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 125 } }
+			if = {
+				limit = { OR = { dam > 0 dam_mountain > 0 } }
+				set_temp_variable = { state_prod_change = 0.05 }
+				increase_state_productivity = yes
+			}
+			else = { add_building_construction = { type = dam level = 1 instant_build = yes } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 126 } }
+			custom_effect_tooltip = CKG_benefit_126
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_minerals = constant:ckg_nobles.CKG_np_minerals } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 127 } }
+			if = { limit = { NOT = { free_building_slots = { building = industrial_complex size > 0 include_locked = no } } } add_extra_state_shared_building_slots = 1 }
+			add_building_construction = { type = dockyard level = 1 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 128 } }
+			custom_effect_tooltip = CKG_benefit_128
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_air_range_factor = constant:ckg_nobles.CKG_np_air_range_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 129 } }
+			custom_effect_tooltip = CKG_benefit_129
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_production_speed_naval_base_factor = constant:ckg_nobles.CKG_np_production_speed_naval_base_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 130 } }
+			custom_effect_tooltip = CKG_benefit_130
+			hidden_effect = { ROOT = { add_to_variable = { CKG_np_war_support_factor = constant:ckg_nobles.CKG_np_war_support_factor } } }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 131 } }
+			add_building_construction = { type = radar_station level = 3 instant_build = yes }
+		}
+		else_if = {
+			limit = { check_variable = { substate_id = 132 } }
+			add_building_construction = { type = air_base level = 3 instant_build = yes }
 		}
 	}
 }
@@ -1132,7 +1746,6 @@ CKG_measure_estates = {
 	set_variable = { CKG_influence_bonus^101 = modifier@CKG_pawlissier_influence_factor }
 	set_variable = { CKG_influence_bonus^102 = modifier@CKG_catburg_influence_factor }
 	set_variable = { CKG_influence_bonus^103 = modifier@CKG_chameownix_influence_factor }
-	set_variable = { CKG_influence_bonus^104 = modifier@CKG_kibbles_influence_factor }
 	set_variable = { CKG_influence_bonus^105 = modifier@CKG_kattensbach_influence_factor }
 	set_variable = { CKG_influence_bonus^106 = modifier@CKG_purrsen_influence_factor }
 	set_variable = { CKG_influence_bonus^107 = modifier@CKG_bayarn_influence_factor }
@@ -1142,9 +1755,23 @@ CKG_measure_estates = {
 	set_variable = { CKG_influence_bonus^111 = modifier@CKG_clatz_influence_factor }
 	set_variable = { CKG_influence_bonus^112 = modifier@CKG_meorner_influence_factor }
 	set_variable = { CKG_influence_bonus^114 = modifier@CKG_beumien_influence_factor }
-	set_variable = { CKG_influence_bonus^115 = modifier@CKG_glong_influence_factor }
 	set_variable = { CKG_influence_bonus^116 = modifier@CKG_krallenzollern_influence_factor }
 	set_variable = { CKG_influence_bonus^117 = modifier@CKG_verratel_influence_factor }
+	set_variable = { CKG_influence_bonus^118 = modifier@CKG_southerntraderguilds_influence_factor }
+	set_variable = { CKG_influence_bonus^119 = modifier@CKG_lomer_influence_factor }
+	set_variable = { CKG_influence_bonus^120 = modifier@CKG_clawdenburg_influence_factor }
+	set_variable = { CKG_influence_bonus^121 = modifier@CKG_royallogisticsclique_influence_factor }
+	set_variable = { CKG_influence_bonus^122 = modifier@CKG_anders_influence_factor }
+	set_variable = { CKG_influence_bonus^123 = modifier@CKG_pawsmarck_influence_factor }
+	set_variable = { CKG_influence_bonus^124 = modifier@CKG_elowien_influence_factor }
+	set_variable = { CKG_influence_bonus^125 = modifier@CKG_katzger_influence_factor }
+	set_variable = { CKG_influence_bonus^126 = modifier@CKG_pawtterstonminingguilds_influence_factor }
+	set_variable = { CKG_influence_bonus^127 = modifier@CKG_lilienthal_influence_factor }
+	set_variable = { CKG_influence_bonus^128 = modifier@CKG_teppich_influence_factor }
+	set_variable = { CKG_influence_bonus^129 = modifier@CKG_nordikat_influence_factor }
+	set_variable = { CKG_influence_bonus^130 = modifier@CKG_rastovich_influence_factor }
+	set_variable = { CKG_influence_bonus^131 = modifier@CKG_meoheim_influence_factor }
+	set_variable = { CKG_influence_bonus^132 = modifier@CKG_pawtrii_influence_factor }
 	set_variable = { CKG_total = 0 }
 	for_each_loop = {
 		array = CKG_delegations
@@ -1208,6 +1835,14 @@ CKG_measure_estates = {
 
 # Divide total supporting weight once. Rounded seats never drive the economy.
 CKG_count_votes = {
+	# Refresh after opinion changes, including weekly decay and minister appointments.
+	every_owned_state = {
+		limit = { has_state_flag = CKG_allocated NOT = { check_variable = { substate_id = 113 } } }
+		set_temp_variable = { ckg_estate_id = substate_id }
+		set_variable = { CKG_estate_penalty = PREV.noble_house_opinion_array^ckg_estate_id }
+		subtract_from_variable = { CKG_estate_penalty = 1 }
+		clamp_variable = { var = CKG_estate_penalty min = -1 max = 0 }
+	}
 	set_variable = { CKG_support = 0 }
 	set_temp_variable = { ckg_left = constant:ckg_nobles.seats }
 	clear_array = CKG_seat_owner
@@ -1286,7 +1921,7 @@ CKG_draw_chamber = {
 		array = CKG_delegations
 		value = ckg_h
 		set_temp_variable = { ckg_frame = ckg_h }
-		subtract_from_temp_variable = { ckg_frame = 83 }
+		subtract_from_temp_variable = { ckg_frame = 68 }
 		set_temp_variable = { ckg_yes = CKG_seats^ckg_h }
 		multiply_temp_variable = { ckg_yes = noble_house_opinion_array^ckg_h }
 		round_temp_variable = ckg_yes

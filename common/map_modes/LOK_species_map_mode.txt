@@ -5,11 +5,10 @@ scripted_map_modes = {
 
 			color = {
 				set_temp_variable = { alpha_temp = 0.75 }
-				set_temp_variable = { thickness = 1500.0 }
-				set_temp_variable = { red = 0.500 }
-				set_temp_variable = { green = 0.500 }
-				set_temp_variable = { blue = 0.500 }
-				set_temp_variable = { alpha = 0 }
+				set_temp_variable = { red = 0.0 }
+				set_temp_variable = { green = 0.0 }
+				set_temp_variable = { blue = 0.0 }
+				set_temp_variable = { alpha = 0.0 }
 				if = { #Diverse
 					limit = { FROM = { check_variable = { minority = 0 } } }
 					set_temp_variable = { red = 0.50 }
@@ -513,7 +512,10 @@ scripted_map_modes = {
 					set_temp_variable = { blue = 0.404 }
 					set_temp_variable = { alpha = alpha_temp }
 				}
-}
+				set_temp_variable = { thickness = 1500.0 }
+				# Skip inactive borders instead of drawing a transparent outline.
+				check_variable = { alpha > 0 }
+			}
 
 			thickness = yes
 		}

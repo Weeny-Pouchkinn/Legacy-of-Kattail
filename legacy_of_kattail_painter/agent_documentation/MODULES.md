@@ -58,3 +58,7 @@ values.
 Tools in the mod's `agent_tools/` folder import painter modules with
 `sys.path.insert(0, str(ROOT / 'legacy_of_kattail_painter/painter_data'))`. Examples are
 `validate_startup.py`, `country_overview.py` and `generate_invasion_focus_icons.py`.
+
+## Superregions
+
+`superregions.py` reads the startup rules in LOK_on_actions.txt and owns only the delimited Painter override block. Preserve array order and remove duplicate memberships before adding the selected state. Definitions span LOK_superregion_map_mode.txt, GetSuperregionName in LOK_scripted_localisation.txt and LOK_map_mode_l_english.yml. Test parsers after a formatted Save and fresh reload, since inserted branches can change indentation.

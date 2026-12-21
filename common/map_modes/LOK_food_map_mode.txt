@@ -10,31 +10,41 @@ scripted_map_modes = {
 				set_temp_variable = { red = 0 }
 				set_temp_variable = { green = 0 }
 				set_temp_variable = { blue = 0 }
-				if = { #STARVING
-					limit = { FROM = { check_variable = { country_food_needs_met_perc < 61 } } }
-					set_temp_variable = { red = 1 }
+				if = { # Black to red
+					limit = { FROM = { check_variable = { country_food_needs_met_perc < 50 } } }
+					set_temp_variable = { red = FROM.country_food_needs_met_perc }
+					multiply_temp_variable = { red = 0.02 }
+					if = { limit = { check_variable = { red < 0 } } set_temp_variable = { red = 0 } }
 				}
-				else_if = { #Major shortages
+				else_if = { # Red to yellow
 					limit = { FROM = { check_variable = { country_food_needs_met_perc < 75 } } }
 					set_temp_variable = { red = 1 }
-					set_temp_variable = { green = 0.65 }
+					set_temp_variable = { green = FROM.country_food_needs_met_perc }
+					add_to_temp_variable = { green = -50 }
+					multiply_temp_variable = { green = 0.04 }
 				}
-				else_if = { #Shortages
-					limit = { FROM = { check_variable = { country_food_needs_met_perc < 95 } } }
-					set_temp_variable = { red = 1 }
+				else_if = { # Yellow to green
+					limit = { FROM = { check_variable = { country_food_needs_met_perc < 100 } } }
 					set_temp_variable = { green = 1 }
+					set_temp_variable = { red = FROM.country_food_needs_met_perc }
+					add_to_temp_variable = { red = -100 }
+					multiply_temp_variable = { red = -0.04 }
 				}
-				else_if = { #Needs are met
-					limit = { FROM = { check_variable = { country_food_needs_met_perc < 120 } } }
+				else_if = { # Green to blue
+					limit = { FROM = { check_variable = { country_food_needs_met_perc < 150 } } }
+					set_temp_variable = { blue = FROM.country_food_needs_met_perc }
+					add_to_temp_variable = { blue = -100 }
+					multiply_temp_variable = { blue = 0.02 }
 					set_temp_variable = { green = 1 }
+					subtract_from_temp_variable = { green = blue }
 				}
-				else = { #excess food
+				else = { # Cap at blue
 					set_temp_variable = { blue = 1 }
 				}
 			}
 		}
 		far_text = none
 		near_text = country
-		update_daily = no
+		update_daily = yes
 	}
 }

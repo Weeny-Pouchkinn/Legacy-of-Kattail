@@ -1,0 +1,947 @@
+add_namespace = CKG_integration
+
+# WPR
+country_event = {
+	id = CKG_integration.1
+	title = CKG_integration.1.t
+	desc = CKG_integration.1.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.1.a
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_WPR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.1.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_3_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 3 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_WPR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# PRL
+country_event = {
+	id = CKG_integration.2
+	title = CKG_integration.2.t
+	desc = CKG_integration.2.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.2.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 118 } } }
+		custom_effect_tooltip = CKG_package_PRL_118
+		custom_effect_tooltip = CKG_stances_118
+		CKG_integration_opinion_loss = yes
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 118 }
+			CKG_accept_house_silent = yes
+			173 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			192 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			512 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			518 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PRL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.2.b
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PRL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.2.c
+		CKG_integration_major_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PRL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# CAT
+country_event = {
+	id = CKG_integration.3
+	title = CKG_integration.3.t
+	desc = CKG_integration.3.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.3.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 102 } } }
+		custom_effect_tooltip = CKG_package_CAT_102
+		custom_effect_tooltip = CKG_stances_102
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 102 }
+			CKG_accept_house_silent = yes
+			168 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			534 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			529 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CAT clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.3.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CAT clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.3.c
+		CKG_integration_distribute_gain = yes
+		for_each_scope_loop = { array = CKG_region_CAT if = { limit = { is_owned_by = ROOT NOT = { is_core_of = ROOT } } add_resistance = 40 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CAT clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# CLE
+country_event = {
+	id = CKG_integration.4
+	title = CKG_integration.4.t
+	desc = CKG_integration.4.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.4.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 117 } } }
+		custom_effect_tooltip = CKG_package_CLE_117
+		custom_effect_tooltip = CKG_stances_117
+		CKG_integration_major_opinion_loss = yes
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 117 }
+			CKG_accept_house_silent = yes
+			1447 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			66 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			583 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CLE clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.4.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 119 } } }
+		custom_effect_tooltip = CKG_package_CLE_119
+		custom_effect_tooltip = CKG_stances_119
+		add_stability = 0.05
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 119 }
+			CKG_accept_house_silent = yes
+			584 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			581 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			582 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		for_each_scope_loop = { array = CKG_region_CLE if = { limit = { is_owned_by = ROOT NOT = { is_core_of = ROOT } } add_resistance = 40 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CLE clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.4.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_CLE clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# AUR
+country_event = {
+	id = CKG_integration.5
+	title = CKG_integration.5.t
+	desc = CKG_integration.5.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.5.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 111 } } }
+		custom_effect_tooltip = CKG_package_AUR_111
+		custom_effect_tooltip = CKG_stances_111
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 111 }
+			CKG_accept_house_silent = yes
+			1408 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			523 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			94 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_AUR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.5.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_AUR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# MEO
+country_event = {
+	id = CKG_integration.6
+	title = CKG_integration.6.t
+	desc = CKG_integration.6.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.6.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 110 } } }
+		custom_effect_tooltip = CKG_package_MEO_110
+		custom_effect_tooltip = CKG_stances_110
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 110 }
+			CKG_accept_house_silent = yes
+			593 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			197 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			594 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.6.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.6.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# STR
+country_event = {
+	id = CKG_integration.7
+	title = CKG_integration.7.t
+	desc = CKG_integration.7.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.7.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 107 } } }
+		custom_effect_tooltip = CKG_package_STR_107
+		custom_effect_tooltip = CKG_stances_107
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 107 }
+			CKG_accept_house_silent = yes
+			103 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			552 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			553 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_STR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.7.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 120 } } }
+		custom_effect_tooltip = CKG_package_STR_120
+		custom_effect_tooltip = CKG_stances_120
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 120 }
+			CKG_accept_house_silent = yes
+			121 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			111 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			555 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_STR clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# OST
+country_event = {
+	id = CKG_integration.8
+	title = CKG_integration.8.t
+	desc = CKG_integration.8.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.8.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 121 } } }
+		custom_effect_tooltip = CKG_package_OST_121
+		custom_effect_tooltip = CKG_stances_121
+		CKG_integration_opinion_loss = yes
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 121 }
+			CKG_accept_house_silent = yes
+			486 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			97 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			541 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_OST clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.8.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 109 } } }
+		custom_effect_tooltip = CKG_package_OST_109
+		custom_effect_tooltip = CKG_stances_109
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 109 }
+			CKG_accept_house_silent = yes
+			87 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			560 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			1558 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		if = { limit = { has_country_flag = stronien_accepted_integration } for_each_scope_loop = { array = CKG_region_OST if = { limit = { is_owned_by = ROOT NOT = { is_core_of = ROOT } } add_resistance = 40 } } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_OST clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.8.c
+		CKG_integration_distribute_gain = yes
+		if = { limit = { has_country_flag = stronien_accepted_integration } for_each_scope_loop = { array = CKG_region_OST if = { limit = { is_owned_by = ROOT NOT = { is_core_of = ROOT } } add_resistance = 40 } } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_OST clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# NKB
+country_event = {
+	id = CKG_integration.9
+	title = CKG_integration.9.t
+	desc = CKG_integration.9.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.9.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 122 } } }
+		custom_effect_tooltip = CKG_package_NKB_122
+		custom_effect_tooltip = CKG_stances_122
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 122 }
+			CKG_accept_house_silent = yes
+			1502 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			544 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			650 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NKB clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.9.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NKB clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.9.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NKB clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# FRA
+country_event = {
+	id = CKG_integration.10
+	title = CKG_integration.10.t
+	desc = CKG_integration.10.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.10.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 106 } } }
+		custom_effect_tooltip = CKG_package_FRA_106
+		custom_effect_tooltip = CKG_stances_106
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 106 }
+			CKG_accept_house_silent = yes
+			1460 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			477 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			586 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			1461 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			1462 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_FRA clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.10.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 123 } } }
+		custom_effect_tooltip = CKG_package_FRA_123
+		custom_effect_tooltip = CKG_stances_123
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 123 }
+			CKG_accept_house_silent = yes
+			58 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			48 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			590 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		for_each_scope_loop = { array = CKG_region_FRA if = { limit = { is_owned_by = ROOT NOT = { is_core_of = ROOT } } add_resistance = 40 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_FRA clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# ELO
+country_event = {
+	id = CKG_integration.11
+	title = CKG_integration.11.t
+	desc = CKG_integration.11.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.11.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 124 } } }
+		custom_effect_tooltip = CKG_package_ELO_124
+		custom_effect_tooltip = CKG_stances_124
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 124 }
+			CKG_accept_house_silent = yes
+			90 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			283 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			1410 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_ELO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.11.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 119 } } }
+		custom_effect_tooltip = CKG_package_ELO_119
+		custom_effect_tooltip = CKG_stances_119
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 119 }
+			CKG_accept_house_silent = yes
+			577 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			90 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			283 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_ELO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.11.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_ELO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# LIO
+country_event = {
+	id = CKG_integration.12
+	title = CKG_nobles.112.t
+	desc = CKG_nobles.112.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.12.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 112 } } }
+		custom_effect_tooltip = CKG_package_LIO_112
+		custom_effect_tooltip = CKG_stances_112
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 112 }
+			CKG_accept_house_silent = yes
+			1469 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			174 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			1438 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_LIO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.12.b
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_LIO clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# KPK
+country_event = {
+	id = CKG_integration.13
+	title = CKG_integration.13.t
+	desc = CKG_integration.13.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.13.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 125 } } }
+		custom_effect_tooltip = CKG_package_KPK_125
+		custom_effect_tooltip = CKG_stances_125
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 125 }
+			CKG_accept_house_silent = yes
+			597 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			598 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			146 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_KPK clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.13.b
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_KPK clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.13.c
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_KPK clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# MEW
+country_event = {
+	id = CKG_integration.14
+	title = CKG_integration.14.t
+	desc = CKG_integration.14.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.14.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 114 } } }
+		custom_effect_tooltip = CKG_package_MEW_114
+		custom_effect_tooltip = CKG_stances_114
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 114 }
+			CKG_accept_house_silent = yes
+			110 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			557 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			122 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.14.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.14.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# PTQ
+country_event = {
+	id = CKG_integration.15
+	title = CKG_integration.15.t
+	desc = CKG_integration.15.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.15.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 108 } } }
+		custom_effect_tooltip = CKG_package_PTQ_108
+		custom_effect_tooltip = CKG_stances_108
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 108 }
+			CKG_accept_house_silent = yes
+			481 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			54 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			70 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PTQ clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.15.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 126 } } }
+		custom_effect_tooltip = CKG_package_PTQ_126
+		custom_effect_tooltip = CKG_stances_126
+		CKG_integration_opinion_loss = yes
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 126 }
+			CKG_accept_house_silent = yes
+			564 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			70 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			565 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PTQ clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# IMF
+country_event = {
+	id = CKG_integration.16
+	title = CKG_integration.16.t
+	desc = CKG_integration.16.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.16.a
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_IMF clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.16.b
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_IMF clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# NAV
+country_event = {
+	id = CKG_integration.17
+	title = CKG_integration.17.t
+	desc = CKG_integration.17.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.17.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 114 } } }
+		custom_effect_tooltip = CKG_package_NAV_114
+		custom_effect_tooltip = CKG_stances_114
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 114 }
+			CKG_accept_house_silent = yes
+			475 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			649 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			60 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NAV clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.17.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 127 } } }
+		custom_effect_tooltip = CKG_package_NAV_127
+		custom_effect_tooltip = CKG_stances_127
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 127 }
+			CKG_accept_house_silent = yes
+			32 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			22 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			24 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NAV clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.17.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NAV clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# WSIL
+country_event = {
+	id = CKG_integration.18
+	title = CKG_integration.18.t
+	desc = CKG_integration.18.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.18.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 128 } } }
+		custom_effect_tooltip = CKG_package_WSIL_128
+		custom_effect_tooltip = CKG_stances_128
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 128 }
+			CKG_accept_house_silent = yes
+			653 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			57 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			659 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_WSIL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.18.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 116 } } }
+		custom_effect_tooltip = CKG_package_WSIL_116
+		custom_effect_tooltip = CKG_stances_116
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 116 }
+			CKG_accept_house_silent = yes
+			658 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			31 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			38 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_WSIL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.18.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_WSIL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# ESIL
+country_event = {
+	id = CKG_integration.19
+	title = CKG_integration.19.t
+	desc = CKG_integration.19.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.19.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 105 } } }
+		custom_effect_tooltip = CKG_package_ESIL_105
+		custom_effect_tooltip = CKG_stances_105
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 105 }
+			CKG_accept_house_silent = yes
+			662 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			663 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			665 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_ESIL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.19.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_ESIL clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# KTW
+country_event = {
+	id = CKG_integration.20
+	title = CKG_integration.20.t
+	desc = CKG_integration.20.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.20.a
+		CKG_integration_major_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_6_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 6 } }
+		set_capital = 509
+		custom_effect_tooltip = CKG_katown_crown_tt
+		hidden_effect = { set_temp_variable = { substate_id_temp = 113 } 509 = { CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_KTW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.20.b
+		CKG_integration_major_opinion_gain = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		set_capital = 509
+		custom_effect_tooltip = CKG_katown_crown_tt
+		hidden_effect = { set_temp_variable = { substate_id_temp = 113 } 509 = { CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_KTW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# HYP
+country_event = {
+	id = CKG_integration.21
+	title = CKG_integration.21.t
+	desc = CKG_integration.21.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.21.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 129 } } }
+		custom_effect_tooltip = CKG_package_HYP_129
+		custom_effect_tooltip = CKG_stances_129
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 129 }
+			CKG_accept_house_silent = yes
+			1467 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			14 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			8 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HYP clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.21.b
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HYP clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.21.c
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HYP clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# NEU
+country_event = {
+	id = CKG_integration.22
+	title = CKG_integration.22.t
+	desc = CKG_integration.22.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.22.a
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NEU clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.22.b
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_NEU clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# MEC
+country_event = {
+	id = CKG_integration.23
+	title = CKG_integration.23.t
+	desc = CKG_integration.23.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.23.a
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEC clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.23.b
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_MEC clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# PAW
+country_event = {
+	id = CKG_integration.24
+	title = CKG_integration.24.t
+	desc = CKG_integration.24.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.24.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 128 } } }
+		custom_effect_tooltip = CKG_package_PAW_128
+		custom_effect_tooltip = CKG_stances_128
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 128 }
+			CKG_accept_house_silent = yes
+			1464 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			62 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			479 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PAW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.24.b
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 130 } } }
+		custom_effect_tooltip = CKG_package_PAW_130
+		custom_effect_tooltip = CKG_stances_130
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 130 }
+			CKG_accept_house_silent = yes
+			646 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			648 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			474 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PAW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.24.c
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 131 } } }
+		custom_effect_tooltip = CKG_package_PAW_131
+		custom_effect_tooltip = CKG_stances_131
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 131 }
+			CKG_accept_house_silent = yes
+			647 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			479 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			474 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PAW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.24.d
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_1_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 1 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_PAW clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}
+
+# HIM
+country_event = {
+	id = CKG_integration.25
+	title = CKG_integration.25.t
+	desc = CKG_integration.25.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+	option = {
+		name = CKG_integration.25.a
+		trigger = { NOT = { is_in_array = { array = CKG_accepted_houses_array value = 132 } } }
+		custom_effect_tooltip = CKG_package_HIM_132
+		custom_effect_tooltip = CKG_stances_132
+		hidden_effect = {
+			set_temp_variable = { substate_id_temp = 132 }
+			CKG_accept_house_silent = yes
+			220 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			591 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+			596 = { if = { limit = { is_owned_by = ROOT CKG_state_unassigned = yes } CKG_grant_state_to_house = yes set_state_flag = { flag = CKG_recent_transfer days = 30 } } }
+		}
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HIM clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.25.b
+		CKG_integration_distribute_gain = yes
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HIM clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = CKG_integration.25.c
+		CKG_integration_opinion_loss = yes
+		custom_effect_tooltip = CKG_authority_2_tt
+		hidden_effect = { add_to_variable = { CKG_crown_authority = 2 } }
+		hidden_effect = { for_each_scope_loop = { array = CKG_region_HIM clr_state_flag = CKG_integration_pending } CKG_refresh_houses = yes }
+		ai_chance = { base = 1 }
+	}
+}

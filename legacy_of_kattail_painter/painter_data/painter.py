@@ -11,6 +11,7 @@ from tkinter import ttk, messagebox, colorchooser, simpledialog, filedialog
 
 import numpy as np
 from PIL import Image, ImageTk
+import superregions
 from model import World, Emblems, FLAG_SIZES, child, default_paths, parse, scalar, value, walk
 from demographics import Setup, set_local_draft, MapCatalogStore, MapDefinition, _catalog_decimal
 from character_model import CharacterStore
@@ -273,7 +274,7 @@ class Painter(ttk.Frame):
                   values=['Move', 'Place copies'], width=18).pack(side='left')
         edit = ttk.Frame(tab); edit.pack(fill='x', pady=4)
         self.geography_controls={}
-        for mode,var,options in [('Owner',self.owner_mode,('Ownership','Cores/Claims')),('States',self.state_mode,('Edit state',STATE_BOUNDARIES,'Buildings','State category','Resources','Population',IMPERIUM_LAYER)),('Provinces',self.province_mode,('Inspect','Buildings','VPs','Railways','Terrain')),('Strategic regions',self.region_mode,('Edit region','Assign states'))]:
+        for mode,var,options in [('Owner',self.owner_mode,('Ownership','Cores/Claims')),('States',self.state_mode,('Edit state',STATE_BOUNDARIES,'Buildings','State category','Resources','Population',IMPERIUM_LAYER,'Superregions')),('Provinces',self.province_mode,('Inspect','Buildings','VPs','Railways','Terrain')),('Strategic regions',self.region_mode,('Edit region','Assign states'))]:
             frame=ttk.Frame(tab);self.geography_controls[mode]=frame
             for i,option in enumerate(options):ttk.Radiobutton(frame,text='Victory points' if option=='VPs' else option,value=option,variable=var,command=self.map_mode_changed).grid(row=i//2,column=i%2,sticky='w',padx=(0,8),pady=2)
         self.transfer_cores_check=ttk.Checkbutton(self.geography_controls['Owner'],text='Transfer Cores',variable=self.transfer_cores,command=self.refresh_palette)
@@ -334,7 +335,7 @@ class Painter(ttk.Frame):
         brush = self.brush.get()
         if brush=='Owner':return 'Cores/Claims' if self.owner_mode.get()=='Cores/Claims' else 'Owner'
         if brush=='Strategic regions' and self.koppen_paint.get():return 'Koppen presets'
-        if brush=='States':return {'Buildings':'State buildings','State category':'State categories','Resources':'Resources','Population':'Population',IMPERIUM_LAYER:IMPERIUM_LAYER,STATE_BOUNDARIES:STATE_BOUNDARIES}.get(self.state_mode.get(),'States')
+        if brush=='States':return {'Buildings':'State buildings','State category':'State categories','Resources':'Resources','Population':'Population',IMPERIUM_LAYER:IMPERIUM_LAYER,'Superregions':'Superregions',STATE_BOUNDARIES:STATE_BOUNDARIES}.get(self.state_mode.get(),'States')
         if brush=='Provinces':return {'Buildings':'Province buildings','VPs':'VPs','Railways':'Railways','Terrain':'Province terrain'}.get(self.province_mode.get(),'Owner')
         if brush == 'Species':
             return 'Species' if self.species_part.get() == 'Majority' else 'Minority'
@@ -372,7 +373,7 @@ class Painter(ttk.Frame):
         return 'State' if mode=='State buildings' else 'Province' if mode=='Province buildings' else None
 
     def map_config(self):
-        mode=self.palette_key();scope=self.building_scope();layer='Buildings' if scope else 'Terrain' if mode=='Province terrain' else mode if mode in {'State categories','Resources','Population','VPs','Railways',IMPERIUM_LAYER} else 'Koppen presets' if self.layer.get()=='Strategic regions' and (self.koppen_show.get() or mode=='Koppen presets') else self.layer.get()
+        mode=self.palette_key();scope=self.building_scope();layer='Buildings' if scope else 'Terrain' if mode=='Province terrain' else mode if mode in {'State categories','Resources','Population','VPs','Railways',IMPERIUM_LAYER,'Superregions'} else 'Koppen presets' if self.layer.get()=='Strategic regions' and (self.koppen_show.get() or mode=='Koppen presets') else self.layer.get()
         threshold=int(numeric(self.resource_threshold.get(),0,True)) if layer=='Resources' and self.resource_highlight.get() else None
         config=MapConfig(layer,building_key=self.paint_selection.get(mode,'') if scope else '',building_scope=scope or 'State',resource_key=self.paint_selection.get('Resources',''),province_borders=self.show_province_boundaries.get() or mode in {'Railways','Province terrain',STATE_BOUNDARIES},state_borders=self.show_state_boundaries.get(),region_borders=self.show_region_boundaries.get(),numbers=self.display_numbers.get(),resource_highlight=threshold,supply_hubs=self.display_supply_hubs.get())
         if mode=='Cores/Claims':config=replace(config,layer='Cores/Claims',country_tag=self.paint_selection.get(mode,''))
@@ -396,6 +397,7 @@ class Painter(ttk.Frame):
     def open_database(self):
         mode = self.palette_key()
         if mode==LAND_OOB:self.oob_controls.divisions();return
+        if mode == 'Superregions': self.open_definition(); return
         if mode==IMPERIUM_LAYER:
             self.definitions_panel.kind.set(IMPERIUM_CATALOG);self.tabs.select(self.definitions_panel.master);self.definitions_panel.refresh();return
         if mode=='Province terrain':self._status('Select a native terrain in the left palette, then paint land provinces');return
@@ -421,9 +423,9 @@ class Painter(ttk.Frame):
 
     def refresh_palette(self):
         mode = self.palette_key()
-        self.paint_scope_box.configure(state='disabled' if self.brush.get() in {'States','Provinces','Strategic regions','VPs','Railways',LAND_OOB} else 'normal')
+        self.paint_scope_box.configure(state='disabled' if mode != 'Superregions' and self.brush.get() in {'States','Provinces','Strategic regions','VPs','Railways',LAND_OOB} else 'normal')
         self.palette_title.set({'Owner': 'Countries','Cores/Claims':'Countries: cores and claims',STATE_BOUNDARIES:'Boundary target state', 'Culture': 'Cultures',
-                                'Species': 'Majority species', 'Minority': 'Minority species', 'Wonder': 'Wonders',
+                                'Species': 'Majority species', 'Minority': 'Minority species', 'Wonder': 'Wonders', 'Superregions': 'Superregions',
                                 'States':'States', 'Strategic regions':'Strategic regions', 'Koppen presets':'Köppen presets', 'Railways':'Railway levels', 'Province terrain':'Province terrain', 'VPs':'Victory points','State buildings':'State buildings','Province buildings':'Province buildings','State categories':'State categories','Resources':'Resources','Population':'Population',IMPERIUM_LAYER:IMPERIUM_CATALOG,LAND_OOB:'Land division templates'}[mode])
         self.new_definition_button.configure(state='disabled' if mode in {'States','Strategic regions','State buildings','Province buildings'} else 'normal', text='New VP on map' if mode=='VPs' else 'New element' if mode==IMPERIUM_LAYER else 'New definition')
         self.species_controls.pack_forget()
@@ -473,6 +475,11 @@ class Painter(ttk.Frame):
                        for tag in sorted(self.world.country_paths)]
         elif mode == 'Wonder':
             entries = [(0, 'No wonder (erase)', (90, 94, 100))] + [(r.key, r.name, (190, 155, 70)) for r in self.catalog_store.wonder_records().values()]
+        elif mode == 'Superregions':
+            entries = [(superregions.AUTO, 'Restore startup rules', (65,69,78)),
+                       (superregions.NONE, 'Unassigned', (128,128,128))]
+            entries += [(key, re.sub(r'\u00a7.', '', name), rgb)
+                        for key, (name, rgb) in superregions.definitions(self.world).items()]
         elif mode in {'States',STATE_BOUNDARIES}:
             entries = [(sid,self.world.label(s.name),(100,150,190)) for sid,s in self.world.states.items()]
         elif mode == 'Strategic regions':
@@ -568,6 +575,13 @@ class Painter(ttk.Frame):
             return
         if mode in {'Owner','Cores/Claims'}:
             self.countries_panel.open(None if create else self.paint_selection.get(mode))
+            return
+        if mode == 'Superregions':
+            key = superregions.dialog(self.root, self.world, None if create else self.paint_selection.get(mode), create)
+            if key:
+                self.paint_selection[mode] = key
+                self.palette_search.set('')
+                self._sync()
             return
         kind = {'Culture': 'Cultures', 'Species': 'Species', 'Minority': 'Species', 'Wonder': 'Wonders'}.get(mode)
         if kind:
@@ -1081,7 +1095,7 @@ class Painter(ttk.Frame):
                 if self.pick_only:self.paint_selection['VPs']=pid;self.refresh_palette()
                 else:self.geography_panel.open_vp(pid)
             return
-        if self.brush.get() in {'States','Provinces','Strategic regions'}:
+        if self.brush.get() in {'States','Provinces','Strategic regions'} and self.palette_key() != 'Superregions':
             self.pick_geography(pid,sid,event);return
         if sid is None:
             self._status(f'Province {pid}: no state assignment')
@@ -1101,6 +1115,8 @@ class Painter(ttk.Frame):
                 target = next(iter(data['culture']), None)
             elif mode == 'Wonder':
                 target = self.catalog_store.wonder_sites().get(sid, 0)
+            elif mode == 'Superregions':
+                target = superregions.assignments(self.world).get(sid, superregions.NONE)
             elif mode == 'States':target=sid
             elif mode == 'Strategic regions':target=self.world.province_regions.get(pid)
             else:

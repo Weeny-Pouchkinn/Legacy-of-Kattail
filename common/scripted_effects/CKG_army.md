@@ -1,7 +1,7 @@
 # Royal Army focus effects
 
-Country scope. CKG_define_stances runs at coronation. House IDs 101 to 117
-exclude Crownland (113). Army indices 1 to 4 mean Mobility, Preparedness,
+Country scope. CKG_define_stances runs at coronation. House IDs 101 to 132
+exclude Crownland (113) and retired IDs 104 and 115. Army indices 1 to 4 mean Mobility, Preparedness,
 Firepower and Quantity. Other stance indices are listed above their arrays.
 
 Only select_effect calls the opening effects. CKG_army_round is 0 for doctrine,

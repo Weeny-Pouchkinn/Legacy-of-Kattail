@@ -2092,3 +2092,11 @@ stale work on search or close. Adding existing spirits skips catalog rebuilds.
 test_eaw_icons and test_spirit_icon_import. Hidden real-mod no-Save timing with
 ideas and mod localisation loaded: first form 4.03 to 0.92 s, remaining scan
 2.34 s and first icon field 0.61 s. No manual UI check or game launch.
+
+## 2026-12-21: Superregion painting and definitions
+
+Added a state brush, startup preview, restore and unassign options, and editing for names and map colours. Verified 342 existing Painter tests and two new fixture tests. Checked repeated saves on temporary copies and previewed the real data in memory. No live UI or game launched.
+
+## 2026-12-21: Superregions in States
+
+Moved the brush and layer into States alongside Katzenartig Imperium. Retained both paint scopes. 32 focused tests passed. No live UI or game launched.

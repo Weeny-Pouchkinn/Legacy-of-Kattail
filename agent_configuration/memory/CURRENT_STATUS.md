@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-20 - Kingdom estates - Codex
+
+TAI coronation initializes Herzlandish Feudalism and 29 possible delegations plus Crownland. Test from before coronation. Compare a non-core state before and after transfer, then change approval and check local penalties. Verify regional grants and pending integration locks.
+
 ## 2026-12-20 - Localisation log fixes - Codex
 
 Cleaned eight stray lines and restored 12 vanilla paths as header-only files.

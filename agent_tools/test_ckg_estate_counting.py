@@ -29,8 +29,8 @@ class TallyReplay:
         for k, v in re.findall(r'([a-z_]+) = (-?[0-9.]+)', constants):
             self.country['constant:ckg_nobles.' + k] = float(v)
         for h in self.country['ckg_delegations']:
-            self.country.setdefault('noble_house_expected_states_array', [0]*118)[h] = 5
-            self.country.setdefault('noble_house_opinion_array', [0]*118)[h] = 1 if h == 113 else .75
+            self.country.setdefault('noble_house_expected_states_array', [0]*133)[h] = 5
+            self.country.setdefault('noble_house_opinion_array', [0]*133)[h] = 1 if h == 113 else .75
 
     def address(self, token, scope):
         token = token.lower()
@@ -38,7 +38,7 @@ class TallyReplay:
         name = token.split('.', 1)[-1] if token.startswith(('prev.', 'root.')) else token
         if '^' in name:
             name, index = name.split('^', 1)
-            return target.setdefault(name, [0] * 118), int(self.value(index, scope))
+            return target.setdefault(name, [0] * 133), int(self.value(index, scope))
         return target, name
 
     def value(self, token, scope):
@@ -183,6 +183,14 @@ class EstateTests(unittest.TestCase):
                           'building_level@industrial_complex': 1, 'building_level@dockyard': 1,
                           'building_level@arms_factory': 1} for h in [101]*5+[103]*5+[113]]
 
+    def test_estate_efficiency_tracks_opinion(self):
+        for opinion in (0, .125, .5, .675, 1):
+            self.m.country['noble_house_opinion_array'][101] = opinion
+            self.m.refresh()
+            for state in self.m.states[:5]:
+                self.assertAlmostEqual(state['ckg_estate_penalty'], opinion - 1)
+            self.assertNotIn('ckg_estate_penalty', self.m.states[-1])
+
     def test_minister_weight(self):
         c = self.m.country
         key = 'modifier@ckg_pawlissier_influence_factor'
@@ -209,7 +217,8 @@ class EstateTests(unittest.TestCase):
         c = m.country
         for before, demand, expected in [(4,5,5), (5,5,6), (6,6,7), (9,10,10), (12,10,11)]:
             m.temps['substate_id_temp'] = 101
-            c['noble_house_states_array'] = [0]*118
+            m.temps['ckg_grant_change'] = .01
+            c['noble_house_states_array'] = [0]*133
             c['noble_house_states_array'][101] = before
             c['noble_house_expected_states_array'][101] = demand
             c['noble_house_opinion_array'][101] = .5
@@ -302,9 +311,9 @@ class EstateTests(unittest.TestCase):
             self.assertEqual(len(owners), 300)
             self.assertEqual(len(frames), 300)
             self.assertEqual(owners[:27], [113]*27)
-            self.assertEqual([i > 17 for i in frames], sorted(i > 17 for i in frames))
+            self.assertEqual([i > 32 for i in frames], sorted(i > 32 for i in frames))
             for h, frame in zip(owners, frames):
-                self.assertEqual((frame-1) % 17 + 101, h)
+                self.assertEqual((frame-1) % 32 + 101, h)
             for h in (101, 103, 113):
                 self.assertEqual(owners.count(h), c['ckg_seats'][h])
 
@@ -384,8 +393,9 @@ class ArmyTests(unittest.TestCase):
     def setUp(self):
         self.m = ArmyReplay()
         self.c = self.m.country
-        self.c['ckg_accepted_houses_array'] = [106,103,105,101]
-        self.c['ckg_weight'] = [0]*118
+        self.members = [self.c['ckg_stance_army'].index(j) for j in (1,2,3,4)]
+        self.c['ckg_accepted_houses_array'] = self.members.copy()
+        self.c['ckg_weight'] = [0]*133
         self.c['ckg_weight'][113] = 900
         for h in self.c['ckg_accepted_houses_array']:
             self.c['ckg_weight'][h] = 300
@@ -394,21 +404,21 @@ class ArmyTests(unittest.TestCase):
     def test_doctrine_and_membership(self):
         c,m = self.c,self.m
         c['ckg_army_round'] = 0
-        c['ckg_weight'][106] = 532
-        c['ckg_weight'][103] = 8.1
+        c['ckg_weight'][self.members[0]] = 532
+        c['ckg_weight'][self.members[1]] = 8.1
         m.call('CKG_army_open_doctrine')
         self.assertEqual(m.event,'CKG_army.1')
         self.assertEqual(c['ckg_army_qty'][1:], [53,0,30,30])
         self.assertEqual(m.rewards,[])
         c['ckg_army_choice'] = 1
         c['ckg_accepted_houses_array'].append(112)
-        c['ckg_weight'][106] = 10
+        c['ckg_weight'][self.members[0]] = 10
         m.call('CKG_army_selected_offer')
         m.call('CKG_army_finish')
         self.assertEqual(m.rewards,[('xp',53)])
         self.assertEqual(c['ckg_army_doctrine'],1)
-        self.assertEqual(c['noble_house_opinion_array'][106],.55)
-        self.assertEqual(c['noble_house_opinion_array'][101],.45)
+        self.assertEqual(c['noble_house_opinion_array'][self.members[0]],.55)
+        self.assertEqual(c['noble_house_opinion_array'][self.members[3]],.45)
         self.assertEqual(c['noble_house_opinion_array'][112],0)
         self.assertEqual(c['ckg_army_roster'],[])
 
@@ -416,14 +426,14 @@ class ArmyTests(unittest.TestCase):
         c,m = self.c,self.m
         for weight,xp,uses in [(9.999,0,0), (10,1,0), (149.999,14,0), (150,15,1),
                                (299.999,29,1), (300,30,2), (1500,150,10)]:
-            c['ckg_weight'][106] = weight
+            c['ckg_weight'][self.members[0]] = weight
             m.call('CKG_army_open_doctrine')
             self.assertEqual(c['ckg_army_qty'][1],xp)
             c['ckg_army_doctrine'] = 1
             m.call('CKG_army_open_order')
             self.assertEqual(c['ckg_army_uses'][1],1+uses)
         for weight,n in [(33.333,0), (33.334,1), (100,3), (500,15)]:
-            c['ckg_weight'][105] = weight
+            c['ckg_weight'][self.members[2]] = weight
             c['ckg_army_doctrine'] = 3
             m.call('CKG_army_open_order')
             self.assertEqual(c['ckg_army_qty'][3],n)
@@ -465,7 +475,7 @@ class ArmyTests(unittest.TestCase):
             self.assertEqual(c['ckg_army_qty'][1:],[744,110,756,0])
             self.assertEqual(c['ckg_army_uses'][1:],[2,1,3,1])
             c['ckg_army_choice'] = 3
-            c['ckg_weight'][105] = 0
+            c['ckg_weight'][self.members[2]] = 0
             m.tech = not m.tech
             m.rewards.clear()
             m.call('CKG_army_selected_offer')
@@ -473,7 +483,7 @@ class ArmyTests(unittest.TestCase):
             m.call('CKG_army_finish')
             self.assertEqual(c['ckg_army_doctrine'],1)
             self.assertEqual(c['ckg_army_choice'],0)
-        self.assertAlmostEqual(c['noble_house_opinion_array'][105],.7)
+        self.assertAlmostEqual(c['noble_house_opinion_array'][self.members[2]],.7)
 
 
 class CommissionTests(unittest.TestCase):
@@ -485,7 +495,7 @@ class CommissionTests(unittest.TestCase):
         prefs = c['ckg_stance_'+axis]
         members = [prefs.index(i) for i in (1,2,3)]
         c['ckg_accepted_houses_array'] = members
-        c['ckg_weight'] = [0]*118
+        c['ckg_weight'] = [0]*133
         c['ckg_weight'][113] = 900
         for h in members:
             c['ckg_weight'][h] = weight
@@ -519,7 +529,7 @@ class CommissionTests(unittest.TestCase):
             m.call('CKG_air_open_order')
             self.assertEqual(m.event,'CKG_air.'+str(j+1))
             m.tech = True
-            c['ckg_weight'] = [0]*118
+            c['ckg_weight'] = [0]*133
             for i,(model,n,cat) in enumerate(row,1):
                 m.rewards.clear()
                 c['ckg_air_choice'] = i
@@ -551,7 +561,7 @@ class CommissionTests(unittest.TestCase):
                 self.assertEqual(m.event,'CKG_navy.'+str(j+1))
                 self.assertEqual(m.rewards,[])
                 m.tech = True
-                c['ckg_weight'] = [0]*118
+                c['ckg_weight'] = [0]*133
                 for i,(model,n,cat) in enumerate(row,1):
                     m.rewards.clear()
                     c['ckg_navy_choice'] = i

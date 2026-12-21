@@ -1,0 +1,68 @@
+unique_id = legacy_of_kattail_achievements
+
+lok_full_houses = {
+	possible = {
+		tag = TAI
+	}
+
+	happened = {
+		custom_trigger_tooltip = {
+			tooltip = lok_full_houses_reunited_tt
+			has_country_flag = CKG_nobles_initialized
+		}
+		custom_trigger_tooltip = {
+			tooltip = lok_full_houses_count_tt
+			# Only active houses count. Crownland is a separate delegation.
+			check_variable = { CKG_accepted_houses_array^num > 21 }
+		}
+	}
+}
+
+lok_whole_once_more = {
+	possible = {
+		is_herzlands_warlord = yes
+	}
+
+	happened = {
+		custom_trigger_tooltip = {
+			tooltip = lok_whole_once_more_tt
+			# The shared decision and Auralia's two focuses use different united tags.
+			OR = {
+				has_cosmetic_tag = KTZ_UNITED
+				has_cosmetic_tag = CAT_KINGDOM_REUNITED
+				has_cosmetic_tag = KTZ_UNITED_AUR
+			}
+		}
+	}
+}
+
+lok_des_milliards_de_tableaux = {
+	possible = {
+		tag = TAK
+	}
+
+	happened = {
+		custom_trigger_tooltip = {
+			tooltip = lok_des_milliards_de_tableaux_tt
+			check_variable = { TAK_painting_power > 500 }
+		}
+	}
+}
+
+lok_a_true_union = {
+	possible = {
+		tag = KUS
+	}
+
+	happened = {
+		custom_trigger_tooltip = {
+			tooltip = lok_a_true_union_tt
+			# Use the map mode's starting borders, even after annexations.
+			check_variable = { global.flusiobalkans_superregion_states^num > 0 }
+			all_of_scopes = {
+				array = global.flusiobalkans_superregion_states
+				is_core_of = ROOT
+			}
+		}
+	}
+}
