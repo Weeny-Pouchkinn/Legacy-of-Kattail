@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-21 - Lunar disks - Codex
+
+Use 10,200 km Flusion diameter, 316/620 px disks at (1588,368)/(2356,368), 50% inverse Van der Grinten I and circular Mollweide blend. MON states 707-710 occupy a true 64 px circle around 708. MUN 1724 and XEN 1900 hold impassable 5 px rims. Keep spare states under the metal separator with ZZZ and consolidate resource totals on the same moon. The November rectangular exporter is historical.
+
 ## 2026-12-21 - Painter substates and PLR - Codex
 
 Reserve 1-99 for procedural definitions and one 100-ID block per named family. Resolve control after cleanup and let acquisition override it. Scripted plans require explicit activation. Keep estate allocations external.

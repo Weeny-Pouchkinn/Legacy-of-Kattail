@@ -72,10 +72,88 @@ def validate_dividers(report):
     assert len(instances['frame_border_entity']) == len(instances['frame_border_bottom_entity']) == 1
 
 
+def validate_disks(root):
+    """Check the circular map independently of the retired rectangular export."""
+    import re
+    rows = {int(f[0]): f for line in (root / 'map/definition.csv').read_text(encoding='utf-8-sig').splitlines()
+            if (f := line.split(';'))[0].isdigit()}
+    ids = decode(root / 'map/provinces.bmp', rows)
+    top = set(np.unique(ids[:856]))
+    boxes = find_objects(ids)
+    for pid in top:
+        sl = boxes[pid - 1]
+        assert label(ids[sl] == pid)[1] == 1, ('Disconnected', pid)
+    def membership(folder):
+        for path in (root / folder).glob('*.txt'):
+            t = read_text(path)
+            block = re.search(r'\bprovinces\s*=\s*\{([^}]*)', t)
+            if block:
+                ps = set(map(int, re.findall(r'\d+', block[1])))
+                if ps & top:
+                    yield int(re.search(r'\bid\s*=\s*(\d+)', t)[1]), ps, t
+    regions = {p: rid for rid, ps, _ in membership('map/strategicregions') for p in ps}
+    states, owners, impassable = {}, {}, set()
+    for sid, ps, t in membership('history/states'):
+        states[sid] = ps
+        owners[sid] = re.search(r'\bowner\s*=\s*(\w+)', t)[1]
+        if re.search(r'\bimpassable\s*=\s*yes', t):
+            impassable.add(sid)
+        assert len({regions[p] for p in ps}) == 1, ('Split region', sid)
+    for sid, tag in {669:'MUN', 671:'XEN', 679:'KTZ', 701:'GAL', 702:'KTN', 703:'ROQ',
+                     704:'ROQ', 705:'KTZ', 706:'ROQ', 713:'KTZ', 714:'KTZ'}.items():
+        assert owners[sid] == tag and sid not in impassable, sid
+    y, x = np.indices((736, 4096)) + .5
+    for cx, radius, count, tag, rim, continent in [(1588, 158, 40, 'MUN', 1724, '13'),
+                                                   (2356, 310, 80, 'XEN', 1900, '14')]:
+        d = np.hypot(x - cx, y - 368)
+        face = set(np.unique(ids[:736][d < radius]))
+        assert len(face) == count
+        assert all(rows[p][4:6] == ['land', 'false'] for p in face)
+        assert owners[rim] == tag and rim in impassable
+        assert np.array_equal(np.isin(ids[:736], list(states[rim])), (d >= radius) & (d < radius + 5))
+        assert face | states[rim] == {p for p in rows if rows[p][7] == continent}
+        assert all(rows[p][4:6] == ['land', 'true'] for p in states[rim])
+        assert all(s not in impassable and len(ps) == 1 for s, ps in states.items() if ps & face)
+        # Trim the circular rim before reading either end of a latitude.
+        expected = Counter()
+        for line, mask in zip(ids[:736], d < radius):
+            cells = line[mask]
+            if len(cells) and cells[0] != cells[-1]:
+                expected[tuple(sorted((cells[0], cells[-1])))] += 1
+        face_ids = np.where(d < radius, ids[:736], 0)
+        direct = set()
+        for axis in (0, 1):
+            other = np.roll(face_ids, 1, axis=axis)
+            edges = (face_ids != other) & (face_ids != 0) & (other != 0)
+            direct.update(tuple(sorted(pair)) for pair in zip(face_ids[edges], other[edges]))
+        name = 'Muno' if tag == 'MUN' else 'Xenon'
+        links = [tuple(sorted(map(int, line.split(';')[:2])))
+                 for line in read_text(root / 'map/adjacencies.csv').splitlines()
+                 if line.endswith('LOK MOON WRAP ' + name)]
+        assert len(links) == len(set(links))
+        assert set(links) == {pair for pair, n in expected.items() if n >= 2} - direct, name + ' wrap links'
+        if tag == 'MUN':
+            assert np.array_equal(ids[:736] == 20906, d < 19)
+            assert np.array_equal(np.isin(ids[:736], [20901,20906,20895,20903]), d < 32)
+            for s, p in zip(range(707,711), [20901,20906,20895,20903]):
+                assert states[s] == {p} and owners[s] == 'MON'
+    for s, ps in states.items():
+        if rows[min(ps)][7] == '15':
+            assert s in impassable and owners[s] == 'ZZZ', s
+    ambient = read_text(root / 'map/ambient_object.txt')
+    assert 'lok_moon_divider_vertical_entity' not in ambient
+    assert ambient.count('lok_moon_divider_horizontal_entity') == 1
+    assert not (root / 'map/buildings.txt').read_bytes().endswith((b'\r', b'\n'))
+    print('Lunar disks passed: 40/80 surface provinces, MON 64 px, ownership, rings, coasts, regions and connectivity.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--textures', type=Path)
+    parser.add_argument('--legacy', action='store_true', help='Check the archived rectangular migration instead')
     args = parser.parse_args()
+    if not args.legacy:
+        return validate_disks(ROOT)
     report = json.loads((PROPOSAL / 'implementation.json').read_text(encoding='utf-8'))
     audit = json.loads((PROPOSAL / 'audit.json').read_text(encoding='utf-8'))
     assert report['status'] == 'applied'

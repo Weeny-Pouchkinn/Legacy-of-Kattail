@@ -9081,6 +9081,15 @@ on_actions = {
 
 	on_monthly_ZZZ = {
 		effect = {
+			# Restore the two uncolonisable lunar rims after scripted annexations.
+			if = {
+				limit = { 1724 = { NOT = { is_owned_by = MUN } } }
+				MUN = { transfer_state = 1724 }
+			}
+			if = {
+				limit = { 1900 = { NOT = { is_owned_by = XEN } } }
+				XEN = { transfer_state = 1900 }
+			}
 			# The species map is global; refreshing it from generic on_monthly
 			# repeated the same work once for every country.
 			force_update_map_mode = { mapmode = LOK_species_map_mode }

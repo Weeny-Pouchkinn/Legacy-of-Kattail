@@ -79,3 +79,9 @@
 ## Private sector and roster changes
 
 For planned or market economy alternatives use economy_laws and lok_ps_share_base. Check both weekly selection and compatibility gates. Leave mobilization alone. When expanding numeric rosters, check array capacity, unused IDs, debug and appointment gates, map colors and sprite frame counts together.
+
+## Lunar map changes
+
+- Use playable disk pixels alone for paired longitude endpoints. A rectangular crop can include impassable rim arcs at both ends and silently route movement through them. Run both python agent_tools/validate_map.py and python agent_tools/validate_moon_map.py after geometry changes. The latter checks wrap endpoints, rims, MON and colonies.
+- When a boundary changes, recompute coastal flags on both sides and supply all provinces of every affected state to Painter model placement, including unchanged members.
+- Around a fixed circular enclave, redistribute neighbouring cells with seeds outside the circle. Radial compression can create thin crescents even when connectivity passes. Inspect the borders and check affected strategic regions for disconnected pieces.

@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-21 - Circular moons - Codex
+
+Applied projection 50, 40 Muno and 80 Xenon cells, 64 px MON and two six-part impassable rims. validate_map.py and validate_moon_map.py passed. Existing tooltip newlines and WSF flag still fail check.py. Check load, surface wraps and shipbuilding exclusion in game. Backup moon_map_20261221_170311_671074.
+
 ## 2026-12-21 - Painter substates and PLR - Codex
 
 Painter Substates supports startup, control, acquisition and scripted plans. PLR grants HAR 204 and KAR 205. Paidi explicitly sets AuthDem. Fourteen tests and five in-memory renders passed. Check.py still reports tooltip newlines, the Loxian mesh and WSF flag. Verify controls and both annexations in game.
