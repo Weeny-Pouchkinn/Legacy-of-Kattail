@@ -2,6 +2,22 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-24 - Credits window - Codex
+
+Welcome > View Mod Credits opens the scrollable player panel via LOK_tutorial.10. Rebuild with python agent_tools/generate_credits.py. Static routing and source sync passed. Test scrolling and event return in game.
+
+## 2026-12-24 - Walker joints and quadruped - Codex
+
+Reinforced Battle Walker hip and shoulder joints. Added the 17,666-triangle quadruped for heavy_mech. Check both walkers in motion in game.
+
+## 2026-12-24 - Battle Walker - Codex
+
+Installed the 12,343-triangle woodland Battle Walker. Check stride, scale and twin cannon fire in game.
+
+## 2026-12-24 - Woodland Leopard - Codex
+
+Installed the 12,400-triangle woodland Leopard. Checked closed surfaces and connected parts on reimport. Verify the medium chassis preview and firing in game.
+
 ## 2026-12-24 - Siegebreaker - Codex
 
 Installed the 12,060-triangle Siegebreaker with static tracks. Check the heavy chassis preview and firing in game. Leopard redesign remains preview-only.

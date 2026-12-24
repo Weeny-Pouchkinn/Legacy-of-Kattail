@@ -34,3 +34,23 @@ Nikcore (https://sketchfab.com/nikcore76) - Train | Locomotive, Low-poly locomot
     https://creativecommons.org/licenses/by/4.0/
     Legacy of Kattail simplified the meshes, adapted the materials and
     added rigs, animation bindings and effect locators where applicable.
+
+## Battle Walker
+
+Lagst - Light Assault Mech, used for the Kaisertech Battle Walker.
+    https://sketchfab.com/3d-models/light-assault-mech-d1ca5065b5184646bc7028597d0ce049
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail simplified the mesh, removed damaged cables and small
+    details, reinforced hip and shoulder joints, recoloured the armour, replaced the rig and animations and
+    converted the model for HOI4.
+
+## Heavy Walker
+
+Jungle Jim (jungle_jim) - Quadruped Mech walker, used for the heavy walker.
+    https://sketchfab.com/3d-models/quadruped-mech-walker-5a8a1d83d1674c3982340c38bf52f069
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail simplified and mirrored the legs, rebuilt the cannons
+    and exhausts, applied woodland camouflage, rigged and animated the walker
+    and converted it for HOI4.

@@ -20,6 +20,11 @@ Read that guide before writing script or localisation if it was not loaded.
 - Never use parameterized scripted effect or scripted trigger calls anywhere in this mod. Use parameterless calls with `= yes` and explicit variables, or inline the native effects. Never pass named argument blocks or use `$PARAM$` substitution in scripts.
 - Start with git status and only the top entry of agent_configuration/memory/CURRENT_STATUS.md.
   Preserve others' work. Ask on collisions. Stage or commit only your changes and only on request.
+- All diffusion models are banned for all project work, across every medium.
+  Never use them directly or through tools, plugins or external services,
+  even for experiments, intermediate steps, previews, edits or upscaling.
+  Do not import diffusion-generated material. If a tool's method is unclear,
+  verify it before use or choose a known non-diffusion method.
 - Static checks only. The user runs the game. Never launch HOI4 or drive the desktop.
   No AI art. Reuse existing sprites and identify them. No descriptor.mod version or
   replace_path changes unless asked. Save compatibility is unnecessary.

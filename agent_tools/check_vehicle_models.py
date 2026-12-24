@@ -47,6 +47,35 @@ def check_closed_surface(model):
     assert np.all(counts == 2), "Open or non-manifold edge"
 
 
+def check_attachments(model):
+    """Connect UV-split faces through shared positions and contacting solids."""
+    from mathutils.bvhtree import BVHTree
+
+    mesh = model.data
+    tree = BVHTree.FromPolygons(
+        [v.co for v in mesh.vertices], [p.vertices[:] for p in mesh.polygons],
+        all_triangles=True, epsilon=0.0003,
+    )
+    neighbors = [set() for _ in mesh.polygons]
+    for a, b in tree.overlap(tree):
+        neighbors[a].add(b)
+        neighbors[b].add(a)
+    owner = {}
+    for face in mesh.polygons:
+        for index in face.vertices:
+            key = tuple(round(v, 5) for v in mesh.vertices[index].co)
+            other = owner.setdefault(key, face.index)
+            neighbors[other].add(face.index)
+            neighbors[face.index].add(other)
+    seen = {0}
+    pending = [0]
+    while pending:
+        for index in neighbors[pending.pop()] - seen:
+            seen.add(index)
+            pending.append(index)
+    assert len(seen) == len(neighbors), f"{len(neighbors) - len(seen)} disconnected triangles"
+
+
 def validate(mesh, animations):
     for clip in animations or [None]:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -54,15 +83,21 @@ def validate(mesh, animations):
         objects = bpy.context.scene.objects
         model, = [obj for obj in objects if obj.type == "MESH"]
         assert all(len(v.groups) == 1 for v in model.data.vertices), mesh
-        if mesh.name == "generic_tank_light.mesh":
+        if mesh.name in ("generic_tank_light.mesh", "generic_tank_medium.mesh"):
             check_closed_surface(model)
+        if mesh.name in ("generic_tank_medium.mesh", "assault_mech.mesh", "quadruped.mesh"):
+            check_attachments(model)
         nodes = model.data.materials[0].node_tree.nodes
         images = [node.image for node in nodes if node.type == "TEX_IMAGE"]
         assert len(images) == 3 and all(i.size[0] and Path(i.filepath).is_file() for i in images), mesh
         if clip:
             io.import_animfile(str(clip))
             rig = next(obj for obj in objects if obj.type == "ARMATURE")
-            assert np.max(abs(pose(rig, 1) - pose(rig, 8))) > 1e-6, clip
+            sample = 12 if clip.name == "quadruped_attack.anim" else 8
+            if mesh.name in ("generic_tank_medium.mesh", "assault_mech.mesh", "quadruped.mesh"):
+                bpy.context.scene.frame_set(sample)
+                check_attachments(model.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            assert np.max(abs(pose(rig, 1) - pose(rig, sample))) > 1e-6, clip
     print("Validated", mesh.name, len(model.data.polygons), "triangles,", len(animations), "clips")
 
 

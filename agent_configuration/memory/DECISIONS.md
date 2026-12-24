@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-12-24 - Credits window - Codex
+
+Root CREDITS.txt supplies the category index, full scroll view and per-section views at build time. Keep LOK_tutorial.10 as the hidden entry point. Close and Escape return to the welcome event.
+
+## 2026-12-24 - Walker joints and quadruped - Codex
+
+Use Jungle Jim’s quadruped for the heavy walker only. Preserve the separate super-heavy and heavy tank models.
+
+## 2026-12-24 - Battle Walker - Codex
+
+Use Lagst's Light Assault Mech for medium_mech only. Keep the existing counter and equipment icons.
+
+## 2026-12-24 - Woodland Leopard - Codex
+
+The woodland Leopard replaces the previous medium tank at the existing scale. No separate modern tank branch.
+
 ## 2026-12-24 - Siegebreaker - Codex
 
 Use Tom Zimmermann’s Futuristic Tank for the heavy tank line including the starting Kaisertech variant. Keep the medium Leopard separate.

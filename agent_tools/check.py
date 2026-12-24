@@ -346,6 +346,15 @@ def main():
     report = Report()
     check_root_layout(report)
 
+    import generate_credits
+    if set(files).intersection({generate_credits.SOURCE, generate_credits.GUI, generate_credits.LOC,
+                                generate_credits.SCRIPT, Path(generate_credits.__file__)}):
+        try:
+            for path in generate_credits.stale():
+                report.add(path, "credits", "run python agent_tools/generate_credits.py")
+        except (ValueError, OSError) as exc:
+            report.add("CREDITS.txt", "credits", str(exc))
+
     if tracked:
         out = git("diff", "--check", "HEAD", "--", *[p.relative_to(ROOT).as_posix() for p in tracked])
         for line in out.splitlines():

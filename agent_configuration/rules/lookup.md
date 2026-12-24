@@ -35,3 +35,25 @@ the rules, architecture, module map, recipes, testing and pitfalls. Tools in
   `common/decisions/<TAG>_*.txt`, `events/<TAG>_*.txt`,
   `localisation/english/countries/<TAG>_l_english.yml`, `common/scripted_effects/<TAG>_*`.
   Decision categories are all in `common/decisions/categories/lok_general_decision_categories.txt`.
+
+
+## Credits window
+
+Edit root CREDITS.txt, then run python agent_tools/generate_credits.py before
+launching. Put (button label) above [page title]. Text immediately below
+the title is normal introductory prose until the first blank line. Then use
+Name - contribution with indented continuation lines. Keep editor instructions
+before the first section. Change the source instead of generated files.
+Use --check to verify generated outputs. LOK_tutorial.10 opens the panel.
+Escape and Close return to the welcome menu.
+
+In HOI4 1.17 the credits window rendered all nested scroll containers at
+once despite their _visible triggers. Keep one viewport per window with a
+page check in the scripted GUI visible block. Retest All credits, Contact
+and a long section after changing the generator.
+
+Change shared positions and dimensions in the layout block at the start
+of agent_tools/generate_credits.py. Preserve any manual page adjustments
+there before rebuilding. All Credits failed to scroll with one tall child
+window. Keep rows directly inside the scrolling frame and test the wheel
+and slider down to Contact in game.
