@@ -7,7 +7,7 @@ import re
 # Rectangles are x, y, width, height. Window position is relative to screen centre.
 WINDOW_W, WINDOW_H = 934, 626
 WINDOW_X, WINDOW_Y = -(WINDOW_W // 2), -(WINDOW_H // 2)
-TITLE_X, TITLE_Y, TITLE_H = 0, 13, 42
+TITLE_X, TITLE_Y, TITLE_H = 20, 18, 42
 INDEX = (18, 68, 238, 482)
 TAB_X, TAB_Y, TAB_STEP, TAB_H = 0, 0, 37, 34
 TAB_LABEL_W, TAB_SHORT_W = 204, 182
@@ -15,6 +15,8 @@ TAB_LABEL_W, TAB_SHORT_W = 204, 182
 # The frame itself receives wheel input. Rows are relative to its inner edge.
 FRAME = (245, 60, 657, 501)
 TEXT_X, TEXT_TOP, TEXT_BOTTOM = 18, 11, 14
+HEADING_X_OFFSET = -2  # align section header glyphs with body text
+CONTENT_X, CONTENT_Y = 0, 0
 RIGHT_GUTTER = 39  # space for right_vertical_slider and border
 TEXT_W = FRAME[2] - TEXT_X - RIGHT_GUTTER
 BODY_WRAP, HEADING_WRAP = TEXT_W - 20, TEXT_W * 3 // 5
@@ -22,8 +24,8 @@ FIRST_ROW_Y, LINE_H, HEADING_H = 4, 20, 34
 ENTRY_GAP, SECTION_GAP = 9, 14
 SCROLL_STEP = 45
 
-MENU_X, TUTORIAL_X, PLAY_X, FOOTER_Y = 282, 492, 748, 574
-CLOSE_X, CLOSE_Y = 889, 14
+MENU_X, TUTORIAL_X, PLAY_X, FOOTER_Y = 282, 498, 710, 561
+CLOSE_X, CLOSE_Y = 870, 14
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "CREDITS.txt"
@@ -111,16 +113,18 @@ def build(source):
     def button(key, title, x, y, sprite, action):
         ids.update((key, key + "_click"))
         effects.append(f"\t\t\t{key}_click = {{\n{action}\n\t\t\t}}")
-        caption = f'buttonText = "{label(key, title)}" font = "hoi_16mbs"' if title else 'shortcut = "ESCAPE"'
+        caption = f'buttonText = "{label(key, title)}" font = "hoi_16mbs"' if title else 'font = "hoi_16mbs" shortcut = "ESCAPE"'
         return (f'buttonType = {{ name = "{key}" position = {{ x = {x} y = {y} }} '
                 f'quadTextureSprite = "GFX_{sprite}" {caption} clicksound = click_default }}')
 
-    def pane(name, x, y, w, h, content, scroll=False, margins=None):
+    def pane(name, x, y, w, h, content, scroll=False, margins=None, clip=False):
         ids.add(name)
         opts = ""
         if scroll:
             opts = ('verticalScrollbar = "right_vertical_slider" autohide_scrollbars = no '
                     f'scroll_wheel_factor = {SCROLL_STEP} smooth_scrolling = yes')
+        if clip:
+            opts += " clipping = yes"
         if margins:
             top, bottom = margins
             opts += f' margin = {{ top = {top} bottom = {bottom} }}'
@@ -177,16 +181,18 @@ def build(source):
         for key, value, heading, height in lines:
             if heading and y > FIRST_ROW_Y:
                 y += SECTION_GAP
-            widgets.append(box(key if i else key+"_all", label(key, value), TEXT_X, y,
+            widgets.append(box(key if i else key+"_all", label(key, value), TEXT_X + (HEADING_X_OFFSET if heading else 0), y,
                                "hoi_24header" if heading else "hoi_16mbs", height, TEXT_W))
             y += height
-        # Give the native scrollbar the actual text children, with no intermediate
-        # container that can intercept input or conceal their scroll extent.
-        overflow = y + TEXT_TOP + TEXT_BOTTOM > FRAME[3]
-        if overflow and any("containerWindowType" in row for row in widgets):
-            raise ValueError(f"Credits page {i} must scroll its rows directly")
+        # Explicit content extent for the native scrollbar.
+        content_height = y + TEXT_TOP + TEXT_BOTTOM
+        overflow = content_height > FRAME[3]
+        if overflow:
+            content = pane(f"lok_credits_content_{i}", CONTENT_X, CONTENT_Y,
+                           FRAME[2] - RIGHT_GUTTER, content_height, widgets[1:])
+            widgets = [widgets[0], content]
         views.append(pane(f"lok_credits_view_{i}", *FRAME, widgets, overflow,
-                          margins=(TEXT_TOP, TEXT_BOTTOM)))
+                          margins=(TEXT_TOP, TEXT_BOTTOM), clip=overflow))
 
     for name, title, x, event in (("menu", "Welcome", MENU_X, "LOK_tutorial.1"),
                                    ("tutorial", "Tutorial", TUTORIAL_X, "LOK_tutorial.2"),
