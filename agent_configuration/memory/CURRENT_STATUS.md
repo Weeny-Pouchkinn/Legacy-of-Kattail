@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-24 - Painter Focus Trees - Codex
+
+Native Focus Trees workspace with phase comments, effect templates and layout editing. All 15 definitions / 849 focuses round-tripped base positions in memory. Verify game appearance and tooltip timing manually. No real mod saves.
+
 ## 2026-12-24 - Credits window - Codex
 
 Welcome > View Mod Credits opens the scrollable player panel via LOK_tutorial.10. Rebuild with python agent_tools/generate_credits.py. Static routing and source sync passed. Test scrolling and event return in game.

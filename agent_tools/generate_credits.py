@@ -159,20 +159,31 @@ def build(source):
             lines.append((f"lok_credits_s{i:03}_intro{k}", part, False, LINE_H + gap))
         for j, row in enumerate(rows, 1):
             author, sep, desc = row.partition(" - ")
-            if sep:
-                for k, part in enumerate(wrap(author, BODY_WRAP)):
-                    lines.append((f"lok_credits_s{i:03}_r{j:04}_name{k}", "§Y"+part+"§!", False, LINE_H))
-            details = re.split(r"(https?://\S+)", " "+(desc if sep else row))
-            k = 0
-            for detail in details:
-                for part in wrap(detail.strip(), BODY_WRAP):
-                    if detail.startswith("http"):
-                        part = "§L"+part+"§!"
-                    lines.append((f"lok_credits_s{i:03}_r{j:04}_text{k}", part, False, LINE_H))
-                    k += 1
-            if lines:
-                key, value, heading, height = lines[-1]
-                lines[-1] = key, value, heading, height + ENTRY_GAP
+            # Wrap visible text first, then apply colour to each line's spans.
+            # This keeps the name and contribution together wherever space allows.
+            plain = author + sep + desc if sep else row
+            spans = [(0, len(author), "Y")] if sep else []
+            spans.extend((m.start(), m.end(), "L")
+                         for m in re.finditer(r"https?://\S+", plain)
+                         if not sep or m.start() >= len(author) + len(sep))
+            offset = 0
+            entry_lines = list(wrap(plain, BODY_WRAP))
+            for k, part in enumerate(entry_lines):
+                start = plain.index(part, offset)
+                end = start + len(part)
+                cursor = start
+                pieces = []
+                for lo, hi, colour in spans:
+                    lo, hi = max(lo, start), min(hi, end)
+                    if lo < hi:
+                        pieces.append(plain[cursor:lo])
+                        pieces.append("§" + colour + plain[lo:hi] + "§!")
+                        cursor = hi
+                pieces.append(plain[cursor:end])
+                offset = end
+                gap = ENTRY_GAP if k == len(entry_lines)-1 else 0
+                lines.append((f"lok_credits_s{i:03}_r{j:04}_text{k}",
+                              "".join(pieces), False, LINE_H + gap))
         pages.append(lines)
 
     for i, lines in enumerate([sum(pages, [])] + pages):

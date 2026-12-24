@@ -2116,3 +2116,7 @@ Run the Painter startup effect once from state 1. Added a regression check for t
 ## 2026-12-21: Substate map colour precision
 
 Aligned creation and recolouring with Superregions. Checked all 33 Laurnaise channels for lossless 8-bit readback. No game or UI launch.
+
+## 2026-12-24: Focus Trees
+
+Native script and localisation editing, phase comments, map targeting and relative layout. 355 tests passed. Hidden Tk checks opened 15 definitions, applied unchanged inspectors and exercised AUR localisation and dynamic modifier drafts. Base positions of 849 focuses survived in-memory conversion and formatting. No live save, visible desktop or game test.

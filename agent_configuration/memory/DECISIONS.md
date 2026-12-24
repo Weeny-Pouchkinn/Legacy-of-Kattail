@@ -1750,3 +1750,7 @@ its broad extraction functions remain usable without calling its file-writing ma
 Installed vanilla 1.20.1 is comparison evidence, not proof of supported 1.17 syntax
 or fallback availability. Exact findings and repair acceptance checks are in
 bare_localisation_audit_20261203/README.md. No gameplay identifiers were changed.
+
+## 2026-12-24 - Focus tree storage
+
+Keep focus data in native script and localisation files. Store pending AI instructions as phase-labelled focus comments. Resolve base coordinates before converting anchors, preferring nearest direct prerequisites by rendered distance then leftmost. Do not rewrite trees on browse.

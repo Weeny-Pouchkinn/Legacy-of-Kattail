@@ -258,6 +258,10 @@ class Painter(ttk.Frame):
 
         self.characters_panel = CharacterWorkspace(self.character_workspace, self)
         self.countries_panel = CountryWorkspace(self.country_workspace,self)
+        from focus_tree_ui import FocusWorkspace
+        self.focus_panel = FocusWorkspace(self.workspace,self)
+        self.workspace.add(self.focus_panel,text='Focus Trees')
+        self.focus_panel.bind('<Map>',lambda e:self.focus_panel.refresh())
         self.gfx_panel = GfxWorkspace(self.gfx_workspace, self)
         self.workspace.bind('<<NotebookTabChanged>>', lambda e: (self.characters_panel.refresh(),self.countries_panel.refresh(),self.gfx_panel.refresh()))
 
@@ -1351,7 +1355,7 @@ class Painter(ttk.Frame):
     def update_states_pick_label(self):
         if self.states_picker is None:return
         n=len(self.states_picker['states'])
-        self.states_pick_label.set(f'Focus icon shape: {n} state{"s" if n!=1 else ""} picked. '
+        self.states_pick_label.set(f'Map selection: {n} state{"s" if n!=1 else ""} picked. '
                                    'Click to toggle; Enter confirms, Escape cancels.')
 
     def clear_states_pick(self):
@@ -1399,6 +1403,7 @@ class Painter(ttk.Frame):
         self.states_pick_bar.pack_forget()
         self.refresh_map()
         if confirm:picker['callback'](picker['states'])
+        elif picker.get('cancel'):picker['cancel']()
 
     def begin_capital_pick(self,dialog):
         self.capital_picker=dialog;self.workspace.select(self.map_workspace);self.tabs.select(0)
@@ -1584,6 +1589,8 @@ class Painter(ttk.Frame):
         self._status()
         self.characters_panel.refresh()
         self.countries_panel.refresh()
+        if self.focus_panel.winfo_ismapped():
+            self.focus_panel.refresh()
         self.owner_box.configure(values=self.character_store.choices('countries'))
         self.flag_target_box.configure(values=[Choice('Unassigned draft','Unassigned draft')]+list(self.character_store.choices('countries')))
 

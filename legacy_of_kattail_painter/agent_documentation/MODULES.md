@@ -70,3 +70,7 @@ substate_ui.Controls drives substates.py. The catalogue reads the map-mode local
 Keep owner colours in the Owners layer. Substates uses neutral direct administration and raw procedural state colours. Invalidate country boundary masks on draft revisions including undo and redo.
 
 For map colour channels, write RGB / 255 with three decimal places on both create and edit. Six-place Laurnaise entries appeared white in game. Three places preserve every 8-bit channel on readback.
+
+### Focus Trees
+
+focus_tree_model.py resolves native focus_tree blocks by file and ordinal. focus_tree_ui.py stages edits in Documents and routes localisation through CountryStore.set_loc. Keep AI instructions as comments within the focus. Preserve script key spelling and case-fold structural keys for lookup (UMR uses Focus, ID, X and Y). Test position conversion against the entire definition after reparse. Keep placement anchors independent of logical edges. Test against a multi-tree fixture and verify the untouched sibling after formatting.

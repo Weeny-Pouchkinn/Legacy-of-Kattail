@@ -1345,3 +1345,13 @@ Choose **Substates** in either map dropdown. The upper left selector switches be
 - **Scripted** paints a future plan for the selected country, including foreign land. It does not change starting borders. The state-scoped effect `lok_painter_apply_substate_plan = yes` must be called from the relevant decision or event after transfer. Rules run first and painted states override them. Existing journal grants remain independent.
 
 Use Apply to update drafts. Save writes them with the usual guards and backups. Editing the generated rules by hand causes a conflict on import.
+
+## Focus Trees
+
+Select a definition by ID and file, then Open. Locate jumps to a focus even in a stack. Use Filter to isolate a matching allow_branch block. Purple dashed outlines mark possible offsets. This view does not evaluate game triggers. The grid uses 96 by 130 pixels at 100%. Pan with the middle button, zoom with the wheel and drag empty space to select. Ctrl toggles selection. Shift-drag includes descendants, including shared joins. Escape cancels a drag.
+
+Double-click empty space for a root, or select a focus and use New child. Select a destination and choose a source in the second toolbar. AND adds a prerequisite group, OR joins the last group, Exclusive links both sides. Edit native groups in Requirements. Normalise anchors rewrites just the open tree using the closest direct prerequisite, breaking ties to the left. Roots become absolute. Base positions are checked before staging.
+
+Double-click a focus for title, description, duration, icon and native scripts. Existing English keys stay in their files. Check the destination for new keys. Manage effects edits ordered native statements. Insert effect opens templates. Choose a type and Load effect fields. For construction choose specific states on the map (Enter confirms, Escape cancels), or supply a native random scope and limit. For dynamic modifiers load attributes, check units and polarity and review the generated tooltip. Review manually edited scripts and tooltips together. Start and bypass preview text can be included in the visible completion tooltip.
+
+For AI Implementation becomes plain phase-labelled comments in the focus. AI tasks finds these comments. Clear the note once handled. Apply to drafts groups the changes for undo. Save all drafts writes through the shared Painter save process including unrelated drafts. No separate tree project or task registry is used.
