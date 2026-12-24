@@ -2,6 +2,34 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-24 - Siegebreaker - Codex
+
+Installed the 12,060-triangle Siegebreaker with static tracks. Check the heavy chassis preview and firing in game. Leopard redesign remains preview-only.
+
+## 2026-12-23 - Vehicle repair - Codex
+
+Bradley at 0.67 with closed 11,210-triangle geometry. Apache rotor grey. Restored stock motorized/mechanized sprites and archived the custom assets in agent_tools/output/modern_units/shelved_ural_m113.zip. Retest Bradley viewing. Crash 190852 was an access violation with no model identified.
+
+## 2026-12-23 - Woodland Bradley - Codex
+
+Installed the 11,759-triangle Bradley with baked woodland camouflage at map scale 1.0. Check in-game size and detail at zoom.
+
+## 2026-12-23 - Vehicle fleet - Codex
+
+Installed seven CC BY models. Blender check_vehicle_models.py passed for all nine vehicles and 16 clip bindings. Check train spacing, rotor, aircraft scale and designer selection in game. Existing tooltip newline failure persists.
+
+## 2026-12-23 - Leopard rendering - Codex
+
+Repaired 2,286 near-parallel tangents. Use gfx/models/units/tanks/generic_tank_medium.mesh for the medium tech preview and doubled map entity. Check moving tanks for white squares and inspect Improved MBT Chassis in game.
+
+## 2026-12-23 - Medium tank follow-up - Codex
+
+Rebuilt Leopard tracks and turret shading, aligned idle and firing poses, and set Kaisertech MBT model explicitly. Test fresh starting variant and designer defaults on medium chassis 0-4.
+
+## 2026-12-23 - Modern vehicle models - Codex
+
+Added lok_leopard_2a6_entity for medium armor and lok_f16_entity for land and carrier small airframes. Mesh, locator, texture and animation reimports passed. Check designer selection, map scale and effects in game. Existing tooltip newline check still fails.
+
 ## 2026-12-21 - Circular moons - Codex
 
 Applied projection 50, 40 Muno and 80 Xenon cells, 64 px MON and two six-part impassable rims. validate_map.py and validate_moon_map.py passed. Existing tooltip newlines and WSF flag still fail check.py. Check load, surface wraps and shipbuilding exclusion in game. Backup moon_map_20261221_170311_671074.

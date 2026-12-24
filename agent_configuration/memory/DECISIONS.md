@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-24 - Siegebreaker - Codex
+
+Use Tom Zimmermann’s Futuristic Tank for the heavy tank line including the starting Kaisertech variant. Keep the medium Leopard separate.
+
+## 2026-12-23 - Vehicle assignments - Codex
+
+B-1 for tactical bombers and heavy fighters, B-52 for heavy airframes. Use dedicated entities to preserve transports and tier-zero fighters. Bradley is the light tank IFV, Apache attack helicopter and ChME3 the diesel locomotive across train types. Keep Ural and M113 shelved and use the original country-specific motorized and mechanized entities.
+
+## 2026-12-23 - Modern vehicle models - Codex
+
+Use dedicated sprites and model pools for the medium tank and small airframe branches. The tech preview uses medium_armor_entity directly. Share the Leopard through the generic medium tank mesh and animation paths, including other users of this fallback. Keep the dedicated map entity for scale and effects. Retain gfx/models/units/modern/CREDITS.md with the assets, including the F-16 noncommercial share-alike terms.
+
 ## 2026-12-21 - Lunar disks - Codex
 
 Use 10,200 km Flusion diameter, 316/620 px disks at (1588,368)/(2356,368), 50% inverse Van der Grinten I and circular Mollweide blend. MON states 707-710 occupy a true 64 px circle around 708. MUN 1724 and XEN 1900 hold impassable 5 px rims. Keep spare states under the metal separator with ZZZ and consolidate resource totals on the same moon. The November rectangular exporter is historical.

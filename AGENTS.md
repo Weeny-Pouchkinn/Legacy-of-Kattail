@@ -13,6 +13,10 @@ Read that guide before writing script or localisation if it was not loaded.
 
 ## Workflow
 
+- Whenever importing external material into the mod, including adapted work,
+  add or update its entry in the root CREDITS.txt in the same change.
+  Record the creator, title, source link, licence or permission, required
+  notices and modifications. Flag missing details instead of guessing.
 - Never use parameterized scripted effect or scripted trigger calls anywhere in this mod. Use parameterless calls with `= yes` and explicit variables, or inline the native effects. Never pass named argument blocks or use `$PARAM$` substitution in scripts.
 - Start with git status and only the top entry of agent_configuration/memory/CURRENT_STATUS.md.
   Preserve others' work. Ask on collisions. Stage or commit only your changes and only on request.

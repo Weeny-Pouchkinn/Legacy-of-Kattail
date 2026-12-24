@@ -58,3 +58,27 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
 - Run python agent_tools/validate_file_layout.py and python agent_tools/check.py.
   Painter applies the same ordering before a guarded Save. Validate moves by
   comparing multisets of complete localisation lines and parsed definitions.
+
+## Unit models
+
+Run Blender in background mode with -P agent_tools/check_vehicle_models.py for registered vehicles. Check imported GLB material links through Mix nodes before flattening textures. Verify locomotive origin against the vanilla rear coupling and preserve wagon spacing.
+
+When aircraft models differ by tier, check both fighter_equipment and land/carrier
+airframes. Scope designer models by tier and keep shared icon pools intact.
+Check the tech preview entity separately from designer pools and starting variants.
+For bright square artifacts inspect the exported tangent frames before removing effects.
+Run python agent_tools/check_mesh_tangents.py MESH on single-surface PDX exports.
+Collapsed UV islands can leave tangents parallel to normals, so the shader cannot
+normalize the cross product. Blender reimport alone does not detect this.
+
+Check sprite fallbacks, active designer model pools and scripted starting variants.
+Set model explicitly beside icon in create_equipment_variant for a required default.
+For vehicle reductions, weld across material seams before simplifying connected parts. Preserve large panels and give wheel rims a separate budget. Compare the reimported DDS render with the approved preview.
+For closed armour meshes, test exported edge incidence after welding UV seams by position. Check for duplicate faces separately. A clean render alone cannot confirm closure.
+Check the transition from any idle frame to attack start for mismatched turret poses.
+Generic entities can be shared across equipment classes. Keep third-party credits,
+licences and changes with the distributed models. Reimport meshes and animations
+in background Blender to check bone weights, locator names, motion and texture paths.
+With Blender 4.3 and io_pdx_mesh, use join_materials=False on multi-material imports
+to avoid the obsolete object.join context override.
+Check reimported recoil weights by spatial bounds. A single weight per vertex can still assign front hull parts to the gun if selection uses only distance along the vehicle.

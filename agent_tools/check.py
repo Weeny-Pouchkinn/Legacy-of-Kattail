@@ -320,6 +320,8 @@ def run_validators(picks, report):
 
 def check_root_layout(report):
     for path in ROOT.iterdir():
+        if path.name == "CREDITS.txt":  # Public attribution distributed with the mod.
+            continue
         if path.is_file() and path.suffix.lower() in {
             ".py", ".pyc", ".ps1", ".bat", ".cmd", ".sh", ".log", ".csv",
             ".zip", ".tsv", ".sql", ".xlsx", ".txt", ".json", ".sqlite", ".tmp", ".ipynb",
