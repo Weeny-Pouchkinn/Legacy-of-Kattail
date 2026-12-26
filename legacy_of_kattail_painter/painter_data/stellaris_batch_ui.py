@@ -25,6 +25,7 @@ ART_CACHE = 12           # full-size drawings kept for the preview
 SMALL_CACHE = 240        # thumbnail drawings, so a look change only repeats the finish
 SMALL = 420
 PREVIEWS = Path(tempfile.gettempdir())/'lok_stellaris_previews'   # species pictures; safe to delete
+DRAWING = '2'            # raise when the renderer draws differently, so old pictures are not reused
 CATALOGUES = {}          # reading a source takes a second, so keep it while the Painter runs
 ERRORS = (ValueError, OSError, KeyError)
 
@@ -264,6 +265,8 @@ class StellarisBatchDialog(DraftDialog):
         self.background_box = ChoiceBox(row, textvariable=self.values['background'], width=22, values=[Choice('kattail', 'Legacy of Kattail beige'), Choice('colour', 'One colour'), Choice('image', 'My image'), Choice('transparent', 'None')])
         self.background_box.pack(side='left'); self.background_box.bind('<<ComboboxSelected>>', lambda e: self.pick_background())
         self.values['background_colour'] = tk.StringVar(self, look.background_colour); self.values['background_image'] = tk.StringVar(self, '')
+        self.values['role_background'] = tk.BooleanVar(self, look.role_background)
+        ttk.Checkbutton(parent, text='Scientists and spies get their own background', variable=self.values['role_background'], command=self.look_changed).pack(anchor='w')
         row = ttk.Frame(parent); row.pack(fill='x', pady=(8, 0)); ttk.Label(row, text='Saved look', width=15).pack(side='left')
         self.look_name = tk.StringVar(self); self.look_box = ttk.Combobox(row, textvariable=self.look_name, width=18, values=sorted(load_looks(self.looks))); self.look_box.pack(side='left')
         self.look_box.bind('<<ComboboxSelected>>', lambda e: self.use_look())
@@ -328,7 +331,7 @@ class StellarisBatchDialog(DraftDialog):
     def species_picture(self, name):
         """Picker pictures keep the standard look, so they can be reused next time."""
         portrait = self.catalogue.portraits[self.catalogue.groups[name][0]]; outfit = (default_outfits(portrait.clothes, 'military') or [''])[0]
-        parts = [str(self.catalogue.source.root), portrait.key, portrait.entity, outfit, *portrait.hair[:1]]
+        parts = [DRAWING, str(self.catalogue.source.root), portrait.key, portrait.entity, outfit, *portrait.hair[:1]]
         for path in (portrait.colours[0], outfit):
             found = self.catalogue.resolve(path) if path else None
             if found: stat = found.stat(); parts += [str(found), str(stat.st_mtime_ns), str(stat.st_size)]
@@ -415,7 +418,7 @@ class StellarisBatchDialog(DraftDialog):
     def update_count(self):
         chosen = self.chosen(); species = len(self.targets.ticked)
         if not self.active(): text = 'Tick at least one batch.'
-        elif not self.items: text = 'Nothing to generate. Tick at least one option on each tab'+(', and choose Spy outfits yourself.' if 'spy' in self.active() else '.')
+        elif not self.items: text = 'Nothing to generate. Tick at least one option on each tab'+'.'
         else:
             empty = [BATCHES[b].label for b in self.active() if not any(v.batch == b for v in chosen)]
             text = f'{len(chosen)} portraits for {species} species'+(f', from {self.total} combinations' if self.total != len(self.items) else '')+('. Nothing ticked for '+', '.join(empty) if empty else '')+'.'
@@ -502,7 +505,7 @@ class StellarisBatchDialog(DraftDialog):
             while len(cache) > most: cache.popitem(last=False)
         cache.move_to_end(key); return cache[key]
 
-    def thumbnail(self, variant): return finish(*self.raw(variant, self.frame_for(variant), True), self.look_for(variant), THUMB)
+    def thumbnail(self, variant): return finish(*self.raw(variant, self.frame_for(variant), True), self.look_for(variant), THUMB, variant.batch)
 
     def review_picture(self, variant): return self.thumbnail(variant)
 
@@ -515,13 +518,13 @@ class StellarisBatchDialog(DraftDialog):
         elif name == 'hair': faces = [f for f in faces if key in self.catalogue.portraits[f].hair]
         elif name == 'stages': faces = [f for f in faces if key in self.catalogue.portraits[f].stages]
         if not faces: return None
-        portrait = self.catalogue.portraits[faces[0]]; batch = (self.active() or ['military'])[0]
+        portrait = self.catalogue.portraits[faces[0]]; batch = (name == 'clothes' and self.outfit_batch.get()) or (self.active() or ['military'])[0]
         outfits = [c for c in portrait.clothes if c in self.outfits.get(batch, ())] or list(portrait.clothes) or ['']
         values = dict(colour=portrait.colours[0], clothes=outfits[0], hair=portrait.hair[0] if portrait.hair else '', stage=PLAIN)
         field = {'colours': 'colour', 'clothes': 'clothes', 'hair': 'hair', 'stages': 'stage'}.get(name)
         if field: values[field] = key
         if name == 'stages': values['colour'] = next((c for c in portrait.colours if portrait.fits(c, key)), values['colour'])
-        return Variant('sample', portrait.key, **values)
+        return Variant(batch if name == 'clothes' else 'sample', portrait.key, **values)
 
     def option_picture(self, name, key):
         variant = self.option_variant(name, key)
@@ -561,7 +564,7 @@ class StellarisBatchDialog(DraftDialog):
         self.preview_id = None
         if self.current is None or self.catalogue is None:
             self.large.configure(image=''); self.small.configure(image=''); self.shown_name.configure(text=''); return
-        try: image = finish(*self.raw(self.current, self.frame_for(self.current)), self.look_for(self.current))
+        try: image = finish(*self.raw(self.current, self.frame_for(self.current)), self.look_for(self.current), batch=self.current.batch)
         except ERRORS as exc: self.status.set('Could not draw this portrait: '+str(exc)); return
         self.photos = [ImageTk.PhotoImage(i, master=self) for i in (image, generate_small_portrait(image))]
         self.large.configure(image=self.photos[0]); self.small.configure(image=self.photos[1])
@@ -579,7 +582,7 @@ class StellarisBatchDialog(DraftDialog):
         self.jobs = []; self.progress.configure(maximum=len(chosen), value=0); results = []; frozen = {v: (self.frame_for(v), self.look_for(v)) for v in chosen}
         def render(variant):
             try:
-                frame, look = frozen[variant]; image = finish(*self.raw(variant, frame), look)
+                frame, look = frozen[variant]; image = finish(*self.raw(variant, frame), look, batch=variant.batch)
                 results.append((variant, image)); self.progress.configure(value=len(results)); self.status.set(f'Drawing portrait {len(results)} of {len(chosen)}')
                 if len(results) == len(chosen): self.finish_apply(species, results)
             except ERRORS as exc:

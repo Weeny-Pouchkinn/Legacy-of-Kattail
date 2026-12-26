@@ -48,6 +48,10 @@ def main():
     create = block(release, 'lok_create_blank_occupation_puppet')
     assert create.index('lok_add_to_existing_release = yes') < create.index('lok_release_real_occupation_puppet = yes')
     assert block(release, 'lok_check_dynamic_puppet_reunifications').count('lok_save_merge_source_tag = yes') == 3
+    fate = source('common/decisions/lok_general_decisions.txt')
+    assert re.search(r'set_country_flag = decided_fate_of_@FROM\s', fate), 'the fate of a nation is settled once, without a time limit'
+    assert 'target_array = lok_fate_candidates' in fate and 'target_array = lok_return_candidates' in fate
+    assert 'lok_update_release_candidates = yes' in source('common/on_actions/LOK_on_actions.txt')
     # any_country_with_original_tag and its relatives do nothing without original_tag_to_check
     for folder in ('common', 'events'):
         for path in (ROOT / folder).rglob('*.txt'):

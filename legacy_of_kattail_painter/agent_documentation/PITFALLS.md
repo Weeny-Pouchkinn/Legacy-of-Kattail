@@ -70,6 +70,10 @@ Things that broke before. Add to this list when you find a new one.
 - A colour can belong to one upgrade stage (`tied_texture`), and many mods use one picture
   (`texturefile`) instead of a model.
 - New widgets report `winfo_reqwidth() == 1` until `update_idletasks()`; call it before laying out by width.
+- Closed or displaced eyes and a seam on the chin mean mixed skeletons. `bind_poses` breaks a tied vote
+  towards the part that sides with the majority on the other bones.
+- Scientists and operatives have their own backgrounds (`ROLE_BACKGROUNDS`); pass `batch` to `finish`.
+- Raise `DRAWING` in `stellaris_batch_ui.py` when the renderer draws differently, or old pictures stay cached.
 - Read their textures with `read_texture`: Pillow takes half a second for one uncompressed DDS.
 - New generic art belongs in `large_portraits/generic` and `small_portraits/generic`, on the group's
   placeholder sprites first. Use `art_paths` and `place_sprites`; never invent a parallel folder.

@@ -2,6 +2,14 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - Performance pass - Claude
+
+- decide_fate_of_nation and return_occupied_cores_to_puppet use lists refilled weekly by lok_update_release_candidates instead of searching states every frame. Each occupier decides the fate of a nation once, for good. Later land goes through return_occupied_cores_to_puppet.
+- Strategic resources are shelved: startup, on_state_control_changed and the stratres_screen interface, all marked SHELVED.
+- on_state_control_changed checks for war once for all city news. on_weekly skips unplayable owners except AAA. State buttons cut from 36 to 16 in gen_state_actions.py. High Command button reads lok_khc_holds_member.
+- New agent_tools/validate_performance.py. Details in plans/performance.md. Nothing tested in game.
+- Repaired the failing checks: see-through WSF flag row, two tooltips without a line break, outdated asserts in validate_kusnurk.py and validate_playtest_repairs.py.
+
 ## 2026-12-26 - World war Stage 6, Roqualia changes - Claude
 
 - Sudflusionien: BSS_our_place_in_the_world (from 106, if it did not collapse) asks for isolation (BSS_closed_borders, level 4 coastal forts) or openness (BSS_join_the_kw).
@@ -11,7 +19,7 @@ Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by sub
 
 ## 2026-12-26 - Stellaris portrait batches in the Painter - Claude
 
-CHARACTERS > Generic Portrait Groups > Generate Batch from Stellaris. Renders base-game and mod portraits with numpy and Pillow, one look for all, results go to the generic pools as drafts. New stellaris_portraits.py, stellaris_batch_model.py, stellaris_batch_ui.py and test_stellaris_batch.py. The user generated Novian portraits (Species_34), now in the usual generic folders; Novian spies are still placeholders. Nothing seen in game. CREDITS.txt needs an entry when mod art is used.
+CHARACTERS > Generic Portrait Groups > Generate Batch from Stellaris. Renders base-game and mod portraits with numpy and Pillow, one look for all, results go to the generic pools as drafts. New stellaris_portraits.py, stellaris_batch_model.py, stellaris_batch_ui.py and test_stellaris_batch.py. The user generated portraits for Species 13, 22, 30, 31, 32, 34 and 49, in the usual generic folders; scientists and operatives have the vanilla role backgrounds. Nothing seen in game. CREDITS.txt needs an entry when mod art is used.
 
 ## 2026-12-26 - World war Stage 5, double releases - Claude
 

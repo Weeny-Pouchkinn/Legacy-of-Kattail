@@ -5351,30 +5351,32 @@ on_actions = {
 				}
 			}
 			#RESOURCES
+			# SHELVED strategic resources: uncomment here, in the startup below, in
+			# on_state_control_changed and in the stratres_screen interface to bring them back.
+			# MUN = {
+			# 	every_owned_state = {
+			# 		limit = { impassable = no }
+			# 		set_variable = { stratres = 1 }
+			# 		random_list = {
+			# 			2 = {
+			# 				set_variable = { stratres_count = 1 }
+			# 			}
+			# 			1 = {
+			# 				set_variable = { stratres_count = 2 }
+			# 			}
+			# 		}
+			# 	}
+			# }
+			#
+			# 142 = {
+			# 	set_variable = { stratres = 2 }
+			# 	set_variable = { stratres_count = 3 }
+			# }
+			# 173 = {
+			# 	set_variable = { stratres = 2 }
+			# 	set_variable = { stratres_count = 1 }
+			# }
 
-			MUN = {
-				every_owned_state = {
-					limit = { impassable = no }
-					set_variable = { stratres = 1 }
-					random_list = {
-						2 = {
-							set_variable = { stratres_count = 1 }
-						}
-						1 = {
-							set_variable = { stratres_count = 2 }
-						}
-					}
-				}
-			}
-
-			142 = {
-				set_variable = { stratres = 2 }
-				set_variable = { stratres_count = 3 }
-			}
-			173 = {
-				set_variable = { stratres = 2 }
-				set_variable = { stratres_count = 1 }
-			}
 			#Setup COUNTRY specialty
 
 			every_possible_country = {
@@ -8116,7 +8118,7 @@ on_actions = {
 					apply_state_species_modifier = yes
 				} #Species modifiers
 				apply_wonder_effects = yes #Wonders!
-				calculate_strategic_resource_modifiers = yes #Strategic Resources!
+				# SHELVED: calculate_strategic_resource_modifiers = yes #Strategic Resources!
 			}
 			#Set up Herzlands uniter types
 
@@ -9067,52 +9069,79 @@ on_actions = {
 				LOK_calculate_coalition_stability = yes
 			}
 			calculate_private_sector_modifiers = yes
+			# Targets of the release decisions
+			if = {
+				limit = {
+					is_non_playable_country = no
+					NOT = { has_country_flag = nation_content_ended }
+				}
+				lok_update_release_candidates = yes
+			}
 			# State productivity and infrastructure damage are sampled together to
 			# avoid a separate daily traversal of every wartime state.
-			every_controlled_state = {
-				add_to_variable = { lok_state_productivity_value_base = modifier@lok_weekly_base_productivity_change }
-				add_to_variable = { lok_state_productivity_value = modifier@lok_weekly_base_productivity_change }
-				add_to_variable = { state_prod_change_from_pollution = modifier@lok_weekly_base_productivity_change }
-
-				# Newly damaged infrastructure since the previous weekly sample; also blocks regeneration
-				set_temp_variable = { lok_new_infra_damage = damaged_building_level@infrastructure }
-				subtract_from_temp_variable = { lok_new_infra_damage = damaged_infra_level_yesterday }
-				set_variable = { damaged_infra_level_yesterday = damaged_building_level@infrastructure }
-				regenerate_state_productivity_modifier = yes
-				if = {
-					limit = { check_variable = { lok_new_infra_damage > 0 } }
-					set_temp_variable = { lok_infra_prod_loss = lok_new_infra_damage }
-					set_temp_variable = { c_prod_infra_divisor = constant:lok_productivity.infra_damage_divisor }
-					divide_temp_variable = { lok_infra_prod_loss = c_prod_infra_divisor } #1% productivity per damaged level
-					subtract_from_variable = { lok_state_productivity_value = lok_infra_prod_loss }
-					subtract_from_variable = { state_prod_change_from_devastation = lok_infra_prod_loss }
-				}
-				set_temp_variable = { lok_new_infra_damage = 0 }
-
-				if = { #Conventional strategic bombing deaths from newly damaged factories and infrastructure
-					limit = { ROOT = { has_war = yes } }
-					set_temp_variable = { lok_bombing_damage_now = damaged_building_level@infrastructure }
-					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@industrial_complex }
-					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@arms_factory }
-					add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@dockyard }
-					set_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_now }
-					subtract_from_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_last_week }
-					set_variable = { lok_bombing_damage_last_week = lok_bombing_damage_now }
-					if = {
-						limit = { check_variable = { lok_bombing_new_damage > 0 } }
-						lok_apply_bombing_deaths = yes
-						set_temp_variable = { lok_bombing_deaths_this_week = 1 }
+			# Moons, sea and other unplayable land always have a productivity modifier of 0. Wasteland (AAA)
+			# still recovers, because it can be recolonised.
+			set_temp_variable = { lok_controls_wonder = 0 }
+			if = {
+				limit = {
+					OR = {
+						is_non_playable_country = no
+						tag = AAA
 					}
 				}
+				every_controlled_state = {
+					if = {
+						limit = { check_variable = { wonder > 0 } }
+						set_temp_variable = { lok_controls_wonder = 1 }
+					}
+					set_temp_variable = { lok_weekly_base_change = modifier@lok_weekly_base_productivity_change }
+					if = {
+						limit = { NOT = { check_variable = { lok_weekly_base_change = 0 } } }
+						add_to_variable = { lok_state_productivity_value_base = lok_weekly_base_change }
+						add_to_variable = { lok_state_productivity_value = lok_weekly_base_change }
+						add_to_variable = { state_prod_change_from_pollution = lok_weekly_base_change }
+					}
 
-				update_state_productivity_modifier = yes
+					# Newly damaged infrastructure since the previous weekly sample; also blocks regeneration
+					set_temp_variable = { lok_new_infra_damage = damaged_building_level@infrastructure }
+					subtract_from_temp_variable = { lok_new_infra_damage = damaged_infra_level_yesterday }
+					set_variable = { damaged_infra_level_yesterday = damaged_building_level@infrastructure }
+					regenerate_state_productivity_modifier = yes
+					if = {
+						limit = { check_variable = { lok_new_infra_damage > 0 } }
+						set_temp_variable = { lok_infra_prod_loss = lok_new_infra_damage }
+						set_temp_variable = { c_prod_infra_divisor = constant:lok_productivity.infra_damage_divisor }
+						divide_temp_variable = { lok_infra_prod_loss = c_prod_infra_divisor } #1% productivity per damaged level
+						subtract_from_variable = { lok_state_productivity_value = lok_infra_prod_loss }
+						subtract_from_variable = { state_prod_change_from_devastation = lok_infra_prod_loss }
+					}
+					set_temp_variable = { lok_new_infra_damage = 0 }
+
+					if = { #Conventional strategic bombing deaths from newly damaged factories and infrastructure
+						limit = { ROOT = { has_war = yes } }
+						set_temp_variable = { lok_bombing_damage_now = damaged_building_level@infrastructure }
+						add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@industrial_complex }
+						add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@arms_factory }
+						add_to_temp_variable = { lok_bombing_damage_now = damaged_building_level@dockyard }
+						set_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_now }
+						subtract_from_temp_variable = { lok_bombing_new_damage = lok_bombing_damage_last_week }
+						set_variable = { lok_bombing_damage_last_week = lok_bombing_damage_now }
+						if = {
+							limit = { check_variable = { lok_bombing_new_damage > 0 } }
+							lok_apply_bombing_deaths = yes
+							set_temp_variable = { lok_bombing_deaths_this_week = 1 }
+						}
+					}
+
+					update_state_productivity_modifier = yes
+				}
 			}
 			if = {
 				limit = { check_variable = { lok_bombing_deaths_this_week = 1 } }
 				lok_refresh_global_death_display = yes
 			}
 			if = {
-				limit = { any_controlled_state = { check_variable = { wonder > 0 } } }
+				limit = { check_variable = { lok_controls_wonder = 1 } }
 				apply_wonder_effects = yes #for if capitals or cores change
 			}
 			if = {
@@ -9254,6 +9283,16 @@ on_actions = {
 
 				#Salvo capacity
 				calculate_salvo_capacity = yes
+
+				#High Command button, read every frame (lok_khc_is_displayed)
+				if = {
+					limit = { is_ai = no }
+					if = {
+						limit = { lok_khc_is_eligible = yes }
+						set_country_flag = lok_khc_holds_member
+					}
+					else = { clr_country_flag = lok_khc_holds_member }
+				}
 			}
 
 		}
@@ -9289,6 +9328,11 @@ on_actions = {
 				if = {
 					limit = { ROOT = { has_idea = CKG_herzlandish_feudalism } NOT = { is_core_of = ROOT } }
 					add_dynamic_modifier = { modifier = CKG_feudal_noncore }
+				}
+				# The weekly update skips these owners
+				if = {
+					limit = { ROOT = { is_non_playable_country = yes } }
+					set_variable = { lok_state_productivity_modifier = 0 }
 				}
 				lok_calculate_superweapon_defense = yes
 				set_variable = { lok_state_food_coverage = ROOT.country_food_needs_met_perc }
@@ -9362,8 +9406,9 @@ on_actions = {
 				FROM = { calculate_salvo_capacity = yes }
 				ROOT = { calculate_salvo_capacity = yes }
 			}
-			FROM = { calculate_strategic_resource_modifiers = yes }
-			ROOT = { calculate_strategic_resource_modifiers = yes }
+			# SHELVED strategic resources, see #RESOURCES in on_startup. Recounted both countries for every state:
+			# FROM = { calculate_strategic_resource_modifiers = yes }
+			# ROOT = { calculate_strategic_resource_modifiers = yes }
 			if = { #Mondkanone!
 				limit = {
 					FROM.FROM = { state = 708 }
@@ -9437,470 +9482,410 @@ on_actions = {
 			# ROOT = new controller, FROM = old controller, FROM.FROM = state
 			#########################################
 
-			# Battle of Katown - any of 5 Katown states (509, 34, 36, 44, 45) changing hands while at war
+			# One war check for all of them: most states change hands in peace deals and annexations
 			if = {
 				limit = {
-					FROM.FROM = {
-						OR = {
-							state = 509
-							state = 34
-							state = 36
-							state = 44
-							state = 45
-						}
-					}
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = katown_battle_cooldown }
-				}
-				set_global_flag = { flag = katown_battle_cooldown days = 60 value = 1 }
-				news_event = { id = LOK_news.20 hours = 6 }
-			}
-
-			#########################################
-			# News Events - City Falls
-			# ROOT = new controller, FROM = old controller, FROM.FROM = state
-			#########################################
-
-			# Fall of Inner Katown (The Katown Pyramid) - State 509
-			if = {
-				limit = {
-					FROM.FROM = { state = 509 }
 					ROOT = { has_war_with = FROM }
 					FROM = { NOT = { original_tag = ROOT } }
 				}
-
-				news_event = { id = LOK_cityfall_news.1 hours = 6 }
-			}
-
-			# Fall of Lutécie - State 320
-			if = {
-				limit = {
-					FROM.FROM = { state = 320 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = lutecie_fallen }
-				}
-				set_global_flag = lutecie_fallen
-
-				news_event = { id = LOK_cityfall_news.2 hours = 6 }
-			}
-
-			# Fall of Amphisk (held by Katzens) - State 1043
-			if = {
-				limit = {
-					FROM.FROM = { state = 1043 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = amphisk_fallen }
-				}
-				set_global_flag = amphisk_fallen
-
-				news_event = { id = LOK_cityfall_news.3 hours = 6 }
-			}
-
-			# Fall of Lionsburg - State 173
-			if = {
-				limit = {
-					FROM.FROM = { state = 173 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = lionsburg_fallen }
-				}
-				set_global_flag = lionsburg_fallen
-
-				news_event = { id = LOK_cityfall_news.4 hours = 6 }
-			}
-
-			# Fall of Auralia (AUR capital) - State 116
-			if = {
-				limit = {
-					FROM.FROM = {
-						state = 116
-						is_capital = yes
-					}
-					FROM = { tag = AUR has_fascist_gov_group = yes }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = auralia_fallen }
-				}
-				set_global_flag = auralia_fallen
-
-				news_event = { id = LOK_cityfall_news.5 hours = 6 }
-			}
-
-			# Fall of Meownich - State 110
-			if = {
-				limit = {
-					FROM.FROM = { state = 110 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = meownich_fallen }
-				}
-				set_global_flag = meownich_fallen
-
-				news_event = { id = LOK_cityfall_news.6 hours = 6 }
-			}
-
-			# Fall of Clermeowth - State 74
-			if = {
-				limit = {
-					FROM.FROM = { state = 74 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = clermeowth_fallen }
-				}
-				set_global_flag = clermeowth_fallen
-
-				news_event = { id = LOK_cityfall_news.7 hours = 6 }
-			}
-
-			# Fall of Catburg - State 168
-			if = {
-				limit = {
-					FROM.FROM = { state = 168 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = catburg_fallen }
-				}
-				set_global_flag = catburg_fallen
-
-				news_event = { id = LOK_cityfall_news.8 hours = 6 }
-			}
-
-			# Fall of Purrlin - State 192
-			if = {
-				limit = {
-					FROM.FROM = { state = 192 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = purrlin_fallen }
-				}
-				set_global_flag = purrlin_fallen
-
-				news_event = { id = LOK_cityfall_news.9 hours = 6 }
-			}
-
-			# Fall of Neu-Pawsterdam (KTN capital) - State 409
-			if = {
-				limit = {
-					FROM.FROM = { state = 409 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = neu_pawsterdam_fallen }
-				}
-				set_global_flag = neu_pawsterdam_fallen
-
-				news_event = { id = LOK_cityfall_news.10 hours = 6 }
-			}
-
-			# Fall of Frankfurr - State 477
-			if = {
-				limit = {
-					FROM.FROM = { state = 477 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = frankfurr_fallen }
-				}
-				set_global_flag = frankfurr_fallen
-
-				news_event = { id = LOK_cityfall_news.11 hours = 6 }
-			}
-
-			# Fall of Pawris - State 62
-			if = {
-				limit = {
-					FROM.FROM = { state = 62 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = pawris_fallen }
-				}
-				set_global_flag = pawris_fallen
-
-				news_event = { id = LOK_cityfall_news.12 hours = 6 }
-			}
-
-			# Fall of Bunville - State 406
-			if = {
-				limit = {
-					FROM.FROM = { state = 406 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = bunville_fallen }
-				}
-				set_global_flag = bunville_fallen
-
-				news_event = { id = LOK_cityfall_news.13 hours = 6 }
-			}
-
-			# Fall of Katlantropa Dam - State 1324
-			if = {
-				limit = {
-					FROM.FROM = { state = 1324 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = katlantropa_dam_fallen }
-				}
-				set_global_flag = katlantropa_dam_fallen
-
-				news_event = { id = LOK_cityfall_news.14 hours = 6 }
-			}
-
-			# Fall of Jarvalin (KUS capital) - State 218
-			if = {
-				limit = {
-					FROM.FROM = { state = 218 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = jarvalin_fallen }
-				}
-				set_global_flag = jarvalin_fallen
-
-				news_event = { id = LOK_cityfall_news.15 hours = 6 }
-			}
-
-			# Fall of Ganymeda - State 271
-			if = {
-				limit = {
-					FROM.FROM = { state = 271 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = ganymeda_fallen }
-				}
-				set_global_flag = ganymeda_fallen
-
-				news_event = { id = LOK_cityfall_news.16 hours = 6 }
-			}
-
-			# Fall of Steeloft (MCF capital) - State 726
-			if = {
-				limit = {
-					FROM.FROM = { state = 726 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = steeloft_fallen }
-				}
-				set_global_flag = steeloft_fallen
-
-				news_event = { id = LOK_cityfall_news.17 hours = 6 }
-			}
-
-			# Fall of Charles (Takicardie) - State 349
-			if = {
-				limit = {
-					FROM.FROM = { state = 349 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = charles_fallen }
-				}
-				set_global_flag = charles_fallen
-
-				news_event = { id = LOK_cityfall_news.18 hours = 6 }
-			}
-
-			# Fall of Hübschestadt (FSR) - State 236
-			if = {
-				limit = {
-					FROM.FROM = { state = 236 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = hubschestadt_fallen }
-				}
-				set_global_flag = hubschestadt_fallen
-
-				news_event = { id = LOK_cityfall_news.19 hours = 6 }
-			}
-
-			# Fall of Brekarya (Vixenoid capital) - State 289
-			if = {
-				limit = {
-					FROM.FROM = { state = 289 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = brekarya_fallen }
-				}
-				set_global_flag = brekarya_fallen
-
-				news_event = { id = LOK_cityfall_news.20 hours = 6 }
-			}
-
-			# Fall of Nouvelle Yorke (Quépler/KEP capital) - State 804
-			if = {
-				limit = {
-					FROM.FROM = { state = 804 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = nouvelle_yorke_fallen }
-				}
-				set_global_flag = nouvelle_yorke_fallen
-
-				news_event = { id = LOK_cityfall_news.21 hours = 6 }
-			}
-
-			# Fall of Elowia (ELO capital) - State 90
-			if = {
-				limit = {
-					FROM.FROM = { state = 90 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = elowia_fallen }
-				}
-				set_global_flag = elowia_fallen
-
-				news_event = { id = LOK_cityfall_news.22 hours = 6 }
-			}
-
-			# Fall of Purrhelmshaven (Festung Kaiserstein capital) - State 438
-			if = {
-				limit = {
-					FROM.FROM = { state = 438 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = purrhelmshaven_fallen }
-				}
-				set_global_flag = purrhelmshaven_fallen
-
-				news_event = { id = LOK_cityfall_news.23 hours = 6 }
-			}
-
-			# Fall of Pawscow (Sobakiland capital) - State 485
-			if = {
-				limit = {
-					FROM.FROM = { state = 485 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = pawscow_fallen }
-				}
-				set_global_flag = pawscow_fallen
-
-				news_event = { id = LOK_cityfall_news.24 hours = 6 }
-			}
-
-			# Fall of Tiir (United Military Republic capital) - State 1197
-			if = {
-				limit = {
-					FROM.FROM = { state = 1197 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = tiir_fallen }
-				}
-				set_global_flag = tiir_fallen
-
-				news_event = { id = LOK_cityfall_news.25 hours = 6 }
-			}
-
-			# Fall of Thamplatin (Swamplands capital) - State 371
-			if = {
-				limit = {
-					FROM.FROM = { state = 371 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = thamplatin_fallen }
-				}
-				set_global_flag = thamplatin_fallen
-
-				news_event = { id = LOK_cityfall_news.26 hours = 6 }
-			}
-
-			# Fall of Hoxxhagen (Muldvarpe capital) - State 361
-			if = {
-				limit = {
-					FROM.FROM = { state = 361 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = hoxxhagen_fallen }
-				}
-				set_global_flag = hoxxhagen_fallen
-
-				news_event = { id = LOK_cityfall_news.27 hours = 6 }
-			}
-
-			# Fall of Grande Loutteria (Loutrien capital) - State 791
-			if = {
-				limit = {
-					FROM.FROM = { state = 791 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = grande_loutteria_fallen }
-				}
-				set_global_flag = grande_loutteria_fallen
-
-				news_event = { id = LOK_cityfall_news.28 hours = 6 }
-			}
-
-			# Fall of Rozzmione (Procione capital) - State 309
-			if = {
-				limit = {
-					FROM.FROM = { state = 309 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = rozzmione_fallen }
-				}
-				set_global_flag = rozzmione_fallen
-
-				news_event = { id = LOK_cityfall_news.29 hours = 6 }
-			}
-
-			# Fall of Filosimpàra (Kapybara capital) - State 792
-			if = {
-				limit = {
-					FROM.FROM = { state = 792 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = filosimpara_fallen }
-				}
-				set_global_flag = filosimpara_fallen
-
-				news_event = { id = LOK_cityfall_news.30 hours = 6 }
-			}
-
-			# Fall of Novhurst (Novian Free State capital) - State 1357
-			if = {
-				limit = {
-					FROM.FROM = { state = 1357 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = novhurst_fallen }
-				}
-				set_global_flag = novhurst_fallen
-
-				news_event = { id = LOK_cityfall_news.31 hours = 6 }
-			}
-
-			# Fall of Orient Kapus (Kapilan capital) - State 262
-			if = {
-				limit = {
-					FROM.FROM = { state = 262 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = orient_kapus_fallen }
-				}
-				set_global_flag = orient_kapus_fallen
-
-				news_event = { id = LOK_cityfall_news.32 hours = 6 }
-			}
-
-			# Fall of Himezulte Airbase - State 220
-			if = {
-				limit = {
-					FROM.FROM = { state = 220 }
-					ROOT = { has_war_with = FROM }
-					FROM = { NOT = { original_tag = ROOT } }
-					NOT = { has_global_flag = himezulte_fallen }
-				}
-				set_global_flag = himezulte_fallen
-
-				news_event = { id = LOK_cityfall_news.33 hours = 6 }
+				# Battle of Katown - any of 5 Katown states (509, 34, 36, 44, 45) changing hands while at war
 				if = {
 					limit = {
-						ROOT = {
-							is_herzlands_warlord = yes
-							has_fascist_gov_group = yes
+						FROM.FROM = {
+							OR = {
+								state = 509
+								state = 34
+								state = 36
+								state = 44
+								state = 45
+							}
 						}
+						NOT = { has_global_flag = katown_battle_cooldown }
 					}
-					ROOT = { country_event = { id = LOK_cityfall_news.34 days = 2 } }
+					set_global_flag = { flag = katown_battle_cooldown days = 60 value = 1 }
+					news_event = { id = LOK_news.20 hours = 6 }
+				}
+
+				#########################################
+				# News Events - City Falls
+				# ROOT = new controller, FROM = old controller, FROM.FROM = state
+				#########################################
+
+				# Fall of Inner Katown (The Katown Pyramid) - State 509
+				if = {
+					limit = {
+						FROM.FROM = { state = 509 }
+					}
+
+					news_event = { id = LOK_cityfall_news.1 hours = 6 }
+				}
+
+				# Fall of Lutécie - State 320
+				if = {
+					limit = {
+						FROM.FROM = { state = 320 }
+						NOT = { has_global_flag = lutecie_fallen }
+					}
+					set_global_flag = lutecie_fallen
+
+					news_event = { id = LOK_cityfall_news.2 hours = 6 }
+				}
+
+				# Fall of Amphisk (held by Katzens) - State 1043
+				if = {
+					limit = {
+						FROM.FROM = { state = 1043 }
+						NOT = { has_global_flag = amphisk_fallen }
+					}
+					set_global_flag = amphisk_fallen
+
+					news_event = { id = LOK_cityfall_news.3 hours = 6 }
+				}
+
+				# Fall of Lionsburg - State 173
+				if = {
+					limit = {
+						FROM.FROM = { state = 173 }
+						NOT = { has_global_flag = lionsburg_fallen }
+					}
+					set_global_flag = lionsburg_fallen
+
+					news_event = { id = LOK_cityfall_news.4 hours = 6 }
+				}
+
+				# Fall of Auralia (AUR capital) - State 116
+				if = {
+					limit = {
+						FROM.FROM = {
+							state = 116
+							is_capital = yes
+						}
+						FROM = { tag = AUR has_fascist_gov_group = yes }
+						NOT = { has_global_flag = auralia_fallen }
+					}
+					set_global_flag = auralia_fallen
+
+					news_event = { id = LOK_cityfall_news.5 hours = 6 }
+				}
+
+				# Fall of Meownich - State 110
+				if = {
+					limit = {
+						FROM.FROM = { state = 110 }
+						NOT = { has_global_flag = meownich_fallen }
+					}
+					set_global_flag = meownich_fallen
+
+					news_event = { id = LOK_cityfall_news.6 hours = 6 }
+				}
+
+				# Fall of Clermeowth - State 74
+				if = {
+					limit = {
+						FROM.FROM = { state = 74 }
+						NOT = { has_global_flag = clermeowth_fallen }
+					}
+					set_global_flag = clermeowth_fallen
+
+					news_event = { id = LOK_cityfall_news.7 hours = 6 }
+				}
+
+				# Fall of Catburg - State 168
+				if = {
+					limit = {
+						FROM.FROM = { state = 168 }
+						NOT = { has_global_flag = catburg_fallen }
+					}
+					set_global_flag = catburg_fallen
+
+					news_event = { id = LOK_cityfall_news.8 hours = 6 }
+				}
+
+				# Fall of Purrlin - State 192
+				if = {
+					limit = {
+						FROM.FROM = { state = 192 }
+						NOT = { has_global_flag = purrlin_fallen }
+					}
+					set_global_flag = purrlin_fallen
+
+					news_event = { id = LOK_cityfall_news.9 hours = 6 }
+				}
+
+				# Fall of Neu-Pawsterdam (KTN capital) - State 409
+				if = {
+					limit = {
+						FROM.FROM = { state = 409 }
+						NOT = { has_global_flag = neu_pawsterdam_fallen }
+					}
+					set_global_flag = neu_pawsterdam_fallen
+
+					news_event = { id = LOK_cityfall_news.10 hours = 6 }
+				}
+
+				# Fall of Frankfurr - State 477
+				if = {
+					limit = {
+						FROM.FROM = { state = 477 }
+						NOT = { has_global_flag = frankfurr_fallen }
+					}
+					set_global_flag = frankfurr_fallen
+
+					news_event = { id = LOK_cityfall_news.11 hours = 6 }
+				}
+
+				# Fall of Pawris - State 62
+				if = {
+					limit = {
+						FROM.FROM = { state = 62 }
+						NOT = { has_global_flag = pawris_fallen }
+					}
+					set_global_flag = pawris_fallen
+
+					news_event = { id = LOK_cityfall_news.12 hours = 6 }
+				}
+
+				# Fall of Bunville - State 406
+				if = {
+					limit = {
+						FROM.FROM = { state = 406 }
+						NOT = { has_global_flag = bunville_fallen }
+					}
+					set_global_flag = bunville_fallen
+
+					news_event = { id = LOK_cityfall_news.13 hours = 6 }
+				}
+
+				# Fall of Katlantropa Dam - State 1324
+				if = {
+					limit = {
+						FROM.FROM = { state = 1324 }
+						NOT = { has_global_flag = katlantropa_dam_fallen }
+					}
+					set_global_flag = katlantropa_dam_fallen
+
+					news_event = { id = LOK_cityfall_news.14 hours = 6 }
+				}
+
+				# Fall of Jarvalin (KUS capital) - State 218
+				if = {
+					limit = {
+						FROM.FROM = { state = 218 }
+						NOT = { has_global_flag = jarvalin_fallen }
+					}
+					set_global_flag = jarvalin_fallen
+
+					news_event = { id = LOK_cityfall_news.15 hours = 6 }
+				}
+
+				# Fall of Ganymeda - State 271
+				if = {
+					limit = {
+						FROM.FROM = { state = 271 }
+						NOT = { has_global_flag = ganymeda_fallen }
+					}
+					set_global_flag = ganymeda_fallen
+
+					news_event = { id = LOK_cityfall_news.16 hours = 6 }
+				}
+
+				# Fall of Steeloft (MCF capital) - State 726
+				if = {
+					limit = {
+						FROM.FROM = { state = 726 }
+						NOT = { has_global_flag = steeloft_fallen }
+					}
+					set_global_flag = steeloft_fallen
+
+					news_event = { id = LOK_cityfall_news.17 hours = 6 }
+				}
+
+				# Fall of Charles (Takicardie) - State 349
+				if = {
+					limit = {
+						FROM.FROM = { state = 349 }
+						NOT = { has_global_flag = charles_fallen }
+					}
+					set_global_flag = charles_fallen
+
+					news_event = { id = LOK_cityfall_news.18 hours = 6 }
+				}
+
+				# Fall of Hübschestadt (FSR) - State 236
+				if = {
+					limit = {
+						FROM.FROM = { state = 236 }
+						NOT = { has_global_flag = hubschestadt_fallen }
+					}
+					set_global_flag = hubschestadt_fallen
+
+					news_event = { id = LOK_cityfall_news.19 hours = 6 }
+				}
+
+				# Fall of Brekarya (Vixenoid capital) - State 289
+				if = {
+					limit = {
+						FROM.FROM = { state = 289 }
+						NOT = { has_global_flag = brekarya_fallen }
+					}
+					set_global_flag = brekarya_fallen
+
+					news_event = { id = LOK_cityfall_news.20 hours = 6 }
+				}
+
+				# Fall of Nouvelle Yorke (Quépler/KEP capital) - State 804
+				if = {
+					limit = {
+						FROM.FROM = { state = 804 }
+						NOT = { has_global_flag = nouvelle_yorke_fallen }
+					}
+					set_global_flag = nouvelle_yorke_fallen
+
+					news_event = { id = LOK_cityfall_news.21 hours = 6 }
+				}
+
+				# Fall of Elowia (ELO capital) - State 90
+				if = {
+					limit = {
+						FROM.FROM = { state = 90 }
+						NOT = { has_global_flag = elowia_fallen }
+					}
+					set_global_flag = elowia_fallen
+
+					news_event = { id = LOK_cityfall_news.22 hours = 6 }
+				}
+
+				# Fall of Purrhelmshaven (Festung Kaiserstein capital) - State 438
+				if = {
+					limit = {
+						FROM.FROM = { state = 438 }
+						NOT = { has_global_flag = purrhelmshaven_fallen }
+					}
+					set_global_flag = purrhelmshaven_fallen
+
+					news_event = { id = LOK_cityfall_news.23 hours = 6 }
+				}
+
+				# Fall of Pawscow (Sobakiland capital) - State 485
+				if = {
+					limit = {
+						FROM.FROM = { state = 485 }
+						NOT = { has_global_flag = pawscow_fallen }
+					}
+					set_global_flag = pawscow_fallen
+
+					news_event = { id = LOK_cityfall_news.24 hours = 6 }
+				}
+
+				# Fall of Tiir (United Military Republic capital) - State 1197
+				if = {
+					limit = {
+						FROM.FROM = { state = 1197 }
+						NOT = { has_global_flag = tiir_fallen }
+					}
+					set_global_flag = tiir_fallen
+
+					news_event = { id = LOK_cityfall_news.25 hours = 6 }
+				}
+
+				# Fall of Thamplatin (Swamplands capital) - State 371
+				if = {
+					limit = {
+						FROM.FROM = { state = 371 }
+						NOT = { has_global_flag = thamplatin_fallen }
+					}
+					set_global_flag = thamplatin_fallen
+
+					news_event = { id = LOK_cityfall_news.26 hours = 6 }
+				}
+
+				# Fall of Hoxxhagen (Muldvarpe capital) - State 361
+				if = {
+					limit = {
+						FROM.FROM = { state = 361 }
+						NOT = { has_global_flag = hoxxhagen_fallen }
+					}
+					set_global_flag = hoxxhagen_fallen
+
+					news_event = { id = LOK_cityfall_news.27 hours = 6 }
+				}
+
+				# Fall of Grande Loutteria (Loutrien capital) - State 791
+				if = {
+					limit = {
+						FROM.FROM = { state = 791 }
+						NOT = { has_global_flag = grande_loutteria_fallen }
+					}
+					set_global_flag = grande_loutteria_fallen
+
+					news_event = { id = LOK_cityfall_news.28 hours = 6 }
+				}
+
+				# Fall of Rozzmione (Procione capital) - State 309
+				if = {
+					limit = {
+						FROM.FROM = { state = 309 }
+						NOT = { has_global_flag = rozzmione_fallen }
+					}
+					set_global_flag = rozzmione_fallen
+
+					news_event = { id = LOK_cityfall_news.29 hours = 6 }
+				}
+
+				# Fall of Filosimpàra (Kapybara capital) - State 792
+				if = {
+					limit = {
+						FROM.FROM = { state = 792 }
+						NOT = { has_global_flag = filosimpara_fallen }
+					}
+					set_global_flag = filosimpara_fallen
+
+					news_event = { id = LOK_cityfall_news.30 hours = 6 }
+				}
+
+				# Fall of Novhurst (Novian Free State capital) - State 1357
+				if = {
+					limit = {
+						FROM.FROM = { state = 1357 }
+						NOT = { has_global_flag = novhurst_fallen }
+					}
+					set_global_flag = novhurst_fallen
+
+					news_event = { id = LOK_cityfall_news.31 hours = 6 }
+				}
+
+				# Fall of Orient Kapus (Kapilan capital) - State 262
+				if = {
+					limit = {
+						FROM.FROM = { state = 262 }
+						NOT = { has_global_flag = orient_kapus_fallen }
+					}
+					set_global_flag = orient_kapus_fallen
+
+					news_event = { id = LOK_cityfall_news.32 hours = 6 }
+				}
+
+				# Fall of Himezulte Airbase - State 220
+				if = {
+					limit = {
+						FROM.FROM = { state = 220 }
+						NOT = { has_global_flag = himezulte_fallen }
+					}
+					set_global_flag = himezulte_fallen
+
+					news_event = { id = LOK_cityfall_news.33 hours = 6 }
+					if = {
+						limit = {
+							ROOT = {
+								is_herzlands_warlord = yes
+								has_fascist_gov_group = yes
+							}
+						}
+						ROOT = { country_event = { id = LOK_cityfall_news.34 days = 2 } }
+					}
 				}
 			}
+
 		}
 	}
 
@@ -10534,7 +10519,10 @@ on_actions = {
 						set_variable = { katzen_high_command_member_prev_country = owner }
 						set_nationality = ROOT
 						lok_khc_record_current_member = yes
-						ROOT = { add_to_variable = { katzen_high_command_member_count = 1 } }
+						ROOT = {
+							add_to_variable = { katzen_high_command_member_count = 1 }
+							set_country_flag = lok_khc_holds_member
+						}
 					}
 					lok_khc_notify = yes
 				}

@@ -1238,7 +1238,7 @@ game or mods and turns them into finished generic portraits. Stellaris is only r
    (military, admiral, civilian, scientist, spy) and male, female or both.
 3. **Portraits, Colours, Clothes, Hair, Upgrades**: tick what to keep. Clothes are
    ticked per batch and start with the matching Stellaris uniform. Stellaris has no
-   spy uniform, so choose those yourself.
+   spy uniform, so spies start with the plain governor clothes.
 4. **Look**: zoom, position, mirror, outline, shadow and background apply to every
    portrait. Tick **Zoom, move and mirror only the portrait shown** to correct one.
    **Pose** picks another point of the idle animation. **Randomize pose** gives each
@@ -1258,6 +1258,9 @@ Files go to `gfx/leaders/large_portraits/generic/<group>/` and `small_portraits/
 as `military_1.tga` and so on. They take over the group's placeholder sprites first, then
 new numbers. **Replace all current portraits** also overwrites the group's own files that
 only the replaced pools use. **Add images to pool** saves in the same folders.
+
+**Scientists and spies get their own background** (on by default) gives those two batches
+the vanilla blue and dark backgrounds, whatever Background says.
 
 Animated glow effects are left out. `shroud1` cannot be drawn and `cyb_machine`
 shows loose parts.

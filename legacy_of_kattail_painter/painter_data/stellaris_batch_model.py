@@ -17,6 +17,9 @@ from stellaris_portraits import PLAIN
 
 HERE = Path(__file__).resolve().parent
 BACKGROUND = HERE/'focus_icon_assets/PORTRAIT BACKGROUND.png'
+# Vanilla portraits of these roles have their own background (Hearts of Iron IV, tools/art).
+ROLE_BACKGROUNDS = {'scientist': HERE/'focus_icon_assets/PORTRAIT BACKGROUND SCIENTIST.png',
+                    'spy': HERE/'focus_icon_assets/PORTRAIT BACKGROUND OPERATIVE.png'}
 LOOKS = HERE/'stellaris_looks.json'
 OVERSAMPLE = 3
 GENDERS = ('male', 'female')
@@ -35,7 +38,7 @@ BATCHES = OrderedDict((b.key, b) for b in (
     Batch('navy', 'Admiral', ('admiral',)),
     Batch('civilian', 'Civilian', ('governor', 'ruler')),
     Batch('scientist', 'Scientist', ('scientist',)),
-    Batch('spy', 'Spy', ()),
+    Batch('spy', 'Spy', ('governor',)),   # own files, pools and background; plain clothes
 ))
 
 
@@ -56,6 +59,7 @@ class Look:
     background: str = 'kattail'   # kattail, colour, transparent or image
     background_colour: str = '#d9d5c3'
     background_image: str = ''
+    role_background: bool = True  # scientists and spies get theirs instead
 
     LIMITS = {'zoom': (.2, 6), 'x': (-200, 200), 'y': (-200, 200), 'outline': (0, 8), 'shadow': (0, 1),
               'shadow_blur': (0, 40), 'shadow_x': (-40, 40), 'shadow_y': (-40, 40)}
@@ -136,7 +140,9 @@ def _grow(alpha, radius):
 _backgrounds = {}
 
 
-def background(look, size):
+def background(look, size, batch=''):
+    role = ROLE_BACKGROUNDS.get(batch) if look.role_background else None
+    if role: look = replace(look, background='image', background_image=str(role))
     if look.background == 'transparent': return Image.new('RGBA', size)
     if look.background == 'colour': return Image.new('RGBA', size, ImageColor.getrgb(look.background_colour))
     path = Path(look.background_image) if look.background == 'image' else BACKGROUND
@@ -148,7 +154,7 @@ def background(look, size):
     return _backgrounds[key].copy()
 
 
-def finish(art, head, look, target=LARGE_SIZE):
+def finish(art, head, look, target=LARGE_SIZE, batch=''):
     """Rendered art to a finished portrait. Thumbnails pass a smaller target of the same shape."""
     size = target[0]*OVERSAMPLE, target[1]*OVERSAMPLE; pixel = OVERSAMPLE*target[0]/LARGE_SIZE[0]
     if look.mirror:
@@ -170,7 +176,7 @@ def finish(art, head, look, target=LARGE_SIZE):
     over(np.asarray(figure, np.float32)[..., :3]/255, alpha)
     layer = Image.frombytes('RGBa', size, (result.clip(0, 1)*255+.5).astype(np.uint8).tobytes())
     layer = layer.resize(target, Image.Resampling.BOX).convert('RGBA')
-    canvas = background(look, target); canvas.alpha_composite(layer)
+    canvas = background(look, target, batch); canvas.alpha_composite(layer)
     return canvas
 
 
@@ -232,8 +238,7 @@ def pose_frame(variant, frames, moment=0.0, shuffle=None):
 def default_outfits(clothes, batch):
     """Outfits to tick at first: the batch's roles, else nothing to choose from means all."""
     wanted = [path for path, roles in clothes.items() if roles & set(BATCHES[batch].outfits)]
-    if wanted or batch == 'spy': return wanted
-    return list(clothes)
+    return wanted or list(clothes)
 
 
 # --- pools --------------------------------------------------------------------------

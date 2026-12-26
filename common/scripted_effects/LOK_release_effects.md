@@ -12,6 +12,7 @@ countries of the same nation. Triggers live in
    releasable land (`lok_is_releasable_conquest`) and no nation we released of it
    is still held by us. Stores `lok_pending_release_country` and the state array
    `lok_pending_occupation_puppet_states`, then fires `lok_peace.1`, for the AI too.
+   Sets `decided_fate_of_@FROM` for good: each occupier decides once per nation. Targets come from `lok_fate_candidates`, refilled weekly.
 2. `lok_peace.1`: release, or keep the occupation. `ai_chance` makes the AI release. The flag `deciding_nation_fate` keeps the
    other choices closed for at most 14 days and has a visible tooltip. Land released by a
    ZETO member becomes a Bondsmandaat of the leader, see lok_zeto.md.
@@ -81,6 +82,11 @@ BLOCKED, peace-conference puppet/liberate costs are x100
 - Copies the loser's cores and homeland array to the survivor, puts the survivor
   in every `lok_released_nations` array that held the loser, moves a human
   player off the loser, then annexes it with its troops.
+
+### lok_update_release_candidates
+- Scope and ROOT: the owner. Called in `on_weekly` for playable countries. Searches the owned states once and refills
+  `lok_fate_candidates` and `lok_return_candidates`, the `target_array` of the two release decisions. Both decisions
+  remove their target when taken, so nothing reappears before the next week.
 
 ## Example
 

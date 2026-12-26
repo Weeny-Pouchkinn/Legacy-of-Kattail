@@ -983,7 +983,7 @@ script using it. Edge provinces on all three moons stay on continent 1.
 **Decision:** `lok_is_releasable_conquest` defines releasable land everywhere. A nation can only be
 released once it no longer exists. If the occupier already has a puppet of that nation, land goes
 back to it instead; `unique_puppet_country` puppets do not count. Puppets get cores only on land
-they receive. Keeping an occupation can be reconsidered after `@LOK_FATE_RECONSIDER_DAYS`.
+they receive. Superseded 2026-12-26 at the user's request: each occupier settles the fate of a nation once, for good.
 **Rationale:** several occupiers of one nation must each be able to release a puppet without
 duplicating a puppet they already have or gaining cores on each other's land.
 **Consequence:** a surviving rump nation can only regain land through peace deals. Puppets of one

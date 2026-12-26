@@ -137,18 +137,19 @@ def bone_keys(bones):
 
 def bind_poses(shapes):
     """The game poses one skeleton per model. Some parts were exported with a stray
-    bind pose, so take the value most parts agree on for each bone."""
+    bind pose, so take the value most parts agree on for each bone. A tie goes to the
+    part that is with the majority most often: mixing two skeletons bends faces."""
     votes = {}
-    for shape in shapes:
+    for index, shape in enumerate(shapes):
         skeleton = shape.kid('skeleton'); bones = skeleton.kids if skeleton else []
         for key, bone in zip(bone_keys(bones), bones):
             matrix = np.eye(4); matrix[:3] = np.asarray(bone.props['tx'], float).reshape(4, 3).T
-            votes.setdefault(key, []).append(matrix)
-    result = {}
+            votes.setdefault(key, []).append((index, matrix))
+    agree = {key: [sum(np.abs(a-b).max() < .05 for _, b in found) for _, a in found] for key, found in votes.items()}
+    trust = [0]*len(shapes)
     for key, found in votes.items():
-        agree = [sum(np.abs(a-b).max() < .05 for b in found) for a in found]
-        result[key] = found[int(np.argmax(agree))]
-    return result
+        for (index, _), count in zip(found, agree[key]): trust[index] += 2*count > len(found)
+    return {key: found[max(range(len(found)), key=lambda n: (agree[key][n], trust[found[n][0]], -n))][1] for key, found in votes.items()}
 
 
 class Animation:
@@ -578,6 +579,10 @@ class Renderer:
         layers = [l for l in layers if 'Additive' not in l.shader and l.shader != 'Collision' and len(l.triangles)]
         if not layers: raise ValueError('No drawable layers in '+entity)
         layers.sort(key=lambda l: -l.order)
+        # One model stores its pupils behind the eyeballs; the game shows them in front.
+        eyes = [i for i, l in enumerate(layers) if re.search('iris|white|eyeball', l.shape.casefold())]
+        hidden = [l for l in layers[:max(eyes, default=0)] if 'pupil' in l.shape.casefold()]
+        for layer in hidden: layers.remove(layer); layers.insert(max(eyes), layer)
         points = np.concatenate([l.points for l in layers]); low, high = points.min(0), points.max(0)
         scale = self.size/max(high[0]-low[0], high[1]-low[1], 1e-6)
         width, height = (max(1, int(np.ceil((high[i]-low[i])*scale))+2) for i in (0, 1))

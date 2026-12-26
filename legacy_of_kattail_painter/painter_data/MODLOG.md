@@ -2128,3 +2128,7 @@ Added a window under Generic Portrait Groups that rebuilds Stellaris portraits, 
 ## 2026-12-26: Stellaris batches, poses and save location
 
 Added Randomize pose and Shuffle poses. Look and pose changes redraw every picture on the open tab. Generic art, batches and uploads alike, now goes to the existing generic folders, takes over placeholder sprites and keeps the layout of the GFX file, which is exempt from the Save formatter. Moved the 48 Novian files there and renumbered them, contents verified byte for byte. Faster texture reading, small thumbnails, stored species pictures. Tests cover all of it. Checked the hidden window on real data. No game launched.
+
+## 2026-12-26: Role backgrounds and female elf
+
+Fixed the face of `humanoid_05_female_01` (tied bind pose vote) and the hidden pupils of `human_legacy_female_02`. Scientists and spies get the backgrounds from Hearts of Iron IV `tools/art`, on by default, and spies come out without choosing clothes first. Recovered colour, outfit, crop and pose of the scientists of Species 13, 22, 30, 31, 32, 34 and 49 from the saved pictures, redrew all 41 on the new background and added 41 spies in the operative pools. Other roles were not touched. Tests cover the vote, backgrounds and spies. No game launched.

@@ -90,3 +90,7 @@
 - any_country_with_original_tag and its relatives need original_tag_to_check, and silently match nothing without it. For a tag that is not fixed use any_country with original_tag = event_target:x (LOK_release_effects.txt). validate_solakea.py checks this.
 - An event window stays open for days, so two nations can answer the same question. Recheck the state of the world in the option, not only in the decision that sent the event.
 - State IDs in old lists or old commits may have moved or been split (324 went from the Khaganate to Pawtique). Check the owner and compare the provinces before reusing a list. For borders the user designed, look for an earlier list in git instead of deriving one from nations.
+- In targeted decisions visible and available run every frame for every target. Put state and country searches in target_trigger or target_root_trigger (once a day) and keep flags in visible. If a week of delay is fine, fill an array in on_weekly and use it as target_array (lok_update_release_candidates). validate_performance.py checks this.
+- Strategic resources (stratres) are shelved, not removed. Search for SHELVED before touching them.
+- A validator should test the repaired content, not file hashes, line distances or the file a sprite happens to be in. Those break on unrelated later work.
+- Script written by a generator must be changed in the generator. Diff its output against the repo before rerunning it, later hand edits may be missing.

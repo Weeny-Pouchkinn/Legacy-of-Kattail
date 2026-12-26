@@ -2191,8 +2191,13 @@ calculate_total_food_consumption = {
 	multiply_variable = { country_food_needs_met_perc = 100 }
 	round_variable = country_food_needs_met_perc
 	# Mapmode tooltips receive a state and cannot chain variable scopes.
-	every_controlled_state = {
-		set_variable = { lok_state_food_coverage = PREV.country_food_needs_met_perc }
+	# Skipped while the value is unchanged; states that change hands get it in on_state_control_changed.
+	if = {
+		limit = { NOT = { check_variable = { lok_food_coverage_shown = country_food_needs_met_perc } } }
+		set_variable = { lok_food_coverage_shown = country_food_needs_met_perc }
+		every_controlled_state = {
+			set_variable = { lok_state_food_coverage = PREV.country_food_needs_met_perc }
+		}
 	}
 
 	#MODIFIER

@@ -148,12 +148,9 @@ def check_audit_fixes() -> None:
     assert Counter(capitals) == {"225": 3, "231": 3, "716": 3}
 
     source, roots = load("common/scripted_effects/LOK_scripted_effects.txt")
-    marker = source.index("set_state_flag = KUS_nuked_state")
-    assert "original_tag = KUS" in source[marker - 180:marker]
-    assert any(n.key == "ROOT" and n.children
-               and scalar(source, n.children, "original_tag") == "KUS"
-               and scalar(source, n.children, "has_completed_focus") == "KUS_mandate_bilingualism"
-               for _, n in walk(roots))
+    assert "set_state_flag = LOK_state_nuked_at_least_once" in source
+    decisions, _ = load("common/decisions/KUS_katzenursk_decisions.txt")
+    assert "has_state_flag = LOK_state_nuked_at_least_once" in decisions
     print("Audit fix checks passed: F-1/F-3, K-1/K-2/K-3, F-4 boundaries, F-5/F-6.")
 
 

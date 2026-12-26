@@ -145,3 +145,8 @@ no KHC entries. Registry population and basic scrolling are therefore confirmed;
 death-overlay rendering, other fate combinations and refresh-position retention
 are still not separately engine-tested. Fifteen regressions and generator --check
 pass for the final source.
+
+## Flag lok_khc_holds_member
+
+Set on a country when a member registers or is captured, refreshed weekly for players in `on_weekly`. Interfaces use
+`lok_khc_is_displayed`, which reads it, instead of searching the characters every frame.

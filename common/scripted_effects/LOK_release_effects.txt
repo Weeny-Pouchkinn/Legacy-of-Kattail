@@ -242,6 +242,38 @@ lok_prune_released_nations = {
 	}
 }
 
+# Scope and ROOT: an owner of conquered land, weekly from on_weekly. One pass over its states fills
+# lok_fate_candidates (nations with cores there, existing or not) and lok_return_candidates (nations
+# it released that can get land back), the targets of the two release decisions.
+lok_update_release_candidates = {
+	clear_array = lok_fate_candidates
+	clear_array = lok_return_candidates
+	every_owned_state = {
+		limit = { lok_is_releasable_conquest = yes }
+		for_each_scope_loop = {
+			array = core_countries
+			if = {
+				limit = { NOT = { is_in_array = { array = ROOT.lok_fate_candidates value = THIS } } }
+				add_to_array = { array = ROOT.lok_fate_candidates value = THIS }
+			}
+		}
+		for_each_scope_loop = {
+			array = ROOT.lok_released_nations
+			if = {
+				limit = {
+					NOT = { is_in_array = { array = ROOT.lok_return_candidates value = THIS } }
+					lok_is_bound_released_nation = yes
+					OR = {
+						PREV = { is_core_of = PREV }
+						is_in_array = { array = lok_release_homeland_states value = PREV }
+					}
+				}
+				add_to_array = { array = ROOT.lok_return_candidates value = THIS }
+			}
+		}
+	}
+}
+
 # Scope: a subject. Writes temp lok_dynamic_puppet_autonomy_rank (lower = less autonomy).
 lok_set_dynamic_puppet_autonomy_rank = {
 	set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 100 }

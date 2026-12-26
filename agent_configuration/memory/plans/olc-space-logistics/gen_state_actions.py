@@ -1,7 +1,7 @@
 """Generates the dynamic state-actions toolbar.
 
 Outputs (run from the mod root):
-  interface/lok_state_actions.gui                     buttons, one copy per possible slot
+  interface/LOK_ui_state_actions.gui                  buttons, one copy per possible slot
   common/scripted_triggers/lok_state_actions_triggers.txt   per-action visible/enabled triggers
   common/scripted_effects/lok_state_actions_effects.txt     per-action click effects
   the `lok_state_actions` block inside common/scripted_guis/lok_state_view_stuff.txt
@@ -9,6 +9,9 @@ Outputs (run from the mod root):
 The toolbar has no fixed slots: action i is drawn at slot j when it is available and exactly j
 of the actions before it are available, so visible buttons stack in order without gaps.
 To add an action, add a row to ACTIONS (order = display order) and rerun.
+
+The conditions run every frame, so each action says when it can appear at all (WHEN). Actions that
+can never appear together are left out of each other's count, and slots nobody can reach get no button.
 """
 import re
 
@@ -65,6 +68,7 @@ ACTIONS = [
 		limit = { NOT = { check_variable = { state_actions_reconstruction_button_status = 2 } } }
 		ROOT = { add_political_power = -50 }
 		add_dynamic_modifier = { modifier = lok_state_actions_reconstruction_modifier }
+		lok_calculate_state_productivity_regen_rate = yes
 		set_variable = { state_actions_reconstruction_button_status = 2 }
 		state_event = { id = LOK_state_actions.5 days = 180 trigger_for = controller }
 	}'''),
@@ -127,6 +131,51 @@ ACTIONS = [
          click='CKG_state_estate_click = yes'),
 ]
 
+# owner: who must own the state (ROOT, AAA, FREE = unclaimed space, None = anyone).
+# space: True / False if the action needs or excludes space states. always: visible whenever the
+# owner fits. guard: cheap trigger checked before the count, for actions whose own check is costly.
+WHEN = {
+    'recolonize': dict(owner='AAA', always=True),
+    'stimulus': dict(owner='ROOT', always=True),
+    'integration': dict(owner='ROOT'),
+    'reconstruction': dict(owner='ROOT', always=True),
+    'colonize': dict(owner='FREE', space=True),
+    'upgrade_colony': dict(owner='ROOT', space=True),
+    'orbital_transport': dict(owner=None, guard='ROOT = { lok_has_olc_program = yes }'),
+    'estate': dict(owner='ROOT', space=False),
+}
+
+def slots(i):
+    """Reachable slots of action i, the count that is certain, and the earlier actions to count."""
+    me = WHEN[ACTIONS[i]['id']]
+    earlier = [b['id'] for b in ACTIONS[:i]]
+    def fits(b, owner):
+        w = WHEN[b]
+        return w['owner'] in (None, owner) and {me.get('space'), w.get('space')} != {True, False}
+    if me['owner']:
+        met = [b for b in earlier if fits(b, me['owner'])]
+        base = sum(bool(WHEN[b].get('always')) for b in met)
+        return range(base, len(met) + 1), base, [b for b in met if not WHEN[b].get('always')]
+    reach = {0}
+    for owner in ('ROOT', 'AAA', 'FREE'):
+        met = [b for b in earlier if fits(b, owner)]
+        reach |= set(range(sum(bool(WHEN[b].get('always')) for b in met), len(met) + 1))
+    return sorted(reach), 0, earlier
+
+def count_lines(need, names):
+    """Exactly `need` of the named actions are visible."""
+    if not names:
+        return []
+    each = ['lok_state_action_%s_visible = yes' % b for b in names]
+    if len(names) == 1:
+        return each if need else [each[0].replace('= yes', '= no')]
+    out = []
+    if need:
+        out += ['count_triggers = {', '\tamount = %d' % need] + ['\t' + e for e in each] + ['}']
+    if need < len(names):
+        out += ['NOT = {', '\tcount_triggers = {', '\t\tamount = %d' % (need + 1)] + ['\t\t' + e for e in each] + ['\t}', '}']
+    return out
+
 def indent(block, n):
     return '\n'.join(('\t' * n + l) if l.strip() else l for l in block.split('\n'))
 
@@ -159,7 +208,7 @@ gui = ['guiTypes = {',
        '\t\tclipping = no', '']
 names = []
 for i, a in enumerate(ACTIONS):
-    for j in range(i + 1):
+    for j in slots(i)[0]:
         n = 'lok_state_actions_%s_button_s%d' % (a['id'], j)
         names.append((a, j, n))
         gui += ['\t\tbuttonType = {',
@@ -195,15 +244,13 @@ for a, j, n in names:
     sg += ['\t\t\t%s = { frame = %s }' % (n, a['frame'])]
 sg += ['\t\t}', '', '\t\ttriggers = {']
 for i, a in enumerate(ACTIONS):
-    earlier = ['lok_state_action_%s_visible = yes' % b['id'] for b in ACTIONS[:i]]
-    for j in range(i + 1):
+    reach, base, counted = slots(i)
+    for j in reach:
         n = 'lok_state_actions_%s_button_s%d' % (a['id'], j)
-        body = ['lok_state_action_%s_visible = yes' % a['id']]
-        if j > 0:
-            body += ['count_triggers = {', '\tamount = %d' % j] + ['\t' + e for e in earlier] + ['}']
-        if j < len(earlier):
-            body += ['NOT = {', '\tcount_triggers = {', '\t\tamount = %d' % (j + 1)] + \
-                    ['\t\t' + e for e in earlier] + ['\t}', '}']
+        own = ['lok_state_action_%s_visible = yes' % a['id']]
+        guard = WHEN[a['id']].get('guard')
+        count = count_lines(j - base, counted)
+        body = [guard] + count + own if guard else own + count
         sg += ['\t\t\t%s_visible = {' % n] + ['\t\t\t\t' + l for l in body] + ['\t\t\t}']
         sg += ['\t\t\t%s_click_enabled = { lok_state_action_%s_enabled = yes }' % (n, a['id'])]
 sg += ['\t\t}', '\t}']
@@ -213,7 +260,7 @@ def write(path, lines):
 
 write('common/scripted_triggers/lok_state_actions_triggers.txt', trig)
 write('common/scripted_effects/lok_state_actions_effects.txt', eff)
-write('interface/lok_state_actions.gui', gui)
+write('interface/LOK_ui_state_actions.gui', gui)
 
 # Replace the lok_state_actions block in lok_state_view_stuff.txt (brace matched).
 p = 'common/scripted_guis/lok_state_view_stuff.txt'

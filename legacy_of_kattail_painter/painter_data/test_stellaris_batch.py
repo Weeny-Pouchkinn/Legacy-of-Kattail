@@ -15,7 +15,7 @@ import test_generic_portraits as fixtures
 from generic_portrait_model import PORTRAITS, GENERIC_GFX
 import stellaris_batch_model as batch
 from stellaris_batch_model import Look, Variant, add_portraits, finish, frame_box, limit, pool_paths, variants
-from stellaris_portraits import Catalogue, PLAIN, Renderer, Source, installed_sources, read_asset, read_script, read_texture
+from stellaris_portraits import Catalogue, PLAIN, Renderer, Source, installed_sources, bind_poses, read_asset, read_script, read_texture
 
 RED, GREEN, BLUE = (200, 20, 20, 255), (20, 200, 20, 255), (20, 20, 200, 255)
 
@@ -168,6 +168,19 @@ portrait_groups = { beast = { default = beast_a
         self.assertEqual([read_texture(path, n).shape[0] for n in (0, 16, 9, 8, 3)], [16, 16, 16, 8, 4])
         self.assertTrue(np.array_equal(read_texture(path, 8), pixels[1][..., [2, 1, 0, 3]]))
 
+    def test_scientists_and_spies_have_their_own_background(self):
+        art = Image.new('RGBA', (100, 100)); corner = lambda role, **kw: finish(art, (), Look(shadow=0, outline=0, **kw), batch=role).getpixel((5, 5))[:3]
+        plain = corner('military'); self.assertEqual({corner(b) for b in ('navy', 'civilian', 'sample', '')}, {plain})
+        self.assertEqual(len({plain, corner('scientist'), corner('spy')}), 3)
+        self.assertEqual({corner(b, role_background=False) for b in batch.BATCHES}, {plain})
+        self.assertEqual(corner('spy', background='colour', background_colour='#ff0000'), corner('spy')); self.assertTrue(Look.load({'zoom': 1}).role_background)
+
+    def test_a_split_vote_keeps_one_skeleton_together(self):
+        def shape(**bones): return SimpleNamespace(kid=lambda name: SimpleNamespace(kids=[SimpleNamespace(name=n, props={'tx': [1, 0, 0, 0, 1, 0, 0, 0, 1, x, 0, 0]}) for n, x in bones.items()]))
+        # Hair (3) is outvoted on the neck, so the tied eyelid must not follow it either.
+        found = bind_poses([shape(neck=3, lid=3), shape(neck=3, lid=3), shape(neck=0, lid=0), shape(neck=0, lid=0), shape(neck=0)])
+        self.assertEqual({k: m[0, 3] for k, m in found.items()}, dict.fromkeys(found, 0))
+
     def test_looks_survive_damage(self):
         path = Path(self.temp.name)/'looks.json'; batch.save_look('Mine', Look(zoom=2), path); self.assertEqual(batch.load_looks(path)['Mine'].zoom, 2)
         loaded = Look.load({'zoom': 'x', 'outline': 99, 'outline_colour': 'nope', 'old': 1, 'mirror': True})
@@ -176,9 +189,9 @@ portrait_groups = { beast = { default = beast_a
 
     def test_variants_multiply_ticks_and_mix_genderless_art(self):
         p = self.catalogue.portraits; colours = set(p['loner'].colours); outfits = {b: set(batch.default_outfits(p['loner'].clothes, b)) for b in batch.BATCHES}
-        self.assertEqual({b: len(o) for b, o in outfits.items()}, {'military': 1, 'navy': 1, 'civilian': 1, 'scientist': 3, 'spy': 0})
+        self.assertEqual({b: len(o) for b, o in outfits.items()}, {'military': 1, 'navy': 1, 'civilian': 1, 'scientist': 3, 'spy': 3})
         made = variants(self.catalogue, ['loner'], ['military', 'spy'], ['male', 'female'], colours, outfits, set(), {PLAIN})
-        self.assertEqual([(v.batch, v.genders) for v in made], [('military', ('male', 'female'))]*2)
+        self.assertEqual([(v.batch, v.genders) for v in made], [('military', ('male', 'female'))]*2+[('spy', ('male', 'female'))]*6)
         self.assertEqual(variants(self.catalogue, ['beast_a'], ['military'], ['female'], colours, outfits, set(), {PLAIN}), [])
         many = [Variant('navy', 'loner', str(i)) for i in range(50)]; few = limit(many, 5, 1)
         self.assertEqual((len(few), few == limit(many, 5, 1), few != limit(many, 5, 2), limit(many, 0)), (5, True, True, many))
@@ -258,7 +271,7 @@ class WindowTests(unittest.TestCase):
                 d.attributes('-alpha', 0); root.update(); d.pick_species('loner')
                 self.assertEqual(len(d.items), 2)
                 for value in d.batches.values(): value.set(True)
-                d.batches_changed(); self.assertIn('Spy', d.status.get()); self.assertEqual(len(d.items), 12)
+                d.batches_changed(); self.assertEqual(len(d.items), 18); self.assertEqual({v.batch for v in d.items}, set(batch.BATCHES))   # spies come out by themselves
                 d.outfit_batch.set('spy'); d.show_outfits(); d.grids['clothes'].tick_all(True); self.assertEqual(len(d.items), 18)
                 d.most.set('1'); d.changed(); self.assertEqual(len(d.items), 5)
                 d.only_this.set(True); d.sync_crop(); shown = d.current; d.values['zoom'].set(2); d.look_changed('zoom'); d.step(1)
