@@ -13,3 +13,5 @@ The sway effects are in `FRU_effects.txt`.
 ```
 SAR = { SAR_attack_calderitia = yes }
 ```
+
+`SAR_proclaim_grand_duchy` (scope SAR) cores the three East Macaquian states and sets the cosmetic tag `SAR_GRAND_DUCHY`.

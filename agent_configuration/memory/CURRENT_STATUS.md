@@ -2,6 +2,21 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - Nordkrabben starts the feud, name lists - Claude
+
+- KKN, not FOD, has KKN_settle_amphibian_question: claims on all FOD core states, war together with TEM. The peace hook only annexes FOD (KKN_annex_foederation). KKN_establish_amphibian_colonization then founds the Katzkolonies once FOD is gone and KKN, its puppets or faction hold all FOD core states.
+- KKN lost its cores because the colonies copied KKN and had them removed again. They now copy BPT and nothing removes cores. KKN gets its home cores last.
+- common/names: every nation on the map has a list, no placeholders or doubles. The 103 silent_workhorse_<species> traits are random = no. New agent_tools/validate_names.py.
+- Not tested in game. Check that the colonies have no cores on KKN land. Next: Stage 5.
+
+## 2026-12-26 - World war Stage 4, Saru's duchy, two leaders - Claude
+
+- ZETO: Novania is a member at start and leaves from 101 (NFS_leave_zeto), founds the Arikhanate from 105. Katteneiland federalises from 107 (KTN_federalize_zeto), one member per day, cosmetic tag BDR last. Releases by members become Bondsmandaats of the leader (lok_become_bondsmandaat) with the values of the vanilla supervised state, so they gain autonomy until they are free. Katteneiland fights Novania half of the time. The Arikhanate invites EUL, UST and PAN one by one (NFS_invite_to_the_arikhanate, 15 days, 180 days apart).
+- decide_fate_of_nation asks through lok_peace.1 again, the AI too so that options can get weights. The lock deciding_nation_fate expires after 14 days with a visible tooltip.
+- Saru starts as the Duchy with claims in the state files (startup duplicate removed) and proclaims the Grand Duchy (SAR_GRAND_DUCHY). Leaders added through Painter: SAR_Bonobo_Sun_Saru_I, INT_Stephane_Poussiere. INT_eu4_import_leader is kept but no longer recruited.
+- LOK_news.7 now fires with the Grand Duchy decision, not when FMT falls. political_actions has lok_open_welcome_screen. World war journal decisions hide for nation_content_ended.
+- Nothing tested in game. Next: Stage 5.
+
 ## 2026-12-26 - World war Stage 3 - Claude
 
 Oshia: FRU and SAR decisions, events, effects, triggers and loc, Infernal Tithe, SAR_HOLY_OSHIA with placeholder flags, two peace hooks, SAR at war with FMT from the start, new agent_tools/validate_oshia.py. Also: progress gates of journal decisions moved from visible to available, lok_peace_decisions_cat merged into foreign_influence, Bobert only through create_country_leader. After the first test: Pyroclastic Vanguard, Saru's submission, The Rising Flame, spheres deal without a shared faction, state-based checks, live nation names in tooltips. decide_fate_of_nation releases at once because an unanswered lok_peace.1 blocked all later releases (seen in the autosave, cause of the unanswered window unknown). The corrections are not tested in game. Next: Stage 4, ZETO and Arivoejo.

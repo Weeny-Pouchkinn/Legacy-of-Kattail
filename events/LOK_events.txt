@@ -624,7 +624,7 @@ country_event = {
 
 
 #Events regarding post-war peacedeals with decisions
-#lok_peace.1 has no caller: decide_fate_of_nation releases the land directly
+#Sent to players and the AI by decide_fate_of_nation. The AI follows ai_chance.
 add_namespace = lok_peace
 country_event = {
 	id = lok_peace.1
@@ -656,6 +656,10 @@ country_event = {
 		if = {
 			limit = { lok_releases_union_members = yes }
 			custom_effect_tooltip = KUS_federal_release_union_member_tt
+		}
+		else_if = {
+			limit = { lok_releases_bondsmandaats = yes }
+			custom_effect_tooltip = lok_zeto_release_bondsmandaat_tt
 		}
 		else = {
 			custom_effect_tooltip = lok_peace_create_blank_puppet_tt

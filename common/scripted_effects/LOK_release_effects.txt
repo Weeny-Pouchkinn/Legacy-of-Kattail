@@ -3,8 +3,8 @@
 
 # Releases the pending nation in one atomic effect.
 # Scope and ROOT: the releaser (decide_fate_of_nation). Inputs: lok_pending_release_country (the nation
-# released) and the array lok_pending_occupation_puppet_states (the land). The event options
-# clear the pending country; the state array is cleared here.
+# released) and the array lok_pending_occupation_puppet_states (the land). The caller
+# clears the pending country; the state array is cleared here.
 # The first release of a nation that does not exist is the real tag, unless
 # cannot_release_as_real_nation; every other release is a contentless dynamic country.
 lok_create_blank_occupation_puppet = {
@@ -178,6 +178,10 @@ lok_apply_release_style = {
 			}
 		}
 	}
+	else_if = {
+		limit = { ROOT = { lok_releases_bondsmandaats = yes } }
+		lok_become_bondsmandaat = yes
+	}
 	else = {
 		ROOT = {
 			set_autonomy = {
@@ -247,7 +251,12 @@ lok_set_dynamic_puppet_autonomy_rank = {
 		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 70 }
 	}
 	else_if = {
-		limit = { has_autonomy_state = autonomy_supervised_state }
+		limit = {
+			OR = {
+				has_autonomy_state = autonomy_bondsmandaat
+				has_autonomy_state = autonomy_supervised_state
+			}
+		}
 		set_temp_variable = { lok_dynamic_puppet_autonomy_rank = 75 }
 	}
 	else_if = {

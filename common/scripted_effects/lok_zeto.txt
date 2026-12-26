@@ -3,3 +3,39 @@ lok_zeto_join = {
 	custom_effect_tooltip = lok_zeto_join_tt
 	hidden_effect = { country_event = { id = lok_zeto.100 } }
 }
+
+# Scope: a nation just released. ROOT: the releaser, a member of ZETO. See lok_zeto.md
+lok_become_bondsmandaat = {
+	save_event_target_as = lok_new_bondsmandaat
+	set_country_flag = lok_bondsmandaat
+	if = {
+		limit = {
+			is_subject_of = ROOT
+			ROOT = { NOT = { lok_is_zeto_leader = yes } }
+		}
+		ROOT = { end_puppet = PREV }
+	}
+	random_country = {
+		limit = { lok_is_zeto_leader = yes }
+		set_autonomy = {
+			target = event_target:lok_new_bondsmandaat
+			autonomy_state = autonomy_bondsmandaat
+		}
+		if = {
+			limit = { NOT = { is_in_faction_with = event_target:lok_new_bondsmandaat } }
+			add_to_faction = event_target:lok_new_bondsmandaat
+		}
+		if = {
+			limit = { NOT = { tag = ROOT } }
+			country_event = { id = lok_zeto.7 }
+		}
+	}
+	# Every member returns land to it instead of releasing the nation again
+	every_other_country = {
+		limit = {
+			is_in_faction_with = ROOT
+			NOT = { tag = ROOT }
+		}
+		add_to_array = { array = lok_released_nations value = PREV }
+	}
+}

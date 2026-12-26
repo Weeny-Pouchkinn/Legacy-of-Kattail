@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-Bundengrad (1519, VP 3569) remains the capital. FOD owns 52 states and starts with ten Federal Urban Guard divisions inside ACR. ACR controls parts of FOD through state history. After beating ACR, FOD gets FOD_settle_amphibian_question, which starts its war with KKN and TEM.
+Bundengrad (1519, VP 3569) remains the capital. FOD owns 52 states and starts with ten Federal Urban Guard divisions inside ACR. ACR controls parts of FOD through state history. A year after beating ACR, KKN may attack it with TEM (KKN_settle_amphibian_question). FOD has no war decision of its own.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 
@@ -19,7 +19,7 @@ No local focus definitions found. Check explicit loads above.
 - Characters: `common/characters/FOD.txt`
 - Localisation: `localisation/english/countries/FOD_l_english.yml`
 - History: `history/countries/FOD - Foderation.txt`
-- Event namespaces: `FOD_event` (3 events, FOD_events.txt)
+- Event namespaces: `FOD_event` (1 events, FOD_events.txt)
 - Validators: `agent_tools/validate_naval_designer.py`
 
 <!-- GENERATED END -->

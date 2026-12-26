@@ -1,3 +1,50 @@
+lok_journal_entries_cat = {
+	KKN_settle_amphibian_question = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { tag = KKN }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			country_exists = FOD
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KKN_foederation_beat_amphibia_tt
+				FOD = { has_country_flag = FOD_beat_amphibia }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOD_stabilized_tt
+				NOT = { FOD_is_stabilizing = yes }
+			}
+			is_subject = no
+			has_capitulated = no
+			FOD = { is_subject = no }
+		}
+		fire_only_once = yes
+		complete_effect = { KKN_settle_question = yes }
+		ai_will_do = { base = 1000 }
+	}
+	KKN_establish_amphibian_colonization = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { tag = KKN }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KKN_foederation_gone_tt
+				NOT = { country_exists = FOD }
+			}
+			custom_trigger_tooltip = {
+				tooltip = KKN_holds_foederation_tt
+				KKN_holds_foederation = yes
+			}
+			is_subject = no
+			has_capitulated = no
+		}
+		fire_only_once = yes
+		complete_effect = { KKN_colonize_amphibia = yes }
+		ai_will_do = { base = 1000 }
+	}
+}
+
 debug_decisions = {
 	KKN_debug_win = {
 		icon = generic_civil_support
@@ -9,7 +56,7 @@ debug_decisions = {
 			country_exists = FOD
 			FOD = { has_country_flag = FOD_settled_question }
 		}
-		complete_effect = { hidden_effect = { KKN_divide_amphibia = yes } }
+		complete_effect = { hidden_effect = { KKN_annex_foederation = yes } }
 	}
 	KKN_debug_beat_tem = {
 		icon = generic_civil_support

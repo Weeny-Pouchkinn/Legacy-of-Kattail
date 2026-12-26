@@ -1,0 +1,111 @@
+add_namespace = KTN_event
+
+# ROOT: the leader of ZETO. FROM: Novania.
+country_event = {
+	id = KTN_event.1
+	title = KTN_event.1.t
+	desc = KTN_event.1.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = {
+		name = KTN_event.1.a
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = KTN_event.1.b
+		ai_chance = { base = 1 }
+		trigger = {
+			NFS = {
+				exists = yes
+				is_subject = no
+			}
+			NOT = { has_war_with = NFS }
+		}
+		declare_war_on = { target = NFS type = annex_everything }
+	}
+}
+
+# ROOT: a player-led member. FROM: Katteneiland.
+country_event = {
+	id = KTN_event.2
+	title = KTN_event.2.t
+	desc = KTN_event.2.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = {
+		name = KTN_event.2.a
+		if = {
+			limit = { KTN_is_federal_member = yes }
+			custom_effect_tooltip = KTN_absorb_member_tt
+			hidden_effect = { KTN_absorb_member = yes }
+		}
+	}
+	option = {
+		name = KTN_event.2.b
+		hidden_effect = { FROM = { country_event = { id = KTN_event.5 } } }
+	}
+}
+
+# Hidden. Merges the next member, then comes back a day later until none is left.
+country_event = {
+	id = KTN_event.3
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { KTN_federal_members^num > 0 } }
+				set_variable = { KTN_next_member = KTN_federal_members^0 }
+				remove_from_array = { array = KTN_federal_members index = 0 }
+				var:KTN_next_member = {
+					if = {
+						limit = {
+							KTN_is_federal_member = yes
+							is_ai = no
+						}
+						country_event = { id = KTN_event.2 }
+					}
+					else_if = {
+						limit = { KTN_is_federal_member = yes }
+						KTN_absorb_member = yes
+					}
+				}
+				clear_variable = KTN_next_member
+				country_event = { id = KTN_event.3 days = 1 }
+			}
+			else = { country_event = { id = KTN_event.4 } }
+		}
+	}
+}
+
+# Hidden. The new name comes last.
+country_event = {
+	id = KTN_event.4
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			set_cosmetic_tag = BDR
+			news_event = { id = KTN_event.10 }
+		}
+	}
+}
+
+country_event = {
+	id = KTN_event.5
+	title = KTN_event.5.t
+	desc = KTN_event.5.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = { name = KTN_event.5.a }
+}
+
+news_event = {
+	id = KTN_event.10
+	title = KTN_event.10.t
+	desc = KTN_event.10.d
+	picture = GFX_news_event_diplomacy
+	is_triggered_only = yes
+	major = yes
+	option = { name = KTN_event.10.a }
+}

@@ -1,0 +1,69 @@
+add_namespace = NFS_event
+
+news_event = {
+	id = NFS_event.1
+	title = NFS_event.1.t
+	desc = NFS_event.1.d
+	picture = GFX_news_event_diplomacy
+	is_triggered_only = yes
+	major = yes
+	option = { name = NFS_event.1.a }
+}
+
+# ROOT: the nation invited. FROM: Novania.
+country_event = {
+	id = NFS_event.2
+	title = NFS_event.2.t
+	desc = NFS_event.2.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = {
+		name = NFS_event.2.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				lok_can_enter_faction = yes
+				NOT = { has_war_with = FROM }
+				FROM = {
+					is_faction_leader = yes
+					has_capitulated = no
+				}
+			}
+			FROM = { add_to_faction = ROOT }
+			hidden_effect = { FROM = { country_event = { id = NFS_event.4 } } }
+		}
+	}
+	option = {
+		name = NFS_event.2.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = NFS_event.5 } } }
+	}
+}
+
+news_event = {
+	id = NFS_event.3
+	title = NFS_event.3.t
+	desc = NFS_event.3.d
+	picture = GFX_news_event_diplomacy
+	is_triggered_only = yes
+	major = yes
+	option = { name = NFS_event.3.a }
+}
+
+country_event = {
+	id = NFS_event.4
+	title = NFS_event.4.t
+	desc = NFS_event.4.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = NFS_event.4.a }
+}
+
+country_event = {
+	id = NFS_event.5
+	title = NFS_event.5.t
+	desc = NFS_event.5.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = { name = NFS_event.5.a }
+}

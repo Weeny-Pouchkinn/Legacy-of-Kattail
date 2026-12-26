@@ -78,9 +78,12 @@
   those values alone did not clear Species outlines when switching to Substates.
   An explicit alpha > 0 trigger also failed in that transition. Test switching
   between modes as well as opening each mode on its own.
-- create_dynamic_country gives the new country the cores of its original tag. Remove the unwanted ones explicitly (KKN_trim_colony_cores). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event (WSF_install_zimmewrman).
+- create_dynamic_country gives the new country the cores of the tag it copies. Never remove them again: the real tag lost its cores too (user test). Use copy_tag = BPT, the blank template, then add cores, inherit_technology and the species idea (KKN_set_up_colony). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event (WSF_install_zimmewrman).
 - Journal decisions stay visible before they can be taken. Put progress flags, dates and wars in available, with a custom_trigger_tooltip for each flag. Keep visible for the wrong ideology path, targets that are gone and finished steps.
 - When a script edits decision blocks, handle one-line visible = { ... } first. A lazy multi-line pattern runs past it and deletes the fields that follow. Compare the sub-blocks with git HEAD afterwards.
 - Unlock follow-up decisions by who holds the states (ownership, puppet, ally), not by flags set in peace or capitulation hooks. Console annexations and unplanned transfers skip those hooks.
 - Never block a repeatable decision with a flag that only an event answer clears. An unanswered event then blocks it silently.
 - After writing script, run agent_tools/validate_oshia.py or grep new trigger names in the game documentation. An invented trigger only shows in error.log.
+- An @constant used without a definition in the same file fails silently. validate_oshia.py checks the world war files.
+- Dynamic countries match original_tag of the nation they come from. Decisions meant only for the real nation need allowed = { tag = X }.
+- Every nation on the map needs a list in common/names, without REPLACE_ME names. Run agent_tools/validate_names.py.

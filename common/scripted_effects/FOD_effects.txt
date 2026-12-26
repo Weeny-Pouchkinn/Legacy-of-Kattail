@@ -12,11 +12,13 @@ FOD_win_amphibian_war = {
 	FOD = {
 		set_country_flag = FOD_beat_amphibia
 		FOD_stabilize_amphibia = yes
-		country_event = { id = FOD_event.1 days = @FOD_QUESTION_DAYS }
 	}
 	if = {
 		limit = { country_exists = KKN }
-		KKN = { FOD_stabilize_amphibia = yes }
+		KKN = {
+			FOD_stabilize_amphibia = yes
+			country_event = { id = KKN_event.3 days = @FOD_QUESTION_DAYS }
+		}
 	}
 	news_event = { id = LOK_news.5 days = 2 }
 }
@@ -28,39 +30,6 @@ FOD_stabilize_amphibia = {
 		remove_ideas = FOD_national_collapse
 	}
 	add_timed_idea = { idea = FOD_amphibian_stabilization days = @FOD_STABILIZATION_DAYS }
-}
-
-# Scope: FOD. Leaves the Ost-Katzpakt to its former partners and attacks them.
-FOD_settle_question = {
-	hidden_effect = {
-		if = {
-			limit = { is_faction_leader = yes }
-			dismantle_faction = yes
-		}
-		else_if = {
-			limit = { is_in_faction = yes }
-			leave_faction = yes
-		}
-		if = {
-			limit = {
-				KKN = { lok_can_enter_faction = yes }
-				TEM = { lok_can_enter_faction = yes }
-			}
-			KKN = {
-				create_faction = "Ost-Katzpakt"
-				add_to_faction = TEM
-			}
-		}
-	}
-	if = {
-		limit = { country_exists = KKN }
-		declare_war_on = { target = KKN type = annex_everything }
-	}
-	if = {
-		limit = { country_exists = TEM }
-		declare_war_on = { target = TEM type = annex_everything }
-	}
-	hidden_effect = { news_event = { id = FOD_event.10 } }
 }
 
 # Scope: a former ally that capitulated. News once both are gone.

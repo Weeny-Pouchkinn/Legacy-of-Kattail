@@ -1,4 +1,5 @@
-@LOK_FATE_RECONSIDER_DAYS = 180 # Days before land of the same nation can be released again if it does not go back to an existing release
+@LOK_FATE_RECONSIDER_DAYS = 180 # Days before an occupier may reconsider a nation it decided to keep occupying
+@LOK_FATE_CHOICE_DAYS = 14 # Lock while a choice is open. Longer than the 13 days an event waits, so it cannot stay behind
 
 herzlands_unification_cat = {
 	reunite_herzlands = {
@@ -170,6 +171,10 @@ foreign_influence = {
 
 		available = {
 			has_war = no
+			custom_trigger_tooltip = {
+				tooltip = lok_no_open_release_choice_tt
+				NOT = { has_country_flag = deciding_nation_fate }
+			}
 		}
 
 		visible = {
@@ -207,9 +212,8 @@ foreign_influence = {
 						add_to_array = { array = ROOT.lok_pending_occupation_puppet_states }
 					}
 				}
-				# Released at once. An unanswered event used to block every later release.
-				lok_create_blank_occupation_puppet = yes
-				clear_variable = lok_pending_release_country
+				set_country_flag = { flag = deciding_nation_fate value = 1 days = @LOK_FATE_CHOICE_DAYS }
+				country_event = { id = lok_peace.1 }
 			}
 		}
 
@@ -332,6 +336,18 @@ foreign_influence = {
 }
 
 political_actions = {
+	lok_open_welcome_screen = {
+		icon = GFX_decision_generic_speech
+		priority = -100
+		allowed = { always = yes }
+		visible = { is_ai = no }
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			hidden_effect = { country_event = { id = LOK_tutorial.1 } }
+		}
+		ai_will_do = { factor = 0 }
+	}
 	dismantle_unterflusionian_monument = {
 		icon = GFX_decision_generic_ignite_civil_war
 

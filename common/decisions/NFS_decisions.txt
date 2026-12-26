@@ -1,0 +1,100 @@
+@INVITE_DAYS = 15
+@INVITE_COOLDOWN_DAYS = 180
+
+lok_journal_entries_cat = {
+	NFS_leave_zeto = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = NFS }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			date > "101.1.1"
+			custom_trigger_tooltip = {
+				tooltip = NFS_in_zeto_tt
+				has_faction_template = faction_template_zeto
+			}
+			is_subject = no
+			has_war = no
+		}
+		fire_only_once = yes
+		complete_effect = { NFS_break_with_zeto = yes }
+		ai_will_do = { base = 1000 }
+	}
+	NFS_found_the_arikhanate = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { original_tag = NFS }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			date > "105.1.1"
+			is_subject = no
+			is_in_faction = no
+		}
+		fire_only_once = yes
+		complete_effect = { NFS_create_arikhanate = yes }
+		ai_will_do = { base = 1000 }
+	}
+	NFS_invite_to_the_arikhanate = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = NFS }
+		targets = { EUL UST PAN }
+		target_trigger = { FROM = { exists = yes } }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			FROM = { NOT = { has_country_flag = nation_content_ended } }
+			NOT = { is_in_faction_with = FROM }
+			NOT = { has_war_with = FROM }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = NFS_leads_arikhanate_tt
+				NFS_leads_arikhanate = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = NFS_target_is_free_tt
+				FROM = { lok_can_enter_faction = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = NFS_invite_cooldown_tt
+				NOT = { has_country_flag = NFS_invited_recently }
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				NOT = { NFS_leads_arikhanate = yes }
+				NOT = { FROM = { lok_can_enter_faction = yes } }
+				has_war_with = FROM
+			}
+		}
+		days_remove = @INVITE_DAYS
+		complete_effect = {
+			hidden_effect = { set_country_flag = { flag = NFS_invited_recently value = 1 days = @INVITE_COOLDOWN_DAYS } }
+		}
+		remove_effect = {
+			custom_effect_tooltip = NFS_invite_tt
+			hidden_effect = { FROM = { country_event = { id = NFS_event.2 } } }
+		}
+		ai_will_do = { base = 1000 }
+	}
+}
+
+debug_decisions = {
+	NFS_debug_leave_zeto = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NFS = { has_faction_template = faction_template_zeto }
+		}
+		complete_effect = { hidden_effect = { NFS = { NFS_break_with_zeto = yes } } }
+	}
+	NFS_debug_found_arikhanate = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NFS = { lok_can_enter_faction = yes }
+		}
+		complete_effect = { hidden_effect = { NFS = { NFS_create_arikhanate = yes } } }
+	}
+}

@@ -26,12 +26,27 @@ country_event = {
 	}
 }
 
-# Runs on each new Katzkolonie
+# An hour after the Katzkolonies are founded, in case the engine changed cores late
 country_event = {
 	id = KKN_event.2
 	hidden = yes
 	is_triggered_only = yes
-	immediate = { hidden_effect = { KKN_trim_colony_cores = yes } }
+	immediate = { hidden_effect = { KKN_core_home_area = yes } }
+}
+
+country_event = {
+	id = KKN_event.3
+	title = KKN_event.3.t
+	desc = KKN_event.3.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		NOT = { FOD_is_stabilizing = yes }
+		country_exists = FOD
+		FOD = { NOT = { has_country_flag = FOD_settled_question } }
+	}
+	option = { name = KKN_event.3.a }
 }
 
 news_event = {
@@ -52,4 +67,14 @@ news_event = {
 	is_triggered_only = yes
 	major = yes
 	option = { name = KKN_event.11.a }
+}
+
+news_event = {
+	id = KKN_event.12
+	title = KKN_event.12.t
+	desc = KKN_event.12.d
+	picture = GFX_news_event_burning_city
+	is_triggered_only = yes
+	major = yes
+	option = { name = KKN_event.12.a }
 }

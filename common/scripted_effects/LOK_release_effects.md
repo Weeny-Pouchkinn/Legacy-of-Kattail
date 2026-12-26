@@ -11,9 +11,10 @@ countries of the same nation. Triggers live in
    occupier, FROM = the nation (existing or not). Visible while we hold its
    releasable land (`lok_is_releasable_conquest`) and no nation we released of it
    is still held by us. Stores `lok_pending_release_country` and the state array
-   `lok_pending_occupation_puppet_states`, then releases at once.
-2. The event `lok_peace.1` is no longer used. While it waited for an answer, a flag
-   silently blocked every other release. Not clicking keeps the occupation.
+   `lok_pending_occupation_puppet_states`, then fires `lok_peace.1`, for the AI too.
+2. `lok_peace.1`: release, or keep the occupation. `ai_chance` makes the AI release. The flag `deciding_nation_fate` keeps the
+   other choices closed for at most 14 days and has a visible tooltip. Land released by a
+   ZETO member becomes a Bondsmandaat of the leader, see lok_zeto.md.
 3. `return_occupied_cores_to_puppet`: targets our `lok_released_nations` array and
    hands over `lok_is_returnable_to_released_nation` states.
 4. `lok_check_dynamic_puppet_reunifications`, monthly from `on_monthly_ZZZ`.

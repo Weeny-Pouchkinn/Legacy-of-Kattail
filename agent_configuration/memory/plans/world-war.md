@@ -1,6 +1,6 @@
 # Interconnected world war
 
-Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stages 4 to 6 are not started. Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
+Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stage 4 is implemented and waits for its in-game test (KTN_*, NFS_* and lok_zeto files, validate_arivoejo.py). Stages 4 to 6 are not started. Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
 Merges the original proposal, the numbered answers, the later additions and the playtest corrections. Where they disagree, the latest message wins.
 
 ## 1. Decisions needed
@@ -38,7 +38,7 @@ Defaults are what gets built if the question is not answered.
 | SAR and FMT | The war declaration is commented out in SAR's history. Peace already annexes FMT. | Restore the war. |
 | FRU | Already starts as neutrality. Macaquians (species 9) are a minority in 1121, 1125, 1130 and 167. | Correction 10 is done. The event targets those four states. |
 | BSS | Collapse decision comes 730 days in, about 102. | By 106 the outcome is known, so the check is simple. |
-| Supervised state | The mod already has the vanilla autonomy with small changes. | Bundesmandat copies it. |
+| Supervised state | The mod already has the vanilla autonomy with small changes. | Bondsmandaat copies it. |
 
 ## 3. Rules for all stages
 
@@ -95,10 +95,10 @@ Test: with debug decisions shown, switch to a claimant with `tag` once all claim
 
 **ACR wins.** NKR is recreated on the KKN core states as the reconstruction zone and ACR's puppet. The Reclamation Front dissolves. When reconstruction ends, ACR annexes NKR and only then joins or creates the Socintern. If ACR later breaks up, its successors leave the Socintern. KRO may align with Roqualia if fascist.
 
-**FOD and KKN win.** FOD gets its cores. DAW, BAZ and EUL take no part in any of these wars (user, 2026-12-26), so their states are in no area. FOD then gets "Settle the Amphibian Question" and declares war on KKN and TEM, leaving the Ost-Katzpakt first. On victory FOD and KKN swap "Twilight of the Imperium" for "Stabilization of Amphibia" for a year. The decision and FOD_event.1 only come once it has ended, then the AI acts at once.
+**FOD and KKN win.** FOD gets its cores. DAW, BAZ and EUL take no part in any of these wars (user, 2026-12-26), so their states are in no area. KKN then gets "Settle the Amphibian Question" (moved from FOD on user request): it claims all FOD core states and attacks FOD together with TEM. On victory FOD and KKN swap "Twilight of the Imperium" for "Stabilization of Amphibia" for a year. The decision and FOD_event.1 only come once it has ended, then the AI acts at once.
 
 - FOD wins: annexes and cores KKN and TEM.
-- KKN wins: annexes FOD and creates the three colonies from KKN's own tag as puppets. Each gets cores on its whole area but only the land KKN or TEM holds. KKN joins or creates the KW. Seven days later it declares war on TEM, then annexes and cores it, with global news.
+- KKN wins: annexes FOD. "Establish Amphibian Colonization" then creates the three colonies as puppets, copied from the blank template so KKN keeps its cores. Each gets cores on its whole area but only the land KKN or TEM holds. KKN joins or creates the KW. Seven days later it declares war on TEM, then annexes and cores it, with global news.
 
 **NKR holdouts.** State 1487 and the scattered positions go back to KKN at start, and NKR leaves ACR's starting faction. State setup is Painter-owned, so this goes through Painter.
 
@@ -139,14 +139,14 @@ Test: run both outcomes, and watch both AIs through ten sway attempts for overla
 
 ### Stage 4: ZETO and Arivoejo
 
-- NFS starts in ZETO and leaves in 101 with global news. KTN chooses to fight or let go, and the AI always lets go.
-- In 105 NFS creates the Holy Confederated Arikhanate and invites EUL, UST and PAN. Nations already in a faction are skipped.
-- **Bundesmandat.** A new autonomy that copies the supervised state, named like the Peripheries: "Bundesmandat [country name]". When a ZETO member releases a nation, the result is always the ZETO leader's puppet. If that Bundesmandat already exists, members get "return land" instead. It gives no industry, becomes free after 365 days and stays in ZETO.
+- NFS starts in ZETO and leaves in 101 with global news. KTN chooses to fight or let go, and the AI does either half of the time.
+- In 105 NFS creates the Holy Confederated Arikhanate and invites EUL, UST and PAN, one decision each. Nations already in a faction are skipped.
+- **Bondsmandaat.** A new autonomy that copies the supervised state, named like the Peripheries: "Bondsmandaat [country name]". When a ZETO member releases a nation, the result is always the ZETO leader's puppet. If that Bondsmandaat already exists, members get "return land" instead. It gives no industry and gains autonomy like the vanilla supervised state until it is free. No scripted timer.
 - **Federalize ZETO** in 107: KTN annexes and cores SMP, LTR, MUL, PRC and KAP, plus NFS if it is KTN's puppet. KTN takes the BDR tag. The faction stays, with all other members.
 
 The cause of the old crash is unknown. To limit the risk, the target list is saved first and members are annexed one per event, a day apart. Cores come before annexation. The BDR tag is applied last. Nothing annexes a country inside a loop over faction members. A player-led member is asked first.
 
-Test: federalise with no Bundesmandat, with one, with NFS as a puppet and while playing SMP. This stage is tested alone.
+Test: federalise with no Bondsmandaat, with one, with NFS as a puppet and while playing SMP. This stage is tested alone.
 
 ### Stage 5: Roqualia, the SSU and Kusnurk
 
@@ -205,8 +205,7 @@ Each event has a bland placeholder text. News events are global. Names use the g
 | .4 | [Nation] Seeks a Guarantee | [Nation] has asked ZETO to guarantee its independence. | Guarantee them. / Refuse. |
 | .5 | Guarantee Solakea? | Roqualia has announced its ambitions over Solakea. We can guarantee the nations it threatens. | Guarantee them all. / Stay out of it. |
 | .6 | ZETO Guarantees Us | [Leader] has guaranteed our independence against Roqualia. | Good. |
-| .7 | Bundesmandat Established | [Member] has released [Nation]. It is now a Bundesmandat under our supervision. | Noted. |
-| .8 | A Bundesmandat Becomes Independent | One year has passed. [Nation] is now independent and remains in ZETO. | Noted. |
+| .7 | Bondsmandaat Established | [Member] has released [Nation]. It is now a Bondsmandaat under our supervision. | Noted. |
 
 ### West Flusion: `LOK_WSF`
 
@@ -223,10 +222,10 @@ Each event has a bland placeholder text. News events are global. Names use the g
 | ACR_event.10 | Reconstruction Is Complete | The reconstruction zone has been reintegrated. We can now turn to the wider world. | Good. |
 | ACR_event.11 | [Nation] Offers an Alliance | Sent to Roqualia by a fascist Kronk. [Nation] wants to join our alliance. | Welcome them. / Refuse. |
 | ACR_news.3 | Amphibian States Leave the Socintern | Amphibia has collapsed. Its successor states have left the Socintern. | Noted. |
-| FOD_event.1 | The Amphibian Question | Amphibia is defeated. We want to leave the Imperium behind, but the Katzkolonie Nordkrabben wants to restore it. | We will settle this. |
-| FOD_event.10 news | War Between the Katzen of Amphibia | [Föderation] has declared war on [Nordkrabben] and [Southern Enotita] over the future of Amphibia. | Noted. |
+| KKN_event.3 | The Amphibian Question | Amphibia is defeated. We want to restore the Imperium, but [Föderation] wants to leave it behind. | We will settle this. |
+| KKN_event.12 news | War Between the Katzen of Amphibia | [Nordkrabben] has declared war on [Föderation] over the future of Amphibia. | Noted. |
 | FOD_event.11 news | The Föderation Unites Amphibia | [Föderation] has defeated its former allies and annexed their lands. | Noted. |
-| KKN_event.10 news | Amphibia Is Divided | [Nordkrabben] has defeated [Föderation] and divided Amphibia into Katzkolonies. | Noted. |
+| KKN_event.10 news | Amphibia Is Divided | [Nordkrabben] has divided Amphibia into Katzkolonies. | Noted. |
 | KKN_event.11 news | Nordkrabben Attacks Southern Enotita | [Nordkrabben] has declared war on its former ally [Southern Enotita]. | Noted. |
 
 ### Oshia: `FRU_event`, `SAR_event`

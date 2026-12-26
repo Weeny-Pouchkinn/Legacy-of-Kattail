@@ -1,0 +1,30 @@
+# Federalisation of ZETO. See KTN_effects.md.
+
+# Scope: Katteneiland. Saves the members first, then KTN_event.3 merges one per day.
+KTN_federalize = {
+	custom_effect_tooltip = KTN_federalize_tt
+	hidden_effect = {
+		clear_array = KTN_federal_members
+		every_other_country = {
+			limit = { KTN_is_federal_member = yes }
+			KTN = { add_to_array = { array = KTN_federal_members value = PREV } }
+		}
+		country_event = { id = KTN_event.3 days = 1 }
+	}
+}
+
+# Scope: the member. A player becomes the player of Katteneiland, unless that is a player too.
+KTN_absorb_member = {
+	if = {
+		limit = {
+			is_ai = no
+			KTN = { is_ai = yes }
+		}
+		KTN = { change_tag_from = PREV }
+	}
+	every_owned_state = {
+		limit = { is_core_of = PREV }
+		add_core_of = KTN
+	}
+	KTN = { annex_country = { target = PREV transfer_troops = yes } }
+}

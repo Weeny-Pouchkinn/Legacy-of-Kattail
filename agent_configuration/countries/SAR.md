@@ -16,6 +16,7 @@ No local focus definitions found. Check explicit loads above.
 - Decisions: `common/decisions/SAR_decisions.txt`
 - Scripted effects: `common/scripted_effects/SAR_effects.md`, `common/scripted_effects/SAR_effects.txt`
 - Scripted triggers: `common/scripted_triggers/SAR_triggers.txt`
+- Characters: `common/characters/SAR.txt`
 - Localisation: `localisation/english/countries/SAR_l_english.yml`
 - History: `history/countries/SAR - Grand Duchy of Saru.txt`
 - Event namespaces: `SAR_event` (7 events, SAR_events.txt)

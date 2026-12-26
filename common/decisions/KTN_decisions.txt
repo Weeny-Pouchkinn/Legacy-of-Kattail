@@ -1,0 +1,35 @@
+lok_journal_entries_cat = {
+	KTN_federalize_zeto = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { original_tag = KTN }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			date > "107.1.1"
+			custom_trigger_tooltip = {
+				tooltip = KTN_leads_zeto_tt
+				lok_is_zeto_leader = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = KTN_has_federal_member_tt
+				any_other_country = { KTN_is_federal_member = yes }
+			}
+			has_war = no
+		}
+		fire_only_once = yes
+		complete_effect = { KTN_federalize = yes }
+		ai_will_do = { base = 1000 }
+	}
+}
+
+debug_decisions = {
+	KTN_debug_federalize = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			KTN = { any_other_country = { KTN_is_federal_member = yes } }
+		}
+		complete_effect = { hidden_effect = { KTN = { KTN_federalize = yes } } }
+	}
+}

@@ -13,3 +13,14 @@
 ```
 NKR = { lok_zeto_join = yes }
 ```
+
+## lok_become_bondsmandaat
+
+- Purpose: turns a nation released by a member of ZETO into a Bondsmandaat of the leader.
+- Scope: the released nation. ROOT: the releaser. Called by `lok_apply_release_style` when `lok_releases_bondsmandaats` holds.
+- Effects: autonomy `autonomy_bondsmandaat` (no industry for the overlord), membership of ZETO, event `lok_zeto.7` to the leader if it was not the releaser. The nation is added to `lok_released_nations` of every member, so they get `return_occupied_cores_to_puppet` for it.
+- The autonomy level copies the vanilla supervised state, so it gains autonomy until it is free. Nothing is scripted.
+
+```
+lok_become_bondsmandaat = yes
+```

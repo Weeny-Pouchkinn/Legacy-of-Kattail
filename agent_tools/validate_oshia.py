@@ -33,10 +33,15 @@ def check_names():
         for path in (ROOT / 'common' / folder).glob('*.txt'):
             known |= set(re.findall(r'^(\w+)\s*=\s*\{', path.read_text(encoding='utf-8-sig'), re.M))
     known |= FIELDS
-    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR')
+    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR', 'KTN', 'NFS')
              for p in (f'common/decisions/{tag}_decisions.txt', f'common/scripted_effects/{tag}_effects.txt',
                        f'common/scripted_triggers/{tag}_triggers.txt', f'events/{tag}_events.txt')
              if (ROOT / p).exists()]
+    paths += ['common/scripted_effects/lok_zeto.txt', 'common/scripted_triggers/lok_zeto.txt', 'events/lok_zeto_events.txt']
+    for path in paths + ['common/decisions/lok_general_decisions.txt']:
+        text = source(path)
+        missing = set(re.findall(r'@([A-Z]\w+)', text)) - set(re.findall(r'^@(\w+)\s*=', text, re.M)) - {'FROM', 'ROOT', 'PREV', 'THIS'}
+        assert not missing, (path, 'undefined constants', missing)
     unknown = {(p, w) for p in paths for w in re.findall(r'\b(\w+) = (?:yes|no)\b', source(p)) if w not in known}
     assert not unknown, unknown
 

@@ -1,12 +1,30 @@
 @SWAY_DAYS = 60
 
 lok_journal_entries_cat = {
+	SAR_proclaim_the_grand_duchy = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { original_tag = SAR }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			NOT = { has_country_flag = SAR_holy_oshian_empire }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAR_controls_east_macaquia_tt
+				FMT = { all_core_state = { is_controlled_by = ROOT } }
+			}
+		}
+		fire_only_once = yes
+		complete_effect = { SAR_proclaim_grand_duchy = yes }
+		ai_will_do = { base = 1000 }
+	}
 	SAR_sway_nation = {
 		icon = GFX_decision_generic_speech
 		allowed = { original_tag = SAR }
 		targets = { FOF FOR VPL ANT VAR }
 		target_trigger = { FROM = { FRU_is_unswayed = yes } }
 		visible = {
+			NOT = { has_country_flag = nation_content_ended }
 			FROM = { FRU_is_unswayed = yes }
 			NOT = { has_war_with = FROM }
 		}
@@ -54,6 +72,7 @@ lok_journal_entries_cat = {
 		icon = GFX_decision_generic_nationalism
 		allowed = { original_tag = SAR }
 		visible = {
+			NOT = { has_country_flag = nation_content_ended }
 			country_exists = FRU
 			FRU = { NOT = { SAR_leads_nation = yes } }
 		}
@@ -77,6 +96,7 @@ lok_journal_entries_cat = {
 	SAR_proclaim_the_holy_oshian_empire = {
 		icon = GFX_decision_generic_form_nation
 		allowed = { original_tag = SAR }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = SAR_leads_calderitia_tt
@@ -96,6 +116,7 @@ lok_journal_entries_cat = {
 	SAR_seek_zeto_association = {
 		icon = GFX_decision_generic_speech
 		allowed = { original_tag = SAR }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = SAR_holy_oshian_empire_tt
@@ -122,6 +143,7 @@ lok_journal_entries_cat = {
 	SAR_seek_zeto_membership = {
 		icon = GFX_decision_generic_speech
 		allowed = { original_tag = SAR }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = SAR_holy_oshian_empire_tt

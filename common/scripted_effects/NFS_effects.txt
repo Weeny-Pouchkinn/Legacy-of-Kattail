@@ -1,0 +1,28 @@
+# Novania and the Holy Confederated Arikhanate. See NFS_effects.md.
+
+# Scope: Novania, a member of ZETO
+NFS_break_with_zeto = {
+	custom_effect_tooltip = NFS_leave_zeto_tt
+	hidden_effect = {
+		random_other_country = {
+			limit = { lok_is_zeto_leader = yes }
+			save_event_target_as = NFS_old_leader
+		}
+		leave_faction = yes
+		NFS = { news_event = { id = NFS_event.1 } }
+		if = {
+			limit = { has_event_target = NFS_old_leader }
+			event_target:NFS_old_leader = { country_event = { id = KTN_event.1 days = 1 } }
+		}
+	}
+}
+
+# Scope: Novania, outside any faction
+NFS_create_arikhanate = {
+	custom_effect_tooltip = NFS_create_arikhanate_tt
+	hidden_effect = {
+		create_faction = NFS_holy_confederated_arikhanate
+		set_country_flag = NFS_founded_arikhanate
+		news_event = { id = NFS_event.3 }
+	}
+}

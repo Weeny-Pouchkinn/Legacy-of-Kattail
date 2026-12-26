@@ -45,14 +45,19 @@ def main():
         assert 'set_cosmetic_tag = KKN_' + name.upper() in body, name
     hooks = source('common/on_actions/LOK_on_actions.txt').split('on_before_peace_conference_start = {')[1]
     for effect in ('FOD_win_amphibian_war', 'ACR_win_amphibian_war', 'FOD_absorb_rival',
-                   'KKN_divide_amphibia', 'KKN_absorb_southern_enotita'):
+                   'KKN_annex_foederation', 'KKN_absorb_southern_enotita'):
         assert hooks.count(effect + ' = yes') == 1, effect
     start = source('history/countries/ACR - Amphibious Confederal Republic.txt')
     assert not re.search(r'\b(NKR|DAW|BAZ|EUL)\b', start)
-    assert kkn.count('KKN_trim_colony_cores = yes') == 1
+    # A colony copied from KKN inherits its cores, and removing them also hit KKN
+    assert kkn.count('copy_tag = BPT') == 3 and 'remove_core_of' not in kkn
+    decisions = source('common/decisions/KKN_decisions.txt')
+    for part in ('KKN_settle_question = yes', 'KKN_colonize_amphibia = yes', 'KKN_holds_foederation = yes'):
+        assert part in decisions, part
+    assert 'declare_war_on' not in source('common/scripted_effects/FOD_effects.txt'), 'KKN starts this war'
     fod = source('common/scripted_effects/FOD_effects.txt')
     assert fod.count('idea = FOD_amphibian_stabilization days = @FOD_STABILIZATION_DAYS') == 1
-    assert source('common/decisions/FOD_decisions.txt').count('FOD_is_stabilizing = yes') >= 2
+    assert decisions.count('FOD_is_stabilizing = yes') == 1
     print('Amphibia OK: 5 areas, 126 states, 3 Katzkolonies, 5 peace hooks, no NKR holdouts.')
 
 
