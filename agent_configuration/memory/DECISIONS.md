@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-26 - Decision categories - Claude
+
+Conquered land decisions belong to foreign_influence. lok_peace_decisions_cat is gone. National journal decisions are shown before they can be taken (user request).
+
+## 2026-12-26 - World war factions - Claude
+
+Shared factions (Socintern, KW, ZETO) are faction templates identified with has_faction_template, each with its own lok_<name> files. Nations join only through lok_<name>_join. Everything else stays in the content of its own nation. No recurring world loops.
+
 ## 2026-12-24 - Credits window - Codex
 
 Root CREDITS.txt supplies the category index, full scroll view and per-section views at build time. Keep LOK_tutorial.10 as the hidden entry point. Close and Escape return to the welcome event.

@@ -2,6 +2,22 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - World war Stage 3 - Claude
+
+Oshia: FRU and SAR decisions, events, effects, triggers and loc, Infernal Tithe, SAR_HOLY_OSHIA with placeholder flags, two peace hooks, SAR at war with FMT from the start, new agent_tools/validate_oshia.py. Also: progress gates of journal decisions moved from visible to available, lok_peace_decisions_cat merged into foreign_influence, Bobert only through create_country_leader. After the first test: Pyroclastic Vanguard, Saru's submission, The Rising Flame, spheres deal without a shared faction, state-based checks, live nation names in tooltips. decide_fate_of_nation releases at once because an unanswered lok_peace.1 blocked all later releases (seen in the autosave, cause of the unanswered window unknown). The corrections are not tested in game. Next: Stage 4, ZETO and Arivoejo.
+
+## 2026-12-26 - World war Stage 2 - Claude
+
+Amphibia: shared victory effects in ACR, FOD and KKN_effects.txt, NKR as reconstruction zone, FOD against KKN and TEM, three dynamic Katzkolonies, KRO alignment. NKR holdouts removed through the Painter store. New agent_tools/validate_amphibia.py. The user confirmed Stage 1. After the first Stage 2 test: colonies lose inherited KKN cores, DAW, BAZ and EUL are neutral, 1036 and 1536 start with KKN, TEM cores ENO, then 93, 1534 and 1535 also start with KKN, the feud waits a year for FOD_amphibian_stabilization, colony borders changed, and FKN_Zimmewrman is recruited by WSF_install_zimmewrman. The user set VOLUNTEERS_DIVISIONS_REQUIRED to 20. The last round is not tested in game. Next: Stage 3, Oshia.
+
+## 2026-12-26 - World war Stage 1 - Claude
+
+West Flusion recovery spirit, WSF_align_in_the_world, gated NWG/PRO/KOT wars, AI aid for claimants and two debug decisions. validate_wsf.py updated and passing. The user confirmed Stage 0 works in game, Stage 1 was confirmed later. Next: Stage 2, Amphibia.
+
+## 2026-12-26 - World war Stage 0 - Claude
+
+Plan and accepted answers: plans/world-war.md. Removed the Reclamation system and ACR kraksism decisions. Added the Socintern, KW and ZETO templates with lok_<name>_join effects, volunteers for five more ideologies from 10 divisions, and AI aid for the regional wars. Roqualia is passive until Stage 5. Not tested in game. validate_kusnurk.py, validate_playtest_repairs.py, the tooltip newline check and the WSF_communism flag check fail for reasons outside this change.
+
 ## 2026-12-24 - Painter audit - Claude
 
 Audit and plans only, no Painter code changed: plans/painter-audit-20261224.md. An external edit to a drafted file blocks Painter Save until restart, and Discard does not clear it. Awaiting the user's choice of plan.

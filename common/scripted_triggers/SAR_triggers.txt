@@ -1,0 +1,42 @@
+# State scope. Ours, or held by a puppet or a member of our faction.
+SAR_holds_state = {
+	owner = {
+		OR = {
+			tag = SAR
+			is_subject_of = SAR
+			is_in_faction_with = SAR
+		}
+	}
+}
+
+# Scope: Calderitia or one of the five nations, existing or not. Looks at who holds the land, never at how a war ended.
+SAR_leads_nation = {
+	OR = {
+		is_subject_of = SAR
+		is_in_faction_with = SAR
+		all_core_state = { SAR_holds_state = yes }
+	}
+}
+
+SAR_leads_or_outlived = {
+	OR = {
+		exists = no
+		SAR_leads_nation = yes
+	}
+}
+
+# Any scope
+SAR_has_united_oshia = {
+	FOF = { SAR_leads_or_outlived = yes }
+	FOR = { SAR_leads_or_outlived = yes }
+	VPL = { SAR_leads_or_outlived = yes }
+	ANT = { SAR_leads_or_outlived = yes }
+	VAR = { SAR_leads_or_outlived = yes }
+}
+
+# Scope: Saru. It fights a nation that ZETO also fights.
+SAR_shares_enemy_with_zeto = {
+	any_enemy_country = {
+		any_enemy_country = { lok_is_zeto_leader = yes }
+	}
+}

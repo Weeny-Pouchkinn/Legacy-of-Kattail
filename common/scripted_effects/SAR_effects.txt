@@ -1,0 +1,132 @@
+# Scope: Saru. Settles the expelled Macaquians evenly in every owned state.
+SAR_shelter_refugees = {
+	custom_effect_tooltip = SAR_shelter_refugees_tt
+	hidden_effect = {
+		set_temp_variable = { SAR_refugees = FRU.FRU_expelled_macaquians_k }
+		set_temp_variable = { SAR_shelter_states = 0 }
+		every_owned_state = { add_to_temp_variable = { SAR_shelter_states = 1 } }
+		if = {
+			limit = {
+				check_variable = { SAR_refugees > 0 }
+				check_variable = { SAR_shelter_states > 0 }
+			}
+			divide_temp_variable = { SAR_refugees = SAR_shelter_states }
+			multiply_temp_variable = { SAR_refugees = 1000 }
+			round_temp_variable = SAR_refugees
+			save_current_manpower = yes
+			every_owned_state = { add_manpower = SAR_refugees }
+			restore_previous_manpower = yes
+			FRU = { clear_variable = FRU_expelled_macaquians_k }
+		}
+	}
+}
+
+# Scope: the nation that joins the Anti-Supremacist Front
+SAR_join_front = {
+	if = {
+		limit = {
+			lok_can_enter_faction = yes
+			SAR = {
+				exists = yes
+				is_subject = no
+				has_capitulated = no
+				OR = {
+					is_in_faction = no
+					is_faction_leader = yes
+				}
+			}
+			NOT = { has_war_with = SAR }
+		}
+		custom_effect_tooltip = SAR_join_front_tt
+		hidden_effect = {
+			SAR = {
+				if = {
+					limit = { is_in_faction = no }
+					create_faction = SAR_anti_supremacist_front
+				}
+				add_to_faction = PREV
+			}
+		}
+	}
+}
+
+# Scope: Saru. Its allies join the war at once.
+SAR_attack_calderitia = {
+	declare_war_on = { target = FRU type = annex_everything }
+	hidden_effect = {
+		every_other_country = {
+			limit = {
+				is_in_faction_with = SAR
+				is_subject = no
+				NOT = { has_war_with = FRU }
+			}
+			add_to_war = { targeted_alliance = SAR enemy = FRU }
+		}
+		news_event = { id = SAR_event.10 }
+	}
+}
+
+# Scope: one of the five nations. Calderitia's puppets change hands.
+SAR_take_over_puppet = {
+	if = {
+		limit = {
+			exists = yes
+			is_subject_of = FRU
+		}
+		FRU = { end_puppet = PREV }
+		SAR = { set_autonomy = { target = PREV autonomy_state = autonomy_puppet } }
+	}
+}
+
+# Any scope. Saru beats Calderitia.
+SAR_win_oshian_war = {
+	FOF = { SAR_take_over_puppet = yes }
+	FOR = { SAR_take_over_puppet = yes }
+	VPL = { SAR_take_over_puppet = yes }
+	ANT = { SAR_take_over_puppet = yes }
+	VAR = { SAR_take_over_puppet = yes }
+	SAR = { set_autonomy = { target = FRU autonomy_state = autonomy_puppet } }
+}
+
+# Scope: Calderitia or one of the five nations, existing or not. Takes its homeland from our puppets and allies too.
+SAR_absorb_nation = {
+	if = {
+		limit = {
+			exists = yes
+			OR = {
+				is_subject_of = SAR
+				is_in_faction_with = SAR
+			}
+		}
+		every_owned_state = { add_core_of = SAR }
+		SAR = { annex_country = { target = PREV transfer_troops = yes } }
+	}
+	every_core_state = {
+		limit = { SAR_holds_state = yes }
+		add_core_of = SAR
+		if = {
+			limit = { NOT = { is_owned_by = SAR } }
+			transfer_state_to = SAR
+		}
+	}
+}
+
+# Scope: Saru
+SAR_proclaim_holy_oshian_empire = {
+	custom_effect_tooltip = SAR_proclaim_holy_oshian_empire_tt
+	hidden_effect = {
+		set_country_flag = SAR_holy_oshian_empire
+		FRU = { SAR_absorb_nation = yes }
+		FOF = { SAR_absorb_nation = yes }
+		FOR = { SAR_absorb_nation = yes }
+		VPL = { SAR_absorb_nation = yes }
+		ANT = { SAR_absorb_nation = yes }
+		VAR = { SAR_absorb_nation = yes }
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+		set_cosmetic_tag = SAR_HOLY_OSHIA
+		news_event = { id = SAR_event.11 }
+	}
+}

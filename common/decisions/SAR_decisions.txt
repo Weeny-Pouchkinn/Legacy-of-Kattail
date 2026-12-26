@@ -1,0 +1,173 @@
+@SWAY_DAYS = 60
+
+lok_journal_entries_cat = {
+	SAR_sway_nation = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = SAR }
+		targets = { FOF FOR VPL ANT VAR }
+		target_trigger = { FROM = { FRU_is_unswayed = yes } }
+		visible = {
+			FROM = { FRU_is_unswayed = yes }
+			NOT = { has_war_with = FROM }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAR_macaquia_at_peace_tt
+				NOT = { has_war_with = FMT }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRU_first_empire_tt
+				has_global_flag = FRU_first_empire
+			}
+			FRU_may_sway = yes
+		}
+		cancel_trigger = {
+			OR = {
+				ROOT = {
+					OR = {
+						is_subject = yes
+						has_capitulated = yes
+						has_war_with = FROM
+					}
+				}
+				FROM = {
+					OR = {
+						NOT = { FRU_is_unswayed = yes }
+						NOT = { has_country_flag = FRU_swayed_by_@ROOT }
+					}
+				}
+			}
+		}
+		days_remove = @SWAY_DAYS
+		complete_effect = { FRU_begin_sway = yes }
+		remove_effect = { FRU_finish_sway = yes }
+		cancel_effect = { hidden_effect = { FRU_release_sway = yes } }
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 100
+				FRU_borders_sway_target = yes
+			}
+		}
+	}
+	SAR_end_the_threat = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = SAR }
+		visible = {
+			country_exists = FRU
+			FRU = { NOT = { SAR_leads_nation = yes } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRU_first_empire_tt
+				has_global_flag = FRU_first_empire
+			}
+			custom_trigger_tooltip = {
+				tooltip = SAR_all_nations_swayed_tt
+				FRU_all_nations_swayed = yes
+			}
+			is_subject = no
+			has_war = no
+			FRU = { is_subject = no }
+		}
+		fire_only_once = yes
+		complete_effect = { SAR_attack_calderitia = yes }
+		ai_will_do = { base = 1000 }
+	}
+	SAR_proclaim_the_holy_oshian_empire = {
+		icon = GFX_decision_generic_form_nation
+		allowed = { original_tag = SAR }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAR_leads_calderitia_tt
+				FRU = { SAR_leads_nation = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = SAR_has_united_oshia_tt
+				SAR_has_united_oshia = yes
+			}
+			is_subject = no
+			has_war = no
+		}
+		fire_only_once = yes
+		complete_effect = { SAR_proclaim_holy_oshian_empire = yes }
+		ai_will_do = { base = 1000 }
+	}
+	SAR_seek_zeto_association = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = SAR }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAR_holy_oshian_empire_tt
+				has_country_flag = SAR_holy_oshian_empire
+			}
+			date > "105.1.1"
+			custom_trigger_tooltip = {
+				tooltip = SAR_zeto_exists_tt
+				any_other_country = { lok_is_zeto_leader = yes }
+			}
+		}
+		fire_only_once = yes
+		complete_effect = {
+			custom_effect_tooltip = SAR_seek_zeto_association_tt
+			hidden_effect = {
+				random_other_country = {
+					limit = { lok_is_zeto_leader = yes }
+					give_guarantee = SAR
+				}
+			}
+		}
+		ai_will_do = { base = 1000 }
+	}
+	SAR_seek_zeto_membership = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = SAR }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAR_holy_oshian_empire_tt
+				has_country_flag = SAR_holy_oshian_empire
+			}
+			custom_trigger_tooltip = {
+				tooltip = SAR_ready_for_zeto_tt
+				OR = {
+					date > "110.1.1"
+					SAR_shares_enemy_with_zeto = yes
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = SAR_zeto_exists_tt
+				any_other_country = { lok_is_zeto_leader = yes }
+			}
+			lok_can_enter_faction = yes
+		}
+		fire_only_once = yes
+		complete_effect = { lok_zeto_join = yes }
+		ai_will_do = { base = 1000 }
+	}
+}
+
+debug_decisions = {
+	SAR_debug_beat_fmt = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = SAR
+			country_exists = FMT
+		}
+		complete_effect = { hidden_effect = { SAR = { annex_country = { target = FMT } } } }
+	}
+	SAR_debug_win = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = FRU
+			country_exists = SAR
+			FRU = { has_war_with = SAR }
+		}
+		complete_effect = { hidden_effect = { SAR_win_oshian_war = yes } }
+	}
+}

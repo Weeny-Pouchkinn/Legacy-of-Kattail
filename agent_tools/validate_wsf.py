@@ -31,8 +31,11 @@ def main():
         assert key not in blocks, key
         blocks[key] = events[node.start:node.end]
         if scalar(events, node.children, 'hidden') != 'yes':
-            picture = 'victory' if int(key.split('.')[1]) >= 101 else 'burning_city'
-            assert scalar(events, node.children, 'picture') == 'GFX_news_event_' + picture, key
+            number = int(key.split('.')[1])
+            picture = ('GFX_report_event_generic_handshake' if 40 <= number <= 42
+                       else 'GFX_news_event_diplomacy' if number == 110
+                       else 'GFX_news_event_victory' if number >= 101 else 'GFX_news_event_burning_city')
+            assert scalar(events, node.children, 'picture') == picture, key
         if node.key == 'news_event':
             assert scalar(events, node.children, 'major') == 'yes', key
             news.add(key)
@@ -40,7 +43,7 @@ def main():
         assert key in blocks, key
     for key in re.findall(r'(?:title|desc|name) = (LOK_WSF\.\d+\.\w+)', events):
         assert loc.count(' ' + key + ':0 ') == 1, key
-    assert news == {f'LOK_WSF.{i}' for i in [11, 13, 14, 16, 21, *range(101, 109)]}
+    assert news == {f'LOK_WSF.{i}' for i in [11, 13, 14, 16, 21, *range(101, 109), 110]}
     assert 'every_owned_state = { set_state_flag = WSF_starting_state }' in actions
     assert 'has_state_flag = WSF_starting_state' in effects
     assert 'add_core_of = var:WSF_contender' in effects
@@ -64,8 +67,18 @@ def main():
     enlist = blocks['LOK_WSF.17']
     assert 'set_global_flag = WSF_war_ready' in blocks['LOK_WSF.12'] and 'WSF_enter_war = yes' in enlist
     assert 'set_country_flag = WSF_claimant' in blocks['LOK_WSF.1']
+    assert 'WSF_install_zimmewrman = yes' in enlist and 'name = FKN_Zimmewrman' in effects
+    for path in (ROOT / 'history/countries').glob('*.txt'):
+        text = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig'))
+        assert 'FKN_Zimmewrman' not in text, path
     assert '$PARTY$' not in effects and 'WSF_set_up_claimant = {' not in events
-    assert 'KOT' not in decisions
+    for tag in ('NWG', 'PRO', 'KOT'):
+        attack = decisions.split('is_in_faction_with = ' + tag)[1].split('declare_war_on')[0]
+        assert 'has_country_flag = WSF_aligned' in attack and 'has_war = no' in attack, tag
+    align = effects.split('WSF_align = {')[1].split('WSF_raise_guard = {')[0]
+    assert set(re.findall(r'WSF_claimant_id = (\d+)', align)) == {'101', '102', '103', '105', '108'}
+    assert effects.count('WSF_withdraw_aid = yes') == 2 and events.count('WSF_rally_aid = yes') == 2
+    assert 'idea = WSF_civil_war_recovery' in effects.split('WSF_reunite = {')[1]
     pairs = set()
     caps = {'WSF': 908}
     claimants = ['WSF']
@@ -156,7 +169,7 @@ def main():
         assert set(re.findall(r'(\w+) = \{ x =', regiments)) == {kind}
     for i, tag in enumerate(claimants[1:], 102):
         unified = tag + '_UNITED'
-        branch = effects.split('WSF_claimant_id = ' + str(i) + ' }')[1].split('news_event = ')[0]
+        branch = effects.split('WSF_reunite = {')[1].split('WSF_claimant_id = ' + str(i) + ' }')[1].split('news_event = ')[0]
         assert 'set_cosmetic_tag = ' + unified in branch
         assert 'set_cosmetic_tag = ' + unified + '\n\t\tnews_event = { id = LOK_WSF.' + str(i) in effects
         assert unified + ':0 "' in loc and unified + '_DEF:0 "' in loc
@@ -175,11 +188,12 @@ def main():
             assert voices.count(key) == 1 and 'sound = ' + samples in voices.split(key)[1].split('}')[0], key
     assert 'set_capital = { state = 908' in effects and 'id = LOK_WSF.101' in effects
     assert 'set_country_flag = WSF_reunified' in effects
-    assert decisions.count('has_country_flag = WSF_reunified') == 3
-    assert re.findall(r'cost = (\d+)', decisions) == ['50', '50', '100']
+    assert decisions.count('WSF_contends_for_power = yes') == 5
+    assert decisions.count('has_country_flag = WSF_reunified') == 2
+    assert re.findall(r'cost = (\d+)', decisions) == ['50', '50', '50', '100']
     assert 'FROM = { set_autonomy = { target = ROOT' in blocks['LOK_WSF.30']
     assert 'FROM = { declare_war_on = { target = ROOT' in blocks['LOK_WSF.30']
-    print('WSF OK: 73 states, 10 breakaways, VP capitals, transfers, 28 war pairs, 54 Katzen divisions, 13 news events, 3 decisions.')
+    print('WSF OK: 73 states, 10 breakaways, VP capitals, transfers, 28 war pairs, 54 Katzen divisions, 14 news events, 5 decisions.')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,115 @@
+add_namespace = FRU_event
+
+# ROOT: the nation asked. FROM: Calderitia.
+country_event = {
+	id = FRU_event.1
+	title = FRU_event.1.t
+	desc = FRU_event.1.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	trigger = { FRU_is_unswayed = yes }
+	option = {
+		name = FRU_event.1.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				FRU_is_unswayed = yes
+				NOT = { has_war_with = FROM }
+				FROM = {
+					exists = yes
+					is_subject = no
+					has_capitulated = no
+				}
+			}
+			FRU_become_puppet = yes
+		}
+	}
+	option = {
+		name = FRU_event.1.b
+		ai_chance = { base = 0 }
+		FRU_refuse_sway = yes
+		hidden_effect = { FROM = { country_event = { id = FRU_event.2 } } }
+	}
+}
+
+country_event = {
+	id = FRU_event.2
+	title = FRU_event.2.t
+	desc = FRU_event.2.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = { name = FRU_event.2.a }
+}
+
+country_event = {
+	id = FRU_event.3
+	title = FRU_event.3.t
+	desc = FRU_event.3.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = FRU_event.3.a }
+}
+
+# ROOT: the threatening power of Solakea. FROM: Calderitia.
+country_event = {
+	id = FRU_event.4
+	title = FRU_event.4.t
+	desc = FRU_event.4.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = {
+		name = FRU_event.4.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				FROM = { exists = yes }
+				NOT = { has_war_with = FROM }
+			}
+			FRU_sign_spheres_deal = yes
+			hidden_effect = { FROM = { country_event = { id = FRU_event.5 } } }
+		}
+	}
+	option = {
+		name = FRU_event.4.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = FRU_event.6 } } }
+	}
+}
+
+country_event = {
+	id = FRU_event.5
+	title = FRU_event.5.t
+	desc = FRU_event.5.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = FRU_event.5.a }
+}
+
+country_event = {
+	id = FRU_event.6
+	title = FRU_event.5.t
+	desc = FRU_event.6.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = { name = FRU_event.5.a }
+}
+
+news_event = {
+	id = FRU_event.10
+	title = FRU_event.10.t
+	desc = FRU_event.10.d
+	picture = GFX_news_event_burning_city
+	is_triggered_only = yes
+	major = yes
+	option = { name = FRU_event.10.a }
+}
+
+news_event = {
+	id = FRU_event.11
+	title = FRU_event.11.t
+	desc = FRU_event.11.d
+	picture = GFX_news_event_victory
+	is_triggered_only = yes
+	major = yes
+	option = { name = FRU_event.11.a }
+}

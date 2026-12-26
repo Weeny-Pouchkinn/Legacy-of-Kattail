@@ -13,6 +13,7 @@ country_event = {
 			set_variable = { WSF_claimant_id = 101 }
 			add_to_array = { array = global.WSF_claimants value = THIS }
 			set_rule = { can_join_factions = no can_create_factions = no }
+			WSF_rally_aid = yes
 			news_event = { id = LOK_WSF.11 }
 			ZZZ = {
 				country_event = { id = LOK_WSF.3 days = 1 }
@@ -332,8 +333,6 @@ country_event = {
 					social_liberal = 7
 				}
 				set_cosmetic_tag = FKN_DEM
-				FKN = { set_nationality = { target_country = var:WSF_contender character = FKN_Zimmewrman } }
-				promote_character = FKN_Zimmewrman
 				set_variable = { WSF_claimant_id = 107 }
 				set_capital = { state = 915 remember_old_capital = no }
 				WSF_raise_katzen = yes
@@ -406,12 +405,14 @@ country_event = {
 			else_if = {
 				limit = { check_variable = { WSF_claimant_id = 107 } }
 				load_oob = "WSF_FKN_DEM"
+				WSF_install_zimmewrman = yes
 			}
 			else_if = {
 				limit = { check_variable = { WSF_claimant_id = 108 } }
 				load_oob = "WSF_FKN_COM"
 			}
 			WSF_enter_war = yes
+			WSF_rally_aid = yes
 		}
 	}
 	option = { name = LOK_WSF.1.a }
@@ -568,4 +569,59 @@ news_event = {
 	major = yes
 	is_triggered_only = yes
 	option = { name = LOK_WSF.108.a }
+}
+
+# ROOT: Roqualia. FROM: the Order of West Flusion.
+country_event = {
+	id = LOK_WSF.40
+	title = LOK_WSF.40.t
+	desc = LOK_WSF.40.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = {
+		name = LOK_WSF.40.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				WSF_roqualia_open_to_alliance = yes
+				NOT = { has_war_with = FROM }
+				FROM = { lok_can_enter_faction = yes }
+			}
+			add_to_faction = FROM
+			hidden_effect = { FROM = { country_event = { id = LOK_WSF.42 } } }
+		}
+	}
+	option = {
+		name = LOK_WSF.40.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = LOK_WSF.41 } } }
+	}
+}
+
+country_event = {
+	id = LOK_WSF.41
+	title = LOK_WSF.41.t
+	desc = LOK_WSF.41.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = LOK_WSF.41.a }
+}
+
+country_event = {
+	id = LOK_WSF.42
+	title = LOK_WSF.42.t
+	desc = LOK_WSF.42.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = LOK_WSF.42.a }
+}
+
+news_event = {
+	id = LOK_WSF.110
+	title = LOK_WSF.110.t
+	desc = LOK_WSF.110.d
+	picture = GFX_news_event_diplomacy
+	major = yes
+	is_triggered_only = yes
+	option = { name = LOK_WSF.110.a }
 }

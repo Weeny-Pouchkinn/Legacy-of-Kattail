@@ -11,9 +11,9 @@ countries of the same nation. Triggers live in
    occupier, FROM = the nation (existing or not). Visible while we hold its
    releasable land (`lok_is_releasable_conquest`) and no nation we released of it
    is still held by us. Stores `lok_pending_release_country` and the state array
-   `lok_pending_occupation_puppet_states`, then fires `lok_peace.1`.
-2. `lok_peace.1`: release (`lok_create_blank_occupation_puppet`) or keep the
-   occupation (reconsider after `@LOK_FATE_RECONSIDER_DAYS`).
+   `lok_pending_occupation_puppet_states`, then releases at once.
+2. The event `lok_peace.1` is no longer used. While it waited for an answer, a flag
+   silently blocked every other release. Not clicking keeps the occupation.
 3. `return_occupied_cores_to_puppet`: targets our `lok_released_nations` array and
    hands over `lok_is_returnable_to_released_nation` states.
 4. `lok_check_dynamic_puppet_reunifications`, monthly from `on_monthly_ZZZ`.

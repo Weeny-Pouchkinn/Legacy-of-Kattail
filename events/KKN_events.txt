@@ -1,0 +1,55 @@
+add_namespace = KKN_event
+
+# Seven days after the division of Amphibia
+country_event = {
+	id = KKN_event.1
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_capitulated = no }
+	immediate = {
+		hidden_effect = {
+			KKN_bring_colonies_into_faction = yes
+			if = {
+				limit = {
+					country_exists = TEM
+					TEM = {
+						is_subject = no
+						has_capitulated = no
+					}
+					NOT = { has_war_with = TEM }
+					NOT = { is_in_faction_with = TEM }
+				}
+				declare_war_on = { target = TEM type = annex_everything }
+				news_event = { id = KKN_event.11 }
+			}
+		}
+	}
+}
+
+# Runs on each new Katzkolonie
+country_event = {
+	id = KKN_event.2
+	hidden = yes
+	is_triggered_only = yes
+	immediate = { hidden_effect = { KKN_trim_colony_cores = yes } }
+}
+
+news_event = {
+	id = KKN_event.10
+	title = KKN_event.10.t
+	desc = KKN_event.10.d
+	picture = GFX_news_event_victory
+	is_triggered_only = yes
+	major = yes
+	option = { name = KKN_event.10.a }
+}
+
+news_event = {
+	id = KKN_event.11
+	title = KKN_event.11.t
+	desc = KKN_event.11.d
+	picture = GFX_news_event_burning_city
+	is_triggered_only = yes
+	major = yes
+	option = { name = KKN_event.11.a }
+}

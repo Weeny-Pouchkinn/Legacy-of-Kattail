@@ -29,7 +29,8 @@
   `build_only_on_allied`; `set_compliance`, `set_resistance`.
 - Hook periodic logic into existing loops (like the coring loop).
 - Events: `add_namespace`, `is_triggered_only = yes`, bookkeeping hidden,
-  verify pictures exist.
+  verify pictures exist. GFX_report_event_generic_diplomacy is used by several
+  events but defined neither here nor in vanilla. Use GFX_report_event_generic_handshake.
 - Decisions with extra costs: `custom_cost_trigger` + `custom_cost_text`
   (`KEY`, `KEY_blocked`, `KEY_tooltip`, icon-first, no filler words:
   `£pol_power §Y50§! £infantry_equipment_text_icon §Y5000§!`), costs taken in a
@@ -77,3 +78,9 @@
   those values alone did not clear Species outlines when switching to Substates.
   An explicit alpha > 0 trigger also failed in that transition. Test switching
   between modes as well as opening each mode on its own.
+- create_dynamic_country gives the new country the cores of its original tag. Remove the unwanted ones explicitly (KKN_trim_colony_cores). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event (WSF_install_zimmewrman).
+- Journal decisions stay visible before they can be taken. Put progress flags, dates and wars in available, with a custom_trigger_tooltip for each flag. Keep visible for the wrong ideology path, targets that are gone and finished steps.
+- When a script edits decision blocks, handle one-line visible = { ... } first. A lazy multi-line pattern runs past it and deletes the fields that follow. Compare the sub-blocks with git HEAD afterwards.
+- Unlock follow-up decisions by who holds the states (ownership, puppet, ally), not by flags set in peace or capitulation hooks. Console annexations and unplanned transfers skip those hooks.
+- Never block a repeatable decision with a flag that only an event answer clears. An unanswered event then blocks it silently.
+- After writing script, run agent_tools/validate_oshia.py or grep new trigger names in the game documentation. An invented trigger only shows in error.log.

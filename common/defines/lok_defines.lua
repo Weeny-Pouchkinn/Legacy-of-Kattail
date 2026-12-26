@@ -17,3 +17,4 @@ NDefines.NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_PERCENT
 -- Peace conference puppets and liberations are priced out (x100): releases go through decide_fate_of_nation
 NDefines.NDiplomacy.BASE_PEACE_PUPPET_FACTOR = 10000
 NDefines.NDiplomacy.BASE_PEACE_LIBERATE_FACTOR = 10000
+NDefines.NDiplomacy.VOLUNTEERS_DIVISIONS_REQUIRED = 20		-- Small nations take part in regional wars, 30 in vanilla

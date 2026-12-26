@@ -1,0 +1,83 @@
+add_namespace = SAR_event
+
+country_event = {
+	id = SAR_event.1
+	title = SAR_event.1.t
+	desc = SAR_event.1.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = {
+		name = SAR_event.1.a
+		SAR_shelter_refugees = yes
+	}
+}
+
+# ROOT: the nation asked. FROM: Saru.
+country_event = {
+	id = SAR_event.2
+	title = SAR_event.2.t
+	desc = SAR_event.2.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	trigger = { FRU_is_unswayed = yes }
+	option = {
+		name = SAR_event.2.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				FRU_is_unswayed = yes
+				NOT = { has_war_with = FROM }
+				FROM = {
+					exists = yes
+					is_subject = no
+					has_capitulated = no
+				}
+			}
+			SAR_join_front = yes
+		}
+	}
+	option = {
+		name = SAR_event.2.b
+		ai_chance = { base = 0 }
+		FRU_refuse_sway = yes
+		hidden_effect = { FROM = { country_event = { id = SAR_event.3 } } }
+	}
+}
+
+country_event = {
+	id = SAR_event.3
+	title = SAR_event.3.t
+	desc = SAR_event.3.d
+	picture = GFX_report_event_generic_crisis
+	is_triggered_only = yes
+	option = { name = SAR_event.3.a }
+}
+
+country_event = {
+	id = SAR_event.4
+	title = SAR_event.4.t
+	desc = SAR_event.4.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	option = { name = SAR_event.4.a }
+}
+
+news_event = {
+	id = SAR_event.10
+	title = SAR_event.10.t
+	desc = SAR_event.10.d
+	picture = GFX_news_event_burning_city
+	is_triggered_only = yes
+	major = yes
+	option = { name = SAR_event.10.a }
+}
+
+news_event = {
+	id = SAR_event.11
+	title = SAR_event.11.t
+	desc = SAR_event.11.d
+	picture = GFX_news_event_victory
+	is_triggered_only = yes
+	major = yes
+	option = { name = SAR_event.11.a }
+}

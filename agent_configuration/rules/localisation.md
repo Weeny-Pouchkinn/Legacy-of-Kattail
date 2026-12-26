@@ -34,3 +34,4 @@ Read [file layout](file_layout.md) before choosing a destination. Cosmetic names
   Hide bookkeeping and use custom text only for context the game cannot express.
   Check the visible state IDs against the authoritative list for omissions and
   duplicates. Use native advisor previews when appropriate.
+- Decision tooltips name nations with their current name in yellow: §Y[VPL.GetName]§!, never fixed text or $VPL$ (user request).

@@ -1,0 +1,86 @@
+# Any scope. Amphibia beats the Ost-Katzpakt.
+ACR_win_amphibian_war = {
+	KKN = { retire_all_characters = yes }
+	FOD = { #Store him in the ZZZ tag
+		if = {
+			limit = { any_character = { is_character = FOD_Loris } }
+			FOD_Loris = {
+				hidden_effect = { lok_khc_record_current_member = yes }
+				set_nationality = ZZZ
+			}
+			hidden_effect = { lok_khc_notify = yes }
+		}
+	}
+	TEM = { retire_all_characters = yes }
+	ACR = { annex_country = { target = KKN } }
+	ACR = { annex_country = { target = FOD } }
+	ENO = { annex_country = { target = TEM } }
+	if = { #Give back Krokatzian lands
+		limit = {
+			WAC = {
+				NOT = { has_war_with = ACR }
+				has_communist_gov_group = yes
+			}
+		}
+		ACR = {
+			every_owned_state = {
+				limit = { is_claimed_by = WAC }
+				transfer_state_to = WAC
+			}
+		}
+	}
+	ENO = {
+		every_owned_state = {
+			limit = { is_claimed_by = ACR }
+			transfer_state_to = ACR
+		}
+	}
+	ACR = {
+		# The Reclamation Front has served its purpose
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+		ACR_create_reconstruction_zone = yes
+		activate_mission = ACR_complete_reconstruction
+	}
+	news_event = { id = LOK_news.6 days = 2 }
+}
+
+# Scope: ACR. Northern Kronk holds the former Nordkrabben as a puppet.
+ACR_create_reconstruction_zone = {
+	every_owned_state = {
+		limit = { is_core_of = KKN }
+		if = {
+			limit = { NOT = { is_core_of = NKR } }
+			set_state_flag = ACR_zone_state
+			add_core_of = NKR
+		}
+		transfer_state_to = NKR
+	}
+	set_autonomy = {
+		target = NKR
+		autonomy_state = autonomy_puppet
+	}
+	NKR = { set_cosmetic_tag = ACR_RECONSTRUCTION_ZONE }
+}
+
+# Scope: ACR. Ends the zone and removes the cores it was lent.
+ACR_reintegrate_reconstruction_zone = {
+	if = {
+		limit = {
+			country_exists = NKR
+			NKR = { is_subject_of = ACR }
+		}
+		NKR = { drop_cosmetic_tag = yes }
+		annex_country = { target = NKR }
+	}
+	every_state = {
+		limit = { has_state_flag = ACR_zone_state }
+		remove_core_of = NKR
+		clr_state_flag = ACR_zone_state
+	}
+	KKN = {
+		every_core_state = { add_core_of = ACR }
+	}
+}

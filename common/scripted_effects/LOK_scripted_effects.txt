@@ -714,13 +714,33 @@ ACR_dissolve_nation = {
 				autonomy_state = autonomy_free
 			}
 		}
+		if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
 	}
-	release_on_controlled = DAW
-	release_on_controlled = EUL
 	release_on_controlled = MSN
 	release_on_controlled = ENO
+	# Only Amphibia and its successors leave the Socintern
+	if = {
+		limit = {
+			ACR = {
+				has_faction_template = faction_template_socintern
+			}
+		}
+		hidden_effect = { KRO = { news_event = { id = ACR_news.3 days = 5 } } }
+	}
 	every_country = {
-		limit = { is_in_faction_with = ACR }
+		limit = {
+			is_in_faction = yes
+			OR = {
+				tag = ACR
+				tag = NKR
+				tag = KTS
+				tag = KRO
+				tag = YIN
+			}
+		}
 		leave_faction = yes
 	}
 	every_neighbor_country = {

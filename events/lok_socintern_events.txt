@@ -1,0 +1,86 @@
+add_namespace = lok_socintern
+
+# Hidden dispatcher. ROOT: the nation that wants to join.
+country_event = {
+	id = lok_socintern.100
+	is_triggered_only = yes
+	hidden = yes
+
+	trigger = { lok_can_enter_faction = yes }
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { any_other_country = { lok_is_socintern_leader = yes } }
+				random_other_country = {
+					limit = { lok_is_socintern_leader = yes }
+					country_event = { id = lok_socintern.1 }
+				}
+			}
+			else = {
+				create_faction_from_template = faction_template_socintern
+				news_event = { id = lok_socintern.10 }
+			}
+		}
+	}
+}
+
+# ROOT: the faction leader. FROM: the nation that wants to join.
+country_event = {
+	id = lok_socintern.1
+	title = lok_socintern.1.t
+	desc = lok_socintern.1.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = lok_socintern.1.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				lok_is_socintern_leader = yes
+				NOT = { has_war_with = FROM }
+				FROM = { lok_can_enter_faction = yes }
+			}
+			add_to_faction = FROM
+			hidden_effect = { FROM = { country_event = { id = lok_socintern.2 } } }
+		}
+	}
+
+	option = {
+		name = lok_socintern.1.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = lok_socintern.3 } } }
+	}
+}
+
+country_event = {
+	id = lok_socintern.2
+	title = lok_socintern.2.t
+	desc = lok_socintern.2.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = { name = lok_socintern.2.a }
+}
+
+country_event = {
+	id = lok_socintern.3
+	title = lok_socintern.3.t
+	desc = lok_socintern.3.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = { name = lok_socintern.3.a }
+}
+
+news_event = {
+	id = lok_socintern.10
+	title = lok_socintern.10.t
+	desc = lok_socintern.10.d
+	picture = GFX_news_event_diplomacy
+	is_triggered_only = yes
+	major = yes
+
+	option = { name = lok_socintern.10.a }
+}

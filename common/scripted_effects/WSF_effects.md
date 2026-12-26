@@ -21,6 +21,16 @@ LOK_WSF.17 runs with the new country as ROOT one hour later. Katzen claimants lo
 
 LOK_WSF.12 sets WSF_war_ready directly. The weekly country hook runs WSF_reunite on the sole independent, uncapitulated claimant controlling eligible starting territory. WSF_claimant_id (101–108) selects the deployment and victory announcement independently of the cosmetic tag. It closes the check, absorbs remaining defeated opponents and its own claimant puppets, moves the capital to Crngrad and unlocks the decisions through WSF_reunified. The seven splinters use _UNITED cosmetic tags upon victory. The federal government retains its name. The global WSF_claimants array records all eight tags at entry. Reunification checks even annexed countries against that array and removes every core of each losing claimant before clearing the array.
 
+WSF_install_zimmewrman (scope: claimant 107, from LOK_WSF.17) creates FKN_Zimmewrman as leader. recruit_character and set_nationality both failed for this dynamic country.
+
+## After the war
+
+WSF_reunite gives WSF_civil_war_recovery for 730 days. Once it ends, the decision WSF_align_in_the_world runs WSF_align (ROOT and scope: the reunified country), which reads WSF_claimant_id: 101 and 108 join the Socintern, 104, 106 and 107 ZETO, 105 the KW, 102 Roqualia under Delaparte (LOK_WSF.40), 103 stays neutral. The democrats also stay neutral if ZETO has no leader. It sets WSF_aligned, which unlocks the Norwegen, Propania and Roquijgrad wars. Claimants carry can_join_factions = no, so WSF_open_to_factions must run before any join.
+
+WSF_rally_aid (scope: a claimant) makes nations with the same government group want to send volunteers and lend-lease, and stores them in the claimant's WSF_helpers array. WSF_withdraw_aid cancels it with the opposite value. Example: `WSF_rally_aid = yes` in LOK_WSF.17.
+
+WSF_debug_win and WSF_debug_end_recovery are debug decisions for testing each outcome.
+
 Run python agent_tools/validate_wsf.py after changing the schedule, borders, capitals or outcomes.
 
 WSF_raise_standard_army runs only on WSF during the startup fallback. Each pair of eligible states receives three foot divisions and one motorized division. The Katzen templates are separate and their four deployments fix the mix at 40 foot and 14 motorized divisions. The zz_WSF_units and zz_WSF_voices assets mirror ROQ models with Polish samples and SIL models with German samples.

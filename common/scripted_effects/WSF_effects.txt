@@ -1,3 +1,7 @@
+@WSF_RECOVERY_DAYS = 730
+@WSF_AID_DESIRE = 200
+@WSF_AID_DESIRE_END = -200
+
 # WSF_contender is the newly created country, not the event recipient (ZZZ).
 WSF_set_up_claimant = {
 	set_country_flag = WSF_claimant
@@ -21,6 +25,113 @@ WSF_enter_war = {
 		declare_war_on = { target = ROOT type = annex_everything }
 		add_civil_war_target = ROOT
 	}
+}
+
+# Scope: the Freie Katzenrepublic (claimant 107), once it exists on the map.
+WSF_install_zimmewrman = {
+	create_country_leader = {
+		name = FKN_Zimmewrman
+		desc = FKN_Zimmewrman_desc
+		picture = "GFX_portrait_FKN_Zimmeormann"
+		expire = "1965.1.1"
+		ideology = conservatism
+		traits = { }
+	}
+}
+
+# Scope: a claimant. AI nations with a similar government send volunteers and lend-lease.
+# Claimants are dynamic countries, so ai_strategy files cannot name them.
+WSF_rally_aid = {
+	every_other_country = {
+		limit = {
+			is_subject = no
+			is_non_playable_country = no
+			NOT = { has_country_flag = WSF_claimant }
+			OR = {
+				lok_same_gov_group_as_prev = yes
+				# Katzkolonie Oshie is an autocracy backed by the imperial successors
+				AND = {
+					has_fascist_gov_group = yes
+					PREV = { check_variable = { WSF_claimant_id = 105 } }
+				}
+			}
+		}
+		add_ai_strategy = {
+			type = send_volunteers_desire
+			id = PREV
+			value = @WSF_AID_DESIRE
+		}
+		add_ai_strategy = {
+			type = send_lend_lease_desire
+			id = PREV
+			value = @WSF_AID_DESIRE
+		}
+		PREV = { add_to_array = { array = WSF_helpers value = PREV } }
+	}
+}
+
+# Scope: a claimant. Cancels WSF_rally_aid once the war is over.
+WSF_withdraw_aid = {
+	for_each_scope_loop = {
+		array = WSF_helpers
+		add_ai_strategy = {
+			type = send_volunteers_desire
+			id = PREV
+			value = @WSF_AID_DESIRE_END
+		}
+		add_ai_strategy = {
+			type = send_lend_lease_desire
+			id = PREV
+			value = @WSF_AID_DESIRE_END
+		}
+	}
+	clear_array = WSF_helpers
+}
+
+# Scope: the reunified country. Claimants cannot join factions until they align.
+WSF_open_to_factions = {
+	hidden_effect = {
+		set_rule = { can_join_factions = yes can_create_factions = yes }
+	}
+}
+
+WSF_declare_neutrality = {
+	custom_effect_tooltip = WSF_declare_neutrality_tt
+	hidden_effect = { news_event = { id = LOK_WSF.110 } }
+}
+
+# ROOT and scope: the reunified country.
+WSF_align = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { WSF_claimant_id = 101 }
+				check_variable = { WSF_claimant_id = 108 }
+			}
+		}
+		WSF_open_to_factions = yes
+		lok_socintern_join = yes
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 102 } }
+		WSF_open_to_factions = yes
+		custom_effect_tooltip = WSF_align_roqualia_tt
+		hidden_effect = { ROQ = { country_event = { id = LOK_WSF.40 } } }
+	}
+	else_if = {
+		limit = { check_variable = { WSF_claimant_id = 105 } }
+		WSF_open_to_factions = yes
+		lok_kw_join = yes
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { WSF_claimant_id = 103 } }
+			any_other_country = { lok_is_zeto_leader = yes }
+		}
+		WSF_open_to_factions = yes
+		lok_zeto_join = yes
+	}
+	else = { WSF_declare_neutrality = yes }
 }
 
 WSF_raise_guard = {
@@ -103,9 +214,12 @@ WSF_reunite = {
 		limit = { has_idea = WSF_national_disarray }
 		remove_ideas = WSF_national_disarray
 	}
+	add_timed_idea = { idea = WSF_civil_war_recovery days = @WSF_RECOVERY_DAYS }
+	WSF_withdraw_aid = yes
 	every_other_country = {
 		limit = { has_country_flag = WSF_claimant }
 		clr_country_flag = WSF_claimant
+		WSF_withdraw_aid = yes
 		if = {
 			limit = {
 				OR = {

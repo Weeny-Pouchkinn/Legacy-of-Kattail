@@ -1,0 +1,71 @@
+add_namespace = lok_zeto
+
+# Hidden dispatcher. ROOT: the nation that wants to join.
+country_event = {
+	id = lok_zeto.100
+	is_triggered_only = yes
+	hidden = yes
+
+	trigger = { lok_can_enter_faction = yes }
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { any_other_country = { lok_is_zeto_leader = yes } }
+				random_other_country = {
+					limit = { lok_is_zeto_leader = yes }
+					country_event = { id = lok_zeto.1 }
+				}
+			}
+		}
+	}
+}
+
+# ROOT: the faction leader. FROM: the nation that wants to join.
+country_event = {
+	id = lok_zeto.1
+	title = lok_zeto.1.t
+	desc = lok_zeto.1.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = lok_zeto.1.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				lok_is_zeto_leader = yes
+				NOT = { has_war_with = FROM }
+				FROM = { lok_can_enter_faction = yes }
+			}
+			add_to_faction = FROM
+			hidden_effect = { FROM = { country_event = { id = lok_zeto.2 } } }
+		}
+	}
+
+	option = {
+		name = lok_zeto.1.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = lok_zeto.3 } } }
+	}
+}
+
+country_event = {
+	id = lok_zeto.2
+	title = lok_zeto.2.t
+	desc = lok_zeto.2.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = { name = lok_zeto.2.a }
+}
+
+country_event = {
+	id = lok_zeto.3
+	title = lok_zeto.3.t
+	desc = lok_zeto.3.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = { name = lok_zeto.3.a }
+}

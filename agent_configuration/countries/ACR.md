@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-ACR cores all 57 FOD states and none of KKN. 102 FOD provinces start under ACR control, including 54 isolated partisan positions. NKR joins before the declarations. Use province controllers for deployments.
+ACR cores all FOD states. DAW, BAZ and EUL are neutral and EUL is independent. Only ENO is in the Reclamation Front. 102 FOD provinces start under ACR control, including 54 isolated partisan positions. NKR no longer exists at start. On victory (ACR_win_amphibian_war) it returns as the reconstruction zone, a puppet annexed after 720 days, and ACR then joins or founds the Socintern. Use province controllers for deployments.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 
@@ -13,10 +13,12 @@ No local focus definitions found. Check explicit loads above.
 ### Files
 
 - Events: `events/ACR_events.txt`
+- Decisions: `common/decisions/ACR_decisions.txt`
+- Scripted effects: `common/scripted_effects/ACR_effects.md`, `common/scripted_effects/ACR_effects.txt`
 - Ideas: `common/ideas/lok_ACR_ideas.txt`
 - Characters: `common/characters/ACR.txt`
 - Localisation: `localisation/english/countries/ACR_l_english.yml`
 - History: `history/countries/ACR - Amphibious Confederal Republic.txt`
-- Event namespaces: `ACR_event` (5 events, ACR_events.txt), `ACR_news` (2 events, ACR_events.txt), `ACR_debug` (2 events, ACR_events.txt)
+- Event namespaces: `ACR_event` (3 events, ACR_events.txt), `ACR_news` (3 events, ACR_events.txt), `ACR_debug` (2 events, ACR_events.txt)
 
 <!-- GENERATED END -->

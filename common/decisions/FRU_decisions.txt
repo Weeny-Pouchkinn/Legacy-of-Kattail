@@ -1,0 +1,234 @@
+@SWAY_DAYS = 60
+
+lok_journal_entries_cat = {
+	FRU_eliminate_the_macaquians = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = FRU }
+		available = {
+			date > "101.1.1"
+			is_subject = no
+			has_capitulated = no
+		}
+		fire_only_once = yes
+		complete_effect = { FRU_expel_macaquians = yes }
+		ai_will_do = { base = 1000 }
+	}
+	FRU_sway_nation = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = FRU }
+		targets = { FOF FOR VPL ANT VAR }
+		target_trigger = { FROM = { FRU_is_unswayed = yes } }
+		visible = {
+			FROM = { FRU_is_unswayed = yes }
+			NOT = { has_war_with = FROM }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRU_first_empire_tt
+				has_global_flag = FRU_first_empire
+			}
+			FRU_may_sway = yes
+		}
+		cancel_trigger = {
+			OR = {
+				ROOT = {
+					OR = {
+						is_subject = yes
+						has_capitulated = yes
+						has_war_with = FROM
+					}
+				}
+				FROM = {
+					OR = {
+						NOT = { FRU_is_unswayed = yes }
+						NOT = { has_country_flag = FRU_swayed_by_@ROOT }
+					}
+				}
+			}
+		}
+		days_remove = @SWAY_DAYS
+		complete_effect = { FRU_begin_sway = yes }
+		remove_effect = { FRU_finish_sway = yes }
+		cancel_effect = { hidden_effect = { FRU_release_sway = yes } }
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 100
+				FRU_borders_sway_target = yes
+			}
+		}
+	}
+	FRU_proclaim_sarus_submission = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = FRU }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRU_first_empire_tt
+				has_global_flag = FRU_first_empire
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRU_dominates_saru_tt
+				FRU_dominates_saru = yes
+			}
+			is_subject = no
+		}
+		fire_only_once = yes
+		complete_effect = { FRU_proclaim_saru_submission = yes }
+		ai_will_do = { base = 1000 }
+	}
+	FRU_establish_spheres = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = FRU }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRU_flame_has_passed_tt
+				FRU_flame_has_passed = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRU_threatening_power_tt
+				OR = {
+					FRU_faces_threatening_power = yes
+					date > "108.1.1"
+				}
+			}
+			is_subject = no
+		}
+		fire_only_once = yes
+		complete_effect = {
+			if = {
+				limit = { FRU_faces_threatening_power = yes }
+				custom_effect_tooltip = FRU_establish_spheres_tt
+				hidden_effect = {
+					event_target:threatening_solakean_power = { country_event = { id = FRU_event.4 } }
+				}
+			}
+			else = { add_war_support = 0.10 }
+			custom_effect_tooltip = FRU_unlock_west_flusion_tt
+			hidden_effect = { set_country_flag = FRU_established_spheres }
+		}
+		ai_will_do = { base = 1000 }
+	}
+	# One war at a time. West Flusion and its splinters come after the spheres of influence.
+	FRU_conquer_nation = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = FRU }
+		target_root_trigger = { is_subject = no }
+		target_trigger = { FROM = { FRU_is_remaining_rival = yes } }
+		visible = {
+			FROM = { FRU_is_remaining_rival = yes }
+			NOT = { has_war_with = FROM }
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRU_flame_has_passed_tt
+				FRU_flame_has_passed = yes
+			}
+			if = {
+				limit = { FROM = { FRU_is_west_flusion = yes } }
+				custom_trigger_tooltip = {
+					tooltip = FRU_established_spheres_tt
+					has_country_flag = FRU_established_spheres
+				}
+			}
+			has_war = no
+		}
+		cost = 50
+		complete_effect = { declare_war_on = { target = FROM type = annex_everything } }
+		ai_will_do = { base = 1 }
+	}
+}
+
+debug_decisions = {
+	FRU_debug_expel_macaquians = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = FRU
+			NOT = { has_global_flag = FRU_first_empire }
+		}
+		complete_effect = { hidden_effect = { FRU = { FRU_expel_macaquians = yes } } }
+	}
+	# Three nations go to Calderitia, two to Saru
+	FRU_debug_settle_contest = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = FRU
+			country_exists = SAR
+			has_global_flag = FRU_first_empire
+			NOT = { FRU_all_nations_swayed = yes }
+		}
+		complete_effect = {
+			hidden_effect = {
+				FOF = {
+					if = {
+						limit = { FRU_is_unswayed = yes }
+						SAR_join_front = yes
+					}
+				}
+				FOR = {
+					if = {
+						limit = { FRU_is_unswayed = yes }
+						FRU_become_puppet = yes
+					}
+				}
+				VPL = {
+					if = {
+						limit = { FRU_is_unswayed = yes }
+						FRU_become_puppet = yes
+					}
+				}
+				ANT = {
+					if = {
+						limit = { FRU_is_unswayed = yes }
+						SAR_join_front = yes
+					}
+				}
+				VAR = {
+					if = {
+						limit = { FRU_is_unswayed = yes }
+						FRU_become_puppet = yes
+					}
+				}
+			}
+		}
+	}
+	FRU_debug_win = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = FRU
+			country_exists = SAR
+			FRU = { has_war_with = SAR }
+		}
+		complete_effect = { hidden_effect = { FRU_win_oshian_war = yes } }
+	}
+	FRU_debug_end_flame = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			FRU = { has_idea = FRU_the_rising_flame }
+		}
+		complete_effect = { hidden_effect = { FRU = { remove_ideas = FRU_the_rising_flame } } }
+	}
+	FRU_debug_threatening_power = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = ROQ
+			NOT = { has_event_target = threatening_solakean_power }
+		}
+		complete_effect = { hidden_effect = { ROQ = { ROQ_become_threatening_power = yes } } }
+	}
+}

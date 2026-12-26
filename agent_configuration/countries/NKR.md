@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-NKR starts in Shranglien (1487) with 36 partisan divisions across six pockets. NKR_1936 replaces the dormant NKR_painter_land deployment. ACR adds NKR to its faction before declaring war.
+NKR does not exist at start. ACR revives it as the Severkronkiyan Reintegration Zone after winning the war, or as a successor when it breaks up. The deployment files NKR_1936 and NKR_painter_land are unused.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 

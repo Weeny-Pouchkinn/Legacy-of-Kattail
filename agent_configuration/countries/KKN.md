@@ -2,17 +2,26 @@
 
 ## Notes (hand-written)
 
-KKN fights NKR inside its former territory. NKR owns 1487, where KKN retains its core and controls 1592, 3066 and 11351. WAC is unchanged.
+KKN owns and controls all its states at start, including 93, 1036, 1487, 1534, 1535 and 1536. It garrisons the Enotitan border itself. If it beats FOD after FOD_settle_amphibian_question, KKN_divide_amphibia founds three Katzkolonies as dynamic puppets, joins the KW and attacks TEM a week later. Areas: common/scripted_triggers/KKN_triggers.txt.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 
 ## Generated overview
 
+- `generic_focus` in `generic.txt` has no literal selector tag.
+  - Loaded at `common/scripted_effects/KKN_effects.txt:123`
+
 No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Events: `events/KKN_events.txt`
+- Decisions: `common/decisions/KKN_decisions.txt`
+- Scripted effects: `common/scripted_effects/KKN_effects.md`, `common/scripted_effects/KKN_effects.txt`
+- Scripted triggers: `common/scripted_triggers/KKN_triggers.txt`
 - Characters: `common/characters/KKN.txt`
+- Localisation: `localisation/english/countries/KKN_l_english.yml`
 - History: `history/countries/KKN - Katzkolonie Nordkrabben.txt`
+- Event namespaces: `KKN_event` (5 events, KKN_events.txt)
 
 <!-- GENERATED END -->

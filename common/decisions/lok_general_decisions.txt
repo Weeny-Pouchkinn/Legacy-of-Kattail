@@ -1,4 +1,4 @@
-@LOK_FATE_RECONSIDER_DAYS = 180 # Days before an occupier may reconsider a nation it decided to keep occupying
+@LOK_FATE_RECONSIDER_DAYS = 180 # Days before land of the same nation can be released again if it does not go back to an existing release
 
 herzlands_unification_cat = {
 	reunite_herzlands = {
@@ -130,7 +130,7 @@ herzlands_unification_cat = {
 	}
 }
 
-lok_peace_decisions_cat = {
+foreign_influence = {
 	decide_fate_of_nation = {
 
 		icon = GFX_decision_generic_nationalism
@@ -170,9 +170,6 @@ lok_peace_decisions_cat = {
 
 		available = {
 			has_war = no
-			hidden_trigger = {
-				NOT = { has_country_flag = deciding_nation_fate }
-			}
 		}
 
 		visible = {
@@ -202,19 +199,17 @@ lok_peace_decisions_cat = {
 			}
 			hidden_effect = {
 				set_variable = { lok_pending_release_country = FROM }
-				set_country_flag = deciding_nation_fate
 				set_country_flag = { flag = decided_fate_of_@FROM value = 1 days = @LOK_FATE_RECONSIDER_DAYS }
 				clear_array = lok_pending_occupation_puppet_states
 				FROM = {
-					save_event_target_as = country_pending_release
 					every_core_state = {
 						limit = { lok_is_releasable_conquest = yes }
 						add_to_array = { array = ROOT.lok_pending_occupation_puppet_states }
 					}
 				}
-				ROOT = {
-					country_event = { id = lok_peace.1 }
-				}
+				# Released at once. An unanswered event used to block every later release.
+				lok_create_blank_occupation_puppet = yes
+				clear_variable = lok_pending_release_country
 			}
 		}
 

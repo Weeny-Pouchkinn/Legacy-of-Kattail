@@ -1,0 +1,117 @@
+# The contest over eastern Oshia. Saru uses the sway triggers too.
+
+FRU_is_sway_target = {
+	OR = {
+		tag = FOF
+		tag = FOR
+		tag = VPL
+		tag = ANT
+		tag = VAR
+	}
+}
+
+# Scope: one of the five nations. Still free to be swayed.
+FRU_is_unswayed = {
+	FRU_is_sway_target = yes
+	lok_can_enter_faction = yes
+}
+
+# Any scope. All five nations have picked a side or are gone.
+FRU_all_nations_swayed = {
+	NOT = {
+		OR = {
+			FOF = { FRU_is_unswayed = yes }
+			FOR = { FRU_is_unswayed = yes }
+			VPL = { FRU_is_unswayed = yes }
+			ANT = { FRU_is_unswayed = yes }
+			VAR = { FRU_is_unswayed = yes }
+		}
+	}
+}
+
+# ROOT: the nation that sways. FROM: its target.
+FRU_borders_sway_target = {
+	ROOT = {
+		OR = {
+			is_neighbor_of = FROM
+			any_subject_country = { is_neighbor_of = FROM }
+		}
+	}
+}
+
+FRU_may_sway = {
+	ROOT = {
+		is_subject = no
+		has_capitulated = no
+		custom_trigger_tooltip = {
+			tooltip = FRU_not_swaying_tt
+			NOT = { has_country_flag = FRU_is_swaying }
+		}
+	}
+	FROM = {
+		custom_trigger_tooltip = {
+			tooltip = FRU_target_not_swayed_tt
+			NOT = { has_country_flag = FRU_is_being_swayed }
+		}
+		custom_trigger_tooltip = {
+			tooltip = FRU_sway_cooldown_tt
+			NOT = { has_country_flag = FRU_resists_@ROOT }
+		}
+	}
+}
+
+# Scope: any nation. What Calderitia may conquer later: the droogs, West Flusion and its splinters.
+FRU_is_remaining_rival = {
+	exists = yes
+	is_subject = no
+	has_capitulated = no
+	OR = {
+		FRU_is_west_flusion = yes
+		has_idea = var_species_26
+	}
+	NOT = { FRU_is_sway_target = yes }
+}
+
+FRU_is_west_flusion = {
+	OR = {
+		tag = WSF
+		has_country_flag = WSF_claimant
+		has_country_flag = WSF_reunified
+	}
+}
+
+# State scope. Ours, or held by a puppet.
+FRU_holds_state = {
+	owner = {
+		OR = {
+			tag = FRU
+			is_subject_of = FRU
+		}
+	}
+}
+
+# Any scope. Looks at who holds Saru, never at how the war ended.
+FRU_dominates_saru = {
+	OR = {
+		NOT = { country_exists = SAR }
+		SAR = { is_subject_of = FRU }
+		SAR = { all_core_state = { FRU_holds_state = yes } }
+	}
+}
+
+# Scope: Calderitia. The Rising Flame has run its course.
+FRU_flame_has_passed = {
+	has_country_flag = FRU_proclaimed_submission
+	NOT = { has_idea = FRU_the_rising_flame }
+}
+
+# Any scope. The global event target is set by effects such as ROQ_become_threatening_power.
+FRU_faces_threatening_power = {
+	has_event_target = threatening_solakean_power
+	event_target:threatening_solakean_power = {
+		exists = yes
+		is_subject = no
+		NOT = { tag = FRU }
+		NOT = { has_war_with = FRU }
+	}
+}

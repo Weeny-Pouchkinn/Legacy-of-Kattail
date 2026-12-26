@@ -1,0 +1,32 @@
+debug_decisions = {
+	ACR_debug_win = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = ACR
+			country_exists = FOD
+			NOT = { FOD = { has_country_flag = FOD_beat_amphibia } }
+		}
+		complete_effect = { hidden_effect = { ACR_win_amphibian_war = yes } }
+	}
+	ACR_debug_end_reconstruction = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			tag = ACR
+			country_exists = NKR
+			NKR = { is_subject_of = ACR }
+		}
+		complete_effect = {
+			hidden_effect = {
+				remove_mission = ACR_complete_reconstruction
+				ACR_reintegrate_reconstruction_zone = yes
+				country_event = { id = ACR_event.10 }
+			}
+		}
+	}
+}

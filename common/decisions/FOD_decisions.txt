@@ -1,0 +1,87 @@
+lok_journal_entries_cat = {
+	FOD_settle_amphibian_question = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = FOD }
+		visible = {
+			OR = {
+				country_exists = KKN
+				country_exists = TEM
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOD_beat_amphibia_tt
+				has_country_flag = FOD_beat_amphibia
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOD_stabilized_tt
+				NOT = { FOD_is_stabilizing = yes }
+			}
+			is_subject = no
+			has_capitulated = no
+		}
+		fire_only_once = yes
+		complete_effect = {
+			hidden_effect = { set_country_flag = FOD_settled_question }
+			FOD_settle_question = yes
+		}
+		ai_will_do = { base = 1000 }
+	}
+}
+
+debug_decisions = {
+	FOD_debug_win = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = ACR
+			country_exists = FOD
+			NOT = { FOD = { has_country_flag = FOD_beat_amphibia } }
+		}
+		complete_effect = { hidden_effect = { FOD_win_amphibian_war = yes } }
+	}
+	FOD_debug_end_stabilization = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			FOD_is_stabilizing = yes
+		}
+		complete_effect = {
+			hidden_effect = {
+				FOD = { remove_ideas = FOD_amphibian_stabilization }
+				KKN = { remove_ideas = FOD_amphibian_stabilization }
+				FOD = { country_event = { id = FOD_event.1 days = 1 } }
+			}
+		}
+	}
+	FOD_debug_beat_rivals = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = FOD
+			FOD = { has_country_flag = FOD_settled_question }
+			OR = {
+				country_exists = KKN
+				country_exists = TEM
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { country_exists = KKN }
+					KKN = { FOD_absorb_rival = yes }
+				}
+				if = {
+					limit = { country_exists = TEM }
+					TEM = { FOD_absorb_rival = yes }
+				}
+			}
+		}
+	}
+}

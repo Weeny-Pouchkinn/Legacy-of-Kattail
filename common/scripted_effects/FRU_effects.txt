@@ -1,0 +1,232 @@
+@FRU_EXPELLED_SHARE = 0.05
+@FRU_SWAY_LOCK_DAYS = 62
+@FRU_SWAY_COOLDOWN_DAYS = 30
+@FRU_FLAME_DAYS = 365
+
+# Scope: Calderitia. Its Macaquian minority leaves for Saru.
+FRU_expel_macaquians = {
+	custom_effect_tooltip = FRU_expel_macaquians_tt
+	hidden_effect = {
+		set_global_flag = FRU_first_empire
+		set_variable = { FRU_expelled_macaquians_k = 0 }
+		save_current_manpower = yes
+		every_owned_state = {
+			limit = { check_variable = { minority = 9 } }
+			set_temp_variable = { lok_population_loss_k = state_population_k }
+			multiply_temp_variable = { lok_population_loss_k = @FRU_EXPELLED_SHARE }
+			lok_remove_state_population = yes
+			add_to_variable = { FRU.FRU_expelled_macaquians_k = lok_population_loss_k }
+			set_temp_variable = { species_temp = 1000 }
+			change_state_minority_species = yes
+		}
+		restore_previous_manpower = yes
+	}
+	add_popularity = { ideology = fascism popularity = 0.5 }
+	set_politics = { ruling_party = fascism elections_allowed = no }
+	custom_effect_tooltip = FRU_found_vanguard_tt
+	hidden_effect = {
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+		else_if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
+		create_faction = FRU_pyroclastic_vanguard
+		every_subject_country = {
+			limit = { NOT = { is_in_faction_with = FRU } }
+			FRU = { add_to_faction = PREV }
+		}
+		if = {
+			limit = { country_exists = SAR }
+			SAR = { country_event = { id = SAR_event.1 days = 3 } }
+		}
+		news_event = { id = FRU_event.10 }
+	}
+}
+
+# ROOT: Calderitia or Saru. FROM: the target. The locks expire on their own.
+FRU_begin_sway = {
+	if = {
+		limit = { FRU_borders_sway_target = yes }
+		custom_effect_tooltip = FRU_sway_near_tt
+	}
+	else = { custom_effect_tooltip = FRU_sway_far_tt }
+	hidden_effect = {
+		if = {
+			limit = {
+				ROOT = { NOT = { has_country_flag = FRU_is_swaying } }
+				FROM = { NOT = { has_country_flag = FRU_is_being_swayed } }
+			}
+			ROOT = { set_country_flag = { flag = FRU_is_swaying value = 1 days = @FRU_SWAY_LOCK_DAYS } }
+			FROM = {
+				set_country_flag = { flag = FRU_is_being_swayed value = 1 days = @FRU_SWAY_LOCK_DAYS }
+				set_country_flag = { flag = FRU_swayed_by_@ROOT value = 1 days = @FRU_SWAY_LOCK_DAYS }
+			}
+		}
+	}
+}
+
+# Same scopes. Only the nation holding the locks can release them.
+FRU_release_sway = {
+	if = {
+		limit = { FROM = { has_country_flag = FRU_swayed_by_@ROOT } }
+		ROOT = { clr_country_flag = FRU_is_swaying }
+		FROM = {
+			clr_country_flag = FRU_is_being_swayed
+			clr_country_flag = FRU_swayed_by_@ROOT
+		}
+	}
+}
+
+# Same scopes. Rolls the odds shown by FRU_begin_sway.
+FRU_finish_sway = {
+	hidden_effect = {
+		if = {
+			limit = {
+				FROM = {
+					has_country_flag = FRU_swayed_by_@ROOT
+					FRU_is_unswayed = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			if = {
+				limit = { FRU_borders_sway_target = yes }
+				random_list = {
+					66 = { FRU_ask_sway_target = yes }
+					34 = { FRU_fail_sway = yes }
+				}
+			}
+			else = {
+				random_list = {
+					50 = { FRU_ask_sway_target = yes }
+					50 = { FRU_fail_sway = yes }
+				}
+			}
+		}
+		FRU_release_sway = yes
+	}
+}
+
+FRU_ask_sway_target = {
+	if = {
+		limit = { ROOT = { tag = FRU } }
+		FROM = { country_event = { id = FRU_event.1 } }
+	}
+	else = {
+		FROM = { country_event = { id = SAR_event.2 } }
+	}
+}
+
+FRU_fail_sway = {
+	FROM = {
+		set_country_flag = { flag = FRU_resists_@ROOT value = 1 days = @FRU_SWAY_COOLDOWN_DAYS }
+		save_event_target_as = FRU_sway_target
+	}
+	if = {
+		limit = { ROOT = { tag = FRU } }
+		ROOT = { country_event = { id = FRU_event.3 } }
+	}
+	else = {
+		ROOT = { country_event = { id = SAR_event.4 } }
+	}
+}
+
+# Event scopes. ROOT: the nation that refuses. FROM: the nation that asked.
+FRU_refuse_sway = {
+	hidden_effect = {
+		set_country_flag = { flag = FRU_resists_@FROM value = 1 days = @FRU_SWAY_COOLDOWN_DAYS }
+	}
+	FROM = { create_wargoal = { type = annex_everything target = ROOT } }
+}
+
+# Scope: the nation that becomes Calderitia's puppet
+FRU_become_puppet = {
+	if = {
+		limit = { is_faction_leader = yes }
+		dismantle_faction = yes
+	}
+	else_if = {
+		limit = { is_in_faction = yes }
+		leave_faction = yes
+	}
+	FRU = { set_autonomy = { target = PREV autonomy_state = autonomy_puppet } }
+	hidden_effect = {
+		if = {
+			limit = {
+				FRU = { is_faction_leader = yes }
+				NOT = { is_in_faction_with = FRU }
+			}
+			FRU = { add_to_faction = PREV }
+		}
+	}
+	FRU_give_infernal_tithe = yes
+}
+
+# Scope: any nation. Does nothing unless it is Calderitia's puppet and the submission of Saru was proclaimed.
+FRU_give_infernal_tithe = {
+	if = {
+		limit = {
+			is_subject_of = FRU
+			FRU = { has_country_flag = FRU_proclaimed_submission }
+			NOT = { has_idea = FRU_infernal_tithe }
+		}
+		add_ideas = FRU_infernal_tithe
+	}
+}
+
+# Scope: Calderitia
+FRU_proclaim_saru_submission = {
+	custom_effect_tooltip = FRU_infernal_tithe_tt
+	add_timed_idea = { idea = FRU_the_rising_flame days = @FRU_FLAME_DAYS }
+	hidden_effect = {
+		set_country_flag = FRU_proclaimed_submission
+		every_subject_country = { FRU_give_infernal_tithe = yes }
+		news_event = { id = FRU_event.11 }
+	}
+}
+
+# Event scopes. ROOT: the threatening power. FROM: Calderitia.
+FRU_sign_spheres_deal = {
+	ROOT = { diplomatic_relation = { country = FROM relation = guarantee active = yes } }
+	FROM = { diplomatic_relation = { country = ROOT relation = guarantee active = yes } }
+	ROOT = { diplomatic_relation = { country = FROM relation = military_access active = yes } }
+	FROM = { diplomatic_relation = { country = ROOT relation = military_access active = yes } }
+	ROOT = { diplomatic_relation = { country = FROM relation = docking_rights active = yes } }
+	FROM = { diplomatic_relation = { country = ROOT relation = docking_rights active = yes } }
+	ROOT = { diplomatic_relation = { country = FROM relation = air_base_access active = yes } }
+	FROM = { diplomatic_relation = { country = ROOT relation = air_base_access active = yes } }
+	ROOT = { diplomatic_relation = { country = FROM relation = non_aggression_pact active = yes } }
+	custom_effect_tooltip = FRU_receive_oshia_tt
+	hidden_effect = {
+		ROOT = {
+			every_owned_state = {
+				limit = { is_on_continent = oshia }
+				transfer_state_to = FROM
+			}
+		}
+	}
+}
+
+# Scope: one of the five nations. Those that fought beside Saru share its fate.
+FRU_punish_front_member = {
+	if = {
+		limit = {
+			exists = yes
+			is_subject = no
+			has_war_with = FRU
+		}
+		FRU_become_puppet = yes
+	}
+}
+
+# Any scope. Calderitia beats Saru.
+FRU_win_oshian_war = {
+	FOF = { FRU_punish_front_member = yes }
+	FOR = { FRU_punish_front_member = yes }
+	VPL = { FRU_punish_front_member = yes }
+	ANT = { FRU_punish_front_member = yes }
+	VAR = { FRU_punish_front_member = yes }
+	SAR = { FRU_become_puppet = yes }
+}

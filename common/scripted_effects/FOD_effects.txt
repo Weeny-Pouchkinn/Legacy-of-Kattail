@@ -1,0 +1,78 @@
+@FOD_STABILIZATION_DAYS = 365
+@FOD_QUESTION_DAYS = 367
+
+# Any scope. The Ost-Katzpakt beats Amphibia.
+FOD_win_amphibian_war = {
+	FOD = { annex_country = { target = ACR } }
+	TEM = { annex_country = { target = ENO } }
+	every_state = {
+		limit = { KKN_any_amphibian_area = yes }
+		add_core_of = FOD
+	}
+	FOD = {
+		set_country_flag = FOD_beat_amphibia
+		FOD_stabilize_amphibia = yes
+		country_event = { id = FOD_event.1 days = @FOD_QUESTION_DAYS }
+	}
+	if = {
+		limit = { country_exists = KKN }
+		KKN = { FOD_stabilize_amphibia = yes }
+	}
+	news_event = { id = LOK_news.5 days = 2 }
+}
+
+# Scope: FOD or KKN. A year of peace replaces the Twilight of the Imperium.
+FOD_stabilize_amphibia = {
+	if = {
+		limit = { has_idea = FOD_national_collapse }
+		remove_ideas = FOD_national_collapse
+	}
+	add_timed_idea = { idea = FOD_amphibian_stabilization days = @FOD_STABILIZATION_DAYS }
+}
+
+# Scope: FOD. Leaves the Ost-Katzpakt to its former partners and attacks them.
+FOD_settle_question = {
+	hidden_effect = {
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+		else_if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
+		if = {
+			limit = {
+				KKN = { lok_can_enter_faction = yes }
+				TEM = { lok_can_enter_faction = yes }
+			}
+			KKN = {
+				create_faction = "Ost-Katzpakt"
+				add_to_faction = TEM
+			}
+		}
+	}
+	if = {
+		limit = { country_exists = KKN }
+		declare_war_on = { target = KKN type = annex_everything }
+	}
+	if = {
+		limit = { country_exists = TEM }
+		declare_war_on = { target = TEM type = annex_everything }
+	}
+	hidden_effect = { news_event = { id = FOD_event.10 } }
+}
+
+# Scope: a former ally that capitulated. News once both are gone.
+FOD_absorb_rival = {
+	every_owned_state = { add_core_of = FOD }
+	every_core_state = { add_core_of = FOD }
+	FOD = { annex_country = { target = PREV transfer_troops = no } }
+	if = {
+		limit = {
+			NOT = { country_exists = KKN }
+			NOT = { country_exists = TEM }
+		}
+		FOD = { news_event = { id = FOD_event.11 days = 1 } }
+	}
+}

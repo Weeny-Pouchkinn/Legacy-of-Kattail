@@ -14,8 +14,6 @@ lok_journal_entries_cat = {
 		}
 
 		visible = {
-			has_country_flag = defeated_other_nation
-			NOT = { has_country_flag = defeated_other_nation_cooldown }
 			OR = {
 				country_exists = FKS
 				country_exists = SMI
@@ -23,6 +21,14 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_tt
+				has_country_flag = defeated_other_nation
+			}
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_cooldown_tt
+				NOT = { has_country_flag = defeated_other_nation_cooldown }
+			}
 			is_subject = no
 			has_war = no
 		}
@@ -83,12 +89,18 @@ lok_journal_entries_cat = {
 		}
 
 		visible = {
-			has_country_flag = defeated_other_nation
-			NOT = { has_country_flag = defeated_other_nation_cooldown }
 			country_exists = UST
 		}
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_tt
+				has_country_flag = defeated_other_nation
+			}
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_cooldown_tt
+				NOT = { has_country_flag = defeated_other_nation_cooldown }
+			}
 			is_subject = no
 			has_war = no
 		}
@@ -127,12 +139,18 @@ lok_journal_entries_cat = {
 		}
 
 		visible = {
-			has_country_flag = defeated_other_nation
-			NOT = { has_country_flag = defeated_other_nation_cooldown }
 			country_exists = PAN
 		}
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_tt
+				has_country_flag = defeated_other_nation
+			}
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_cooldown_tt
+				NOT = { has_country_flag = defeated_other_nation_cooldown }
+			}
 			is_subject = no
 			has_war = no
 		}
@@ -171,12 +189,18 @@ lok_journal_entries_cat = {
 		}
 
 		visible = {
-			has_country_flag = defeated_other_nation
-			NOT = { has_country_flag = defeated_other_nation_cooldown }
 			country_exists = GAL
 		}
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_tt
+				has_country_flag = defeated_other_nation
+			}
+			custom_trigger_tooltip = {
+				tooltip = defeated_other_nation_cooldown_tt
+				NOT = { has_country_flag = defeated_other_nation_cooldown }
+			}
 			is_subject = no
 			has_war = no
 			controls_state = 1192
@@ -1271,15 +1295,9 @@ lok_journal_entries_cat = {
 		days_mission_timeout = 720
 		selectable_mission = no
 		timeout_effect = {
-			annex_country = {
-				target = KKN
-			}
-			KKN = {
-				every_core_state = {
-					add_core_of = ACR
-				}
-			}
+			ACR_reintegrate_reconstruction_zone = yes
 			set_country_flag = ACR_reconstruction_complete
+			country_event = { id = ACR_event.10 days = 1 }
 			activate_mission = ACR_kolikov_retirement
 			if = {
 				limit = { is_ai = yes }
@@ -1478,84 +1496,7 @@ lok_journal_entries_cat = {
 		}
 	}
 
-	ACR_influence_nation = {
-		icon = GFX_decision_generic_tank
-		allowed = {
-			tag = ACR
-		}
 
-		days_remove = 540
-
-		visible = {
-			country_exists = FROM
-			FROM = { NOT = { is_subject_of = ACR } }
-		}
-		
-		available = {
-			has_country_flag = ACR_reconstruction_complete
-			NOT = { country_exists = FOD }
-		}
-
-		target_array = ACR.sphere_of_influence_array
-
-		fire_only_once = yes
-
-		complete_effect = {
-			FROM = {
-				country_event = { id = ACR_event.1 }
-				add_ideas = ACR_influence_nation_idea
-			}
-		}
-
-		remove_effect = {
-			FROM = { country_event = { id = ACR_event.2 } }
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-
-	ACR_integrate_nation = {
-		icon = GFX_decision_generic_tank
-		allowed = {
-			tag = ACR
-		}
-
-		days_remove = 360
-
-		visible = {
-			country_exists = FROM
-			FROM = { is_subject_of = ACR }
-		}
-		
-		available = {
-			has_country_flag = ACR_reconstruction_complete
-			NOT = { country_exists = FOD }
-		}
-
-		target_array = ACR.sphere_of_influence_array
-
-		fire_only_once = yes	
-
-		remove_effect = {
-			ACR = {
-				annex_country = {
-					target = FROM
-					transfer_troops = yes
-				}
-			}
-			FROM = {
-				every_core_state = {
-					add_core_of = ACR
-				}
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
 
 	#NMI
 	NMI_invade_kolekhia = {
@@ -1699,12 +1640,13 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			date > "101.1.6"
 		}
 
-		visible = { has_country_flag = sfl_formed }
+		visible = { NOT = { has_country_flag = ussf_formed } }
 
 		fire_only_once = yes
 
@@ -1724,12 +1666,13 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			date > "102.1.1"
 		}
 
-		visible = { has_country_flag = sfl_formed }
+		visible = { NOT = { has_country_flag = ussf_formed } }
 
 		fire_only_once = yes
 
@@ -1749,12 +1692,13 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			date > "102.1.5"
 		}
 	
-		visible = { has_country_flag = sfl_formed }
+		visible = { NOT = { has_country_flag = ussf_formed } }
 
 		fire_only_once = yes
 
@@ -1774,6 +1718,7 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			STR = { has_war = no }
@@ -1783,7 +1728,7 @@ lok_journal_entries_cat = {
 			}
 		}
 	
-		visible = { has_country_flag = sfl_formed }
+		visible = { NOT = { has_country_flag = ussf_formed } }
 
 		fire_only_once = yes
 
@@ -1803,6 +1748,7 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			ELO = { has_war = no }
@@ -1813,7 +1759,7 @@ lok_journal_entries_cat = {
 			}
 		}
 
-		visible = { has_country_flag = sfl_formed }
+		visible = { NOT = { has_country_flag = ussf_formed } }
 
 		fire_only_once = yes
 
@@ -1833,6 +1779,7 @@ lok_journal_entries_cat = {
 		}
 
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
 			OR = {
@@ -1843,8 +1790,6 @@ lok_journal_entries_cat = {
 				date > "105.1.1"
 			}
 		}
-
-		visible = { has_country_flag = sfl_formed }
 
 		fire_only_once = yes
 
@@ -1888,8 +1833,6 @@ lok_journal_entries_cat = {
 			is_subject = no
 			date > "108.1.1"
 		}
-
-		visible = { has_country_flag = ussf_formed }
 
 		fire_only_once = yes
 
@@ -2844,72 +2787,6 @@ lok_journal_entries_cat = {
 		}
 	}
 
-	ROQ_begin_the_reclamation = {
-		icon = GFX_decision_generic_tank
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = {
-			hidden_trigger = { has_country_flag = ROQ_prepare_the_reclamation_done }
-		}
-
-		available = {
-			if = {
-				limit = { is_ai = no }
-				has_war_support > 0.7
-				has_cosmetic_tag = ROQ_FEDERATION
-			}
-			else_if = {
-				limit = { is_ai = yes }
-				date > "104.1.1"
-			}
-		}
-
-		fire_only_once = yes
-
-		complete_effect = {
-			DOM = { country_event = { id = LOK_generic.1 } }
-			FSR = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			set_global_flag = ROQ_reclamation_active
-
-			# 1. If FSR and/or DOM exist, declare war
-			if = {
-				limit = { country_exists = FSR }
-				declare_war_on = { target = FSR type = annex_everything }
-				set_country_flag = roqualia_went_to_war
-			}
-			if = {
-				limit = { country_exists = DOM }
-				declare_war_on = { target = DOM type = annex_everything }
-				set_country_flag = roqualia_went_to_war
-			}
-
-			set_variable = { reclamation_stage = 1 }
-			ROQ_reclamation_build_stage_1_targets = yes
-
-			add_popularity = {
-				ideology = fascism
-				popularity = 0.1
-			}
-			if = {
-				limit = { is_ai = yes }
-				add_war_support = 0.10
-			}
-			hidden_effect = {
-				news_event = { id = LOK_news.2 days = 2 }
-			}
-		}
-
-		days_remove = 15
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
 
 
 	ROQ_departements_decision = {
@@ -3255,11 +3132,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3297,11 +3176,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3365,11 +3246,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3409,11 +3292,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3463,11 +3348,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3506,11 +3393,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3603,11 +3492,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3701,11 +3592,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3748,11 +3641,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 
@@ -3791,11 +3686,13 @@ lok_journal_entries_cat = {
 			tag = ROQ
 		}
 
-		visible = {
-			has_country_flag = ROQ_proclaim_grand_federation_done 
-		}
+		visible = { has_fascist_gov_group = yes }
 
 		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_grand_federation_tt
+				has_country_flag = ROQ_proclaim_grand_federation_done
+			}
 			has_fascist_gov_group = yes
 		}
 

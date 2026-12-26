@@ -12,6 +12,7 @@ No local focus definitions found. Check explicit loads above.
 
 ### Files
 
+- Characters: `common/characters/FKN.txt`
 - History: `history/countries/FKN - Freie Katzenrepublic Norddroogien.txt`
 
 <!-- GENERATED END -->

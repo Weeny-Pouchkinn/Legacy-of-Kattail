@@ -1,0 +1,182 @@
+# Any scope. Nordkrabben beats the Foederation and restores the Imperium in Amphibia.
+KKN_divide_amphibia = {
+	KKN = { annex_country = { target = FOD transfer_troops = no } }
+	every_state = {
+		limit = { KKN_home_area = yes }
+		add_core_of = KKN
+	}
+	KKN = {
+		# The Ost-Katzpakt ends here, Southern Enotita is next
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+		else_if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
+		KKN_found_sudkronk = yes
+		KKN_found_bundengrad = yes
+		KKN_found_sudgrad = yes
+		lok_kw_join = yes
+		news_event = { id = KKN_event.10 days = 1 }
+		country_event = { id = KKN_event.1 days = 7 }
+	}
+}
+
+# Scope: KKN. Cores cover the whole area, but only land held by KKN or TEM is handed over.
+KKN_found_sudkronk = {
+	if = {
+		limit = {
+			any_state = {
+				KKN_sudkronk_area = yes
+				KKN_can_hand_over = yes
+			}
+		}
+		create_dynamic_country = {
+			original_tag = KKN
+			copy_tag = KKN
+			set_temp_variable = { KKN_colony = THIS }
+			every_state = {
+				limit = { KKN_sudkronk_area = yes }
+				add_core_of = var:KKN_colony
+				if = {
+					limit = { KKN_can_hand_over = yes }
+					transfer_state_to = var:KKN_colony
+				}
+			}
+			set_cosmetic_tag = KKN_SUDKRONK
+			if = {
+				limit = { owns_state = 1489 }
+				set_capital = { state = 1489 remember_old_capital = no }
+			}
+			KKN_set_up_colony = yes
+		}
+	}
+}
+
+# Scope: KKN. Cores cover the whole area, but only land held by KKN or TEM is handed over.
+KKN_found_bundengrad = {
+	if = {
+		limit = {
+			any_state = {
+				KKN_bundengrad_area = yes
+				KKN_can_hand_over = yes
+			}
+		}
+		create_dynamic_country = {
+			original_tag = KKN
+			copy_tag = KKN
+			set_temp_variable = { KKN_colony = THIS }
+			every_state = {
+				limit = { KKN_bundengrad_area = yes }
+				add_core_of = var:KKN_colony
+				if = {
+					limit = { KKN_can_hand_over = yes }
+					transfer_state_to = var:KKN_colony
+				}
+			}
+			set_cosmetic_tag = KKN_BUNDENGRAD
+			if = {
+				limit = { owns_state = 1519 }
+				set_capital = { state = 1519 remember_old_capital = no }
+			}
+			KKN_set_up_colony = yes
+		}
+	}
+}
+
+# Scope: KKN. Cores cover the whole area, but only land held by KKN or TEM is handed over.
+KKN_found_sudgrad = {
+	if = {
+		limit = {
+			any_state = {
+				KKN_sudgrad_area = yes
+				KKN_can_hand_over = yes
+			}
+		}
+		create_dynamic_country = {
+			original_tag = KKN
+			copy_tag = KKN
+			set_temp_variable = { KKN_colony = THIS }
+			every_state = {
+				limit = { KKN_sudgrad_area = yes }
+				add_core_of = var:KKN_colony
+				if = {
+					limit = { KKN_can_hand_over = yes }
+					transfer_state_to = var:KKN_colony
+				}
+			}
+			set_cosmetic_tag = KKN_SUDGRAD
+			if = {
+				limit = { owns_state = 1327 }
+				set_capital = { state = 1327 remember_old_capital = no }
+			}
+			KKN_set_up_colony = yes
+		}
+	}
+}
+
+# Scope: a new Katzkolonie, after its land and capital are set.
+KKN_set_up_colony = {
+	set_country_flag = KKN_katzkolonie
+	load_focus_tree = generic_focus
+	KKN_trim_colony_cores = yes
+	set_politics = { ruling_party = fascism elections_allowed = no }
+	WSF_raise_guard = yes
+	country_event = { id = KKN_event.2 hours = 1 }
+	KKN = {
+		set_autonomy = {
+			target = PREV
+			autonomy_state = autonomy_puppet
+		}
+	}
+}
+
+# Scope: a Katzkolonie. A dynamic country copies the cores of its original tag, here KKN.
+# Runs at creation and again an hour later, in case the engine copies them late.
+KKN_trim_colony_cores = {
+	every_core_state = {
+		limit = {
+			OR = {
+				KKN_home_area = yes
+				KKN_slithervich_area = yes
+			}
+		}
+		remove_core_of = PREV
+	}
+}
+
+# Scope: KKN. Puppets normally follow their overlord. This catches any that did not.
+KKN_bring_colonies_into_faction = {
+	every_other_country = {
+		limit = {
+			has_country_flag = KKN_katzkolonie
+			is_subject_of = KKN
+			is_in_faction = no
+		}
+		random_other_country = {
+			limit = {
+				lok_is_kw_leader = yes
+				OR = {
+					tag = KKN
+					is_in_faction_with = KKN
+				}
+			}
+			add_to_faction = PREV
+		}
+	}
+}
+
+# Any scope. Southern Enotita has capitulated.
+KKN_absorb_southern_enotita = {
+	TEM = {
+		every_owned_state = { add_core_of = KKN }
+		every_core_state = { add_core_of = KKN }
+	}
+	every_state = {
+		limit = { KKN_slithervich_area = yes }
+		add_core_of = KKN
+	}
+	KKN = { annex_country = { target = TEM transfer_troops = no } }
+}

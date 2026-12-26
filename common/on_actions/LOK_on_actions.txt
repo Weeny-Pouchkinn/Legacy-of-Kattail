@@ -177,7 +177,7 @@ on_actions = {
 				set_variable = { pol_party_array^7 = 3 }
 				set_variable = { pol_party_array^8 = 3 }
 			}
-			# Initialize target states array for reclamation in global scope
+			# Former Freistaat Roqualien states, target arrays for the Roqualian campaigns
 
 			236 = {
 				add_to_array = { global.roq_provinces_perdues_states_array = THIS }
@@ -197,7 +197,7 @@ on_actions = {
 			244 = {
 				add_to_array = { global.roq_provinces_perdues_states_array = THIS }
 			}
-			# Initialize Stage 2 natural border states array in global scope
+			# States up to the natural borders of Roqualia
 
 			1402 = {
 				add_to_array = { global.roq_natural_border_states_array = THIS }
@@ -4639,11 +4639,6 @@ on_actions = {
 			}
 			#DAW = { every_owned_state = { add_claim_by = FOD } }
 			#BAZ = { every_owned_state = { add_claim_by = FOD } }
-			EUL = {
-				every_owned_state = {
-					add_claim_by = FOD
-				}
-			}
 			#MSN = { every_owned_state = { add_claim_by = FOD } }
 			#Amphibia claims all of Loris (NAOOOO!)
 
@@ -4827,20 +4822,6 @@ on_actions = {
 					rotation = 0.6
 					min_zoom = 30000.0
 				}
-			}
-			#ACR Sphere of Influence
-
-			every_country = {
-				limit = {
-					OR = {
-						#tag = DAW
-						#tag = BAZ
-						tag = ENO
-						tag = EUL
-						#tag = MSN
-					}
-				}
-				add_to_array = { ACR.sphere_of_influence_array = THIS }
 			}
 			#Nuclear Winter
 
@@ -8933,79 +8914,6 @@ on_actions = {
 					country_event = { id = ROQ_event.5 }
 				}
 			}
-			# Stage 2 weekly completion check
-			if = {
-				limit = {
-					check_variable = { reclamation_stage = 2 }
-					has_war = no
-				}
-				set_temp_variable = { all_border_states_controlled = 1 }
-				for_each_scope_loop = {
-					array = global.roq_natural_border_states_array
-					# Inside loop, scope is state
-					if = {
-						limit = {
-							NOT = { is_controlled_by_roq_for_reclamation = yes }
-						}
-						# At least one state is not controlled by ROQ
-						ROQ = { set_temp_variable = { all_border_states_controlled = 0 } }
-					}
-				}
-				if = {
-					limit = {
-						check_variable = { all_border_states_controlled = 1 }
-					}
-					country_event = { id = roq_reclamation.20 }
-				}
-			}
-			# Stage 3 weekly completion check (no peace/war support requirement)
-			if = {
-				limit = {
-					check_variable = { reclamation_stage = 3 }
-				}
-				set_temp_variable = { all_solakean_states_controlled = 1 }
-				for_each_scope_loop = {
-					array = global.roq_solakean_states_array
-					# Inside loop, scope is state
-					if = {
-						limit = {
-							NOT = { is_controlled_by_roq_for_reclamation = yes }
-						}
-						# At least one state is not controlled by ROQ
-						ROQ = { set_temp_variable = { all_solakean_states_controlled = 0 } }
-					}
-				}
-				if = {
-					limit = {
-						check_variable = { all_solakean_states_controlled = 1 }
-					}
-					country_event = { id = roq_reclamation.30 }
-				}
-			}
-			# Stage 4 weekly completion check
-			if = {
-				limit = {
-					check_variable = { reclamation_stage = 4 }
-				}
-				set_temp_variable = { all_herzlands_states_controlled = 1 }
-				for_each_scope_loop = {
-					array = global.herzlands_states_array
-					# Inside loop, scope is state
-					if = {
-						limit = {
-							NOT = { is_controlled_by_roq_for_reclamation = yes }
-						}
-						# At least one state is not controlled by ROQ
-						ROQ = { set_temp_variable = { all_herzlands_states_controlled = 0 } }
-					}
-				}
-				if = {
-					limit = {
-						check_variable = { all_herzlands_states_controlled = 1 }
-					}
-					country_event = { id = roq_reclamation.40 }
-				}
-			}
 		}
 	}
 
@@ -9337,23 +9245,6 @@ on_actions = {
 		}
 	}
 
-	on_war_relation_added = {
-		effect = {
-			if = {
-				limit = {
-					ROOT = { tag = ROQ check_variable = { reclamation_stage = 1 } }
-				}
-				ROOT = { set_country_flag = roqualia_went_to_war }
-			}
-			if = {
-				limit = {
-					FROM = { tag = ROQ check_variable = { reclamation_stage = 1 } }
-				}
-				FROM = { set_country_flag = roqualia_went_to_war }
-			}
-		}
-	}
-
 	on_state_control_changed = {
 		effect = {
 			ROOT = { save_event_target_as = new_controller }
@@ -9388,28 +9279,6 @@ on_actions = {
 					}
 				}
 				else = { lok_painter_control_substates = yes }
-			}
-			if = {
-				limit = {
-					ROOT = { tag = ROQ }
-					ROQ = { NOT = { has_country_flag = reclamation_first_check_done } check_variable = { reclamation_stage = 1 } }
-				}
-				ROQ = {
-					set_variable = { roq_controls_all_stage1_states = 1 }
-					for_each_scope_loop = {
-						array = global.roq_provinces_perdues_states_array
-						if = {
-							limit = { NOT = { is_controlled_by = ROQ } }
-							ROOT = { set_variable = { roq_controls_all_stage1_states = 0 } }
-						}
-					}
-					if = {
-						limit = { check_variable = { roq_controls_all_stage1_states = 1 } }
-						set_country_flag = reclamation_first_check_done
-						country_event = { id = roq_reclamation.10 days = 1 }
-					}
-					clear_variable = roq_controls_all_stage1_states
-				}
 			}
 			if = { #Count how many Herzlands state a Herzlands nation owns, update when territory changes.
 				limit = { FROM.FROM = { is_in_array = { array = global.herzlands_states_array value = THIS } } }
@@ -10183,6 +10052,15 @@ on_actions = {
 		}
 	}
 
+	# ROOT: the new puppet, FROM: its overlord
+	on_puppet = {
+		effect = { FRU_give_infernal_tithe = yes }
+	}
+
+	on_release_as_puppet = {
+		effect = { FRU_give_infernal_tithe = yes }
+	}
+
 	on_subject_free = {
 		effect = {
 			if = {
@@ -10258,13 +10136,6 @@ on_actions = {
 					has_global_flag = KUS_NEK_war_active
 				}
 				clr_global_flag = KUS_NEK_war_active
-			}
-			if = {
-				limit = {
-					ROOT = { tag = ROQ }
-					has_global_flag = ROQ_reclamation_active
-				}
-				ROQ_reclamation_cleanup = yes
 			}
 			if = {
 				limit = {
@@ -10692,86 +10563,35 @@ on_actions = {
 					ROOT = { tag = FOD }
 					FROM = { tag = ACR }
 				}
-				FOD = { annex_country = { target = ACR } }
-				#FOD = { annex_country = { target = DAW } }
-				#FOD = { annex_country = { target = BAZ } }
-				TEM = { annex_country = { target = ENO } }
-				# every_country = {
-				# 	limit = { has_war_with = MSN OR = { is_in_faction_with = FOD tag = FOD } }
-				# 	white_peace = MSN
-				# }
-				every_country = {
-					limit = { has_war_with = EUL OR = { is_in_faction_with = FOD tag = FOD } }
-					white_peace = EUL
-				}
-				news_event = { id = LOK_news.5 days = 2 }
+				FOD_win_amphibian_war = yes
 			}
 			if = {
 				limit = { #Amphibia wins
 					ROOT = { tag = ACR }
 					FROM = { tag = FOD }
 				}
-				KKN = { retire_all_characters = yes }
-				FOD = { #Store him in the ZZZ tag
-					FOD_Loris = {
-						lok_khc_record_current_member = yes
-						set_nationality = ZZZ
-					}
-					lok_khc_notify = yes
+				ACR_win_amphibian_war = yes
+			}
+			if = {
+				limit = { #The Foederation beats its former allies
+					ROOT = { tag = FOD has_country_flag = FOD_settled_question }
+					FROM = { OR = { tag = KKN tag = TEM } }
 				}
-				TEM = { retire_all_characters = yes }
-				ACR = { annex_country = { target = KKN } }
-				ACR = { annex_country = { target = FOD } }
-				ENO = { annex_country = { target = TEM } }
-				if = { #Give back Krokatzian lands
-					limit = {
-						WAC = {
-							NOT = { has_war_with = ACR }
-							has_communist_gov_group = yes
-						}
-					}
-					ACR = {
-						every_owned_state = {
-							limit = { is_claimed_by = WAC }
-							transfer_state_to = WAC
-						}
-					}
+				FROM = { FOD_absorb_rival = yes }
+			}
+			if = {
+				limit = { #Nordkrabben beats the Foederation
+					ROOT = { tag = KKN }
+					FROM = { tag = FOD has_country_flag = FOD_settled_question }
 				}
-				ENO = {
-					every_owned_state = {
-						limit = { is_claimed_by = ACR }
-						transfer_state_to = ACR
-					}
+				KKN_divide_amphibia = yes
+			}
+			if = {
+				limit = { #Nordkrabben beats Southern Enotita
+					ROOT = { tag = KKN }
+					FROM = { tag = TEM }
 				}
-				#Reconstruction Zone
-				1036 = {
-					add_core_of = KKN
-				}
-				93 = {
-					add_core_of = KKN
-				}
-				ACR = { #Remove faction
-					every_other_country = {
-						limit = { is_in_faction_with = ACR NOT = { is_puppet_of = ACR } }
-						leave_faction = yes
-					}
-					set_faction_name = "Socintern"
-					activate_mission = ACR_complete_reconstruction
-					every_owned_state = {
-						limit = { is_core_of = KKN }
-						transfer_state_to = KKN
-					}
-					ACR = {
-						set_autonomy = {
-							target = KKN
-							autonomy_state = autonomy_puppet
-						}
-					}
-					KKN = {
-						set_cosmetic_tag = ACR_RECONSTRUCTION_ZONE
-					}
-				}
-				news_event = { id = LOK_news.6 days = 2 }
+				KKN_absorb_southern_enotita = yes
 			}
 			if = {
 				limit = { #Macaquia annexes the FMT
@@ -10780,6 +10600,20 @@ on_actions = {
 				}
 				SAR = { annex_country = { target = FMT } }
 				news_event = { id = LOK_news.7 days = 2 }
+			}
+			if = {
+				limit = { #Calderitia beats Saru
+					ROOT = { tag = FRU }
+					FROM = { tag = SAR }
+				}
+				FRU_win_oshian_war = yes
+			}
+			if = {
+				limit = { #Saru beats Calderitia
+					ROOT = { tag = SAR }
+					FROM = { tag = FRU }
+				}
+				SAR_win_oshian_war = yes
 			}
 		}
 	}
