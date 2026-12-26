@@ -2,6 +2,18 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-24 - Painter audit - Claude
+
+Audit and plans only, no Painter code changed: plans/painter-audit-20261224.md. An external edit to a drafted file blocks Painter Save until restart, and Discard does not clear it. Awaiting the user's choice of plan.
+
+## 2026-12-24 - Error log fixes - Claude
+
+Fixed the mod-owned errors from the 19:16 log: superregion loops (also in the Painter generator), CKG capital, FKN leader transfer, syndicalism icon, merries portraits, duplicate tank textures and ETH/SWI tank rigs. check_vehicle_models.py passed. Check the superregion map mode and LOK_WSF.10 in a new game. "No font with name" (blank) is unresolved, no source found in this mod or Toolpack. Existing check.py failures: tooltip newlines, WSF_communism flag.
+
+## 2026-12-24 - Local Toolpack copy - Claude
+
+The playset uses Toolpack without the Errors (2913150560), not Toolpack+ (2735339350). Fixed copy: ../Toolpack-LoK, outside this repo. Do not run apply_playtest_addon_fixes.py for Toolpack: its battle_cruiser_hull no longer exists here. Ship spawner (sst_design_ship) still uses vanilla hull techs. Verify with a fresh error.log after swapping the playset entry.
+
 ## 2026-12-24 - Painter Focus Trees - Codex
 
 Native Focus Trees workspace with phase comments, effect templates and layout editing. All 15 definitions / 849 focuses round-tripped base positions in memory. Verify game appearance and tooltip timing manually. No real mod saves.

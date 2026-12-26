@@ -9,7 +9,8 @@ Things that broke before. Add to this list when you find a new one.
   boundary for this reason (`format_script_drafts`).
 - **"File changed outside the painter; reload before saving."** Save compares disk bytes with the
   bytes loaded at startup. If you or a tool edit a mod file while the painter is open, the user must
-  restart it or discard drafts. Tell them.
+  restart it. Discard does not help: `Documents.reset` keeps the old disk snapshots (fix planned in
+  `agent_configuration/memory/plans/painter-audit-20261224.md`). Tell them.
 - **The Save formatter rewrites generated text.** If a generator emits a layout the formatter changes,
   for example a one-line `set_province_name = { id = 1 name = X }`, the next Save changes the file again.
   Emit the formatter's layout and test it for identity (RECIPES.md).

@@ -124,6 +124,11 @@ def brace_problem(text):
     return None
 
 
+def invalid_effects(text):
+    return [no for no, line in code_lines(text)
+            if re.search(r"\bwhile\s*=\s*\{|\bset_capital\s*=\s*\d", line)]
+
+
 def comparisons(text):
     return [no for no, line in code_lines(text) if re.search(r"<=|>=", line)]
 
@@ -175,6 +180,11 @@ def check_script(path, data, head, report):
     if lines:
         old = htext is not None and len(comparisons(htext)) >= len(lines)
         report.add(path, "<= / >=", "lines " + ", ".join(map(str, lines[:8])), old=old)
+    lines = invalid_effects(text)
+    if lines:
+        old = htext is not None and len(invalid_effects(htext)) >= len(lines)
+        report.add(path, "invalid effect syntax", "lines " + ", ".join(map(str, lines[:8])) +
+                   " (use while_loop_effect, set_capital = { state = ID })", old=old)
     check_encoding(path, data, head, report, want_bom=False)
 
 

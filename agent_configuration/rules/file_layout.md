@@ -61,6 +61,11 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
 
 ## Unit models
 
+Overriding a vanilla .mesh or .anim path also affects every DLC mesh bound to it. Search
+the install's dlc/*/gfx/entities for the animation names and compare joint counts.
+gfx/entities/BBA_meshes_tanks.gfx points the ETH and SWI tanks at the generic meshes for this
+reason. Texture filenames must be unique across all model folders, even for identical files.
+
 Run Blender in background mode with -P agent_tools/check_vehicle_models.py for registered vehicles. Check imported GLB material links through Mix nodes before flattening textures. Verify locomotive origin against the vanilla rear coupling and preserve wagon spacing.
 
 When aircraft models differ by tier, check both fighter_equipment and land/carrier

@@ -136,7 +136,7 @@ def paint(world, states, target):
         lines.append('\t} }')
         for key in regions:
             array = f'global.{key}_superregion_states'
-            lines.extend(['\twhile = {', f'\t\tlimit = {{ is_in_array = {{ array = {array} value = THIS }} }}',
+            lines.extend(['\twhile_loop_effect = {', f'\t\tlimit = {{ is_in_array = {{ array = {array} value = THIS }} }}',
                           f'\t\tremove_from_array = {{ array = {array} value = THIS }}', '\t}'])
         lines.append('}')
         for sid, key in sorted(overrides.items()):

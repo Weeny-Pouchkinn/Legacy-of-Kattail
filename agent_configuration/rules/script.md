@@ -11,6 +11,13 @@
   scripted effect/trigger, loc key, sprite) with `agent_tools/id_check.py` before
   using it. Duplicate focus IDs are never acceptable, in any tree.
 - Trace ROOT/FROM/PREV/THIS for every effect.
+- Loops use `while_loop_effect`, not `while`. Capitals use `set_capital = { state = ID }`,
+  not a bare ID. The engine rejects both short forms (2026-12-24 error.log).
+  `check.py` flags them.
+- Run `set_nationality = { target_country = X character = Y }` in the country that owns the
+  character, not the recipient. Called from a new dynamic country it logged "Invalid
+  character" (2026-12-24). If the character already has a country_leader role, follow with
+  `promote_character` in the recipient instead of adding a second role.
 - For splinter governments, keep shared setup in a parameterless effect and
   write literal ideology, popularity, cosmetic tag and capital values in each
   event (see `events/WSF_events.txt`). HOI4 treated `ruling_party = $PARTY$` and
