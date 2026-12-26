@@ -37,6 +37,9 @@ BLOCKED, peace-conference puppet/liberate costs are x100
   `lok_release_dynamic_occupation_puppet`. Clears the state array.
 
 ### lok_release_real_occupation_puppet
+
+The engine release removes the cores of the releaser from every core state of the nation. The effect
+stores those states in `lok_release_own_cores` first and gives the cores back at the end.
 - Scope and ROOT: the releaser. Engine `release_puppet` (`release` for federal Kusnurk) of the
   real tag, then trims its land to the pending states, flags it `nation_content_ended` +
   `lok_released_nation`, loads `generic_focus`, applies `lok_apply_release_style` and adds it to

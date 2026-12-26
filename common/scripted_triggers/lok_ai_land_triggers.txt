@@ -19,6 +19,7 @@
 @upgrade_mechanized_reserve = 400
 @upgrade_spg_reserve = 100
 @upgrade_exoskeleton_reserve = 400
+@upgrade_walker_reserve = 400
 
 lok_ai_land_conventional_country = {
 	NOT = { is_paluush_state = yes }
@@ -72,6 +73,23 @@ lok_ai_land_has_armor = {
 		lok_ai_land_has_medium_armor = yes
 	}
 	has_tech = motorised_infantry
+}
+
+lok_ai_land_has_walkers = {
+	has_tech = light_walker_locomotion
+}
+
+# Builds divisions of nothing but battle walkers, next to its tank divisions.
+lok_ai_land_walker_country = {
+	lok_ai_land_regular_economy = yes
+	lok_ai_land_has_walkers = yes
+}
+
+# Mech divisions may grow in the field only once the walkers for it exist.
+lok_ai_land_walker_upgrade_ready = {
+	has_manpower > @recruit_manpower_reserve
+	has_equipment = { support_equipment > @upgrade_support_reserve }
+	has_equipment = { battle_walker_chassis > @upgrade_walker_reserve }
 }
 
 # A regional power specializes if it inherited armor, chose mobile warfare,

@@ -366,7 +366,7 @@ def main():
             report.add("CREDITS.txt", "credits", str(exc))
 
     if tracked:
-        out = git("diff", "--check", "HEAD", "--", *[p.relative_to(ROOT).as_posix() for p in tracked])
+        out = git("-c", "core.whitespace=cr-at-eol", "diff", "--check", "HEAD", "--", *[p.relative_to(ROOT).as_posix() for p in tracked])
         for line in out.splitlines():
             if not line.startswith(("+", "-")) and line.strip():
                 report.add(line.split(":", 1)[0], "git diff --check", line.split(":", 1)[-1].strip())

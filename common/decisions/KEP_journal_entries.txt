@@ -115,6 +115,10 @@ lok_journal_entries_cat = {
 					add_civil_war_target = event_target:KEP_fascist_splinter
 				}
 
+				if = {
+					limit = { PLA = { is_subject_of = KEP } }
+					KEP = { end_puppet = PLA }
+				}
 				# The peace is only an armistice: Plaveta now fights both Queplerian factions.
 				PLA = {
 					declare_war_on = {
@@ -455,6 +459,11 @@ lok_journal_entries_cat = {
 				50 = {
 					hidden_effect = {
 						release = PLA
+						# The release can leave Plaveta as a subject, which could not declare war
+						if = {
+							limit = { PLA = { is_subject_of = ROOT } }
+							end_puppet = PLA
+						}
 						random_list = {
 							1 = { 421 = { transfer_state_to = ROOT } }
 							1 = { 425 = { transfer_state_to = ROOT } }

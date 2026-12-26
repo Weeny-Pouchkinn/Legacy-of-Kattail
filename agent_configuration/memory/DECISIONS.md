@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-26 - Herzlands warlord types - Claude
+
+Three types only: Ambivalent, Regionalist, Uniter. The flags are written only by lok_herzlands_effects.txt. AUR and TAI commit only through their own content. Regionalist claims are native claims from fixed lists the user gives per country. Uniters lose no war support over uncored Herzlands states (user decisions).
+
+## 2026-12-26 - Peace leftovers - Claude
+
+AI losers left with one or two states after a conference lose them to a winner a day later, a winning player is asked first (user approved). Player losers, subjects and scripted endings are left alone.
+
+## 2026-12-26 - Mech divisions - Claude
+
+AI mechs fight in dedicated divisions (role mechs), never mixed with tanks, because better terrain mobility is the point of mechs (user decision). validate_land_ai.py enforces it.
+
 ## 2026-12-26 - Decision categories - Claude
 
 Conquered land decisions belong to foreign_influence. lok_peace_decisions_cat is gone. National journal decisions are shown before they can be taken (user request).

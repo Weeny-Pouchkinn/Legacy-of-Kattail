@@ -1,0 +1,157 @@
+# Losers that keep a state or two after a peace conference. See LOK_peace_remnant_effects.md
+@REMNANT_STATES = 3 # Fewer states than this are a remnant
+@CONFERENCE_MEMORY_DAYS = 2 # A later conference starts a new record
+
+# ROOT: a winner, FROM: a loser. Last in on_before_peace_conference_start, once per pair.
+lok_record_peace_conference = {
+	FROM = {
+		if = {
+			limit = { NOT = { has_country_flag = lok_in_peace_conference } }
+			set_country_flag = { flag = lok_in_peace_conference value = 1 days = @CONFERENCE_MEMORY_DAYS }
+			clear_array = lok_peace_winners
+			lok_number_ruling_ideology = yes
+			set_variable = { lok_peace_ideology = lok_ruling_ideology }
+			every_owned_state = { set_variable = { lok_peace_controller = controller } }
+		}
+		# Again for every pair: scripted endings of other pairs may already have taken land
+		set_variable = { lok_peace_states_before = num_owned_states }
+	}
+	add_to_array = { array = FROM.lok_peace_winners value = THIS }
+}
+
+# ROOT: a winner, FROM: a loser. In on_peaceconference_ended. The check runs a day later.
+lok_schedule_peace_remnant_check = {
+	FROM = {
+		if = {
+			limit = {
+				exists = yes
+				has_country_flag = lok_in_peace_conference
+				NOT = { has_country_flag = lok_peace_remnant_check_due }
+			}
+			set_country_flag = { flag = lok_peace_remnant_check_due value = 1 days = @CONFERENCE_MEMORY_DAYS }
+			country_event = { id = lok_peace.2 days = 1 }
+		}
+	}
+}
+
+# Scope and ROOT: a loser, a day after the conference.
+lok_resolve_peace_remnant = {
+	lok_number_ruling_ideology = yes
+	clear_temp_array = lok_remnant_heirs
+	set_temp_variable = { lok_largest_heir = 0 }
+	set_temp_variable = { lok_largest_heir_states = 0 }
+	for_each_scope_loop = {
+		array = lok_peace_winners
+		if = {
+			limit = {
+				exists = yes
+				is_subject = no
+				is_non_playable_country = no
+				NOT = { tag = ROOT }
+			}
+			add_to_temp_array = { lok_remnant_heirs = THIS }
+			if = {
+				limit = { check_variable = { num_owned_states > lok_largest_heir_states } }
+				set_temp_variable = { lok_largest_heir = THIS }
+				set_temp_variable = { lok_largest_heir_states = num_owned_states }
+			}
+		}
+	}
+	if = {
+		limit = {
+			exists = yes
+			is_ai = yes
+			is_subject = no
+			has_war = no
+			is_non_playable_country = no
+			check_variable = { num_owned_states < @REMNANT_STATES }
+			# It lost land in this deal and kept its government
+			check_variable = { num_owned_states < lok_peace_states_before }
+			check_variable = { lok_peace_ideology = lok_ruling_ideology }
+			check_variable = { lok_remnant_heirs^num > 0 }
+		}
+		log = "[GetDateText]: [Root.GetName]: a peace deal left a remnant, its land goes to the winners"
+		every_owned_state = {
+			lok_pick_remnant_heir = yes
+			if = {
+				limit = { var:lok_peace_heir = { is_ai = yes } }
+				transfer_state_to = var:lok_peace_heir
+			}
+			else = {
+				var:lok_peace_heir = {
+					if = {
+						limit = { NOT = { has_country_flag = lok_asked_about_remnant_@ROOT } }
+						set_country_flag = { flag = lok_asked_about_remnant_@ROOT value = 1 days = @CONFERENCE_MEMORY_DAYS }
+						country_event = { id = lok_peace.3 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# STATE of a remnant. Reads the temp values of lok_resolve_peace_remnant and sets lok_peace_heir:
+# the winner that held the state when the war ended, else one that borders it, else the largest.
+lok_pick_remnant_heir = {
+	set_variable = { lok_peace_heir = lok_largest_heir }
+	if = {
+		limit = { is_in_array = { array = lok_remnant_heirs value = lok_peace_controller } }
+		set_variable = { lok_peace_heir = lok_peace_controller }
+	}
+	else = {
+		set_temp_variable = { lok_bordering_heir = 0 }
+		random_neighbor_state = {
+			limit = { is_in_array = { array = lok_remnant_heirs value = owner } }
+			set_temp_variable = { lok_bordering_heir = owner }
+		}
+		if = {
+			limit = { NOT = { check_variable = { lok_bordering_heir = 0 } } }
+			set_variable = { lok_peace_heir = lok_bordering_heir }
+		}
+	}
+}
+
+# COUNTRY. Writes temp lok_ruling_ideology, to notice a government changed by the deal.
+lok_number_ruling_ideology = {
+	set_temp_variable = { lok_ruling_ideology = 0 }
+	if = {
+		limit = { has_government = communism }
+		set_temp_variable = { lok_ruling_ideology = 1 }
+	}
+	else_if = {
+		limit = { has_government = socialism }
+		set_temp_variable = { lok_ruling_ideology = 2 }
+	}
+	else_if = {
+		limit = { has_government = social_democratic }
+		set_temp_variable = { lok_ruling_ideology = 3 }
+	}
+	else_if = {
+		limit = { has_government = social_liberal }
+		set_temp_variable = { lok_ruling_ideology = 4 }
+	}
+	else_if = {
+		limit = { has_government = democratic }
+		set_temp_variable = { lok_ruling_ideology = 5 }
+	}
+	else_if = {
+		limit = { has_government = social_conservative }
+		set_temp_variable = { lok_ruling_ideology = 6 }
+	}
+	else_if = {
+		limit = { has_government = authoritarian_democratic }
+		set_temp_variable = { lok_ruling_ideology = 7 }
+	}
+	else_if = {
+		limit = { has_government = neutrality }
+		set_temp_variable = { lok_ruling_ideology = 8 }
+	}
+	else_if = {
+		limit = { has_government = fascism }
+		set_temp_variable = { lok_ruling_ideology = 9 }
+	}
+	else_if = {
+		limit = { has_government = gestalt }
+		set_temp_variable = { lok_ruling_ideology = 10 }
+	}
+}

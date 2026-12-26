@@ -44,11 +44,25 @@ ACR_win_amphibian_war = {
 		ACR_create_reconstruction_zone = yes
 		activate_mission = ACR_complete_reconstruction
 	}
+	# Without cores the beaten nations cannot be released in pieces when Amphibia itself falls
+	KKN = {
+		every_core_state = { remove_core_of = KKN }
+	}
+	FOD = {
+		every_core_state = { remove_core_of = FOD }
+	}
+	TEM = {
+		every_core_state = { remove_core_of = TEM }
+	}
 	news_event = { id = LOK_news.6 days = 2 }
 }
 
 # Scope: ACR. Northern Kronk holds the former Nordkrabben as a puppet.
 ACR_create_reconstruction_zone = {
+	# Nordkrabben loses its cores after this: the flag remembers them for the reintegration
+	KKN = {
+		every_core_state = { set_state_flag = ACR_former_nordkrabben }
+	}
 	every_owned_state = {
 		limit = { is_core_of = KKN }
 		if = {
@@ -80,7 +94,9 @@ ACR_reintegrate_reconstruction_zone = {
 		remove_core_of = NKR
 		clr_state_flag = ACR_zone_state
 	}
-	KKN = {
-		every_core_state = { add_core_of = ACR }
+	every_state = {
+		limit = { has_state_flag = ACR_former_nordkrabben }
+		add_core_of = ACR
+		clr_state_flag = ACR_former_nordkrabben
 	}
 }

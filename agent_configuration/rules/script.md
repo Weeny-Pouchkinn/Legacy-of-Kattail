@@ -94,3 +94,13 @@
 - Strategic resources (stratres) are shelved, not removed. Search for SHELVED before touching them.
 - A validator should test the repaired content, not file hashes, line distances or the file a sprite happens to be in. Those break on unrelated later work.
 - Script written by a generator must be changed in the generator. Diff its output against the repo before rerunning it, later hand edits may be missing.
+
+## Release and AI construction lessons
+
+- `release` and `release_puppet` remove the releaser's own cores from all core states of the released
+  nation, also from land it keeps. Use lok_release_real_occupation_puppet, which gives them back.
+- A beaten nation that keeps its cores can be released by anyone who later holds the land. Remove its
+  cores when its story is over.
+- `building_target` never counts power plants or reactors as done and outranks railways, supply hubs and
+  air bases. Prefer `build_building`, and always set `abort_when_not_enabled = yes`.
+- A new unit type is unused by the AI until a target template in common/ai_templates contains it.

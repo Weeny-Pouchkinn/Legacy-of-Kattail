@@ -1,0 +1,22 @@
+# Herzlands warlord types. The two type flags are only written in lok_herzlands_effects.txt.
+
+# COUNTRY. A warlord without a goal yet.
+lok_is_herzlands_ambivalent = {
+	is_herzlands_warlord = yes
+	NOT = { has_country_flag = herzlands_warlord_regionalist }
+	NOT = { has_country_flag = herzlands_warlord_uniter }
+}
+
+# COUNTRY. Never committed by the five year event, only by its own content.
+lok_waits_for_herzlands_content = {
+	OR = {
+		tag = AUR
+		tag = TAI
+	}
+	NOT = { has_country_flag = nation_content_ended }
+}
+
+# Two weeks after lok_herzlands.1, so it only concerns warlords that appear later.
+lok_herzlands_commitment_due = {
+	date > 105.1.14
+}

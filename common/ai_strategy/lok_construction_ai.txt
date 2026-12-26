@@ -1,0 +1,118 @@
+# What the AI builds besides factories.
+# building_target jumps the queue and never counts reactors or power plants as done, so an
+# endless one starves railways, supply hubs and air bases. Here it is only used in a deep power
+# shortage. build_building keeps one line of a type going and competes with everything else.
+# Railways and supply hubs have no strategy: the engine places them itself where supply is
+# short. The NAI defines in lok_defines.lua decide how early and with what priority.
+
+# Surplus energy of the country. Below the buffer it builds power, below the crisis level first of all
+@power_buffer = 40
+@power_crisis = -100
+@power_weight = 60
+@power_crisis_target = 100
+@reactor_minimum = 2
+
+# Air base levels wanted by a country with more civilian factories than the size before it
+@small_economy = 9
+@medium_economy = 29
+@large_economy = 59
+@huge_economy = 119
+@small_air_base_levels = 8
+@medium_air_base_levels = 25
+@large_air_base_levels = 50
+@huge_air_base_levels = 90
+@air_base_weight = 30
+@air_base_war_weight = 30
+
+lok_ai_construction_power = {
+	enable = {
+		check_variable = { resource@energy < @power_buffer }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = renewable_power_plant
+		value = @power_weight
+	}
+	ai_strategy = {
+		type = build_building
+		id = fossil_power_plant
+		value = @power_weight
+	}
+}
+
+lok_ai_construction_power_crisis = {
+	enable = {
+		check_variable = { resource@energy < @power_crisis }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = building_target
+		id = renewable_power_plant
+		value = @power_crisis_target
+	}
+	ai_strategy = {
+		type = building_target
+		id = fossil_power_plant
+		value = @power_crisis_target
+	}
+}
+
+lok_ai_construction_reactors = {
+	enable = {
+		has_tech = nuclear_power_plant_tech
+		OR = {
+			nuclear_reactor < @reactor_minimum
+			check_variable = { resource@energy < @power_buffer }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = nuclear_reactor
+		value = @power_weight
+	}
+}
+
+lok_ai_construction_air_bases = {
+	enable = {
+		OR = {
+			AND = {
+				num_of_civilian_factories > @small_economy
+				air_base < @small_air_base_levels
+			}
+			AND = {
+				num_of_civilian_factories > @medium_economy
+				air_base < @medium_air_base_levels
+			}
+			AND = {
+				num_of_civilian_factories > @large_economy
+				air_base < @large_air_base_levels
+			}
+			AND = {
+				num_of_civilian_factories > @huge_economy
+				air_base < @huge_air_base_levels
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = air_base
+		value = @air_base_weight
+	}
+}
+
+lok_ai_construction_air_bases_war = {
+	enable = {
+		has_war = yes
+		num_of_civilian_factories > @small_economy
+		air_base < @huge_air_base_levels
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = air_base
+		value = @air_base_war_weight
+	}
+}

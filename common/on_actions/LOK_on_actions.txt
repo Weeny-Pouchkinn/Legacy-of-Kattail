@@ -377,6 +377,12 @@ on_actions = {
 			1563 = {
 				add_to_array = { global.roq_natural_border_states_array = THIS }
 			}
+			846 = {
+				add_to_array = { global.roq_natural_border_states_array = THIS }
+			}
+			261 = {
+				add_to_array = { global.roq_natural_border_states_array = THIS }
+			}
 
 			every_country = {
 				limit = {
@@ -762,6 +768,8 @@ on_actions = {
 
 			every_state = {
 				set_variable = { previous_owner = owner }
+				# Never rewritten, unlike previous_owner. A collapsing Uniter returns its land by it
+				set_variable = { lok_starting_owner = owner }
 			}
 			# Group 2 (Roqualian)
 
@@ -7981,9 +7989,12 @@ on_actions = {
 				}
 				if = {
 					limit = { is_herzlands_warlord = yes }
-					country_event = {
-						id = lok_herzlands.1
-						days = 1825
+					if = {
+						limit = { lok_waits_for_herzlands_content = no }
+						country_event = {
+							id = lok_herzlands.1
+							days = 1825
+						}
 					}
 					add_dynamic_modifier = {
 						modifier = LOK_KSK_IPF_activity
@@ -8120,111 +8131,6 @@ on_actions = {
 				apply_wonder_effects = yes #Wonders!
 				# SHELVED: calculate_strategic_resource_modifiers = yes #Strategic Resources!
 			}
-			#Set up Herzlands uniter types
-
-			PRL = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			AUR = {
-				set_country_flag = herzlands_warlord_hegemon
-			}
-			ELO = {
-				set_country_flag = herzlands_warlord_stabilizer
-			}
-			CLE = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			SIL = {
-				set_country_flag = herzlands_warlord_hegemon
-			}
-			PAW = {
-				set_country_flag = herzlands_warlord_regionalist
-			}
-			HYP = {
-				set_country_flag = herzlands_warlord_regionalist
-			}
-			NEU = {
-				set_country_flag = herzlands_warlord_hegemon
-			}
-			FRA = {
-				set_country_flag = herzlands_warlord_regionalist
-			}
-			NKB = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			OST = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			TAI = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			WPR = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			MEW = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			STR = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			LIO = {
-				set_country_flag = herzlands_warlord_regionalist
-			}
-			CAT = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			MEO = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			HIM = {
-				set_country_flag = herzlands_warlord_stabilizer
-			}
-			IMF = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			PLI = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			NAV = {
-				set_country_flag = herzlands_warlord_stabilizer
-			}
-			MEC = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			PTQ = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			KPK = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			KTW = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			KKH = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			KVK = {
-				set_country_flag = herzlands_warlord_regionalist
-			}
-			BLM = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			AKR = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			KTV = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			PMB = {
-				set_country_flag = herzlands_warlord_independentist
-			}
-			PUR = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			PSR = {
-				set_country_flag = herzlands_warlord_uniter
-			}
-			# TKW = { set_country_flag = herzlands_warlord_uniter }
 			# Every starting nation except PLR/HAR/KAR (and the Muno/Xenon owners) has Orbital Rocketry,
 			# with tier zero. It is granted in history/countries (no "project completed" popup).
 
@@ -9173,6 +9079,10 @@ on_actions = {
 				limit = { is_non_playable_country = no }
 				#Various calculations
 				calculate_combat_casualties = yes #Casualties in states
+				if = {
+					limit = { is_herzlands_warlord = yes }
+					lok_check_herzlands_type = yes
+				}
 				calculate_stab_ws_hit_from_noncore = yes #Effect of noncore states
 				#apply_wonder_effects = yes #Wonders! # No longer done weekly!
 				# Orbital Logistics Capacity (common/scripted_effects/lok_olc_effects.txt)
@@ -9311,6 +9221,7 @@ on_actions = {
 					}
 				}
 			}
+			lok_schedule_peace_remnant_check = yes
 		}
 	}
 
@@ -10069,15 +9980,25 @@ on_actions = {
 
 	# ROOT: the new puppet, FROM: its overlord
 	on_puppet = {
-		effect = { FRU_give_infernal_tithe = yes }
+		effect = {
+			FRU_give_infernal_tithe = yes
+			lok_herzlands_on_puppeted = yes
+		}
 	}
 
 	on_release_as_puppet = {
-		effect = { FRU_give_infernal_tithe = yes }
+		effect = {
+			FRU_give_infernal_tithe = yes
+			lok_herzlands_on_puppeted = yes
+		}
 	}
 
 	on_subject_free = {
 		effect = {
+			if = {
+				limit = { is_herzlands_warlord = yes }
+				set_country_flag = lok_herzlands_freed_once
+			}
 			if = {
 				limit = { original_tag = CLE }
 				drop_cosmetic_tag = yes
@@ -10632,6 +10553,8 @@ on_actions = {
 				}
 				SAR_win_oshian_war = yes
 			}
+			# Last: the scripted endings above have taken their land by now
+			lok_record_peace_conference = yes
 		}
 	}
 }

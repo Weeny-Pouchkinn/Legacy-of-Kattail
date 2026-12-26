@@ -18,3 +18,10 @@ NDefines.NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_PERCENT
 NDefines.NDiplomacy.BASE_PEACE_PUPPET_FACTOR = 10000
 NDefines.NDiplomacy.BASE_PEACE_LIBERATE_FACTOR = 10000
 NDefines.NDiplomacy.VOLUNTEERS_DIVISIONS_REQUIRED = 20		-- Small nations take part in regional wars, 30 in vanilla
+-- The AI fixes supply before hubs are full, and puts hubs and air bases ahead of factories (see lok_construction_ai.txt)
+NDefines.NAI.FIX_SUPPLY_BOTTLENECK_SATURATION_THRESHOLD = 0.70		-- 0.85 in vanilla
+NDefines.NAI.CONSTRUCTION_PRIO_SUPPLY_BUILDING = 3.00		-- 1.10 in vanilla, railways 4.00
+NDefines.NAI.CONSTRUCTION_PRIO_UNSPECIFIED = 0.90		-- 0.50 in vanilla, air bases and power plants
+-- Losers kept a last state because the winners could not afford it (see LOK_peace_remnant_effects.md)
+NDefines.NDiplomacy.BASE_PEACE_TAKE_UNCONTROLLED_STATE_FACTOR = 2.0		-- 10.0 in vanilla
+NDefines.NDiplomacy.PEACE_SCORE_SCALE_FACTOR = 2.0		-- 1.35 in vanilla

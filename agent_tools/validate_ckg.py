@@ -238,8 +238,7 @@ def main():
     assert not {'SOB', 'WAC', 'ZUS', 'NMI'}.intersection(borders)
     assert borders['MEC'] == {283, 577, 90, 584, 1447}
     assert {('ELO', 'TAI'), ('AUR', 'PRL'), ('AUR', 'ELO'), ('AUR', 'OST')} <= links
-    assert 'clr_country_flag = herzlands_warlord_independentist' in effects
-    assert 'set_country_flag = herzlands_warlord_uniter' in effects
+    assert 'set_country_flag = herzlands_warlord' not in effects  # lok_herzlands_effects.txt owns the types
     cleanup = block(effects, 'CKG_clear_kingdom_coring')
     for token in ('array = global.herzlands_states_array', 'add_claim_by = ROOT',
                   'remove_from_array = { array = potential_cores_array'):

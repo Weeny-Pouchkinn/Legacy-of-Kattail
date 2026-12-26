@@ -293,10 +293,12 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
     source_for = {id(n): strategies for n in strategies.nodes if n.children}
     source_for.update({id(n): default for n in default.nodes if n.key in defaults})
     count = 0
-    for factories, armor, year, nsb, reserves, mobile in product(
+    for factories, armor, year, nsb, reserves, mobile, walkers in product(
             [0, 9, 10, 19, 20, 29, 30, 49, 50, 69, 70, 99, 100],
-            [0, 1, 2, 3, 4], [100, 104, 108, 112], [False, True], [False, True], [False, True]):
+            [0, 1, 2, 3, 4], [100, 104, 108, 112], [False, True], [False, True], [False, True], [False, True]):
         tech = set(technologies)
+        if not walkers:
+            tech.discard("light_walker_locomotion")
         # Preserve the real DLC split in the fixtures, rather than giving both
         # legacy and chassis techs to every simulated country.
         tech -= {"basic_light_tank", "basic_medium_tank", "improved_medium_tank"} if nsb else {
@@ -351,6 +353,15 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
                     "medium_armor_mechanized" if factories >= 70 and year >= 104 else (
                     "medium_armor_mid" if factories >= 50 and year >= 104 else "medium_armor_early"))
                 assert winner.key == expected, (c, winner.key, expected)
+            if group.key == "mechs_generic":
+                assert bool(candidates) == (walkers and factories >= 10), (c, "mech divisions")
+                assert (ratios["mechs"] > 0) == bool(candidates), (c, ratios)
+                if candidates:
+                    winner = max(candidates, key=lambda item: item[0])[1]
+                    expected = "mech_large" if factories >= 70 else "mech_mid" if factories >= 30 else "mech_early"
+                    assert winner.key == expected, (c, winner.key, expected)
+                    # Tanks stay the larger armoured arm of an industrial power
+                    assert factories < 30 or ratios["mechs"] < ratios["armor"], (c, ratios)
         count += 1
     for restricted in ["paluush", "non_playable"]:
         c = Country(factories=100, technologies=set(technologies))
@@ -375,6 +386,17 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
             templates.text, child(n.children, "upgrade_prio").children, "base")))
         assert winner.key == ("light_armor_expanded" if family == "light" else "medium_armor_early")
     return count
+
+
+def check_mech_divisions(templates):
+    """Mech divisions hold mechs only, and nothing else holds mechs."""
+    for group in templates.nodes:
+        for target in group.children or []:
+            meat = child(target.children, "target_template") if target.children else None
+            if meat:
+                line = {n.key for n in child(meat.children, "regiments").children}
+                mechs = {"light_mech", "medium_mech", "heavy_mech"} & line
+                assert (line == mechs) if group.key == "mechs_generic" else not mechs, (target.key, line)
 
 
 def check_shapes_and_modules(templates, units):
@@ -432,6 +454,7 @@ def check_reserve_reachability(predicates, strategies):
         "@regional_truck_reserve": "@upgrade_truck_reserve",
         "@industrial_tank_reserve": "@upgrade_mechanized_reserve",
         "@assault_spg_reserve": "@upgrade_spg_reserve",
+        "@walker_reserve": "@upgrade_walker_reserve",
         "@power_infantry_reserve": "@upgrade_exoskeleton_reserve",
     }
     for production, conversion in pairs.items():
@@ -552,6 +575,7 @@ def main():
         targets = check_references(templates, predicates, strategies, technologies, equipment, units)
         scenarios = check_scenarios(templates, predicates, strategies, default, technologies)
         check_shapes_and_modules(templates, units)
+        check_mech_divisions(templates)
         check_reserve_reachability(predicates, strategies)
         check_terrain_and_units(units, args.game)
         if args.baseline:

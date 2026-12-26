@@ -183,6 +183,104 @@ armor_generic = {
 	}
 }
 
+# Mechs fight in divisions of their own. Tanks and trucks would slow them down in the forests,
+# jungles and marshes they are made for. Their share of the army: lok_ai_land_mech_divisions.
+mechs_generic = {
+	blocked_for = {
+		PLR
+		HAR
+		KAR
+	}
+	role = mechs
+	front_role_override = offence
+
+	upgrade_prio = {
+		base = 3
+		modifier = {
+			factor = 0
+			NOT = { lok_ai_land_walker_country = yes }
+		}
+	}
+
+	mech_early = {
+		reinforce_prio = 2
+		enable = {
+			lok_ai_land_walker_country = yes
+		}
+		upgrade_prio = {
+			base = 1
+		}
+		can_upgrade_in_field = {
+			lok_ai_land_industrial_economy = yes
+			lok_ai_land_walker_upgrade_ready = yes
+		}
+		target_template = {
+			support = {
+				engineer = 1
+			}
+			regiments = {
+				medium_mech = 6
+			}
+		}
+		# Priority/eligibility selects the next stage; do not force an unaffordable transition.
+		replace_at_match = 1.5
+		replace_with = mech_mid
+		target_min_match = 0.3
+	}
+
+	mech_mid = {
+		reinforce_prio = 2
+		enable = {
+			lok_ai_land_walker_country = yes
+			lok_ai_land_industrial_economy = yes
+		}
+		upgrade_prio = {
+			base = 2
+		}
+		can_upgrade_in_field = {
+			lok_ai_land_large_industrial_economy = yes
+			lok_ai_land_infantry_upgrade_ready = yes
+			lok_ai_land_walker_upgrade_ready = yes
+		}
+		target_template = {
+			support = {
+				engineer = 1
+				artillery = 1
+				anti_air = 1
+			}
+			regiments = {
+				medium_mech = 10
+			}
+		}
+		# Priority/eligibility selects the next stage; do not force an unaffordable transition.
+		replace_at_match = 1.5
+		replace_with = mech_large
+		target_min_match = 0.3
+	}
+
+	mech_large = {
+		reinforce_prio = 2
+		enable = {
+			lok_ai_land_walker_country = yes
+			lok_ai_land_large_industrial_economy = yes
+		}
+		upgrade_prio = {
+			base = 3
+		}
+		target_template = {
+			support = {
+				engineer = 1
+				artillery = 1
+				anti_air = 1
+				logistics_company = 1
+			}
+			regiments = {
+				medium_mech = 15
+			}
+		}
+	}
+}
+
 infantry_generic = {
 	blocked_for = {
 		PLR

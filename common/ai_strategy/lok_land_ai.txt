@@ -6,6 +6,8 @@
 @regional_armor_weight = 18
 @regional_expanded_armor_weight = 12
 @regional_mobile_weight = 4
+@mech_weight = 6
+@industrial_mech_weight = 4
 @assault_infantry_weight = 6
 @power_infantry_weight = 4
 @rifle_crisis_reserve = 1000
@@ -17,6 +19,7 @@
 @industrial_tank_reserve = 1000
 @regional_truck_reserve = 1200
 @assault_spg_reserve = 200
+@walker_reserve = 1000
 @power_infantry_reserve = 600
 @research_core_weight = 35
 @research_support_weight = 25
@@ -617,5 +620,64 @@ lok_ai_land_advanced_escort_research = {
 		type = research_weight_factor
 		id = exoskeleton_2
 		value = @research_power_weight
+	}
+}
+
+# Divisions of battle walkers (mechs_generic). An industrial power adds the second share:
+# 10 against 12 to 18 for its tank divisions.
+lok_ai_land_mech_divisions = {
+	enable = { lok_ai_land_walker_country = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = role_ratio
+		id = mechs
+		value = @mech_weight
+	}
+}
+
+lok_ai_land_industrial_mech_divisions = {
+	enable = {
+		lok_ai_land_walker_country = yes
+		lok_ai_land_industrial_economy = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = role_ratio
+		id = mechs
+		value = @industrial_mech_weight
+	}
+}
+
+# Their equipment. The second strategy gives an industrial power more.
+lok_ai_land_walker_production = {
+	enable = {
+		lok_ai_land_walker_country = yes
+		OR = {
+			has_equipment = { battle_walker_chassis < @walker_reserve }
+			has_war = yes
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = battle_walker_chassis
+		value = 1
+	}
+}
+
+lok_ai_land_industrial_walker_production = {
+	enable = {
+		lok_ai_land_walker_country = yes
+		lok_ai_land_industrial_economy = yes
+		OR = {
+			has_equipment = { battle_walker_chassis < @walker_reserve }
+			has_war = yes
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = battle_walker_chassis
+		value = 2
 	}
 }

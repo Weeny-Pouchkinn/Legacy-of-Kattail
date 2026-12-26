@@ -47,10 +47,15 @@ def main():
     for effect in ('FOD_win_amphibian_war', 'ACR_win_amphibian_war', 'FOD_absorb_rival',
                    'KKN_annex_foederation', 'KKN_absorb_southern_enotita'):
         assert hooks.count(effect + ' = yes') == 1, effect
+    for path, tags in (('ACR', ('KKN', 'FOD', 'TEM')), ('KKN', ('FOD', 'TEM')), ('FOD', ('PREV',))):
+        text = source(f'common/scripted_effects/{path}_effects.txt')
+        for tag in tags:
+            assert f'remove_core_of = {tag}' in text, (path, 'leaves cores of a beaten nation', tag)
     start = source('history/countries/ACR - Amphibious Confederal Republic.txt')
     assert not re.search(r'\b(NKR|DAW|BAZ|EUL)\b', start)
     # A colony copied from KKN inherits its cores, and removing them also hit KKN
-    assert kkn.count('copy_tag = BPT') == 3 and 'remove_core_of' not in kkn
+    assert kkn.count('copy_tag = BPT') == 3 and all('remove_core_of' not in kkn.split(name + ' = {')[1].split('\n}')[0]
+        for name in ('KKN_set_up_colony', 'KKN_found_sudkronk', 'KKN_found_bundengrad', 'KKN_found_sudgrad'))
     decisions = source('common/decisions/KKN_decisions.txt')
     for part in ('KKN_settle_question = yes', 'KKN_colonize_amphibia = yes', 'KKN_holds_foederation = yes'):
         assert part in decisions, part

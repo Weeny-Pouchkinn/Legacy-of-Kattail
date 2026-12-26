@@ -60,6 +60,7 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
   comparing multisets of complete localisation lines and parsed definitions.
 
 ## Unit models
+Check shared infantry weapons on both rifle and MG idle bones. Their grip origins differ. Move muzzle and cartridge locators with the geometry.
 
 Overriding a vanilla .mesh or .anim path also affects every DLC mesh bound to it. Search
 the install's dlc/*/gfx/entities for the animation names and compare joint counts.
@@ -84,8 +85,11 @@ Check the transition from any idle frame to attack start for mismatched turret p
 Generic entities can be shared across equipment classes. Keep third-party credits,
 licences and changes with the distributed models. Reimport meshes and animations
 in background Blender to check bone weights, locator names, motion and texture paths.
+For single-clip Blender 4.3 GLB previews with multiple animated objects, use ACTIVE_ACTIONS and verify one clip on reimport. SCENE can split the attack by object.
 With Blender 4.3 and io_pdx_mesh, use join_materials=False on multi-material imports
 to avoid the obsolete object.join context override.
 Check reimported recoil weights by spatial bounds. A single weight per vertex can still assign front hull parts to the gun if selection uses only distance along the vehicle.
 For imported skinned models, inspect evaluated pose bounds by bone before scaling. Distorted cable weights can extend far beyond the vehicle and skew its apparent size.
 Check the entire walker as one connected assembly after simplification. Checking only isolated small pieces misses detached limbs that are internally connected.
+
+When replacing a generic unit mesh, compare mesh scale times entity scale on both the custom and fallback paths. Recheck the vanilla tanks.gfx override after game updates.

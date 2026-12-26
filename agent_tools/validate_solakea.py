@@ -32,7 +32,10 @@ def main():
         assert body.index('lok_zeto_shelter = yes') < body.index('declare_war_on'), 'ZETO must be joined before the war'
     tags = set(re.findall(r'tag = (\w+)', block(triggers, 'ROQ_is_natural_border_target')))
     states = set(re.findall(r'(\d+) = \{\s*add_to_array = \{ global\.roq_natural_border_states_array', source('common/on_actions/LOK_on_actions.txt')))
-    strays = {i: starting_owners().get(i) for i in states if starting_owners().get(i) not in tags}
+    # 846 and 261 belong to VIX, a target of the second campaign
+    strays = {i: starting_owners().get(i) for i in states if starting_owners().get(i) not in tags and int(i) not in {846, 261}}
+    asked = {818, 264, 228, 1431, 1432, 846, 261}
+    assert asked <= {int(i) for i in states}, ('missing natural border states', asked - {int(i) for i in states})
     assert states and not strays, ('natural border states held by other nations', strays)
     decisions = source('common/decisions/ROQ_decisions.txt')
     for name in ('ROQ_invade_southeast_solakea', 'ROQ_invade_plaveta'):
@@ -46,6 +49,7 @@ def main():
     # Releases: one nation per owner, and a merge that really compares nations
     release = source('common/scripted_effects/LOK_release_effects.txt')
     create = block(release, 'lok_create_blank_occupation_puppet')
+    assert 'lok_release_own_cores' in block(release, 'lok_release_real_occupation_puppet'), 'the engine release strips our cores'
     assert create.index('lok_add_to_existing_release = yes') < create.index('lok_release_real_occupation_puppet = yes')
     assert block(release, 'lok_check_dynamic_puppet_reunifications').count('lok_save_merge_source_tag = yes') == 3
     fate = source('common/decisions/lok_general_decisions.txt')

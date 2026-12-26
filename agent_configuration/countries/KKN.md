@@ -9,7 +9,7 @@ KKN owns and controls all its states at start, including 93, 1036, 1487, 1534, 1
 ## Generated overview
 
 - `generic_focus` in `generic.txt` has no literal selector tag.
-  - Loaded at `common/scripted_effects/KKN_effects.txt:183`
+  - Loaded at `common/scripted_effects/KKN_effects.txt:187`
 
 No local focus definitions found. Check explicit loads above.
 

@@ -2,6 +2,31 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - Thundermaster in-game trial - Codex
+
+- thundermasters now uses lok_thundermaster_entity. PLR Royal Thundermaster Guard starts in Greater Bunville. Revert the sprite in common/units/paluush.txt to infantry to disable. Build both studies with agent_tools/build_thundermaster.py then run agent_tools/export_thundermaster.py. Four PDX clips reimported. Runtime scale and lightning untested.
+
+## 2026-12-26 - Herzlands warlords, stages 0 and 1 - Claude
+
+- The five old types are gone. A warlord is Ambivalent, Regionalist or Uniter, set only through lok_herzlands_effects.txt (see its .md). Plan: memory/plans/herzlands-warlords.md.
+- PROTOTYPE, untested in game: collapse of a Uniter, debug decision "Collapse this Warlord" or console event lok_herzlands.2 TAG. Results are in game.log under "collapse check".
+- Until stage 5 nobody becomes a Uniter: SIL, MEW and PRL turn Regionalist on day 1825. The user still owes the claim lists, only CLE and PAW have one.
+
+## 2026-12-26 - Test game fixes, AI construction and mechs - Claude
+
+- Read from a text save (ROQ_109_08_19_14 NB). Beaten KKN, FOD and TEM lose their cores. Releases give the releaser its cores back (this is how ROQ lost 818 264 228 1431 1432). 846 and 261 joined the natural borders.
+- PROTOTYPES, untested in game: lok_construction_ai.txt (power plants no longer eat all construction, air bases), supply_building tag on supply_node, three NAI defines, role mechs (mechs_generic): divisions of medium_mech only, never mixed with tanks by user decision, for countries with light_walker_locomotion.
+- Open: CRA, IRT and other nations start without railways or hubs, which the AI cannot fix from nothing. Peace leftovers: cheaper conference costs plus LOK_peace_remnant_effects.txt (lok_peace.2 and .3), untested in game.
+
+## 2026-12-26 - M16 prototype - Codex
+
+- agent_tools/build_m16.py imports the credited low_poly_m16.glb M16A2. Shared infantry and vehicle riders use MG animations and lok_m16_mesh. ROQ keeps its own gun. Generic and Katzen idle and generic MG firing pose rendered. In-game combat untested.
+
+## 2026-12-26 - Portraits and names for the Antarctic breakaways - Claude
+
+- Generic portraits: WHA and EHA use Species_21 (Haranian), KIP Species_1 (Katzen), FEN, JAA and ULA Species_12 (Loxian). PEN is left without any on purpose.
+- Name lists: KIP copies the shared Katzen list, FEN, JAA and ULA copy KUS (Loxian). WHA and EHA share a new elven-inspired Haranian list at the end of misc_names.txt, marked `!`. Nothing tested in game.
+
 ## 2026-12-26 - Performance pass - Claude
 
 - decide_fate_of_nation and return_occupied_cores_to_puppet use lists refilled weekly by lok_update_release_candidates instead of searching states every frame. Each occupier decides the fate of a nation once, for good. Later land goes through return_occupied_cores_to_puppet.

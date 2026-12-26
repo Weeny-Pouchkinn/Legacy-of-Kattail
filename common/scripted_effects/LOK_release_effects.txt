@@ -59,7 +59,14 @@ lok_add_to_existing_release = {
 # content ended and the default focus tree.
 lok_release_real_occupation_puppet = {
 	set_temp_variable = { lok_real_release = lok_pending_release_country }
+	# The engine release removes our cores from every core state of the nation. They are given
+	# back below, or the land would look foreign and be returned to the nation a week later
+	clear_array = lok_release_own_cores
 	var:lok_real_release = {
+		every_core_state = {
+			limit = { is_core_of = ROOT }
+			add_to_array = { array = ROOT.lok_release_own_cores value = THIS }
+		}
 		ROOT = {
 			if = {
 				limit = { lok_releases_union_members = yes }
@@ -109,6 +116,14 @@ lok_release_real_occupation_puppet = {
 		log = "[GetDateText]: [Root.GetName]: real-tag release failed, using a dynamic country"
 		lok_release_dynamic_occupation_puppet = yes
 	}
+	for_each_scope_loop = {
+		array = lok_release_own_cores
+		if = {
+			limit = { NOT = { is_core_of = ROOT } }
+			add_core_of = ROOT
+		}
+	}
+	clear_array = lok_release_own_cores
 }
 
 # Scope and ROOT: the releaser. Creates the contentless dynamic occupation puppet.
