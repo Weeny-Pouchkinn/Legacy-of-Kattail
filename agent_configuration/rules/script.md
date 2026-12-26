@@ -89,3 +89,4 @@
 - Every nation on the map needs a list in common/names, without REPLACE_ME names. Run agent_tools/validate_names.py.
 - any_country_with_original_tag and its relatives need original_tag_to_check, and silently match nothing without it. For a tag that is not fixed use any_country with original_tag = event_target:x (LOK_release_effects.txt). validate_solakea.py checks this.
 - An event window stays open for days, so two nations can answer the same question. Recheck the state of the world in the option, not only in the decision that sent the event.
+- State IDs in old lists or old commits may have moved or been split (324 went from the Khaganate to Pawtique). Check the owner and compare the provinces before reusing a list. For borders the user designed, look for an earlier list in git instead of deriving one from nations.

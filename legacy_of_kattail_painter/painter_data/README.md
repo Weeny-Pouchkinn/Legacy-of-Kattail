@@ -1241,7 +1241,9 @@ game or mods and turns them into finished generic portraits. Stellaris is only r
    spy uniform, so choose those yourself.
 4. **Look**: zoom, position, mirror, outline, shadow and background apply to every
    portrait. Tick **Zoom, move and mirror only the portrait shown** to correct one.
-   **Moment** picks another point of the idle animation. Looks can be saved.
+   **Pose** picks another point of the idle animation. **Randomize pose** gives each
+   portrait its own point; **Shuffle poses** draws new ones. Every change also redraws
+   the pictures on the open tab. Looks can be saved.
 5. **Review**: untick what you do not want, then **Add to portrait pools**.
 
 Military goes to army, communism and fascism; admiral to navy; spy to operative;
@@ -1251,6 +1253,11 @@ portraits** is ticked. **At most** limits each batch and gender to a varied
 selection; one batch can add up to 2000 portraits. Everything is one Undo step and
 stays a draft until the main **Save**. For mod art, record the author and
 permission in `CREDITS.txt` first.
+
+Files go to `gfx/leaders/large_portraits/generic/<group>/` and `small_portraits/generic/<group>/`
+as `military_1.tga` and so on. They take over the group's placeholder sprites first, then
+new numbers. **Replace all current portraits** also overwrites the group's own files that
+only the replaced pools use. **Add images to pool** saves in the same folders.
 
 Animated glow effects are left out. `shroud1` cannot be drawn and `cyb_machine`
 shows loose parts.

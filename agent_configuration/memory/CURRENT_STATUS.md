@@ -2,9 +2,16 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - World war Stage 6, Roqualia changes - Claude
+
+- Sudflusionien: BSS_our_place_in_the_world (from 106, if it did not collapse) asks for isolation (BSS_closed_borders, level 4 coastal forts) or openness (BSS_join_the_kw).
+- Delaparte's takeover cores every state of global.roq_natural_border_states_array (59, the original list plus the states split off from it in July, without Tenetia, the southern Khaganate and the Unionstaat). State 324 moved to Pawtique; the Grand Federation and Reorganize the East now use its old land, 1431 and 1432. The southeast and Plaveta campaigns wait for the natural borders.
+- Removed the access between ZETO and guaranteed nations. The guarantee and joining ZETO when attacked stay.
+- Nothing tested in game. All six stages of plans/world-war.md are now written.
+
 ## 2026-12-26 - Stellaris portrait batches in the Painter - Claude
 
-CHARACTERS > Generic Portrait Groups > Generate Batch from Stellaris. Renders base-game and mod portraits with numpy and Pillow, one look for all, results go to the generic pools as drafts. New stellaris_portraits.py, stellaris_batch_model.py, stellaris_batch_ui.py and test_stellaris_batch.py. No portraits generated yet and nothing seen in game. CREDITS.txt needs an entry when mod art is used.
+CHARACTERS > Generic Portrait Groups > Generate Batch from Stellaris. Renders base-game and mod portraits with numpy and Pillow, one look for all, results go to the generic pools as drafts. New stellaris_portraits.py, stellaris_batch_model.py, stellaris_batch_ui.py and test_stellaris_batch.py. The user generated Novian portraits (Species_34), now in the usual generic folders; Novian spies are still placeholders. Nothing seen in game. CREDITS.txt needs an entry when mod art is used.
 
 ## 2026-12-26 - World war Stage 5, double releases - Claude
 

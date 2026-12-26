@@ -241,6 +241,7 @@ bss_give_blimp_carriers = {
 # every owned state, all at constant:bss_collapse.kipu_fort_level.
 bss_fortify_kipu = {
 	set_temp_variable = { bss_fort_level = constant:bss_collapse.kipu_fort_level }
+	bss_fortify_coast = yes
 	every_owned_state = {
 		meta_effect = {
 			text = {
@@ -251,15 +252,28 @@ bss_fortify_kipu = {
 					province = { all_provinces = yes }
 				}
 				set_building_level = {
+					type = anti_air_building
+					level = [LEVEL]
+					instant_build = yes
+				}
+			}
+			LEVEL = "[?bss_fort_level|0]"
+		}
+	}
+}
+
+# Country scope. Coastal forts in every coastal province of every owned state, at the temp
+# variable bss_fort_level.
+bss_fortify_coast = {
+	every_owned_state = {
+		limit = { is_coastal = yes }
+		meta_effect = {
+			text = {
+				set_building_level = {
 					type = coastal_bunker
 					level = [LEVEL]
 					instant_build = yes
 					province = { all_provinces = yes limit_to_coastal = yes }
-				}
-				set_building_level = {
-					type = anti_air_building
-					level = [LEVEL]
-					instant_build = yes
 				}
 			}
 			LEVEL = "[?bss_fort_level|0]"

@@ -1,25 +1,31 @@
 """Generate Batch from Stellaris: choose variants, one finish for all, review, add to pools."""
 from collections import OrderedDict
 from dataclasses import replace
+import hashlib
 from pathlib import Path
+import tempfile
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, colorchooser
 
-from PIL import ImageTk
+from PIL import Image, ImageTk
 
 from character_ui import DraftDialog
 from model import default_paths
 from select_ui import Choice, ChoiceBox, normalized
 from small_portrait import generate_small_portrait
 from stellaris_portraits import Catalogue, PLAIN, Renderer, installed_sources
-from stellaris_batch_model import (BATCHES, GENDERS, LOOKS, Look, Variant, add_portraits, default_outfits, finish,
+from stellaris_batch_model import (BATCHES, GENDERS, LOOKS, Look, Variant, add_portraits, default_outfits, finish, pose_frame,
                                    labels, limit, load_looks, pretty, save_look, variants)
 
 THUMB = (78, 105)
 PAGE = 40
 MANY = 200               # ask before adding more files than this
 MOST = 2000              # refuse: a species such as human has tens of thousands of combinations
-ART_CACHE = 24
+ART_CACHE = 12           # full-size drawings kept for the preview
+SMALL_CACHE = 240        # thumbnail drawings, so a look change only repeats the finish
+SMALL = 420
+PREVIEWS = Path(tempfile.gettempdir())/'lok_stellaris_previews'   # species pictures; safe to delete
+CATALOGUES = {}          # reading a source takes a second, so keep it while the Painter runs
 ERRORS = (ValueError, OSError, KeyError)
 
 
@@ -79,6 +85,7 @@ class TickGrid(ttk.Frame):
             for widget in (frame, image, box): self.wheel(widget)
             self.cards[key] = [frame, image, variable, None]
             self.dialog.add_job(self, lambda k=key: self.paint(k))
+        self.update_idletasks()          # new cards report a width of 1 until Tk has measured them
         self.arrange(); self.canvas.yview_moveto(0)
 
     def paint(self, key):
@@ -86,7 +93,12 @@ class TickGrid(ttk.Frame):
         if card is None: return
         picture = self.picture(key)
         if picture is None: return
-        card[3] = ImageTk.PhotoImage(picture.resize(THUMB), master=self); card[1].configure(image=card[3])
+        card[3] = ImageTk.PhotoImage(picture if picture.size == THUMB else picture.resize(THUMB), master=self); card[1].configure(image=card[3])
+
+    def repaint(self):
+        """Redraw the visible page in place, keeping the scroll position."""
+        self.dialog.cancel_jobs(self)
+        for key in self.cards: self.dialog.add_job(self, lambda k=key: self.paint(k))
 
     def arrange(self):
         widest = max([c[0].winfo_reqwidth() for c in self.cards.values()] or [THUMB[0]]); columns = max(1, self.canvas.winfo_width()//(widest+6))
@@ -152,7 +164,7 @@ class StellarisBatchDialog(DraftDialog):
         super().__init__(parent, app.character_store, 'Generate Batch from Stellaris')
         self.app, self.groups, self.looks = app, app.character_store.generic_portraits, looks
         self.stellaris = Path(stellaris or default_paths()['stellaris']); self.documents = documents or Path.home()/'Documents/Paradox Interactive/Stellaris'
-        self.catalogues, self.jobs, self.art, self.done, self.overrides = {}, [], OrderedDict(), {}, {}
+        self.jobs, self.art, self.small_art, self.overrides = [], OrderedDict(), OrderedDict(), {}; self.thumbs_id = None; self.pose_seed = 0
         self.catalogue = self.renderer = self.current = None; self.items = []; self.after_id = None; self.preview_id = None; self.loading = False; self.outfits = {}; self.applying = False
         self.geometry('1320x860'); self.minsize(1080, 720)
         self.blank = tk.PhotoImage(master=self, width=THUMB[0], height=THUMB[1])
@@ -235,9 +247,12 @@ class StellarisBatchDialog(DraftDialog):
             variable = self.values[name] = tk.DoubleVar(self, getattr(look, name))
             ttk.Scale(row, from_=low, to=high, variable=variable, command=lambda v, n=name: self.look_changed(n)).pack(side='left', fill='x', expand=True)
             self.numbers[name] = ttk.Label(row, width=6, anchor='e'); self.numbers[name].pack(side='left')
-        row = ttk.Frame(parent); row.pack(fill='x', pady=1); ttk.Label(row, text='Moment', width=15).pack(side='left')
+        row = ttk.Frame(parent); row.pack(fill='x', pady=1); ttk.Label(row, text='Pose', width=15).pack(side='left')
         self.moment_value = tk.DoubleVar(self, 0); self.frame_scale = ttk.Scale(row, from_=0, to=1, variable=self.moment_value, command=lambda v: self.look_changed('frame'))
         self.frame_scale.pack(side='left', fill='x', expand=True); self.numbers['frame'] = ttk.Label(row, width=6, anchor='e'); self.numbers['frame'].pack(side='left')
+        row = ttk.Frame(parent); row.pack(fill='x'); self.random_pose = tk.BooleanVar(self, False)
+        ttk.Checkbutton(row, text='Randomize pose', variable=self.random_pose, command=self.pose_changed).pack(side='left')
+        self.shuffle_button = ttk.Button(row, text='Shuffle poses', command=self.shuffle_poses); self.shuffle_button.pack(side='left', padx=8); self.shuffle_button.state(['disabled'])
         self.values['mirror'] = tk.BooleanVar(self, False)
         ttk.Checkbutton(parent, text='Mirror', variable=self.values['mirror'], command=lambda: self.look_changed('mirror')).pack(anchor='w')
         self.only_this = tk.BooleanVar(self, False)
@@ -274,9 +289,9 @@ class StellarisBatchDialog(DraftDialog):
     def _destroyed(self, event):
         if event.widget is self:
             self.jobs = []
-            for ident in (self.after_id, self.preview_id):
+            for ident in (self.after_id, self.preview_id, self.thumbs_id):
                 if ident is not None: self.after_cancel(ident)
-            self.after_id = self.preview_id = None
+            self.after_id = self.preview_id = self.thumbs_id = None
 
     def fail(self, exc): messagebox.showerror('Generate Batch from Stellaris', str(exc), parent=self)
 
@@ -291,35 +306,48 @@ class StellarisBatchDialog(DraftDialog):
         if not folder: return
         sources = installed_sources(folder, self.documents)
         if not sources: self.fail(ValueError('That folder has no Stellaris portraits')); return
-        self.stellaris = Path(folder); self.catalogues = {}; self.set_sources(sources)
+        self.stellaris = Path(folder); CATALOGUES.clear(); self.set_sources(sources)
 
     def load_source(self):
         self.source_box.commit(); source = self.sources.get(self.source.get())
         if source is None: return
         self.configure(cursor='watch'); self.update_idletasks()
         try:
-            if source.key not in self.catalogues: self.catalogues[source.key] = Catalogue(source, self.stellaris)
+            known = str(self.stellaris), str(source.root)
+            if known not in CATALOGUES: CATALOGUES[known] = Catalogue(source, self.stellaris)
         except ERRORS as exc: self.fail(exc); return
         finally: self.configure(cursor='')
-        self.catalogue = self.catalogues[source.key]; self.renderer = Renderer(self.catalogue); self.art.clear(); self.done.clear(); self.overrides.clear()
+        self.catalogue = CATALOGUES[known]; self.renderer = Renderer(self.catalogue); self.art.clear(); self.small_art.clear(); self.overrides.clear()
         self.notice.configure(text='' if source.key == 'base' else 'Mod art: record its author and permission in CREDITS.txt before you use it'+(f' (Workshop {source.workshop}).' if source.workshop else '.'))
-        names = list(self.catalogue.groups); self.small_renderer = Renderer(self.catalogue, 420)
+        names = list(self.catalogue.groups); self.small_renderer = Renderer(self.catalogue, SMALL)
         self.browser.everything = [(n, n.replace('_', ' ')) for n in names]; self.browser.query.set(''); self.browser.search()
         self.species_box.configure(values=[Choice(n, n.replace('_', ' ')) for n in names])
         if names: self.species.set(names[0]); self.load_species()
         else: self.status.set('This source has no usable portraits.')
 
     def species_picture(self, name):
+        """Picker pictures keep the standard look, so they can be reused next time."""
         portrait = self.catalogue.portraits[self.catalogue.groups[name][0]]; outfit = (default_outfits(portrait.clothes, 'military') or [''])[0]
+        parts = [str(self.catalogue.source.root), portrait.key, portrait.entity, outfit, *portrait.hair[:1]]
+        for path in (portrait.colours[0], outfit):
+            found = self.catalogue.resolve(path) if path else None
+            if found: stat = found.stat(); parts += [str(found), str(stat.st_mtime_ns), str(stat.st_size)]
+        cached = PREVIEWS/(hashlib.sha1('|'.join(parts).encode()).hexdigest()+'.png')
+        try:
+            with Image.open(cached) as image: return image.convert('RGBA')
+        except OSError: pass
         art = self.small_renderer.render(portrait, portrait.colours[0], outfit, portrait.hair[0] if portrait.hair else '')
-        return finish(art, self.small_renderer.geometry(portrait.entity).head, Look())
+        picture = finish(art, self.small_renderer.geometry(portrait.entity).head, Look(), THUMB)
+        try: PREVIEWS.mkdir(exist_ok=True); picture.save(cached)
+        except OSError: pass          # only a shortcut for next time
+        return picture
 
     def pick_species(self, name): self.species.set(name); self.load_species(); self.tabs.select(self.batch_page)
 
     def load_species(self):
         self.species_box.commit(); faces = self.catalogue.groups.get(self.species.get()) if self.catalogue else None
         if not faces: return
-        self.loading = True; self.current = None; self.overrides.clear(); self.done.clear(); self.moment_value.set(0)
+        self.loading = True; self.current = None; self.overrides.clear(); self.moment_value.set(0)
         names = labels(faces); self.grids['faces'].page = 0; self.grids['faces'].set_items([(f, names[f] if len(faces) > 1 else f) for f in faces], faces)
         self.loading = False; self.load_options()
 
@@ -419,17 +447,23 @@ class StellarisBatchDialog(DraftDialog):
     def look_changed(self, name=''):
         if name in self.CROP and self.only_this.get() and self.current is not None:
             self.overrides[self.current] = {n: self.values[n].get() for n in self.CROP}
-        self.show_numbers(); self.queue_preview()
+        self.show_numbers(); self.queue_preview(); self.queue_thumbs()
+
+    def pose_changed(self):
+        for widget, on in ((self.frame_scale, not self.random_pose.get()), (self.shuffle_button, self.random_pose.get())): widget.state(['!disabled' if on else 'disabled'])
+        self.look_changed('frame')
+
+    def shuffle_poses(self): self.pose_seed += 1; self.look_changed('frame')
 
     def set_look(self, look):
         self.only_this.set(False); self._own = False; self.overrides.clear()
         for name, variable in self.values.items(): variable.set(getattr(look, name))
-        self.show_numbers(); self.queue_preview()
+        self.show_numbers(); self.queue_preview(); self.queue_thumbs()
 
     def show_numbers(self):
         for name, label in self.numbers.items():
             value = self.moment_value.get() if name == 'frame' else self.values[name].get()
-            label.configure(text=f'{value:.0f}' if name in ('x', 'y', 'frame') else f'{value:.2f}' if name in ('zoom', 'shadow') else f'{value:.1f}')
+            label.configure(text=f'{value*100:.0f}%' if name == 'frame' else f'{value:.0f}' if name in ('x', 'y') else f'{value:.2f}' if name in ('zoom', 'shadow') else f'{value:.1f}')
 
     def pick_colour(self, name):
         _, colour = colorchooser.askcolor(self.values[name].get(), parent=self, title='Portrait '+name.replace('_', ' '))
@@ -454,23 +488,23 @@ class StellarisBatchDialog(DraftDialog):
         if look: self.set_look(look)
 
     # --- pictures -----------------------------------------------------------------------
-    def moment(self): return int(self.moment_value.get())
+    def frame_for(self, variant):
+        entity = self.catalogue.portraits[variant.portrait].entity
+        return pose_frame(variant, self.renderer.frames(entity), self.moment_value.get(), self.pose_seed if self.random_pose.get() else None)
 
-    def raw(self, variant):
-        key = variant.portrait, variant.colour, variant.clothes, variant.hair, variant.stage, self.moment()
-        if key not in self.art:
+    def raw(self, variant, frame, small=False):
+        """Drawing without crop or finish, and its head box."""
+        cache, renderer, most = (self.small_art, self.small_renderer, SMALL_CACHE) if small else (self.art, self.renderer, ART_CACHE)
+        key = variant.portrait, variant.colour, variant.clothes, variant.hair, variant.stage, frame
+        if key not in cache:
             portrait = self.catalogue.portraits[variant.portrait]
-            self.art[key] = self.renderer.render(portrait, *key[1:]), self.renderer.geometry(portrait.entity, key[-1]).head
-            while len(self.art) > ART_CACHE: self.art.popitem(last=False)
-        self.art.move_to_end(key); return self.art[key]
+            cache[key] = renderer.render(portrait, *key[1:]), renderer.geometry(portrait.entity, frame).head
+            while len(cache) > most: cache.popitem(last=False)
+        cache.move_to_end(key); return cache[key]
 
-    def picture(self, variant):
-        look = self.look_for(variant); key = look, self.moment(); known = self.done.get(variant)
-        if known and known[0] == key: return known[1]
-        image = finish(*self.raw(variant), look); self.done[variant] = key, image
-        return image
+    def thumbnail(self, variant): return finish(*self.raw(variant, self.frame_for(variant), True), self.look_for(variant), THUMB)
 
-    def review_picture(self, variant): return self.picture(variant)
+    def review_picture(self, variant): return self.thumbnail(variant)
 
     def option_variant(self, name, key):
         """A sample that shows one option on a portrait that has it."""
@@ -491,7 +525,7 @@ class StellarisBatchDialog(DraftDialog):
 
     def option_picture(self, name, key):
         variant = self.option_variant(name, key)
-        return finish(*self.raw(variant), self.look_for(variant)) if variant else None
+        return self.thumbnail(variant) if variant else None
 
     def focus_option(self, name, key):
         variant = self.option_variant(name, key)
@@ -510,23 +544,29 @@ class StellarisBatchDialog(DraftDialog):
             if grid.winfo_ismapped(): grid.show()
 
     def queue_preview(self):
-        # Throttled, not debounced, so the picture keeps moving while a slider is dragged.
+        # Throttled, not debounced, so the pictures keep moving while a slider is dragged.
         if self.preview_id is None: self.preview_id = self.after(30, self.preview)
+
+    def queue_thumbs(self):
+        """Any look or pose change reaches every picture on the open tab."""
+        if self.thumbs_id is not None: self.after_cancel(self.thumbs_id)
+        self.thumbs_id = self.after(150, self.repaint_thumbs)
+
+    def repaint_thumbs(self):
+        self.thumbs_id = None
+        for grid in (*self.grids.values(), self.review):
+            if grid.winfo_ismapped(): grid.repaint()
 
     def preview(self):
         self.preview_id = None
         if self.current is None or self.catalogue is None:
             self.large.configure(image=''); self.small.configure(image=''); self.shown_name.configure(text=''); return
-        try: image = self.picture(self.current)
+        try: image = finish(*self.raw(self.current, self.frame_for(self.current)), self.look_for(self.current))
         except ERRORS as exc: self.status.set('Could not draw this portrait: '+str(exc)); return
-        frames = self.renderer.geometry(self.catalogue.portraits[self.current.portrait].entity, self.moment()).frames
-        self.frame_scale.configure(to=max(1, frames-1))
         self.photos = [ImageTk.PhotoImage(i, master=self) for i in (image, generate_small_portrait(image))]
         self.large.configure(image=self.photos[0]); self.small.configure(image=self.photos[1])
         parts = [pretty(p) for p in (self.current.colour, self.current.clothes, self.current.hair) if p and 'transparent' not in p]
         self.shown_name.configure(text=', '.join(parts) or self.current.portrait)
-        card = self.review.cards.get(self.current)
-        if card and self.review.winfo_ismapped(): self.review.paint(self.current)
 
     # --- result ---------------------------------------------------------------------------
     def apply(self):
@@ -536,11 +576,10 @@ class StellarisBatchDialog(DraftDialog):
         if files > MOST: self.fail(ValueError(f'This would add {files} portraits. Untick some options, or set At most per batch and gender, to stay below {MOST}.')); return
         if files > MANY and not messagebox.askyesno('Generate Batch from Stellaris', f'This adds {files} portraits ({len(chosen)} for each of {len(species)} species), about {files*.145:.0f} MB. Continue?', parent=self): return
         self.applying = True; self.add_button.state(['disabled']); self.tabs.state(['disabled'])
-        self.jobs = []; self.progress.configure(maximum=len(chosen), value=0); results = []; frozen = {v: self.look_for(v) for v in chosen}; moment = self.moment()
+        self.jobs = []; self.progress.configure(maximum=len(chosen), value=0); results = []; frozen = {v: (self.frame_for(v), self.look_for(v)) for v in chosen}
         def render(variant):
             try:
-                known = self.done.get(variant)
-                image = known[1] if known and known[0] == (frozen[variant], moment) else finish(*self.raw(variant), frozen[variant])
+                frame, look = frozen[variant]; image = finish(*self.raw(variant, frame), look)
                 results.append((variant, image)); self.progress.configure(value=len(results)); self.status.set(f'Drawing portrait {len(results)} of {len(chosen)}')
                 if len(results) == len(chosen): self.finish_apply(species, results)
             except ERRORS as exc:

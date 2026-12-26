@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from pathlib import Path
 import struct
 import tempfile
+import time
 import tkinter as tk
 import unittest
 from unittest.mock import patch
@@ -14,7 +15,7 @@ import test_generic_portraits as fixtures
 from generic_portrait_model import PORTRAITS, GENERIC_GFX
 import stellaris_batch_model as batch
 from stellaris_batch_model import Look, Variant, add_portraits, finish, frame_box, limit, pool_paths, variants
-from stellaris_portraits import Catalogue, PLAIN, Renderer, Source, installed_sources, read_asset, read_script
+from stellaris_portraits import Catalogue, PLAIN, Renderer, Source, installed_sources, read_asset, read_script, read_texture
 
 RED, GREEN, BLUE = (200, 20, 20, 255), (20, 200, 20, 255), (20, 20, 200, 255)
 
@@ -152,6 +153,21 @@ portrait_groups = { beast = { default = beast_a
         moved = [frame_box(image.size, geometry.head, Look(x=x)) for x in (0, 10)]; self.assertLess(moved[1][0], moved[0][0])
         self.assertLessEqual(frame_box(image.size, geometry.head, Look())[3], image.height)
 
+    def test_poses_suit_any_length_and_random_ones_repeat(self):
+        items = [Variant('military', 'x', str(i)) for i in range(40)]
+        self.assertEqual([batch.pose_frame(items[0], n, m) for n, m in ((300, .5), (90, .5), (90, 1), (1, .7))], [150, 45, 89, 0])
+        first = [batch.pose_frame(v, 300, 0, 1) for v in items]
+        self.assertEqual(first, [batch.pose_frame(v, 300, .9, 1) for v in items]); self.assertNotEqual(first, [batch.pose_frame(v, 300, 0, 2) for v in items])
+        self.assertGreater(len(set(first)), 25); self.assertTrue(all(0 <= f < 300 for f in first))
+
+    def test_texture_reader_matches_pillow_and_picks_smaller_versions(self):
+        rng = np.random.default_rng(1); path = self.game/'raw.dds'
+        def dds(sizes, pixels): return b'DDS '+struct.pack('<7I', 124, 0x2100f, sizes[0][1], sizes[0][0], sizes[0][0]*4, 0, len(sizes))+bytes(44)+struct.pack('<2I4s5I', 32, 0x41, b'\0'*4, 32, 0xff0000, 0xff00, 0xff, 0xff000000)+struct.pack('<5I', 0x401008, 0, 0, 0, 0)+b''.join(p.tobytes() for p in pixels)
+        pixels = [rng.integers(0, 256, (s, s, 4), np.uint8) for s in (16, 8, 4)]; path.write_bytes(dds([(16, 16), (8, 8), (4, 4)], pixels))
+        with Image.open(path) as image: self.assertTrue(np.array_equal(np.asarray(image.convert('RGBA')), read_texture(path)))
+        self.assertEqual([read_texture(path, n).shape[0] for n in (0, 16, 9, 8, 3)], [16, 16, 16, 8, 4])
+        self.assertTrue(np.array_equal(read_texture(path, 8), pixels[1][..., [2, 1, 0, 3]]))
+
     def test_looks_survive_damage(self):
         path = Path(self.temp.name)/'looks.json'; batch.save_look('Mine', Look(zoom=2), path); self.assertEqual(batch.load_looks(path)['Mine'].zoom, 2)
         loaded = Look.load({'zoom': 'x', 'outline': 99, 'outline_colour': 'nope', 'old': 1, 'mirror': True})
@@ -192,6 +208,8 @@ class PoolTests(unittest.TestCase):
             self.assertIn(name+'military_7', pools['army/male']); self.assertIn(name+'military_7', pools['political/fascism/female'])
             self.assertIn(name+'navy_4', pools['navy/female']); self.assertNotIn(name+'navy_4', pools['navy/male'])
             for suffix, size in (('', (156, 210)), ('_small', (65, 67))): self.assertEqual(self.f.c.image(name+'military_7'+suffix).size, size)
+        # Same place and names as the existing generic art.
+        self.assertEqual(self.f.c.sprites()['GFX_portrait_species_0_military_7_small'][0]['texture'], 'gfx/leaders/small_portraits/generic/species_0/military_7.tga')
         # The placeholder left the pool; real art stayed.
         pools = self.store.groups()['Species_0'].pools
         self.assertEqual(pools['army/male'], ('GFX_portrait_species_0_military_7',))
@@ -202,12 +220,25 @@ class PoolTests(unittest.TestCase):
     def test_replace_all_numbering_and_validation(self):
         add_portraits(self.store, ['Species_0'], [(Variant('military', 'x'), self.image)])
         add_portraits(self.store, ['Species_0'], [(Variant('military', 'x'), self.image)], True)
-        self.assertEqual(self.store.groups()['Species_0'].pools['army/female'], ('GFX_portrait_species_0_military_8',))
-        self.assertTrue(self.f.c.sprite_entries('GFX_portrait_species_0_military_7'))
+        self.assertEqual(self.store.groups()['Species_0'].pools['army/female'], ('GFX_portrait_species_0_military_7',))   # slot reused, no pile of old numbers
+        self.assertFalse(self.f.c.sprite_entries('GFX_portrait_species_0_military_8'))
         for groups, results in ((['Nope'], [(Variant('spy', 'x'), self.image)]), ([], [(Variant('spy', 'x'), self.image)]), (['Species_0'], []), (['Species_0'], [(Variant('spy', 'x'), Image.new('RGBA', (5, 5)))])):
             before = dict(self.docs.drafts)
             with self.assertRaises(ValueError): add_portraits(self.store, groups, results)
             self.assertEqual(self.docs.drafts, before)
+
+    def test_placeholder_slots_are_taken_over_in_the_same_layout(self):
+        head = 'spriteTypes = {\n'; row = '\tspriteType = {{ name = "GFX_portrait_species_70_{0}{1}"\t\ttextureFile = "gfx/leaders/{2}_portraits/generic/placeholder/{0}.tga" \t}}\n'
+        slots = ['military_%d' % i for i in range(1, 7)]
+        self.docs.replace(GENERIC_GFX, head+''.join(row.format(s, '', 'large') for s in slots)+'\n'+''.join(row.format(s, '_small', 'small') for s in slots)+'}\n')
+        self.docs.replace(PORTRAITS, '### Species_70 ########\nAAA = { army = { male = { '+' '.join(f'"GFX_portrait_species_70_{s}"' for s in slots[:3])+' } female = { '+' '.join(f'"GFX_portrait_species_70_{s}"' for s in slots[3:])+' } } }\n')
+        add_portraits(self.store, ['Species_70'], [(Variant('military', str(i), genders=('female',)), self.image) for i in range(4)])
+        pools = self.store.groups()['Species_70'].pools; name = 'GFX_portrait_species_70_military_'
+        self.assertEqual(pools['army/female'], tuple(name+n for n in '4567')); self.assertEqual(pools['army/male'], tuple(name+n for n in '123'))
+        lines = self.docs.text(GENERIC_GFX).split('\n')
+        self.assertEqual(lines[1], row.format('military_1', '', 'large').rstrip('\n'))       # male slot untouched
+        self.assertEqual(lines[7], row.format('military_7', '', 'large').rstrip('\n').replace('placeholder', 'species_70'))
+        self.assertEqual(lines[15], row.format('military_7', '_small', 'small').rstrip('\n').replace('placeholder', 'species_70')); self.assertNotIn('Custom', '\n'.join(lines))
 
     def test_every_ideology_belongs_to_exactly_one_batch(self):
         military, civilian = pool_paths('military', 'male', ['political/monarchism/male']), pool_paths('civilian', 'male', ['political/monarchism/male'])
@@ -221,7 +252,8 @@ class WindowTests(unittest.TestCase):
         root.report_callback_exception = lambda *exc: errors.append(exc)
         try:
             import stellaris_batch_ui as ui
-            with patch('stellaris_batch_ui.messagebox.showerror', side_effect=AssertionError('unexpected error dialog')), patch('stellaris_batch_ui.Renderer', lambda c, size=160: Renderer(c, 160)):
+            ui.CATALOGUES.clear()
+            with patch('stellaris_batch_ui.messagebox.showerror', side_effect=AssertionError('unexpected error dialog')), patch('stellaris_batch_ui.PREVIEWS', Path(stellar.temp.name)/'previews'), patch('stellaris_batch_ui.Renderer', lambda c, size=160: Renderer(c, 160)):
                 d = ui.StellarisBatchDialog(root, SimpleNamespace(character_store=pools.f.c), 'Species_61', stellar.game, Path(stellar.temp.name), Path(stellar.temp.name)/'looks.json')
                 d.attributes('-alpha', 0); root.update(); d.pick_species('loner')
                 self.assertEqual(len(d.items), 2)
@@ -232,7 +264,20 @@ class WindowTests(unittest.TestCase):
                 d.only_this.set(True); d.sync_crop(); shown = d.current; d.values['zoom'].set(2); d.look_changed('zoom'); d.step(1)
                 self.assertEqual((d.look_for(shown).zoom, d.look_for(d.current).zoom), (2, 1))
                 gone = d.items[0]; d.tabs.select(d.review); root.update(); d.review.toggle(gone, False); self.assertEqual(len(d.chosen()), 4)
-                d.values['outline'].set(3); d.look_changed('outline'); d.apply()
+                # Rows must fit the window at once, without waiting for a resize.
+                d.review.show(); root.update(); grid = d.review; widest = max(c[0].winfo_reqwidth() for c in grid.cards.values())
+                self.assertGreater(widest, ui.THUMB[0]); self.assertEqual(grid.columns, max(1, grid.canvas.winfo_width()//(widest+6)))
+                def settle():
+                    for _ in range(500):
+                        root.update()
+                        if not (d.jobs or d.preview_id or d.thumbs_id): return
+                        time.sleep(.005)
+                # Look and pose changes must repaint every visible picture, not only the shown one.
+                seen = []; draw = d.thumbnail; d.thumbnail = lambda v: (seen.append(v), draw(v))[1]; settle()
+                for change in (lambda: (d.values['shadow'].set(0), d.look_changed('shadow')), lambda: (d.random_pose.set(True), d.pose_changed()), d.shuffle_poses, lambda: d.set_look(Look(outline=3))):
+                    seen.clear(); change(); settle(); self.assertEqual(set(seen), set(d.items))
+                self.assertEqual({d.look_for(v).outline for v in d.items}, {3})
+                d.apply()
                 for _ in range(2000):
                     if not d.winfo_exists(): break
                     root.update()

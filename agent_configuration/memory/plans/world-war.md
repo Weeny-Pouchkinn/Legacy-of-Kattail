@@ -1,6 +1,6 @@
 # Interconnected world war
 
-Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stage 4 is implemented and waits for its in-game test (KTN_*, NFS_* and lok_zeto files, validate_arivoejo.py). Stage 5 is implemented and waits for its in-game test (ROQ_*, MCF_* and lok_zeto files, validate_solakea.py). Stage 6 is not started. Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
+Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stage 4 is implemented and waits for its in-game test (KTN_*, NFS_* and lok_zeto files, validate_arivoejo.py). Stage 5 is implemented and waits for its in-game test (ROQ_*, MCF_* and lok_zeto files, validate_solakea.py). Stage 6 is implemented and waits for its in-game test (BSS_* files). Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
 Merges the original proposal, the numbered answers, the later additions and the playtest corrections. Where they disagree, the latest message wins.
 
 ## 1. Decisions needed
@@ -150,12 +150,14 @@ Test: federalise with no Bondsmandaat, with one, with NFS as a puppet and while 
 
 ### Stage 5: Roqualia, the SSU and Kusnurk
 
+Changed 2026-12-26 at the user's request: Delaparte's takeover gives cores on every natural border state (59, `global.roq_natural_border_states_array`), and the other two campaigns wait for the natural borders.
+
 Implemented 2026-12-26. Differences from the list below: the faction becomes the Anti-Kaiserist League at the coup, not at peace. The natural border targets also include FSR and RQA, which can be the Unionstaat. The nine older ROQ_wardec_* decisions were folded into the campaigns, Alkroa keeps its own. Southeast Solakea: SOF CRE VIX KHO MAJ IRT CER IZW TUN PAR FST. Plaveta: KEP PLA VLN VAS PLR HAR KAR. RST, MAG and RSA are in no campaign. ROQ_event.7 (Delaparte steps down) still has no caller.
 
 1. Roqualia demands states 236, 254, 255 and 730 from their holders. Refusal means war.
 2. When it controls all four, the Delaparte event fires. The AI accepts 80% of the time.
 3. Once at peace, Delaparte announces his ambitions. The faction becomes the Anti-Kaiserist League. KTN is asked to guarantee Solakea and the AI accepts.
-4. Guaranteed nations share military access and docking rights with ZETO and each other. Airbase access has to be confirmed in the engine documentation. If it has no separate relation, it is covered by military access.
+4. REMOVED 2026-12-26 at the user's request, it did not work in game: guaranteed nations share military access and docking rights with ZETO and each other. Airbase access has to be confirmed in the engine documentation. If it has no separate relation, it is covered by military access.
 5. Three campaign decisions:
    - Natural Borders of Roqualia: SLR, TEN, MCF, KHA, NEK, KUS, DOM.
    - Southeast Solakea: every nation on Solakea east of KEP.
@@ -170,6 +172,8 @@ Implemented 2026-12-26. Differences from the list below: the faction becomes the
 Test: accept and refuse the demand, run each campaign, then remove Roqualia with and without the SSU involved.
 
 ### Stage 6: Sudflusionien
+
+Implemented 2026-12-26. From 106.1.1, `BSS_our_place_in_the_world` sends `BSS_event.1` if BSS held together. Isolation gives `BSS_closed_borders` and coastal forts, openness unlocks `BSS_join_the_kw`. The AI picks each half the time.
 
 - By 106, if the collapse did not happen, BSS chooses between isolation and openness (Q8, Q9).
 

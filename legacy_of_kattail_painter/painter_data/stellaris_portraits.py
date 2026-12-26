@@ -8,6 +8,7 @@ writes to the Stellaris or HOI4 folders.
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
+import io
 import re
 import struct
 
@@ -394,6 +395,40 @@ class Catalogue:
             elif isinstance(v, list) and k not in ('NOT', 'NOR', 'NAND'): yield from cls._values(v, key)
 
 
+# --- textures -------------------------------------------------------------------
+
+def read_texture(path, wanted=0):
+    """RGBA pixels of a texture. ``wanted`` picks the smallest stored size that still has
+    that many pixels on its longest side. Pillow decodes uncompressed DDS files one pixel
+    at a time in Python (half a second each), so those are read directly."""
+    data = Path(path).read_bytes()
+    if data[:4] == b'DDS ' and len(data) > 128:
+        height, width = struct.unpack_from('<2I', data, 12); mips = max(1, struct.unpack_from('<I', data, 28)[0])
+        flags, code, bits, *masks = struct.unpack_from('<I4sI4I', data, 80)
+        block = {b'DXT1': 8, b'DXT3': 16, b'DXT5': 16}.get(code); raw = flags & 0x40 and not flags & 4 and bits in (24, 32)
+        at, level = 128, 0
+        def length(w, h): return max(1, (w+3)//4)*max(1, (h+3)//4)*block if block else w*h*bits//8
+        while (block or raw) and level+1 < mips and max(width, height)//2 >= wanted > 0:
+            following = at+length(width, height); w, h = max(1, width//2), max(1, height//2)
+            if following+length(w, h) > len(data): break
+            at, width, height, level = following, w, h, level+1
+        if raw and at+length(width, height) <= len(data):
+            pixels = np.frombuffer(data, np.uint8, width*height*bits//8, at).reshape(height, width, bits//8)
+            places = {0xff: 0, 0xff00: 1, 0xff0000: 2, 0xff000000: 3}
+            if all(m in places and places[m] < bits//8 for m in masks[:3]):
+                out = np.full((height, width, 4), 255, np.uint8)
+                for channel in range(3): out[..., channel] = pixels[..., places[masks[channel]]]
+                if flags & 1 and masks[3] in places and bits == 32: out[..., 3] = pixels[..., places[masks[3]]]
+                return out
+        if block and level:
+            header = bytearray(data[:128]); struct.pack_into('<2I', header, 12, height, width); struct.pack_into('<I', header, 28, 1)
+            data = bytes(header)+data[at:at+length(width, height)]
+    with Image.open(io.BytesIO(data)) as image:
+        image = image.convert('RGBA'); factor = max(image.size)//wanted if wanted else 1
+        if factor > 1: image = image.convert('RGBa').reduce(factor).convert('RGBA')
+        return np.asarray(image, np.uint8)
+
+
 # --- renderer ---------------------------------------------------------------------
 
 @dataclass
@@ -428,18 +463,29 @@ class Geometry:
 class Renderer:
     def __init__(self, catalogue, size=ART_SIZE):
         self.catalogue, self.size = catalogue, size
-        self._geometry, self._textures, self._assets = OrderedDict(), OrderedDict(), {}
+        self._geometry, self._textures, self._assets = OrderedDict(), OrderedDict(), {}; self._frames = {}
 
     def _asset(self, path, kind):
         if path not in self._assets: self._assets[path] = kind(path)
         return self._assets[path]
 
     def texture(self, path):
+        """Flat premultiplied pixels and their (height, width)."""
         if path not in self._textures:
-            with Image.open(path) as image: self._textures[path] = np.asarray(image.convert('RGBA'), np.uint8)
-            while len(self._textures) > 24: self._textures.popitem(last=False)
+            pixels = read_texture(path, round(self.size*1.2)); alpha = pixels[..., 3:].astype(np.uint16)
+            rgb = ((pixels[..., :3]*alpha+127)//255).astype(np.uint8)
+            self._textures[path] = np.dstack([rgb, pixels[..., 3:]]).reshape(-1, 4), pixels.shape[:2]
+            while len(self._textures) > 32: self._textures.popitem(last=False)
         self._textures.move_to_end(path)
         return self._textures[path]
+
+    def frames(self, entity):
+        """Length of the idle animation."""
+        if entity not in self._frames:
+            block = self.catalogue.entities.get(entity); mesh, folder = self.catalogue.meshes.get(first(block, 'pdxmesh'), (None, None))
+            animation = self._animation(block, mesh, folder) if mesh else None
+            self._frames[entity] = animation.frames if animation else 1
+        return self._frames[entity]
 
     def _animation(self, entity, mesh, folder):
         states = [s for s in every(entity, 'state') if isinstance(s, list)]
@@ -550,7 +596,7 @@ class Renderer:
     def _picture(self, entity):
         path = self.catalogue.resolve(entity[len(IMAGE):])
         if path is None: raise ValueError('Missing portrait picture: '+entity[len(IMAGE):])
-        image = Image.fromarray(self.texture(path)); box = image.getchannel('A').getbbox()
+        image = Image.fromarray(read_texture(path)); box = image.getchannel('A').getbbox()
         if box: image = image.crop(box)
         image.thumbnail((self.size, self.size), Image.Resampling.LANCZOS)
         return image
@@ -588,18 +634,18 @@ class Renderer:
 
     @staticmethod
     def sample(texture, u, v):
-        height, width = texture.shape[:2]
+        texels, (height, width) = texture
         x, y = u*width-.5, v*height-.5; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
         fx, fy = (x-x0)[:, None], (y-y0)[:, None]
         # Clamp inside the sheet: wrapping would pull a line from its opposite edge.
         inside = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
         xa, xb = (np.where(inside, x.clip(0, width-1), x % width) for x in (x0, x0+1))
         ya, yb = (np.where(inside, y.clip(0, height-1), y % height) for y in (y0, y0+1))
-        # Weight colour by alpha, so that transparent texels do not bleed a fringe.
-        total = np.zeros((len(u), 4), np.float32)
+        # Colours are already weighted by alpha, so clear texels do not bleed a fringe.
+        total = np.zeros((len(u), 4), np.float32); fx, fy = fx.astype(np.float32), fy.astype(np.float32)
         for ty, tx, weight in ((ya, xa, (1-fx)*(1-fy)), (ya, xb, fx*(1-fy)), (yb, xa, (1-fx)*fy), (yb, xb, fx*fy)):
-            texel = texture[ty, tx].astype(np.float32)/255; texel[:, :3] *= texel[:, 3:]
-            total += texel*weight
+            total += np.take(texels, ty*width+tx, axis=0)*weight
+        total /= 255
         return total             # premultiplied
 
     def _skin(self, skin, decal, mask, u, v):

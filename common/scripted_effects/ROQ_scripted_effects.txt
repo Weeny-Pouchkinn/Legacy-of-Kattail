@@ -98,6 +98,7 @@ ROQ_delaparte_takes_power = {
 			limit = { lok_can_enter_faction = yes }
 			create_faction = ROQ_anti_kaiserist_league
 		}
+		ROQ_core_natural_borders = yes
 		ROQ_become_threatening_power = yes
 		if = {
 			limit = {
@@ -145,6 +146,7 @@ ROQ_claim_target = {
 ROQ_launch_natural_border_campaign = {
 	custom_effect_tooltip = ROQ_natural_border_campaign_tt
 	hidden_effect = {
+		set_country_flag = ROQ_launched_natural_borders
 		# Guaranteed nations enter ZETO first, so that ZETO is called in
 		every_other_country = {
 			limit = { ROQ_is_natural_border_target = yes }
@@ -192,5 +194,17 @@ ROQ_launch_plaveta_campaign = {
 			ROQ = { declare_war_on = { target = PREV type = annex_everything } }
 		}
 		news_event = { id = ROQ_event.28 hours = 6 }
+	}
+}
+
+# Scope: any. Roqualia gains cores on all land inside its natural borders, whoever owns it.
+# The array is filled in the on_startup of LOK_on_actions.txt.
+ROQ_core_natural_borders = {
+	for_each_scope_loop = {
+		array = global.roq_natural_border_states_array
+		if = {
+			limit = { NOT = { is_core_of = ROQ } }
+			add_core_of = ROQ
+		}
 	}
 }

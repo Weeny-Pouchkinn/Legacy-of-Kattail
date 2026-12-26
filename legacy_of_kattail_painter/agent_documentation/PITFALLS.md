@@ -69,6 +69,10 @@ Things that broke before. Add to this list when you find a new one.
   `bind_poses` takes the value most parts share.
 - A colour can belong to one upgrade stage (`tied_texture`), and many mods use one picture
   (`texturefile`) instead of a model.
+- New widgets report `winfo_reqwidth() == 1` until `update_idletasks()`; call it before laying out by width.
+- Read their textures with `read_texture`: Pillow takes half a second for one uncompressed DDS.
+- New generic art belongs in `large_portraits/generic` and `small_portraits/generic`, on the group's
+  placeholder sprites first. Use `art_paths` and `place_sprites`; never invent a parallel folder.
 
 ## Performance
 

@@ -14,7 +14,7 @@ No local focus definitions found. Check explicit loads above.
 
 - Events: `events/ROQ_events.txt`
 - Decisions: `common/decisions/ROQ_decisions.txt`
-- Scripted effects: `common/scripted_effects/ROQ_scripted_effects.txt`
+- Scripted effects: `common/scripted_effects/ROQ_scripted_effects.md`, `common/scripted_effects/ROQ_scripted_effects.txt`
 - Scripted triggers: `common/scripted_triggers/ROQ_triggers.txt`
 - Ideas: `common/ideas/lok_ROQ_ideas.txt`
 - Characters: `common/characters/ROQ.txt`

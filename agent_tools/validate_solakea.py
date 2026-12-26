@@ -8,9 +8,13 @@ from validate_oshia import ROOT, block, source
 FREISTAAT = {'236', '254', '255', '730'}
 
 
-def owned_tags():
-    return {m[1] for p in (ROOT / 'history/states').glob('*.txt')
-            if (m := re.search(r'\bowner\s*=\s*(\w{3})\b', re.sub(r'#.*', '', p.read_text(encoding='utf-8-sig', errors='replace'))))}
+def starting_owners():
+    owners = {}
+    for path in (ROOT / 'history/states').glob('*.txt'):
+        text = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig', errors='replace'))
+        if match := re.search(r'\bowner\s*=\s*(\w{3})\b', text):
+            owners[re.search(r'\bid\s*=\s*(\d+)', text)[1]] = match[1]
+    return owners
 
 
 def main():
@@ -18,7 +22,7 @@ def main():
     effects = source('common/scripted_effects/ROQ_scripted_effects.txt')
     assert set(re.findall(r'state = (\d+)', block(triggers, 'ROQ_freistaat_state'))) == FREISTAAT
     assert set(re.findall(r'(\d+) = \{ ROQ_controls_state', block(triggers, 'ROQ_holds_freistaat'))) == FREISTAAT
-    owners, seen = owned_tags(), set()
+    owners, seen = set(starting_owners().values()), set()
     for name in ('natural_border', 'southeast_solakea', 'plaveta'):
         tags = set(re.findall(r'tag = (\w+)', block(triggers, f'ROQ_is_{name}_target')))
         assert tags <= owners, (name, 'not on the map', tags - owners)
@@ -26,6 +30,13 @@ def main():
         seen |= tags
         body = block(effects, f'ROQ_launch_{name}_campaign')
         assert body.index('lok_zeto_shelter = yes') < body.index('declare_war_on'), 'ZETO must be joined before the war'
+    tags = set(re.findall(r'tag = (\w+)', block(triggers, 'ROQ_is_natural_border_target')))
+    states = set(re.findall(r'(\d+) = \{\s*add_to_array = \{ global\.roq_natural_border_states_array', source('common/on_actions/LOK_on_actions.txt')))
+    strays = {i: starting_owners().get(i) for i in states if starting_owners().get(i) not in tags}
+    assert states and not strays, ('natural border states held by other nations', strays)
+    decisions = source('common/decisions/ROQ_decisions.txt')
+    for name in ('ROQ_invade_southeast_solakea', 'ROQ_invade_plaveta'):
+        assert 'ROQ_natural_borders_come_first = yes' in block(decisions, name), (name, 'can come before the natural borders')
     actions = source('common/on_actions/LOK_on_actions.txt')
     assert 'ROQ_advance_delaparte = yes' in block(actions, 'on_weekly_ROQ')
     assert 'MCF_dissolve_ssu = yes' in block(actions, 'on_weekly_ZZZ')

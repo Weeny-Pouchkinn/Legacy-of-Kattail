@@ -148,29 +148,29 @@ def background(look, size):
     return _backgrounds[key].copy()
 
 
-def finish(art, head, look):
-    """Full rendered art to a finished 156 x 210 portrait."""
-    size = LARGE_SIZE[0]*OVERSAMPLE, LARGE_SIZE[1]*OVERSAMPLE
+def finish(art, head, look, target=LARGE_SIZE):
+    """Rendered art to a finished portrait. Thumbnails pass a smaller target of the same shape."""
+    size = target[0]*OVERSAMPLE, target[1]*OVERSAMPLE; pixel = OVERSAMPLE*target[0]/LARGE_SIZE[0]
     if look.mirror:
         art = ImageOps.mirror(art); head = (art.width-head[2], head[1], art.width-head[0], head[3]) if head else head
     figure = _crop(art, frame_box(art.size, head, look), size)
     alpha = np.asarray(figure.getchannel('a'), np.float32)/255
     # Faint haze in the art must not grow a hard outline of its own.
-    body = _grow(((alpha-.1)/.8).clip(0, 1), look.outline*OVERSAMPLE)
+    body = _grow(((alpha-.1)/.8).clip(0, 1), look.outline*pixel)
     result = np.zeros((size[1], size[0], 4), np.float32)     # premultiplied
     def over(rgb, a): result[:] = np.dstack([rgb*a[..., None] if rgb.ndim == 1 else rgb, a])+result*(1-a[..., None])
     if look.shadow > 0:
         # Blur on a padded copy: a figure cut by the frame must not get a light rim there.
-        pad = math.ceil(look.shadow_blur*OVERSAMPLE*3); reach = pad+math.ceil(max(abs(look.shadow_x), abs(look.shadow_y))*OVERSAMPLE)+1
-        shade = Image.fromarray((np.pad(body, reach, mode='edge')*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(look.shadow_blur*OVERSAMPLE))
-        dx, dy = round(look.shadow_x*OVERSAMPLE), round(look.shadow_y*OVERSAMPLE)
+        pad = math.ceil(look.shadow_blur*pixel*3); reach = pad+math.ceil(max(abs(look.shadow_x), abs(look.shadow_y))*pixel)+1
+        shade = Image.fromarray((np.pad(body, reach, mode='edge')*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(look.shadow_blur*pixel))
+        dx, dy = round(look.shadow_x*pixel), round(look.shadow_y*pixel)
         shade = np.asarray(shade, np.float32)[reach-dy:reach-dy+size[1], reach-dx:reach-dx+size[0]]/255
         over(np.zeros(3, np.float32), shade*look.shadow)
     if look.outline > 0: over(np.array(ImageColor.getrgb(look.outline_colour)[:3], np.float32)/255, body)
     over(np.asarray(figure, np.float32)[..., :3]/255, alpha)
     layer = Image.frombytes('RGBa', size, (result.clip(0, 1)*255+.5).astype(np.uint8).tobytes())
-    layer = layer.resize(LARGE_SIZE, Image.Resampling.BOX).convert('RGBA')
-    canvas = background(look, LARGE_SIZE); canvas.alpha_composite(layer)
+    layer = layer.resize(target, Image.Resampling.BOX).convert('RGBA')
+    canvas = background(look, target); canvas.alpha_composite(layer)
     return canvas
 
 
@@ -220,6 +220,15 @@ def limit(items, count, seed=0):
     return [item for index, item in enumerate(items) if index in keep]
 
 
+def pose_frame(variant, frames, moment=0.0, shuffle=None):
+    """Animation frame of a portrait. ``moment`` is 0 to 1, so one setting suits animations of
+    any length. With ``shuffle`` (any number) each portrait gets its own repeatable frame."""
+    if shuffle is not None:
+        key = '|'.join((str(shuffle), variant.batch, variant.portrait, variant.colour, variant.clothes, variant.hair, variant.stage.name))
+        moment = random.Random(key).random()
+    return min(frames-1, max(0, int(moment*frames)))
+
+
 def default_outfits(clothes, batch):
     """Outfits to tick at first: the batch's roles, else nothing to choose from means all."""
     wanted = [path for path, roles in clothes.items() if roles & set(BATCHES[batch].outfits)]
@@ -247,8 +256,10 @@ def is_placeholder(store, sprite):
 def add_portraits(store, groups, results, replace_all=False):
     """Stage finished portraits as drafts and put them into each group's pools.
 
-    ``results`` is a list of (Variant, 156 x 210 image). Placeholders leave a pool
-    as soon as it has real art. Returns the number of new portraits per group."""
+    ``results`` is a list of (Variant, 156 x 210 image). Like the existing art, files are
+    named by role and number in the group's generic folder. New art first takes over the
+    group's placeholder sprites, then new numbers. With ``replace_all`` it also takes over
+    sprites that only the replaced pools use. Returns the new portraits per group."""
     if not results: raise ValueError('Keep at least one portrait')
     if not groups: raise ValueError('Choose at least one species')
     counts = {}; known = store.groups()
@@ -262,31 +273,40 @@ def add_portraits(store, groups, results, replace_all=False):
             data = io.BytesIO(); item.save(data, format='TGA'); pair.append(data.getvalue())
         encoded.append((variant, pair))
     with store.docs.grouped():
-        taken = {name.casefold() for name in store.characters.sprites()}
-        sprites = []; plans = []
+        sprites = store.characters.sprites(); names = {name.casefold(): name for name in sprites}
+        placed = []; plans = []
         for key in groups:
-            prefix = store.prefix(key); numbers = {}; pools = {}
-            for variant, (large, small) in encoded:
-                number = numbers.get(variant.batch, 0)+1
+            current = known[key].pools; used = set(); pools = {}; uses = {}
+            for path, refs in current.items():
+                for ref in refs: uses.setdefault(ref, set()).add(path)
+            def free(sprite, paths, variant):
+                present = [names[n.casefold()] for n in (sprite, sprite+'_small') if n.casefold() in names]
+                empty = all(store.docs.binary(p) is None for p in paths)
+                if not present: return empty
+                placeholder = all(is_placeholder(store, n) for n in present)
+                if placeholder: return empty and all(p.split('/')[-1] in variant.genders for p in uses.get(sprite, ()))
+                targets = {p for g in variant.genders for p in pool_paths(variant.batch, g, current)}
+                own = {t['texture'] for n in present for t in sprites[n]} <= set(paths)
+                return replace_all and own and bool(uses.get(sprite)) and uses[sprite] <= targets
+            for variant, blobs in encoded:
+                number = 1
                 while True:
-                    stem = f'portrait_{prefix}_{variant.batch}_{number}'
-                    paths = [f'gfx/leaders/generic_groups/{prefix}/{kind}/{stem.removeprefix("portrait_")}.tga' for kind in ('large', 'small')]
-                    if not {('GFX_'+stem).casefold(), ('GFX_'+stem+'_small').casefold()} & taken and all(store.docs.binary(p) is None for p in paths): break
+                    sprite = f'GFX_portrait_{store.prefix(key)}_{variant.batch}_{number}'; paths = store.art_paths(key, f'{variant.batch}_{number}')
+                    if sprite not in used and free(sprite, paths, variant): break
                     number += 1
-                numbers[variant.batch] = number; sprite = 'GFX_'+stem
-                taken |= {sprite.casefold(), (sprite+'_small').casefold()}
-                for name, path, blob in ((sprite, paths[0], large), (sprite+'_small', paths[1], small)):
-                    store.docs.stage_bytes(path, blob); sprites.append((name, path))
+                used.add(sprite)
+                for name, path, blob in zip((sprite, sprite+'_small'), paths, blobs):
+                    name = names.get(name.casefold(), name); placed.append((name, path, blob))
                 for gender in variant.genders: pools.setdefault((variant.batch, gender), []).append(sprite)
-            plans.append((key, pools)); counts[key] = len(encoded)
-        store.put_new_sprites(sprites)
-        for key, pools in plans:
-            current = store.groups()[key].pools; changes = {}
+            changes = {}
             for (batch, gender), new in pools.items():
                 for path in pool_paths(batch, gender, current):
                     kept = [] if replace_all else [r for r in current.get(path, ()) if not is_placeholder(store, r)]
-                    changes[path] = [*kept, *new]
-            store.set_pools(key, changes)
+                    changes[path] = list(dict.fromkeys([*kept, *new]))
+            plans.append((key, changes)); counts[key] = len(encoded)
+        for _, path, blob in placed: store.docs.stage_bytes(path, blob)
+        store.place_sprites([(name, path) for name, path, _ in placed])
+        for key, changes in plans: store.set_pools(key, changes)
     return counts
 
 

@@ -14,6 +14,7 @@ successors' starting cores in `history/states`, so no state list lives in script
 | `bss_take_blimp_carriers` | BSS | none | Sets temp `bss_blimp_carriers` to its blimp carrier battalions; if any, clears their state bonuses, deletes the "Armored Blimp Carrier" divisions and the blimp flag. |
 | `bss_give_blimp_carriers` | KIP (spawned) | temp `bss_blimp_carriers` | Rebuilds that many blimp carrier divisions in its capital and sets `has_armored_blimp_carrier`. |
 | `bss_fortify_kipu` | KIP | `constant:bss_collapse.kipu_fort_level` | Land forts and coastal forts in every province, anti-air in every owned state, at that level (`set_building_level` via `meta_effect`). |
+| `bss_fortify_coast` | country | temp `bss_fort_level` | Coastal forts at that level in every coastal province it owns. Used by Kipu and by `BSS_close_borders`. |
 
 Side effects: temp variables `bss_remaining_states`, `bss_region_states`, `bss_unit_share`,
 `bss_garrisons`, `bss_core_threshold`, `bss_pen_wait`; event targets `bss_successor`,

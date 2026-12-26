@@ -33,7 +33,7 @@ def check_names():
         for path in (ROOT / 'common' / folder).glob('*.txt'):
             known |= set(re.findall(r'^(\w+)\s*=\s*\{', path.read_text(encoding='utf-8-sig'), re.M))
     known |= FIELDS
-    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR', 'KTN', 'NFS', 'ROQ', 'MCF', 'DOM')
+    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR', 'KTN', 'NFS', 'ROQ', 'MCF', 'DOM', 'BSS')
              for p in (f'common/decisions/{tag}_decisions.txt', f'common/scripted_effects/{tag}_effects.txt',
                        f'common/scripted_triggers/{tag}_triggers.txt', f'events/{tag}_events.txt')
              if (ROOT / p).exists()]

@@ -64,7 +64,7 @@ Files created lazily by future user edits, not seeded as live data for this task
 - `legacy_of_kattail_painter/painter_data/generic_portrait_groups.json`: sparse native-body
   templates for unassigned groups. Existing country blocks remain authoritative.
 - `interface/lok_generic_portrait_groups_painter.gfx`: new portrait registrations.
-- `gfx/leaders/generic_groups/<group_prefix>/large/<sprite_stem>.tga` and
+- `gfx/leaders/large_portraits/generic/<group>/<role>_<number>.tga` and
   `.../small/<sprite_stem>.tga`: imported art; collisions get numeric suffixes.
 
 Existing registered sprites are updated in their existing GFX source. No runtime

@@ -140,6 +140,34 @@ class GenericPortraitStore:
             return
         self.put_new_sprites([(name, texture)])
 
+    def art_paths(self, key, stem):
+        """Large and small file of a group's portrait, e.g. .../generic/species_34/military_1.tga"""
+        return tuple(f'gfx/leaders/{size}_portraits/generic/{key.lower()}/{stem}.tga' for size in ('large', 'small'))
+
+    def place_sprites(self, pairs):
+        """Point sprites at textures in one edit. Known sprites keep their line; a new number
+        goes below the last one of its row, in the same layout."""
+        line_name = re.compile(r'\bname\s*=\s*"([^"]+)"', re.I); line_texture = re.compile(r'(\btexturefile\s*=\s*)"[^"]*"', re.I)
+        numbered = re.compile(r'(.*_)(\d+)(_small)?\Z', re.I)
+        lines = self.docs.text(UPLOAD_GFX).split('\n'); known = {}; rows = {}; added = {}; rest = []; elsewhere = []
+        for index, line in enumerate(lines):
+            found = line_name.findall(line)
+            if len(found) != 1 or len(line_texture.findall(line)) != 1 or line.lstrip().startswith('#'): continue
+            known[found[0]] = index; match = numbered.match(found[0])
+            if match: rows.setdefault((match[1], bool(match[3])), []).append(index)
+        for name, texture in pairs:
+            match = numbered.match(name); siblings = rows.get((match[1], bool(match[3]))) if match else None
+            if name in known: lines[known[name]] = line_texture.sub(lambda m: m[1]+quote(texture), lines[known[name]])
+            elif self.characters.sprites().get(name): elsewhere.append((name, texture))
+            elif siblings:
+                line = line_name.sub(lambda m: m[0].replace(m[1], name), lines[siblings[-1]])
+                added.setdefault(siblings[-1], []).append(line_texture.sub(lambda m: m[1]+quote(texture), line))
+            else: rest.append((name, texture))
+        for index in sorted(added, reverse=True): lines[index+1:index+1] = added[index]
+        self.docs.replace(UPLOAD_GFX, '\n'.join(lines)) if known else None
+        for name, texture in elsewhere: self.characters._put_sprite(name, texture, static=True)
+        self.put_new_sprites(rest)
+
     def put_new_sprites(self, pairs):
         """Register sprites that do not exist yet, in one edit of the large GFX file."""
         if not pairs: return
@@ -238,10 +266,11 @@ class GenericPortraitStore:
                     large.alpha_composite(fitted,((large.width-fitted.width)//2,(large.height-fitted.height)//2))
                 small = generate_small_portrait(large)
                 existing = next((s for s in self.characters.sprites() if s.casefold()==(sprite+'_small').casefold()),sprite+'_small')
-                for name,image,kind in ((sprite,large,'large'),(existing,small,'small')):
-                    destination = 'gfx/leaders/generic_groups/'+self.prefix(key)+'/'+kind+'/'+sprite.removeprefix('GFX_portrait_')+'.tga'
+                paths = self.art_paths(key, sprite.removeprefix('GFX_portrait_').removeprefix(self.prefix(key)+'_'))
+                for name,image,destination in ((sprite,large,paths[0]),(existing,small,paths[1])):
                     current = self.characters.sprites().get(name,[])
                     owned = {entry['texture'] for entry in current}
+                    owned -= {e['texture'] for other,entries in self.characters.sprites().items() if other != name for e in entries}
                     base = destination; index = 2
                     while self.docs.binary(destination) is not None and destination not in owned:
                         destination = base.removesuffix('.tga')+f'_{index}.tga';index += 1

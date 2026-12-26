@@ -50,31 +50,8 @@ lok_zeto_guarantee_solakea = {
 			set_country_flag = lok_zeto_guaranteed
 			PREV = { diplomatic_relation = { country = PREV relation = guarantee active = yes } }
 		}
-		every_other_country = {
-			limit = { has_country_flag = lok_zeto_guaranteed exists = yes }
-			every_other_country = {
-				limit = {
-					is_subject = no
-					NOT = { has_war_with = PREV }
-					OR = {
-						has_country_flag = lok_zeto_guaranteed
-						has_faction_template = faction_template_zeto
-					}
-				}
-				# Both ways. Pairs of guaranteed nations meet twice, which changes nothing.
-				lok_open_access_to_prev = yes
-				PREV = { lok_open_access_to_prev = yes }
-			}
-		}
 		news_event = { id = lok_zeto.21 days = 1 }
 	}
-}
-
-# Scope: the nation that gives access. PREV: the nation that receives it.
-lok_open_access_to_prev = {
-	diplomatic_relation = { country = PREV relation = military_access active = yes }
-	diplomatic_relation = { country = PREV relation = docking_rights active = yes }
-	diplomatic_relation = { country = PREV relation = air_base_access active = yes }
 }
 
 # Scope: a nation about to be attacked. It enters ZETO if ZETO guaranteed it, unless it is

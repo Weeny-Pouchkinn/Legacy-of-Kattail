@@ -2124,3 +2124,7 @@ Native script and localisation editing, phase comments, map targeting and relati
 ## 2026-12-26: Generate Batch from Stellaris
 
 Added a window under Generic Portrait Groups that rebuilds Stellaris portraits, applies one crop, outline, shadow and background, and adds the ticked variants to the role, ideology and gender pools as one Undo step. `GenericPortraitStore` gained `set_pools` and `put_new_sprites`, which edit each file once. Full suite: 370 tests passed, then 16 Stellaris and 10 generic portrait tests again after the last changes. Rendered one portrait of 401 base-game models (`shroud1` has no drawable layers) and sampled up to 12 portraits from each of 24 installed mods. Exercised the window hidden on real data, without Save. No game launched.
+
+## 2026-12-26: Stellaris batches, poses and save location
+
+Added Randomize pose and Shuffle poses. Look and pose changes redraw every picture on the open tab. Generic art, batches and uploads alike, now goes to the existing generic folders, takes over placeholder sprites and keeps the layout of the GFX file, which is exempt from the Save formatter. Moved the 48 Novian files there and renumbered them, contents verified byte for byte. Faster texture reading, small thumbnails, stored species pictures. Tests cover all of it. Checked the hidden window on real data. No game launched.
