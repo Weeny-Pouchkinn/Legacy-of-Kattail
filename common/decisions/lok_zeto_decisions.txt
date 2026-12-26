@@ -1,0 +1,26 @@
+# Decisions open to any nation under the ZETO guarantee
+lok_journal_entries_cat = {
+	lok_zeto_seek_membership = {
+		icon = GFX_decision_generic_speech
+		allowed = { NOT = { original_tag = PLR } }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			has_country_flag = lok_zeto_guaranteed
+			NOT = { has_faction_template = faction_template_zeto }
+		}
+		available = {
+			has_democratic_gov_group = yes
+			has_war_with = ROQ
+			custom_trigger_tooltip = {
+				tooltip = lok_zeto_has_leader_tt
+				any_other_country = { lok_is_zeto_leader = yes }
+			}
+			is_in_faction = no
+			is_subject = no
+			has_capitulated = no
+		}
+		fire_only_once = yes
+		complete_effect = { lok_zeto_join = yes }
+		ai_will_do = { base = 1000 }
+	}
+}

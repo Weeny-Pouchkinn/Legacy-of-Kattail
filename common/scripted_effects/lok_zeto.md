@@ -24,3 +24,16 @@ NKR = { lok_zeto_join = yes }
 ```
 lok_become_bondsmandaat = yes
 ```
+
+## lok_zeto_guarantee_solakea
+
+- Scope: the ZETO leader, from event `lok_zeto.20`. Guarantees every free nation with its capital on Solakea, except Roqualia, its allies and its subjects (`lok_zeto_can_guarantee`).
+- Sets the lasting flag `lok_zeto_guaranteed` on each. ZETO and the guaranteed nations give each other military, docking and air base access.
+
+## lok_open_access_to_prev
+
+- Scope: the nation that gives access. PREV receives it. Military, docking and air base access, one way.
+
+## lok_zeto_shelter
+
+- Scope: a nation about to be attacked by Roqualia. It enters ZETO at once if it was guaranteed, is in no faction and is not national mysticist.

@@ -1,0 +1,53 @@
+add_namespace = MCF_event
+
+# ROOT: the leader of the Steel Steppes Union. FROM: Kusnurk.
+country_event = {
+	id = MCF_event.1
+	title = MCF_event.1.t
+	desc = MCF_event.1.d
+	picture = GFX_report_event_queen_rose
+	is_triggered_only = yes
+	option = {
+		name = MCF_event.1.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				MCF_leads_ssu = yes
+				NOT = { has_war_with = FROM }
+				FROM = { lok_can_enter_faction = yes }
+			}
+			add_to_faction = FROM
+			hidden_effect = {
+				FROM = {
+					country_event = { id = LOK_proposal.1 }
+					if = {
+						limit = {
+							ROOT = { has_war_with = ROQ }
+							NOT = { has_war_with = ROQ }
+						}
+						add_to_war = {
+							targeted_alliance = ROOT
+							enemy = ROQ
+							hostility_reason = asked_to_join
+						}
+					}
+				}
+			}
+		}
+	}
+	option = {
+		name = MCF_event.1.b
+		ai_chance = { base = 0 }
+		hidden_effect = { FROM = { country_event = { id = LOK_proposal.2 } } }
+	}
+}
+
+news_event = {
+	id = MCF_event.2
+	title = MCF_event.2.t
+	desc = MCF_event.2.d
+	picture = GFX_news_event_diplomacy
+	is_triggered_only = yes
+	major = yes
+	option = { name = MCF_event.2.a }
+}

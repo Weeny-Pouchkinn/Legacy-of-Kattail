@@ -72,8 +72,8 @@ Nationalist, Katzenursk. New Proclaim-era branches go relative to
 ## Generated overview
 
 - `KUS_TREE` in `KUS.txt` has selector tags KUS. Includes 218 KUS_ focuses.
-  - Loaded at `common/on_actions/LOK_on_actions.txt:7237`
-  - Loaded at `common/on_actions/LOK_on_actions.txt:7252`
+  - Loaded at `common/on_actions/LOK_on_actions.txt:10108`
+  - Loaded at `common/on_actions/LOK_on_actions.txt:10123`
 
 Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains resolved).
 
@@ -89,8 +89,8 @@ Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains 
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:7236
-- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:7225
+- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:10107
+- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:10096
 - `KUS_federal_path`: 5 focuses, x 4..6; set in events/KUS_events.txt:1015 (KUS_event.101); events/KUS_katzenursk_events.txt:15 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:257 (KUS_katzenursk.3)
 - `KUS_confederal_path`: 5 focuses, x 3..6; set in events/KUS_events.txt:1041 (KUS_event.102); events/KUS_free_market_events.txt:28 (KUS_free_market.1)
 - `KUS_leap_cooldown`: 3 focuses, x 11..11; never set by script
@@ -111,7 +111,7 @@ Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains 
 - Characters: `common/characters/KUS.txt`
 - Localisation: `localisation/english/countries/KUS_l_english.yml`
 - History: `history/countries/KUS - Kusnurk.txt`
-- Event namespaces: `KUS_event` (70 events, KUS_events.txt), `KUS_free_market` (17 events, KUS_free_market_events.txt), `KUS_katzenursk` (13 events, KUS_katzenursk_events.txt), `KUS_katzenursk_news` (6 events, KUS_katzenursk_events.txt), `KUS_nationalist` (13 events, KUS_nationalist_events.txt), `KUS_NEK_war` (19 events, KUS_NEK_war_events.txt)
+- Event namespaces: `KUS_event` (71 events, KUS_events.txt), `KUS_free_market` (17 events, KUS_free_market_events.txt), `KUS_katzenursk` (13 events, KUS_katzenursk_events.txt), `KUS_katzenursk_news` (6 events, KUS_katzenursk_events.txt), `KUS_nationalist` (13 events, KUS_nationalist_events.txt), `KUS_NEK_war` (19 events, KUS_NEK_war_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `KUS_vao_extraction_decisions`, `KUS_flusiobalkans_union_cat`, `KUS_cybernetics_cat`, `KUS_NEK_war_mediation_cat`, `KUS_basilisk_cat`, `KUS_katzenursk_decisions`, `KUS_nationalist_decisions`
 - Validators: `agent_tools/validate_kusnurk.py`, `agent_tools/validate_naval_designer.py`, `agent_tools/validate_playtest_repairs.py`
 

@@ -58,6 +58,18 @@ Things that broke before. Add to this list when you find a new one.
 - Image previews must keep a Python reference to the `PhotoImage` object, for example on `self`.
   Otherwise Tk shows a blank image.
 
+- **Do not reuse Tk method names** for attributes or helpers of a widget class (`focus`, `frame`,
+  `_options`). Tk calls some of them itself and fails far from the cause.
+
+## Stellaris portraits
+
+- A whole figure can be one mesh with overlapping triangles: draw them in file order, never one
+  texel per pixel. Order separate meshes by depth, largest z first; the shader has no depth test.
+- Parts of one model can carry different bind poses. The game poses one skeleton, so
+  `bind_poses` takes the value most parts share.
+- A colour can belong to one upgrade stage (`tied_texture`), and many mods use one picture
+  (`texturefile`) instead of a model.
+
 ## Performance
 
 - **`focus_icon_model.blur` is approximate for wide blurs** (half resolution, mean error ~0.02%).

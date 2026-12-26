@@ -2,6 +2,17 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-26 - Stellaris portrait batches in the Painter - Claude
+
+CHARACTERS > Generic Portrait Groups > Generate Batch from Stellaris. Renders base-game and mod portraits with numpy and Pillow, one look for all, results go to the generic pools as drafts. New stellaris_portraits.py, stellaris_batch_model.py, stellaris_batch_ui.py and test_stellaris_batch.py. No portraits generated yet and nothing seen in game. CREDITS.txt needs an entry when mod art is used.
+
+## 2026-12-26 - World war Stage 5, double releases - Claude
+
+- Two ZETO members could both answer lok_peace.1 for the same nation and create it twice. The second answer now hands its land to the first nation (lok_add_to_existing_release). The monthly merge never worked: any_country_with_original_tag lacked original_tag_to_check. Fixed for all three rules.
+- Roqualia: ROQ_demand_the_freistaat, Delaparte's takeover (ROQ_advance_delaparte, weekly on ROQ only), three campaigns, Third Great War news. ZETO guarantees Solakea (lok_zeto.20), guaranteed nations enter ZETO when attacked.
+- The Steel Steppes Union uses faction_template_ssu and breaks up when ROQ is gone or a subject (MCF_dissolve_ssu, weekly on ZZZ). KUS_stand_with_the_ssu is in political_actions.
+- New agent_tools/validate_solakea.py. Nothing tested in game. Next: Stage 6.
+
 ## 2026-12-26 - Nordkrabben starts the feud, name lists - Claude
 
 - KKN, not FOD, has KKN_settle_amphibian_question: claims on all FOD core states, war together with TEM. The peace hook only annexes FOD (KKN_annex_foederation). KKN_establish_amphibian_colonization then founds the Katzkolonies once FOD is gone and KKN, its puppets or faction hold all FOD core states.

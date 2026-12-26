@@ -37,3 +37,160 @@ roq_count_votation_results = {
 ROQ_become_threatening_power = {
 	hidden_effect = { save_global_event_target_as = threatening_solakean_power }
 }
+
+# Scope: Roqualia. Asks every holder of the four Freistaat states for them.
+ROQ_demand_freistaat = {
+	custom_effect_tooltip = ROQ_demand_freistaat_effect_tt
+	hidden_effect = {
+		every_other_country = {
+			limit = { ROQ_can_demand_freistaat_from = yes }
+			country_event = { id = ROQ_event.20 }
+		}
+	}
+}
+
+# Scope: Roqualia. Called from on_weekly_ROQ. Each step runs once.
+ROQ_advance_delaparte = {
+	if = {
+		limit = {
+			has_country_flag = ROQ_prepare_the_reclamation_done
+			NOT = { has_country_flag = ROQ_delaparte_asked }
+			NOT = { has_country_flag = nation_content_ended }
+			is_subject = no
+			ROQ_holds_freistaat = yes
+		}
+		set_country_flag = ROQ_delaparte_asked
+		country_event = { id = ROQ_event.23 }
+	}
+	if = {
+		limit = {
+			has_country_flag = ROQ_delaparte_in_power
+			NOT = { has_country_flag = ROQ_announced_ambitions }
+			has_war = no
+			is_subject = no
+		}
+		ROQ_announce_ambitions = yes
+	}
+	if = {
+		limit = {
+			NOT = { has_global_flag = lok_third_great_war }
+			has_war = yes
+			any_enemy_country = { has_faction_template = faction_template_zeto }
+		}
+		set_global_flag = lok_third_great_war
+		news_event = { id = ROQ_event.29 }
+	}
+}
+
+# Scope: Roqualia. Delaparte becomes First Speaker.
+ROQ_delaparte_takes_power = {
+	custom_effect_tooltip = ROQ_delaparte_takes_power_tt
+	hidden_effect = {
+		set_country_flag = ROQ_delaparte_in_power
+		add_popularity = { ideology = fascism popularity = 0.5 }
+		promote_character = { character = ROQ_Delaparte ideology = nationalism }
+		set_politics = { ruling_party = fascism elections_allowed = no }
+		if = {
+			limit = { is_faction_leader = yes }
+			set_faction_name = ROQ_anti_kaiserist_league
+		}
+		else_if = {
+			limit = { lok_can_enter_faction = yes }
+			create_faction = ROQ_anti_kaiserist_league
+		}
+		ROQ_become_threatening_power = yes
+		if = {
+			limit = {
+				has_war = yes
+				any_enemy_country = { MCF_in_ssu = yes }
+			}
+			news_event = { id = LOK_news.14 days = 1 }
+		}
+		else = {
+			news_event = { id = ROQ_event.24 days = 1 }
+		}
+	}
+}
+
+# Scope: Roqualia, at peace under Delaparte. ZETO is asked to protect Solakea.
+ROQ_announce_ambitions = {
+	set_country_flag = ROQ_announced_ambitions
+	news_event = { id = ROQ_event.25 }
+	random_other_country = {
+		limit = {
+			lok_is_zeto_leader = yes
+			NOT = { is_in_faction_with = ROQ }
+		}
+		country_event = { id = lok_zeto.20 days = 3 }
+	}
+}
+
+# Scope: a target of a campaign, ROOT: Roqualia, which claims its land.
+ROQ_claim_target = {
+	every_core_state = {
+		limit = { NOT = { is_core_of = ROQ } }
+		add_claim_by = ROQ
+		if = {
+			limit = {
+				ROQ_future_department = yes
+				NOT = { has_state_flag = compliance_100_@ROOT }
+			}
+			set_state_flag = compliance_100_@ROOT
+			add_to_array = { array = ROQ.potential_cores_array }
+		}
+	}
+}
+
+# Scope: Roqualia. The nations up to the Ongii and the Solakatzen Channel.
+ROQ_launch_natural_border_campaign = {
+	custom_effect_tooltip = ROQ_natural_border_campaign_tt
+	hidden_effect = {
+		# Guaranteed nations enter ZETO first, so that ZETO is called in
+		every_other_country = {
+			limit = { ROQ_is_natural_border_target = yes }
+			ROQ_claim_target = yes
+			lok_zeto_shelter = yes
+		}
+		every_other_country = {
+			limit = { ROQ_is_natural_border_target = yes }
+			ROQ = { declare_war_on = { target = PREV type = annex_everything } }
+		}
+		news_event = { id = ROQ_event.26 hours = 6 }
+	}
+}
+
+# Scope: Roqualia. The nations of Solakea east of Quepler.
+ROQ_launch_southeast_solakea_campaign = {
+	custom_effect_tooltip = ROQ_southeast_solakea_campaign_tt
+	hidden_effect = {
+		# Guaranteed nations enter ZETO first, so that ZETO is called in
+		every_other_country = {
+			limit = { ROQ_is_southeast_solakea_target = yes }
+			ROQ_claim_target = yes
+			lok_zeto_shelter = yes
+		}
+		every_other_country = {
+			limit = { ROQ_is_southeast_solakea_target = yes }
+			ROQ = { declare_war_on = { target = PREV type = annex_everything } }
+		}
+		news_event = { id = ROQ_event.27 hours = 6 }
+	}
+}
+
+# Scope: Roqualia. The nations from Quepler to Paluushia.
+ROQ_launch_plaveta_campaign = {
+	custom_effect_tooltip = ROQ_plaveta_campaign_tt
+	hidden_effect = {
+		# Guaranteed nations enter ZETO first, so that ZETO is called in
+		every_other_country = {
+			limit = { ROQ_is_plaveta_target = yes }
+			ROQ_claim_target = yes
+			lok_zeto_shelter = yes
+		}
+		every_other_country = {
+			limit = { ROQ_is_plaveta_target = yes }
+			ROQ = { declare_war_on = { target = PREV type = annex_everything } }
+		}
+		news_event = { id = ROQ_event.28 hours = 6 }
+	}
+}

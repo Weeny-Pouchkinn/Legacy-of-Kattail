@@ -404,3 +404,141 @@ country_event = {
 		}
 	}
 }
+
+# ROOT: a holder of the Freistaat. FROM: Roqualia.
+country_event = {
+	id = ROQ_event.20
+	title = ROQ_event.20.t
+	desc = ROQ_event.20.d
+	picture = GFX_report_event_dofus
+	is_triggered_only = yes
+	trigger = {
+		ROQ_can_demand_freistaat_from = yes
+		NOT = { ROQ_is_gone = yes }
+		NOT = { has_war_with = ROQ }
+	}
+	option = {
+		name = ROQ_event.20.a
+		ai_chance = { base = 1 }
+		if = {
+			limit = {
+				NOT = { ROQ_is_gone = yes }
+				NOT = { has_war_with = ROQ }
+				ROQ_can_demand_freistaat_from = yes
+			}
+			ROQ = { declare_war_on = { target = ROOT type = annex_everything } }
+			hidden_effect = {
+				ROQ = { country_event = { id = ROQ_event.21 } }
+				if = {
+					limit = { NOT = { has_global_flag = ROQ_launched_reclamation } }
+					set_global_flag = ROQ_launched_reclamation
+					ROQ = { news_event = { id = LOK_news.2 hours = 6 } }
+				}
+			}
+		}
+	}
+	option = {
+		name = ROQ_event.20.b
+		ai_chance = { base = 0 }
+		every_owned_state = {
+			limit = { ROQ_freistaat_state = yes }
+			transfer_state_to = ROQ
+		}
+		hidden_effect = { ROQ = { country_event = { id = ROQ_event.22 } } }
+	}
+}
+
+country_event = {
+	id = ROQ_event.21
+	title = ROQ_event.21.t
+	desc = ROQ_event.21.d
+	picture = GFX_report_event_dofus
+	is_triggered_only = yes
+	option = { name = ROQ_event.21.a }
+}
+
+country_event = {
+	id = ROQ_event.22
+	title = ROQ_event.22.t
+	desc = ROQ_event.22.d
+	picture = GFX_report_event_dofus
+	is_triggered_only = yes
+	option = { name = ROQ_event.22.a }
+}
+
+country_event = {
+	id = ROQ_event.23
+	title = ROQ_delaparte_coup
+	desc = ROQ_event.23.d
+	picture = GFX_report_event_dofus
+	is_triggered_only = yes
+	option = {
+		name = ROQ_event.23.a
+		ai_chance = { base = 80 }
+		ROQ_delaparte_takes_power = yes
+	}
+	option = {
+		name = ROQ_event.23.b
+		ai_chance = { base = 20 }
+	}
+}
+
+news_event = {
+	id = ROQ_event.24
+	title = ROQ_event.24.t
+	desc = ROQ_event.24.d
+	picture = GFX_news_event_french_parade
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.24.a }
+}
+
+news_event = {
+	id = ROQ_event.25
+	title = ROQ_event.25.t
+	desc = ROQ_event.25.d
+	picture = GFX_news_event_french_parade
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.25.a }
+}
+
+news_event = {
+	id = ROQ_event.26
+	title = ROQ_event.26.t
+	desc = ROQ_event.26.d
+	picture = GFX_news_event_combat
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.26.a }
+}
+
+news_event = {
+	id = ROQ_event.27
+	title = ROQ_event.27.t
+	desc = ROQ_event.27.d
+	picture = GFX_news_event_combat
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.27.a }
+}
+
+news_event = {
+	id = ROQ_event.28
+	title = ROQ_event.28.t
+	desc = ROQ_event.28.d
+	picture = GFX_news_event_combat
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.28.a }
+}
+
+news_event = {
+	id = ROQ_event.29
+	title = ROQ_event.29.t
+	desc = ROQ_event.29.d
+	picture = GFX_news_event_combat
+	is_triggered_only = yes
+	major = yes
+	option = { name = ROQ_event.29.a }
+}

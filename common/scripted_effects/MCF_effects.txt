@@ -1,0 +1,96 @@
+# The Steel Steppes Union. See MCF_effects.md.
+
+# Scope: Gallopia
+MCF_found_ssu = {
+	create_faction_from_template = faction_template_ssu
+	hidden_effect = {
+		if = {
+			limit = { NOT = { ROQ_is_gone = yes } }
+			set_global_flag = ssu_faces_roqualia
+		}
+	}
+}
+
+# Scope: a member. The leader hands the Union to another member first, the Goaghan if it can.
+MCF_leave_ssu = {
+	if = {
+		limit = { is_faction_leader = yes }
+		if = {
+			limit = {
+				KHA = {
+					MCF_in_ssu = yes
+					is_subject = no
+					NOT = { tag = PREV }
+				}
+			}
+			KHA = { set_faction_leader = yes }
+		}
+		else_if = {
+			limit = {
+				any_other_country = {
+					MCF_in_ssu = yes
+					is_subject = no
+				}
+			}
+			random_other_country = {
+				limit = {
+					MCF_in_ssu = yes
+					is_subject = no
+				}
+				set_faction_leader = yes
+			}
+		}
+	}
+	if = {
+		limit = { is_faction_leader = yes }
+		dismantle_faction = yes
+	}
+	else = {
+		leave_faction = yes
+	}
+}
+
+# Any scope, called from on_weekly_ZZZ. Roqualia is gone and the Union loses its purpose.
+# Kusnurk decides for itself, Goatlandia stays, Solaria and the Unionstaat always leave.
+MCF_dissolve_ssu = {
+	clr_global_flag = ssu_faces_roqualia
+	if = {
+		limit = { KUS = { MCF_in_ssu = yes is_subject = no } }
+		KUS = { country_event = { id = KUS_event.112 days = 1 } }
+	}
+	every_country = {
+		limit = {
+			MCF_in_ssu = yes
+			is_subject = no
+			NOT = { tag = KHA }
+			NOT = { tag = KUS }
+		}
+		if = {
+			limit = { tag = SLR }
+			MCF_leave_ssu = yes
+			lok_socintern_join = yes
+		}
+		else_if = {
+			limit = { has_country_flag = united_east_solakea_katzens }
+			MCF_leave_ssu = yes
+		}
+		else = {
+			random = {
+				chance = 50
+				MCF_leave_ssu = yes
+			}
+		}
+	}
+	# The Unionstaat, in the Union or not
+	every_country = {
+		limit = {
+			has_country_flag = united_east_solakea_katzens
+			lok_can_enter_faction = yes
+		}
+		lok_kw_join = yes
+	}
+	random_country = {
+		limit = { is_ai = yes }
+		news_event = { id = MCF_event.2 days = 2 }
+	}
+}

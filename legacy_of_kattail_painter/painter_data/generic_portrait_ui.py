@@ -15,7 +15,7 @@ class GenericPortraitWorkspace(ttk.Frame):
         super().__init__(parent,padding=10)
         self.app=app; self.store=app.character_store.generic_portraits
         self.query=tk.StringVar(); self.signature=None
-        bar=buttons(self,[('Edit selected group',self.edit)])
+        bar=buttons(self,[('Edit selected group',self.edit),('Generate Batch from Stellaris',self.generate)])
         ttk.Label(bar,text='Search species or group:').pack(side='left',padx=10)
         self.search=ttk.Entry(bar,textvariable=self.query);self.search.pack(side='left',fill='x',expand=True)
         self.search.bind('<KeyRelease>',lambda e:self.refresh())
@@ -35,6 +35,14 @@ class GenericPortraitWorkspace(ttk.Frame):
         for choice in ChoiceIndex(Choice(k,g.name) for k,g in groups.items()).matching(self.query.get()):
             self.rows.insert('','end',iid=choice.code,text=choice.label,values=(', '.join(groups[choice.code].tags) or 'No countries assigned',))
         if selected and self.rows.exists(selected):self.rows.selection_set(selected)
+
+    def generate(self):
+        # Imported on use: most sessions never read the Stellaris files.
+        from stellaris_batch_ui import StellarisBatchDialog
+        try:
+            dialog=StellarisBatchDialog(self,self.app,next(iter(self.rows.selection()),''));self.wait_window(dialog)
+            self.app._sync();self.signature=None;self.refresh()
+        except (ValueError,OSError) as exc:messagebox.showerror('Generate Batch from Stellaris',str(exc),parent=self)
 
     def edit(self):
         if not (selected:=self.rows.selection()):return

@@ -120,3 +120,139 @@
 # 		}
 # 	}
 # }
+
+@DEMAND_COOLDOWN_DAYS = 365
+
+lok_journal_entries_cat = {
+	ROQ_demand_the_freistaat = {
+		icon = GFX_decision_generic_speech
+		allowed = { tag = ROQ }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			NOT = { has_country_flag = ROQ_delaparte_asked }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_prepared_reclamation_tt
+				has_country_flag = ROQ_prepare_the_reclamation_done
+			}
+			custom_trigger_tooltip = {
+				tooltip = ROQ_freistaat_is_held_tt
+				any_other_country = { ROQ_can_demand_freistaat_from = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = ROQ_demand_cooldown_tt
+				NOT = { has_country_flag = ROQ_demanded_recently }
+			}
+			has_war = no
+			is_subject = no
+		}
+		highlight_states = {
+			highlight_states_trigger = { ROQ_freistaat_state = yes }
+		}
+		complete_effect = {
+			hidden_effect = { set_country_flag = { flag = ROQ_demanded_recently value = 1 days = @DEMAND_COOLDOWN_DAYS } }
+			ROQ_demand_freistaat = yes
+		}
+		ai_will_do = { base = 1000 }
+	}
+	ROQ_natural_borders_of_roqualia = {
+		icon = GFX_decision_generic_military
+		allowed = { tag = ROQ }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_delaparte_leads_tt
+				has_country_flag = ROQ_announced_ambitions
+			}
+			custom_trigger_tooltip = {
+				tooltip = ROQ_natural_border_exists_tt
+				any_other_country = { ROQ_is_natural_border_target = yes }
+			}
+			has_fascist_gov_group = yes
+			has_war = no
+			is_subject = no
+		}
+		fire_only_once = yes
+		cost = 50
+		complete_effect = { ROQ_launch_natural_border_campaign = yes }
+		ai_will_do = { base = 3000 }
+	}
+	ROQ_invade_southeast_solakea = {
+		icon = GFX_decision_generic_military
+		allowed = { tag = ROQ }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_delaparte_leads_tt
+				has_country_flag = ROQ_announced_ambitions
+			}
+			custom_trigger_tooltip = {
+				tooltip = ROQ_southeast_solakea_exists_tt
+				any_other_country = { ROQ_is_southeast_solakea_target = yes }
+			}
+			has_fascist_gov_group = yes
+			has_war = no
+			is_subject = no
+		}
+		fire_only_once = yes
+		cost = 50
+		complete_effect = { ROQ_launch_southeast_solakea_campaign = yes }
+		ai_will_do = { base = 2000 }
+	}
+	ROQ_invade_plaveta = {
+		icon = GFX_decision_generic_military
+		allowed = { tag = ROQ }
+		visible = { NOT = { has_country_flag = nation_content_ended } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = ROQ_delaparte_leads_tt
+				has_country_flag = ROQ_announced_ambitions
+			}
+			custom_trigger_tooltip = {
+				tooltip = ROQ_plaveta_exists_tt
+				any_other_country = { ROQ_is_plaveta_target = yes }
+			}
+			has_fascist_gov_group = yes
+			has_war = no
+			is_subject = no
+		}
+		fire_only_once = yes
+		cost = 50
+		complete_effect = { ROQ_launch_plaveta_campaign = yes }
+		ai_will_do = { base = 1000 }
+	}
+}
+
+debug_decisions = {
+	ROQ_debug_demand = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			NOT = { ROQ_is_gone = yes }
+		}
+		complete_effect = { hidden_effect = { ROQ = { set_country_flag = ROQ_prepare_the_reclamation_done ROQ_demand_freistaat = yes } } }
+	}
+	ROQ_debug_delaparte = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			ROQ = { NOT = { has_country_flag = ROQ_delaparte_in_power } }
+		}
+		complete_effect = { hidden_effect = { ROQ = { set_country_flag = ROQ_delaparte_asked ROQ_delaparte_takes_power = yes } } }
+	}
+	ROQ_debug_announce = {
+		icon = generic_civil_support
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			ROQ = { has_country_flag = ROQ_delaparte_in_power NOT = { has_country_flag = ROQ_announced_ambitions } }
+		}
+		complete_effect = { hidden_effect = { ROQ = { ROQ_announce_ambitions = yes } } }
+	}
+}

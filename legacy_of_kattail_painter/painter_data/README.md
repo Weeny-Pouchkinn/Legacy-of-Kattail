@@ -1228,6 +1228,33 @@ is retained; IDs beyond the reserved range get new registrations using the
 existing placeholder files. Editing Species_0 does not alter other vacant
 species slots or their placeholder art.
 
+#### Generate Batch from Stellaris
+
+**Generate Batch from Stellaris** rebuilds Stellaris portraits from your installed
+game or mods and turns them into finished generic portraits. Stellaris is only read.
+
+1. **Stellaris species**: click a picture, or search by name at the top.
+2. **Species and batches**: tick the Legacy of Kattail species, the batches
+   (military, admiral, civilian, scientist, spy) and male, female or both.
+3. **Portraits, Colours, Clothes, Hair, Upgrades**: tick what to keep. Clothes are
+   ticked per batch and start with the matching Stellaris uniform. Stellaris has no
+   spy uniform, so choose those yourself.
+4. **Look**: zoom, position, mirror, outline, shadow and background apply to every
+   portrait. Tick **Zoom, move and mirror only the portrait shown** to correct one.
+   **Moment** picks another point of the idle animation. Looks can be saved.
+5. **Review**: untick what you do not want, then **Add to portrait pools**.
+
+Military goes to army, communism and fascism; admiral to navy; spy to operative;
+civilian to every other ideology. Art without separate sexes goes to both pools.
+Placeholders are replaced, other portraits stay unless **Replace all current
+portraits** is ticked. **At most** limits each batch and gender to a varied
+selection; one batch can add up to 2000 portraits. Everything is one Undo step and
+stays a draft until the main **Save**. For mod art, record the author and
+permission in `CREDITS.txt` first.
+
+Animated glow effects are left out. `shroud1` cannot be drawn and `cyb_machine`
+shows loose parts.
+
 In **COUNTRIES > New/Edit country > Setup**, choose **Generic portrait group**.
 New countries initially follow their national species until you choose a group
 manually; **Use national species** restores that suggestion. Existing countries

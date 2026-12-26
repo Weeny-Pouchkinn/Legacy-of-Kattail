@@ -2390,7 +2390,10 @@ lok_journal_entries_cat = {
 		
 		available = {
 			is_in_faction_with = MCF
-			has_country_flag = won_against_reclamation
+			custom_trigger_tooltip = {
+				tooltip = DOM_withstood_reclamation_tt
+				DOM_withstood_reclamation = yes
+			}
 			275 = { is_core_of = ROOT }
 			218 = { is_core_of = ROOT }
 			744 = { is_core_of = ROOT }
@@ -2453,7 +2456,10 @@ lok_journal_entries_cat = {
 		}
 		
 		available = {
-			has_country_flag = won_against_reclamation
+			custom_trigger_tooltip = {
+				tooltip = DOM_withstood_reclamation_tt
+				DOM_withstood_reclamation = yes
+			}
 			726 = { is_owned_by = ROOT }
 			820 = { is_owned_by = ROOT }
 			has_war = no
@@ -2491,7 +2497,10 @@ lok_journal_entries_cat = {
 		}
 		
 		available = {
-			has_country_flag = won_against_reclamation
+			custom_trigger_tooltip = {
+				tooltip = DOM_withstood_reclamation_tt
+				DOM_withstood_reclamation = yes
+			}
 			320 = { is_owned_by = ROOT }
 			has_war = no
 		}
@@ -3115,7 +3124,6 @@ lok_journal_entries_cat = {
 				target = RSA
 				transfer_troops = yes
 			}
-			set_faction_name = "Fédération de Solakie"
 			hidden_effect = {
 				set_country_flag = ROQ_proclaim_solakean_federation_done
 			}
@@ -3170,269 +3178,6 @@ lok_journal_entries_cat = {
 		}
 	}
 
-	ROQ_wardec_paluushia = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			HAR = { country_event = { id = LOK_generic.1 } }
-			KAR = { country_event = { id = LOK_generic.1 } }
-			PLR = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { PLR = { is_subject_of = ROQ } }
-					country_exists = PLR
-				}
-				declare_war_on = {
-					target = PLR
-					type = annex_everything
-				}
-			}
-			if = {
-				limit = {
-					NOT = { HAR = { is_subject_of = ROQ } }
-					country_exists = HAR
-				}
-				declare_war_on = {
-					target = HAR
-					type = annex_everything
-				}
-			}
-			if = {
-				limit = {
-					NOT = { KAR = { is_subject_of = ROQ } }
-					country_exists = KAR
-				}
-				declare_war_on = {
-					target = KAR
-					type = annex_everything
-				}
-			}
-			777 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			760 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			761 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			384 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			759 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_vixens = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			VIX = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { VIX = { is_subject_of = ROQ } }
-					country_exists = VIX
-				}
-				declare_war_on = {
-					target = VIX
-					type = annex_everything
-				}
-			}
-			846 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			261 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			847 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_izwae_paraneon = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			IZW = { country_event = { id = LOK_generic.1 } }
-			#PAR = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { IZW = { is_subject_of = ROQ } }
-					country_exists = IZW
-				}
-				declare_war_on = {
-					target = IZW
-					type = annex_everything
-				}
-			}
-			# if = {
-			# 	limit = {
-			# 		NOT = { PAR = { is_puppet_of = ROQ } }
-			# 		country_exists = PAR
-			# 	}
-			# 	declare_war_on = {
-			# 		target = PAR
-			# 		type = annex_everything
-			# 	}
-			# }
-			975 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			#977 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_geight = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			TEN = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { TEN = { is_subject_of = ROQ } }
-					country_exists = TEN
-				}
-				declare_war_on = {
-					target = TEN
-					type = annex_everything
-				}
-			}
-			844 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			354 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_purrhelm = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			FST = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { FST = { is_subject_of = ROQ } }
-					country_exists = FST
-				}
-				declare_war_on = {
-					target = FST
-					type = annex_everything
-				}
-			}
-			899 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			900 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			438 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
 	# ROQ_wardec_phroges = {
 	# 	icon = GFX_decision_generic_protection
 	# 	allowed = {
@@ -3486,63 +3231,6 @@ lok_journal_entries_cat = {
 	# 		base = 1000
 	# 	}
 	# }
-	ROQ_wardec_raiders = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			#IMP = { country_event = { id = LOK_generic.1 } }
-			SOF = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			# if = {
-			# 	limit = {
-			# 		NOT = { IMP = { is_subject_of = ROQ } }
-			# 		country_exists = IMP
-			# 	}
-			# 	declare_war_on = {
-			# 		target = IMP
-			# 		type = annex_everything
-			# 	}
-			# }
-			if = {
-				limit = {
-					NOT = { SOF = { is_subject_of = ROQ } }
-					country_exists = SOF
-				}
-				declare_war_on = {
-					target = SOF
-					type = annex_everything
-				}
-			}
-			962 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			437 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			961 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
 	# ROQ_wardec_city = {
 	# 	icon = GFX_decision_generic_protection
 	# 	allowed = {
@@ -3586,146 +3274,6 @@ lok_journal_entries_cat = {
 	# 		base = 1000
 	# 	}
 	# }
-	ROQ_wardec_kepler = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			KEP = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { KEP = { is_subject_of = ROQ } }
-					country_exists = KEP
-				}
-				declare_war_on = {
-					target = KEP
-					type = annex_everything
-				}
-			}
-			402 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			804 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			396 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			364 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			806 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			426 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_vasmar = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			VAS = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { VAS = { is_subject_of = ROQ } }
-					country_exists = VAS
-				}
-				declare_war_on = {
-					target = VAS
-					type = annex_everything
-				}
-			}
-			1030 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			1031 = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	ROQ_wardec_corelie = {
-		icon = GFX_decision_generic_protection
-		allowed = {
-			tag = ROQ
-		}
-
-		visible = { has_fascist_gov_group = yes }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = ROQ_grand_federation_tt
-				has_country_flag = ROQ_proclaim_grand_federation_done
-			}
-			has_fascist_gov_group = yes
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			CRE = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					NOT = { CRE = { is_subject_of = ROQ } }
-					country_exists = CRE
-				}
-				declare_war_on = {
-					target = CRE
-					type = annex_everything
-				}
-			}
-			CRE = {
-				every_core_state = { add_claim_by = ROQ set_state_flag = compliance_100_@ROOT add_to_array = { array = ROQ.potential_cores_array } custom_effect_tooltip = state_core_threshold_set_100 }
-			}
-		}
-
-		days_remove = 30
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
 	# ROQ_seized_hushed_forest = {
 	# 	icon = GFX_decision_generic_protection
 	# 	allowed = {
@@ -3854,10 +3402,10 @@ lok_journal_entries_cat = {
 		cost = 50
 
 		remove_effect = {
-			create_faction = "Steel Steppes Union"
+			MCF_found_ssu = yes
 			set_global_flag = ssu_formed
 			every_country = {
-				limit = { is_subject_of = MCR }
+				limit = { is_subject_of = MCF }
 				add_to_faction = ROOT
 			}
 			if = {

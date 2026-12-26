@@ -1,3 +1,4 @@
+@kus_ssu_cooldown_days = 90
 @kus_integration_factory_ratio = 1.5
 
 # Kusnurk Confederation - Industry Decisions
@@ -1110,6 +1111,46 @@ prospect_for_resources = {
 # Crush Rebel Groups Decisions (Technocratic Path)
 # ==========================================
 political_actions = {
+	KUS_stand_with_the_ssu = {
+		icon = GFX_decision_generic_speech
+		allowed = { original_tag = KUS }
+		visible = {
+			NOT = { has_country_flag = nation_content_ended }
+			any_other_country = { MCF_leads_ssu = yes }
+			NOT = { MCF_in_ssu = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KUS_ssu_fights_roqualia_tt
+				any_other_country = { MCF_leads_ssu = yes has_war_with = ROQ }
+			}
+			is_in_faction = no
+			is_subject = no
+			has_capitulated = no
+			custom_trigger_tooltip = {
+				tooltip = KUS_ssu_asked_recently_tt
+				NOT = { has_country_flag = KUS_asked_ssu_recently }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = KUS_stand_with_the_ssu_tt
+			hidden_effect = {
+				set_country_flag = { flag = KUS_asked_ssu_recently value = 1 days = @kus_ssu_cooldown_days }
+				random_other_country = {
+					limit = { MCF_leads_ssu = yes }
+					country_event = { id = MCF_event.1 }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = ROQ }
+			}
+		}
+	}
+
 	KUS_crush_rebels = {
 		icon = GFX_decision_generic_ignite_civil_war
 

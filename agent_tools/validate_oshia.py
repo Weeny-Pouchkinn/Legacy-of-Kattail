@@ -8,7 +8,7 @@ GAME = Path('C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV')
 FIELDS = {'fire_only_once', 'is_triggered_only', 'hidden', 'major', 'active', 'elections_allowed', 'transfer_troops',
           'fixed_random_seed', 'end_wars', 'visible_when_empty', 'is_locked', 'instant_build', 'targets_dynamic',
           'target_non_existing', 'ruling_only', 'allow_spawning_on_enemy_provs', 'random_select_amount', 'break',
-          'keep_completed', 'log', 'remember_old_capital', 'can_join_factions', 'can_create_factions'}
+          'keep_completed', 'log', 'remember_old_capital', 'can_join_factions', 'can_create_factions', 'state_target'}
 FIVE = {'FOF', 'FOR', 'VPL', 'ANT', 'VAR'}
 
 
@@ -17,7 +17,7 @@ def source(path):
 
 
 def block(text, name):
-    return re.search(r'^(\t*)' + name + r' = \{\n.*?^\1\}', text, re.S | re.M)[0]
+    return re.search(r'^(\t*)' + name + r' = \{[ \t]*\n.*?^\1\}', text, re.S | re.M)[0]
 
 
 def check_names():
@@ -33,11 +33,13 @@ def check_names():
         for path in (ROOT / 'common' / folder).glob('*.txt'):
             known |= set(re.findall(r'^(\w+)\s*=\s*\{', path.read_text(encoding='utf-8-sig'), re.M))
     known |= FIELDS
-    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR', 'KTN', 'NFS')
+    paths = [p for tag in ('FRU', 'SAR', 'WSF', 'FOD', 'KKN', 'KRO', 'ACR', 'KTN', 'NFS', 'ROQ', 'MCF', 'DOM')
              for p in (f'common/decisions/{tag}_decisions.txt', f'common/scripted_effects/{tag}_effects.txt',
                        f'common/scripted_triggers/{tag}_triggers.txt', f'events/{tag}_events.txt')
              if (ROOT / p).exists()]
-    paths += ['common/scripted_effects/lok_zeto.txt', 'common/scripted_triggers/lok_zeto.txt', 'events/lok_zeto_events.txt']
+    paths += ['common/scripted_effects/lok_zeto.txt', 'common/scripted_triggers/lok_zeto.txt', 'events/lok_zeto_events.txt',
+              'common/scripted_effects/ROQ_scripted_effects.txt', 'common/scripted_effects/LOK_release_effects.txt',
+              'common/decisions/lok_zeto_decisions.txt', 'common/decisions/PLR_journal_entries.txt']
     for path in paths + ['common/decisions/lok_general_decisions.txt']:
         text = source(path)
         missing = set(re.findall(r'@([A-Z]\w+)', text)) - set(re.findall(r'^@(\w+)\s*=', text, re.M)) - {'FROM', 'ROOT', 'PREV', 'THIS'}

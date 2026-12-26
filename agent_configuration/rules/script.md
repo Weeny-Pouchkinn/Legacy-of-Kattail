@@ -87,3 +87,5 @@
 - An @constant used without a definition in the same file fails silently. validate_oshia.py checks the world war files.
 - Dynamic countries match original_tag of the nation they come from. Decisions meant only for the real nation need allowed = { tag = X }.
 - Every nation on the map needs a list in common/names, without REPLACE_ME names. Run agent_tools/validate_names.py.
+- any_country_with_original_tag and its relatives need original_tag_to_check, and silently match nothing without it. For a tag that is not fixed use any_country with original_tag = event_target:x (LOK_release_effects.txt). validate_solakea.py checks this.
+- An event window stays open for days, so two nations can answer the same question. Recheck the state of the world in the option, not only in the decision that sent the event.

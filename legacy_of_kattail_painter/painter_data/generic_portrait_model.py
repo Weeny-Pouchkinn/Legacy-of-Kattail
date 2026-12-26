@@ -138,13 +138,18 @@ class GenericPortraitStore:
         if self.characters.sprites().get(name):
             self.characters._put_sprite(name, texture, static=True)
             return
+        self.put_new_sprites([(name, texture)])
+
+    def put_new_sprites(self, pairs):
+        """Register sprites that do not exist yet, in one edit of the large GFX file."""
+        if not pairs: return
         text = self.docs.text(UPLOAD_GFX) or 'spriteTypes = {\n}\n'
         root = child(parse(text),'spriteTypes')
         if root is None: raise ValueError('Missing generic upload spriteTypes block')
-        raw = '\tspriteType = { name = '+quote(name)+' texturefile = '+quote(texture)+' }\n'
         marker = '\t# Custom generic portraits'
         before, _, uploads = text[:root.end-1].partition(marker)
-        rows = [line for line in uploads.splitlines() if line.strip()] + [raw.rstrip()]
+        rows = [line for line in uploads.splitlines() if line.strip()]
+        rows += ['\tspriteType = { name = '+quote(name)+' texturefile = '+quote(texture)+' }' for name, texture in pairs]
         rows.sort(key=lambda line: line.casefold())
         self.docs.replace(UPLOAD_GFX, before.rstrip()+'\n\n'+marker+'\n'+'\n'.join(rows)+'\n'+text[root.end-1:])
 
@@ -156,13 +161,30 @@ class GenericPortraitStore:
                 if not re.fullmatch(r'GFX_[A-Za-z0-9_]+',ref) or not self.characters.sprite_entries(ref):
                     raise ValueError('Choose an existing portrait sprite: '+ref)
 
-    def set_pool(self, key, path, refs):
+    def set_pool(self, key, path, refs): self.set_pools(key, {path: refs})
+
+    def set_pools(self, key, pools):
+        """Replace several role/gender pools of a group in one edit per file."""
+        edits = [self._pool_edit(path, refs) for path, refs in pools.items()]
+        if not edits: return
+        def update(body):
+            source = 'group = '+body
+            for edit in edits: source = edit(source)
+            return value(source,parse(source)[0])
+        body = update(self.groups()[key].body);self.validate_body(body)
+        with self.docs.grouped():
+            text, sections = self.sections()
+            for node in reversed(sections.get(key,(0,0,[]))[2]):
+                text = text[:node.value_start]+update(value(text,node))+text[node.end:]
+            self.docs.replace(PORTRAITS,text);self.remember(key,body)
+
+    @staticmethod
+    def _pool_edit(path, refs):
         parts = path.split('/')
         if not (len(parts)==2 and parts[0] in ROLES or len(parts)==3 and parts[0]=='political' and re.fullmatch(r'[a-z0-9_]+',parts[1])) or parts[-1] not in {'male','female'}:
             raise ValueError('Choose a role and gender pool')
         if not refs: raise ValueError('Keep at least one portrait in each role/gender pool')
         raw = '{ '+ ' '.join(quote(r) for r in refs)+' }'
-        source = 'group = '+self.groups()[key].body
         def update(text, node, keys):
             if len(keys)==1: return patch_field(text,node,keys[0],raw)
             nested = child(node.children,keys[0])
@@ -170,15 +192,7 @@ class GenericPortraitStore:
             wrapped = raw
             for k in reversed(keys[1:]): wrapped = '{ '+k+' = '+wrapped+' }'
             return patch_field(text,node,keys[0],wrapped)
-        source = update(source,parse(source)[0],parts)
-        body = value(source,parse(source)[0]);self.validate_body(body)
-        with self.docs.grouped():
-            text, sections = self.sections()
-            for node in reversed(sections.get(key,(0,0,[]))[2]):
-                own = 'group = '+value(text,node)
-                own = update(own,parse(own)[0],parts)
-                text = text[:node.value_start]+value(own,parse(own)[0])+text[node.end:]
-            self.docs.replace(PORTRAITS,text);self.remember(key,body)
+        return lambda source: update(source,parse(source)[0],parts)
 
     def assign_country(self, tag, key):
         if not re.fullmatch(r'[A-Z][A-Z0-9]{2}',tag): raise ValueError('Choose a valid country tag')

@@ -29,7 +29,9 @@ BLOCKED, peace-conference puppet/liberate costs are x100
 ### lok_create_blank_occupation_puppet
 - Scope and ROOT: the releaser.
 - Inputs: `lok_pending_release_country`, array `lok_pending_occupation_puppet_states`.
-- If the nation does not exist and is not `cannot_release_as_real_nation` (ROQ, KUS, AUR,
+- If ROOT already holds a released nation of the same original tag (another member of ZETO released
+  it while the choice was open), the land goes to it through `lok_add_to_existing_release`.
+- Otherwise, if the nation does not exist and is not `cannot_release_as_real_nation` (ROQ, KUS, AUR,
   TAK, TAI), calls `lok_release_real_occupation_puppet`; otherwise
   `lok_release_dynamic_occupation_puppet`. Clears the state array.
 
@@ -61,6 +63,8 @@ BLOCKED, peace-conference puppet/liberate costs are x100
 
 ### lok_check_dynamic_puppet_reunifications
 - Scope: ZZZ (on_monthly_ZZZ). At most one merge per rule per month.
+- `lok_save_merge_source_tag` saves the real tag of the nation, which the rules compare with
+  `original_tag`. `any_country_with_original_tag` needs a fixed `original_tag_to_check`.
 - Rule 1: an AI subject (`lok_is_mergeable_release`) whose overlord has the same
   original tag is annexed by the overlord; event `lok_puppet_management.4`.
 - Rule 2: two subjects of one nation under one overlord merge; lower autonomy

@@ -39,3 +39,60 @@ lok_become_bondsmandaat = {
 		add_to_array = { array = lok_released_nations value = PREV }
 	}
 }
+
+# Scope: the ZETO leader. Guarantees Solakea and opens access between ZETO and the guaranteed nations.
+lok_zeto_guarantee_solakea = {
+	custom_effect_tooltip = lok_zeto_guarantee_solakea_tt
+	hidden_effect = {
+		save_event_target_as = lok_zeto_guarantor
+		every_other_country = {
+			limit = { lok_zeto_can_guarantee = yes }
+			set_country_flag = lok_zeto_guaranteed
+			PREV = { diplomatic_relation = { country = PREV relation = guarantee active = yes } }
+		}
+		every_other_country = {
+			limit = { has_country_flag = lok_zeto_guaranteed exists = yes }
+			every_other_country = {
+				limit = {
+					is_subject = no
+					NOT = { has_war_with = PREV }
+					OR = {
+						has_country_flag = lok_zeto_guaranteed
+						has_faction_template = faction_template_zeto
+					}
+				}
+				# Both ways. Pairs of guaranteed nations meet twice, which changes nothing.
+				lok_open_access_to_prev = yes
+				PREV = { lok_open_access_to_prev = yes }
+			}
+		}
+		news_event = { id = lok_zeto.21 days = 1 }
+	}
+}
+
+# Scope: the nation that gives access. PREV: the nation that receives it.
+lok_open_access_to_prev = {
+	diplomatic_relation = { country = PREV relation = military_access active = yes }
+	diplomatic_relation = { country = PREV relation = docking_rights active = yes }
+	diplomatic_relation = { country = PREV relation = air_base_access active = yes }
+}
+
+# Scope: a nation about to be attacked. It enters ZETO if ZETO guaranteed it, unless it is
+# national mysticist or in a faction.
+lok_zeto_shelter = {
+	if = {
+		limit = {
+			has_country_flag = lok_zeto_guaranteed
+			lok_can_enter_faction = yes
+			NOT = { has_government = fascism }
+		}
+		save_event_target_as = lok_zeto_sheltered
+		random_other_country = {
+			limit = {
+				lok_is_zeto_leader = yes
+				NOT = { has_war_with = PREV }
+			}
+			add_to_faction = event_target:lok_zeto_sheltered
+		}
+	}
+}

@@ -30,7 +30,7 @@ def main():
     assert int(re.search(r'@LOK_FATE_CHOICE_DAYS = (\d+)', decisions)[1]) > 13
     assert 'flag = deciding_nation_fate value = 1 days = @LOK_FATE_CHOICE_DAYS' in decisions
     # Released nations must not run their old content again
-    for tag in ('FRU', 'SAR', 'WSF', 'KKN', 'KRO', 'KTN', 'NFS'):
+    for tag in ('FRU', 'SAR', 'WSF', 'KKN', 'KRO', 'KTN', 'NFS', 'ROQ'):
         journal = re.search(r'^lok_journal_entries_cat = \{\n(.*?)^\}', source(f'common/decisions/{tag}_decisions.txt'), re.S | re.M)[1]
         for name, body in re.findall(r'^\t(\w+) = \{\n(.*?)^\t\}', journal, re.S | re.M):
             assert re.search(r'^\t\tvisible = \{\s+NOT = \{ has_country_flag = nation_content_ended \}', body, re.M), name

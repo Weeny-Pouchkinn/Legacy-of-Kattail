@@ -2120,3 +2120,7 @@ Aligned creation and recolouring with Superregions. Checked all 33 Laurnaise cha
 ## 2026-12-24: Focus Trees
 
 Native script and localisation editing, phase comments, map targeting and relative layout. 355 tests passed. Hidden Tk checks opened 15 definitions, applied unchanged inspectors and exercised AUR localisation and dynamic modifier drafts. Base positions of 849 focuses survived in-memory conversion and formatting. No live save, visible desktop or game test.
+
+## 2026-12-26: Generate Batch from Stellaris
+
+Added a window under Generic Portrait Groups that rebuilds Stellaris portraits, applies one crop, outline, shadow and background, and adds the ticked variants to the role, ideology and gender pools as one Undo step. `GenericPortraitStore` gained `set_pools` and `put_new_sprites`, which edit each file once. Full suite: 370 tests passed, then 16 Stellaris and 10 generic portrait tests again after the last changes. Rendered one portrait of 401 base-game models (`shroud1` has no drawable layers) and sampled up to 12 portraits from each of 24 installed mods. Exercised the window hidden on real data, without Save. No game launched.

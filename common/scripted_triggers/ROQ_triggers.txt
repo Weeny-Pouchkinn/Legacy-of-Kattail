@@ -1,0 +1,134 @@
+# Stage 5 of the world war. See agent_configuration/memory/plans/world-war.md
+
+# State scope: the four states Roqualia demands from whoever holds them.
+ROQ_freistaat_state = {
+	OR = {
+		state = 236
+		state = 254
+		state = 255
+		state = 730
+	}
+}
+
+# Any scope: Roqualia, its subjects or its allies control the four states.
+ROQ_holds_freistaat = {
+	236 = { ROQ_controls_state = yes }
+	254 = { ROQ_controls_state = yes }
+	255 = { ROQ_controls_state = yes }
+	730 = { ROQ_controls_state = yes }
+}
+
+# State scope
+ROQ_controls_state = {
+	controller = {
+		OR = {
+			tag = ROQ
+			is_subject_of = ROQ
+			is_in_faction_with = ROQ
+		}
+	}
+}
+
+# Country scope: owns part of the four states and is not one of ours.
+ROQ_can_demand_freistaat_from = {
+	NOT = { tag = ROQ }
+	NOT = { is_subject_of = ROQ }
+	NOT = { is_in_faction_with = ROQ }
+	any_owned_state = { ROQ_freistaat_state = yes }
+}
+
+# Any scope
+ROQ_is_gone = {
+	OR = {
+		NOT = { country_exists = ROQ }
+		ROQ = { is_subject = yes }
+	}
+}
+
+# Country scope: a target of a campaign that Roqualia can declare war on.
+ROQ_can_invade = {
+	exists = yes
+	is_subject = no
+	NOT = { is_in_faction_with = ROQ }
+	NOT = { has_war_with = ROQ }
+}
+
+# Country scope: the nations up to the Ongii and the Solakatzen Channel.
+ROQ_is_natural_border_target = {
+	OR = {
+		tag = SLR
+		tag = TEN
+		tag = MCF
+		tag = KHA
+		tag = NEK
+		tag = KUS
+		tag = DOM
+		tag = FSR
+		tag = RQA
+	}
+	ROQ_can_invade = yes
+}
+
+# Country scope: the nations east of Quepler.
+ROQ_is_southeast_solakea_target = {
+	OR = {
+		tag = SOF
+		tag = CRE
+		tag = VIX
+		tag = KHO
+		tag = MAJ
+		tag = IRT
+		tag = CER
+		tag = IZW
+		tag = TUN
+		tag = PAR
+		tag = FST
+	}
+	ROQ_can_invade = yes
+}
+
+# Country scope: the nations from Quepler to Paluushia.
+ROQ_is_plaveta_target = {
+	OR = {
+		tag = KEP
+		tag = PLA
+		tag = VLN
+		tag = VAS
+		tag = PLR
+		tag = HAR
+		tag = KAR
+	}
+	ROQ_can_invade = yes
+}
+
+# State scope: land Roqualia can turn into a department after a campaign.
+ROQ_future_department = {
+	OR = {
+		state = 777
+		state = 760
+		state = 761
+		state = 384
+		state = 759
+		state = 846
+		state = 261
+		state = 847
+		state = 975
+		state = 844
+		state = 354
+		state = 899
+		state = 900
+		state = 438
+		state = 962
+		state = 437
+		state = 961
+		state = 402
+		state = 804
+		state = 396
+		state = 364
+		state = 806
+		state = 426
+		state = 1030
+		state = 1031
+		is_core_of = CRE
+	}
+}

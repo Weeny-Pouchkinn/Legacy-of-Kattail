@@ -1,6 +1,6 @@
 # Interconnected world war
 
-Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stage 4 is implemented and waits for its in-game test (KTN_*, NFS_* and lok_zeto files, validate_arivoejo.py). Stages 4 to 6 are not started. Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
+Status: 2026-12-26, the user accepted all defaults in section 1. Stage 0 is implemented and the user confirmed it works. Stage 1 is implemented and the user confirmed it works. Stage 2 is implemented, with corrections after the first in-game test, which the user accepted as good enough. Stage 3 is implemented, corrected after its first in-game test, and waits for the next one. The FRU steps after beating Saru follow countries/FRU.md, not section Stage 3 below. Stage 5 must call ROQ_become_threatening_power when Delaparte takes power. Stage 4 is implemented and waits for its in-game test (KTN_*, NFS_* and lok_zeto files, validate_arivoejo.py). Stage 5 is implemented and waits for its in-game test (ROQ_*, MCF_* and lok_zeto files, validate_solakea.py). Stage 6 is not started. Journal decisions stay visible before they can be taken (rules/script.md). No Copilot code is reused.
 Merges the original proposal, the numbered answers, the later additions and the playtest corrections. Where they disagree, the latest message wins.
 
 ## 1. Decisions needed
@@ -149,6 +149,8 @@ The cause of the old crash is unknown. To limit the risk, the target list is sav
 Test: federalise with no Bondsmandaat, with one, with NFS as a puppet and while playing SMP. This stage is tested alone.
 
 ### Stage 5: Roqualia, the SSU and Kusnurk
+
+Implemented 2026-12-26. Differences from the list below: the faction becomes the Anti-Kaiserist League at the coup, not at peace. The natural border targets also include FSR and RQA, which can be the Unionstaat. The nine older ROQ_wardec_* decisions were folded into the campaigns, Alkroa keeps its own. Southeast Solakea: SOF CRE VIX KHO MAJ IRT CER IZW TUN PAR FST. Plaveta: KEP PLA VLN VAS PLR HAR KAR. RST, MAG and RSA are in no campaign. ROQ_event.7 (Delaparte steps down) still has no caller.
 
 1. Roqualia demands states 236, 254, 255 and 730 from their holders. Refusal means war.
 2. When it controls all four, the Delaparte event fires. The AI accepts 80% of the time.

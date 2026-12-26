@@ -9,7 +9,22 @@
 # cannot_release_as_real_nation; every other release is a contentless dynamic country.
 lok_create_blank_occupation_puppet = {
 	lok_prune_released_nations = yes
+	# Two members of a faction can have the choice open at once. The second one to answer hands
+	# its land to the nation the first one released instead of creating it again.
+	set_temp_variable = { lok_existing_release = 0 }
+	var:lok_pending_release_country = { save_event_target_as = lok_release_source }
+	random_country = {
+		limit = {
+			original_tag = event_target:lok_release_source
+			lok_is_bound_released_nation = yes
+		}
+		set_temp_variable = { lok_existing_release = THIS }
+	}
 	if = {
+		limit = { NOT = { check_variable = { lok_existing_release = 0 } } }
+		lok_add_to_existing_release = yes
+	}
+	else_if = {
 		limit = {
 			var:lok_pending_release_country = {
 				exists = no
@@ -22,6 +37,22 @@ lok_create_blank_occupation_puppet = {
 		lok_release_dynamic_occupation_puppet = yes
 	}
 	clear_array = lok_pending_occupation_puppet_states
+}
+
+# Scope and ROOT: the releaser. Input: temp lok_existing_release, a nation ROOT already holds.
+lok_add_to_existing_release = {
+	for_each_scope_loop = {
+		array = lok_pending_occupation_puppet_states
+		if = {
+			limit = { is_owned_by = ROOT }
+			add_core_of = var:lok_existing_release
+			transfer_state_to = var:lok_existing_release
+		}
+	}
+	if = {
+		limit = { NOT = { is_in_array = { array = lok_released_nations value = var:lok_existing_release } } }
+		add_to_array = { array = lok_released_nations value = var:lok_existing_release }
+	}
 }
 
 # Scope and ROOT: the releaser. Brings the real tag back on the pending land only, with its
@@ -351,6 +382,18 @@ lok_merge_selected_dynamic_puppets = {
 	}
 }
 
+# Scope: a country that passes lok_is_mergeable_release. Saves the real tag of its nation.
+# any_country_with_original_tag only takes a fixed tag, so the rules compare with this target.
+lok_save_merge_source_tag = {
+	if = {
+		limit = { has_country_flag = dynamic_puppet_country }
+		var:dynamic_puppet_original_country = { save_global_event_target_as = lok_dynamic_puppet_source_tag }
+	}
+	else = {
+		save_global_event_target_as = lok_dynamic_puppet_source_tag
+	}
+}
+
 # Monthly from on_monthly_ZZZ. Three rules, at most one merge each per month:
 # 1. an overlord absorbs a subject of its own nation;
 # 2. two subjects of one nation under the same overlord merge (lower autonomy survives);
@@ -365,17 +408,19 @@ lok_check_dynamic_puppet_reunifications = {
 			is_subject = yes
 			is_ai = yes
 			lok_is_mergeable_release = yes
-			any_country_with_original_tag = {
-				NOT = { tag = PREV }
-				PREV = { is_subject_of = PREV }
-			}
 		}
-		set_global_flag = lok_puppet_merge_done
+		lok_save_merge_source_tag = yes
 		save_global_event_target_as = lok_dynamic_puppet_merge_loser
 		var:overlord = { save_global_event_target_as = lok_dynamic_puppet_merge_survivor }
-		lok_merge_selected_dynamic_puppets = yes
-		event_target:lok_dynamic_puppet_merge_survivor = {
-			country_event = { id = lok_puppet_management.4 }
+		if = {
+			limit = {
+				event_target:lok_dynamic_puppet_merge_survivor = { original_tag = event_target:lok_dynamic_puppet_source_tag }
+			}
+			set_global_flag = lok_puppet_merge_done
+			lok_merge_selected_dynamic_puppets = yes
+			event_target:lok_dynamic_puppet_merge_survivor = {
+				country_event = { id = lok_puppet_management.4 }
+			}
 		}
 	}
 
@@ -389,16 +434,17 @@ lok_check_dynamic_puppet_reunifications = {
 		}
 		save_global_event_target_as = lok_dynamic_puppet_first
 		var:overlord = { save_global_event_target_as = lok_dynamic_puppet_common_overlord }
+		lok_save_merge_source_tag = yes
 		if = {
 			limit = {
-				any_country_with_original_tag = {
+				any_country = {
+					original_tag = event_target:lok_dynamic_puppet_source_tag
 					NOT = { tag = event_target:lok_dynamic_puppet_first }
 					is_subject_of = event_target:lok_dynamic_puppet_common_overlord
 					lok_is_mergeable_release = yes
 				}
 			}
 			set_global_flag = lok_puppet_merge_done
-			var:original_tag = { save_global_event_target_as = lok_dynamic_puppet_source_tag }
 			random_country = {
 				limit = {
 					original_tag = event_target:lok_dynamic_puppet_source_tag
@@ -433,12 +479,15 @@ lok_check_dynamic_puppet_reunifications = {
 			has_war = no
 		}
 		save_global_event_target_as = lok_dynamic_puppet_first
+		lok_save_merge_source_tag = yes
 		if = {
 			limit = {
-				any_country_with_original_tag = { lok_is_free_merge_partner_of_prev = yes }
+				any_country = {
+					original_tag = event_target:lok_dynamic_puppet_source_tag
+					lok_is_free_merge_partner_of_prev = yes
+				}
 			}
 			set_global_flag = lok_puppet_merge_done
-			var:original_tag = { save_global_event_target_as = lok_dynamic_puppet_source_tag }
 			random_country = {
 				limit = {
 					original_tag = event_target:lok_dynamic_puppet_source_tag
