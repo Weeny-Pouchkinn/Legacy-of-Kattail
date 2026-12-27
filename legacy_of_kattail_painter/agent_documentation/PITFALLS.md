@@ -100,3 +100,6 @@ Things that broke before. Add to this list when you find a new one.
   changes at Save.
 - The culture mapmode's colour block ends with a "no culture -> grey" fallback that must stay
   last. `set_map_color` inserts new id branches after the last id branch, not at the block end.
+- **Icon generator edits need no undo code.** `FocusIconGenerator.record()` compares the composition with
+  the last step, and `schedule_render()` queues it. Call `record()` before and after a one-click action so
+  it does not merge with typing. Undo replaces `self.comp`, so never keep a layer object across edits.

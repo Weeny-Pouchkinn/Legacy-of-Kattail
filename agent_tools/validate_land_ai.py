@@ -151,6 +151,7 @@ class Country:
     reserves: bool = True
     manpower: int = 100000
     technologies: set = field(default_factory=set)
+    projects: set = field(default_factory=set)
 
 
 class Conditions:
@@ -193,6 +194,8 @@ class Conditions:
             return booleans[key] == (raw == "yes")
         if key == "has_tech":
             return raw in country.technologies
+        if key == "is_special_project_completed":
+            return raw in country.projects
         if key == "has_dlc":
             assert raw == "No Step Back", raw
             return country.nsb
@@ -297,13 +300,12 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
             [0, 9, 10, 19, 20, 29, 30, 49, 50, 69, 70, 99, 100],
             [0, 1, 2, 3, 4], [100, 104, 108, 112], [False, True], [False, True], [False, True], [False, True]):
         tech = set(technologies)
-        if not walkers:
-            tech.discard("light_walker_locomotion")
+        projects = {"sp:sp_land_walker_prototypes"} if walkers else set()
         # Preserve the real DLC split in the fixtures, rather than giving both
         # legacy and chassis techs to every simulated country.
         tech -= {"basic_light_tank", "basic_medium_tank", "improved_medium_tank"} if nsb else {
             "basic_light_tank_chassis", "basic_medium_tank_chassis", "improved_medium_tank_chassis"}
-        c = Country(factories, armor, year, nsb, mobile, reserves=reserves, technologies=tech)
+        c = Country(factories, armor, year, nsb, mobile, reserves=reserves, technologies=tech, projects=projects)
         ratios = defaultdict(float)
         floors = 0
         for policy in policies:

@@ -5,6 +5,8 @@ An icon is a background plus an ordered list of layers (bottom to top):
   image  - an imported picture
   flag   - a country flag drawn through a flag template
   shape  - a country shape (territory) shaded and filled with a colour or flag
+  text   - typed text in an installed font (layer_art.py)
+  draw   - freehand lines (layer_art.py)
 Flag and shape layers are fixed (their own tag / picked states) or dynamic
 (filled in with the tag being generated). Any dynamic layer makes the
 composition a batch: one icon per tag, with at most one dynamic layer per kind.
@@ -23,6 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+import layer_art
 from model import parse, child, scalar, value
 
 HERE = Path(__file__).resolve().parent
@@ -115,15 +118,18 @@ NAME_PATTERN = re.compile(r"[A-Za-z0-9_]+")
 # ================================================================ data classes
 @dataclass
 class Layer:
-    kind: str                       # image | flag | shape
+    kind: str                       # image | flag | shape | text | draw
     name: str = ""
     visible: bool = True
     dynamic: bool = False
-    x: float = 0.0                  # image/flag: top-left; shape: fit-circle centre
+    x: float = 0.0                  # shape: fit-circle centre; others: top-left of the unrotated box
     y: float = 0.0
     scale: float = 1.0
+    stretch_x: float = 1.0          # width / height factors on top of scale (shapes: of the radius)
+    stretch_y: float = 1.0
+    skew: float = 0.0               # sideways slant: x moves by skew * y before turning
     mirror: bool = False
-    angle: float = 0.0              # image/flag layers: counter-clockwise degrees about the centre
+    angle: float = 0.0              # all but shapes: counter-clockwise degrees about the centre
     opacity: float = 1.0
     outline: bool = True            # dark edge + drop shadow (all layer kinds)
     outline_width: float = 0.5      # icon pixels
@@ -145,7 +151,13 @@ class Layer:
     states: list = field(default_factory=list)   # fixed shape layers: picked state ids
     fill: str = "country"           # shape layers: country | custom | flag
     fill_tag: str = ""              # flag fill source: "" = the shape's own country, BATCH_TAG, or a tag
-    color: str = "#808080"
+    color: str = "#808080"          # custom fill; text colour; pen colour for new lines
+    text: str = ""                  # text layers
+    font: str = ""                  # installed font name (layer_art.fonts)
+    font_size: float = 24.0         # icon pixels at scale 1
+    align: str = "center"           # left | center | right
+    line_width: float = 3.0         # draw layers: pen width for new lines
+    strokes: list = field(default_factory=list)  # draw layers: {"points", "width", "color"}, own coordinates
     radius: float = 28.0            # fit circle radius
     flow_out: float = 0.2
     auto_fit: bool = True
@@ -164,6 +176,11 @@ class Layer:
     def label(self) -> str:
         if self.kind == "image":
             return self.name or Path(self.image).name or "Image"
+        if self.kind == "text":
+            return self.name or "Text: " + (" ".join(self.text.split())[:30] or "(empty)")
+        if self.kind == "draw":
+            n = len(self.strokes)
+            return f"{self.name or 'Drawing'} ({n} line{'' if n == 1 else 's'})"
         what = "dynamic" if self.dynamic else (self.tag or (f"{len(self.states)} states" if self.states else "unset"))
         if self.kind == "shape" and self.fill == "flag" and self.fill_tag:
             what += ", flag of " + ("batch tag" if self.fill_tag == BATCH_TAG else self.fill_tag)
@@ -186,7 +203,7 @@ class Composition:
     icon_type: str = "focus"                         # focus | idea | decision | decision_category
 
     def dynamic_layers(self, kind=None):
-        return [l for l in self.layers if l.dynamic and l.kind != "image" and (kind is None or l.kind == kind)]
+        return [l for l in self.layers if l.dynamic and l.kind in ("flag", "shape") and (kind is None or l.kind == kind)]
 
     @property
     def is_batch(self) -> bool:
@@ -296,6 +313,8 @@ def problems(comp: Composition) -> list[str]:
     for i, l in enumerate(comp.layers, 1):
         if l.kind == "image" and not Path(l.image).is_file():
             out.append(f"Layer {i}: image file missing.")
+        if l.kind == "text" and l.font not in layer_art.fonts():
+            out.append(f"Layer {i}: the font '{l.font}' is not installed." if l.font else f"Layer {i}: choose a font.")
         if l.kind == "flag" and not l.dynamic and not l.tag:
             out.append(f"Layer {i}: choose the flag's country.")
         if l.kind == "flag" and not (TEMPLATE_DIR / l.template / "template.json").is_file():
@@ -452,6 +471,25 @@ def rotate_rgba(rgba: np.ndarray, angle: float) -> np.ndarray:
     rgb = np.dstack([rot(rgba[..., c] * a) for c in range(3)])
     rgb = np.where(ra[..., None] > 1e-4, rgb / np.maximum(ra[..., None], 1e-4), 0)
     return np.dstack([np.clip(rgb, 0, 1), ra]).astype(np.float32)
+
+
+def skewed(arr: np.ndarray, skew: float) -> np.ndarray:
+    """Slant a 2-D array sideways about its centre (x moves by skew * y; the canvas widens)."""
+    if not skew:
+        return arr
+    h, w = arr.shape
+    pad = int(np.ceil(abs(skew) * h / 2))
+    out = Image.fromarray(arr.astype(np.float32), "F").transform(
+        (w + 2 * pad, h), Image.AFFINE, (1, -skew, skew * h / 2 - pad, 0, 1, 0), resample=Image.BICUBIC)
+    return np.asarray(out).clip(0, 1)
+
+
+def through_alpha(rgba: np.ndarray, change) -> np.ndarray:
+    """Apply a 2-D resampling function to straight RGBA, premultiplied (no colour fringes)."""
+    a = np.clip(change(rgba[..., 3]), 0, 1)
+    rgb = np.dstack([change(rgba[..., c] * rgba[..., 3]) for c in range(3)])
+    rgb = np.where(a[..., None] > 1e-4, rgb / np.maximum(a[..., None], 1e-4), 0)
+    return np.dstack([np.clip(rgb, 0, 1), a]).astype(np.float32)
 
 
 def _grow(arr: np.ndarray, axis: int) -> np.ndarray:
@@ -876,6 +914,27 @@ def manual_placement(mask: np.ndarray, layer: Layer) -> tuple[float, int, int, i
     return layer.rotation, size, round(layer.x - sw / 2), round(layer.y - sh / 2)
 
 
+def reshaped(layer: Layer) -> bool:
+    return bool(layer.stretch_x != 1 or layer.stretch_y != 1 or layer.skew)
+
+
+def stretched_shape(mask: np.ndarray, placement, layer: Layer):
+    """(mask, placement) of a fitted shape after the layer's stretch and skew, which act along
+    the layer's own axes about the circle centre."""
+    angle, size, _, _ = placement
+    per_pixel = size / max(rotated(mask.astype(np.float32), angle).shape)      # icon pixels per mask pixel
+    flat = rotated(mask.astype(np.float32), angle - layer.rotation)
+    big = max(layer.stretch_x, layer.stretch_y)
+    flat = resize_f(flat, (max(1, round(flat.shape[1] * layer.stretch_x / big)),
+                           max(1, round(flat.shape[0] * layer.stretch_y / big))))
+    flat = skewed(flat, layer.skew)
+    final = rotated(flat, layer.rotation).shape
+    size = max(1, round(per_pixel * big * max(final)))
+    k = size / max(final)
+    return flat, (layer.rotation, size, round(layer.x - max(1, round(final[1] * k)) / 2),
+                  round(layer.y - max(1, round(final[0] * k)) / 2))
+
+
 def dump_placement(mask: np.ndarray) -> tuple[float, int, int, int]:
     rot = crop_to_content(mask.astype(np.float32))
     size = SHAPE_DUMP_SIZE - 2 * SHAPE_DUMP_MARGIN
@@ -1297,35 +1356,48 @@ class Renderer:
             if not layer.visible:
                 continue
             ltag = self.layer_tag(layer, tag)
-            if layer.kind in ("image", "flag"):
-                if layer.kind == "flag" and not ltag:
+            if layer.kind in ("image", "flag", "text", "draw"):
+                if layer.kind == "flag" and not ltag or layer_art.is_empty(layer):
                     continue
                 if layer.kind == "image":
                     p = Path(layer.image)
                     key = ("image", str(p), p.stat().st_mtime if p.is_file() else 0)
-                else:
+                elif layer.kind == "flag":
                     key = ("flag", ltag, layer.ideology, layer.template, layer.mirror_artwork,
                            self.data.world.docs.revision)
-                key += (layer.scale, layer.mirror, layer.angle, layer.hue, layer.tint_color, layer.tint_strength)
+                elif layer.kind == "text":
+                    key = ("text", layer.text, layer.font, layer.font_size, layer.align, layer.color)
+                else:
+                    key = ("draw", json.dumps(layer.strokes))
+                key += (layer.scale, layer.stretch_x, layer.stretch_y, layer.skew, layer.mirror, layer.angle,
+                        layer.hue, layer.tint_color, layer.tint_strength)
+                geo = self.geometry(layer)
                 if key not in self._layers:
                     if layer.kind == "image":
                         img = self.image(layer.image)
-                        if layer.scale != 1:
-                            img = resize_rgba(img, (max(1, round(img.shape[1] * layer.scale)),
-                                                    max(1, round(img.shape[0] * layer.scale))))
+                        if (img.shape[1], img.shape[0]) != geo[2:4]:
+                            img = resize_rgba(img, geo[2:4])
+                        if layer.mirror:
+                            img = img[:, ::-1]
+                    elif layer.kind in ("text", "draw"):
+                        img = layer_art.render(layer, geo[2:4], SS)
                         if layer.mirror:
                             img = img[:, ::-1]
                     else:
                         flag = self.data.flag(ltag, layer.ideology)
                         if flag is None:
                             raise ValueError(f"{ltag} has no flag")
-                        img = flag_template(layer.template).render(flag, layer.scale, layer.mirror,
-                                                                   layer.mirror_artwork)
+                        img = flag_template(layer.template).render(
+                            flag, layer.scale * max(layer.stretch_x, layer.stretch_y), layer.mirror,
+                            layer.mirror_artwork)
+                        if layer.stretch_x != layer.stretch_y:
+                            img = through_alpha(img, lambda a: resize_f(a, geo[2:4]))
                     if colour_adjusted(layer):
                         img = np.dstack([adjust_colour(img[..., :3], layer), img[..., 3]]).astype(np.float32)
+                    if layer.skew:
+                        img = through_alpha(img, lambda a: skewed(a, layer.skew))
                     self._remember(key, rotate_rgba(img, layer.angle))
                 img = self._layers[key]
-                geo = self.geometry(layer)
                 cx, cy, _, _, _ = geo                        # rotation and outline keep the centre fixed
                 line = (layer.outline_width, layer.outline_strength)
                 traced = layer.outline and layer.mask and layer.mask_outline     # outline follows the cut
@@ -1386,7 +1458,10 @@ class Renderer:
                 place = fit(mask, layer, canvas) if layer.auto_fit else manual_placement(mask, layer)
                 textures = self.textures(comp)
                 cut = mask_levels(layer, canvas, self.geometry(layer)) if layer.mask else None
-                img = render_shape(mask, place, canvas, fill_rgb, fill_flag, layer, textures,
+                placed_mask = mask
+                if reshaped(layer):
+                    placed_mask, place = stretched_shape(mask, place, layer)
+                img = render_shape(placed_mask, place, canvas, fill_rgb, fill_flag, layer, textures,
                                    cut=cut[0] if cut and layer.mask_outline else None)
                 if cut is not None and not layer.mask_outline:
                     img[..., 3] *= 1 - cut[1]
@@ -1404,16 +1479,20 @@ class Renderer:
 
     def geometry(self, layer: Layer) -> tuple[float, float, float, float, float]:
         """(centre x, centre y, width, height, angle) of a layer, in icon pixels.
-        Image/flag: the unrotated scaled box (x, y = its top-left). Shape: the fit circle."""
+        Shape: the box of the (stretched) fit circle. Others: the scaled box before skew and
+        rotation (x, y = its top-left)."""
         if layer.kind == "shape":
             d = 2 * layer.radius
-            return layer.x, layer.y, d, d, layer.rotation
+            return layer.x, layer.y, d * layer.stretch_x, d * layer.stretch_y, layer.rotation
         if layer.kind == "image":
             img = self.image(layer.image)
             w, h = img.shape[1], img.shape[0]
-        else:
+        elif layer.kind == "flag":
             w, h = flag_template(layer.template).size
-        w, h = max(1, round(w * layer.scale)), max(1, round(h * layer.scale))
+        else:
+            w, h = layer_art.native_size(layer)
+        w = max(1, round(w * layer.scale * layer.stretch_x))
+        h = max(1, round(h * layer.scale * layer.stretch_y))
         return layer.x + w / 2, layer.y + h / 2, w, h, layer.angle
 
     def _remember(self, key, result, limit: int = 64):
@@ -2072,10 +2151,11 @@ def _local_matrix(layer: Layer, geo, size: tuple[int, int]) -> np.ndarray:
     w, h = max(w, 1), max(h, 1)
     to_box = np.array([[w * span / size[0], 0, -w * span / 2], [0, h * span / size[1], -h * span / 2], [0, 0, 1]])
     flip = np.diag([-1.0 if layer.mirror else 1.0, 1.0, 1.0])
+    slant = np.array([[1, layer.skew, 0], [0, 1, 0], [0, 0, 1]])
     t = np.radians(angle)                       # counter-clockwise on screen, like rotate_rgba
     turn = np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
     place = np.array([[SS, 0, SS * cx], [0, SS, SS * cy], [0, 0, 1]])
-    return place @ turn @ flip @ to_box
+    return place @ turn @ slant @ flip @ to_box
 
 
 def _warp(src: np.ndarray, shape: tuple[int, int], out_to_src: np.ndarray) -> np.ndarray:
@@ -2100,7 +2180,7 @@ def canvas_mask(layer: Layer, canvas: tuple[int, int], geo=None) -> np.ndarray:
     _need_geo(geo)
     shape = (canvas[0] * SS, canvas[1] * SS)
     key = ("placed", hashlib.sha1(layer.mask.encode()).hexdigest(), shape,
-           tuple(round(float(v), 4) for v in geo), layer.mirror)
+           tuple(round(float(v), 4) for v in geo), layer.mirror, layer.skew)
     if key not in _masks:
         local = _decoded(layer.mask)
         matrix = _local_matrix(layer, geo, (local.shape[1], local.shape[0]))
@@ -2116,16 +2196,25 @@ def encode_mask(mask: np.ndarray) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _stamp(mask: np.ndarray, points, r: float, hide: bool) -> None:
-    """Round brush dabs (mask pixel coordinates, radius in mask pixels), in place."""
+def _stamp(mask: np.ndarray, points, r: float, hide: bool, to_icon: np.ndarray | None = None) -> None:
+    """Round brush dabs (mask pixel coordinates, radius in mask pixels), in place. With to_icon
+    (2x2, mask to supersampled icon pixels) the radius is in icon pixels and the dab is round on
+    the icon, whatever the layer's stretch and skew."""
     h, w = mask.shape
+    rx = ry = r
+    if to_icon is not None:
+        back = np.linalg.inv(to_icon)
+        rx, ry = r * np.hypot(*back[0]), r * np.hypot(*back[1])
     for cx, cy in points:
-        x0, x1 = max(int(cx - r) - 1, 0), min(int(cx + r) + 2, w)
-        y0, y1 = max(int(cy - r) - 1, 0), min(int(cy + r) + 2, h)
+        x0, x1 = max(int(cx - rx) - 1, 0), min(int(cx + rx) + 2, w)
+        y0, y1 = max(int(cy - ry) - 1, 0), min(int(cy + ry) + 2, h)
         if x0 >= x1 or y0 >= y1:
             continue
         yy, xx = np.ogrid[y0:y1, x0:x1]
-        brush = np.clip(r + 0.5 - np.hypot(xx + 0.5 - cx, yy + 0.5 - cy), 0, 1)
+        dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+        if to_icon is not None:
+            dx, dy = to_icon[0, 0] * dx + to_icon[0, 1] * dy, to_icon[1, 0] * dx + to_icon[1, 1] * dy
+        brush = np.clip(r + 0.5 - np.hypot(dx, dy), 0, 1)
         sub = mask[y0:y1, x0:x1]
         mask[y0:y1, x0:x1] = np.maximum(sub, brush) if hide else np.minimum(sub, 1 - brush)
 
@@ -2149,9 +2238,13 @@ def paint_mask(layer: Layer, canvas: tuple[int, int], x: float, y: float, radius
     else:
         w, h = relative_mask_size(geo)
         mask = np.zeros((h, w), np.float32)
-    inverse = np.linalg.inv(_local_matrix(layer, geo, (mask.shape[1], mask.shape[0])))
+    matrix = _local_matrix(layer, geo, (mask.shape[1], mask.shape[0]))
+    inverse = np.linalg.inv(matrix)
     local = [tuple((inverse @ (px * SS, py * SS, 1.0))[:2]) for px, py in pts]
-    _stamp(mask, local, radius * SS * float(np.hypot(inverse[0, 0], inverse[1, 0])), hide)
+    if reshaped(layer):
+        _stamp(mask, local, radius * SS, hide, matrix[:2, :2])
+    else:
+        _stamp(mask, local, radius * SS * float(np.hypot(inverse[0, 0], inverse[1, 0])), hide)
     layer.mask = encode_mask(mask)
 
 
@@ -2189,7 +2282,7 @@ def mask_levels(layer: Layer, canvas: tuple[int, int], geo=None) -> tuple[np.nda
     """(supersampled, icon-size) hide amounts, soft or sharp as the layer asks (cached)."""
     key = ("levels", hashlib.sha1(layer.mask.encode()).hexdigest(), canvas, layer.mask_soft, layer.mask_relative,
            tuple(round(float(v), 4) for v in geo) if geo is not None and layer.mask_relative else None,
-           layer.mirror and layer.mask_relative)
+           (layer.mirror, layer.skew) if layer.mask_relative else None)
     if key not in _masks:
         _remember_mask(key, _mask_levels(layer, canvas, geo))
     return _masks[key]
@@ -2204,3 +2297,120 @@ def _mask_levels(layer: Layer, canvas: tuple[int, int], geo=None) -> tuple[np.nd
         small = (big.reshape(canvas[0], SS, canvas[1], SS).mean((1, 3)) >= 0.5).astype(np.float32)
         big = np.repeat(np.repeat(small, SS, 0), SS, 1)
     return big, small
+
+
+# ================================================================ moving and resizing layers
+def turn_matrix(angle: float) -> np.ndarray:
+    """2x2 counter-clockwise turn on screen (y down)."""
+    t = np.radians(angle)
+    return np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]])
+
+
+def frame_matrix(layer: Layer, geo) -> np.ndarray:
+    """2x2 map from offsets inside the layer's upright box to offsets on the icon."""
+    return turn_matrix(geo[4]) @ np.array([[1.0, layer.skew], [0.0, 1.0]])
+
+
+def layer_corners(layer: Layer, geo) -> np.ndarray:
+    """The four corners of a layer's box on the icon (from the top left, clockwise)."""
+    cx, cy, w, h, _ = geo
+    box = np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)])
+    return box @ frame_matrix(layer, geo).T + (cx, cy)
+
+
+def place_centre(layer: Layer, cx: float, cy: float, geometry) -> None:
+    """Move a layer so that its centre is at (cx, cy)."""
+    if layer.kind != "shape":
+        _, _, w, h, _ = geometry(layer)
+        cx, cy = cx - w / 2, cy - h / 2
+    layer.x, layer.y = round(float(cx), 3), round(float(cy), 3)
+
+
+def transform_layer(layer: Layer, start: Layer, start_geo, matrix: np.ndarray, about, geometry,
+                    uniform: float = 1.0) -> None:
+    """Set `layer` to `start` moved through the 2x2 matrix about a point, so a group keeps its
+    arrangement. `uniform` is the resize factor in the matrix that applies to both axes: it goes
+    into the scale and also resizes outline and cast shadow. The rest becomes angle, stretch and
+    skew, so rotated members of a stretched group stay exact."""
+    base = "radius" if start.kind == "shape" else "scale"
+    turn = "rotation" if start.kind == "shape" else "angle"
+    setattr(layer, base, round(getattr(start, base) * uniform, 4))
+    for name in ("outline_width", "shadow_x", "shadow_y", "shadow_blur"):
+        setattr(layer, name, round(getattr(start, name) * uniform, 4))
+    rest = np.asarray(matrix, float) / uniform
+    if not np.allclose(rest, np.eye(2)):
+        full = rest @ frame_matrix(start, start_geo) @ np.diag([start.stretch_x, start.stretch_y])
+        a, c = full[:, 0]
+        angle = float(np.degrees(np.arctan2(-c, a)))
+        upright = turn_matrix(angle).T @ full
+        setattr(layer, turn, round((angle + 180) % 360 - 180, 3))
+        layer.stretch_x, layer.stretch_y = round(float(upright[0, 0]), 4), round(float(upright[1, 1]), 4)
+        layer.skew = round(float(upright[0, 1] / upright[1, 1]), 4) + 0.0
+    centre = np.asarray(about) + np.asarray(matrix) @ (np.array(start_geo[:2]) - about)
+    place_centre(layer, *centre, geometry)
+
+
+def add_stroke(layer: Layer, points, canvas: tuple[int, int], geometry) -> None:
+    """Add a line (icon coordinates) with the layer's pen; earlier lines and the mask stay put.
+    canvas is (height, width)."""
+    if not points:
+        return
+    if not layer.strokes:                       # nothing to keep: the layer starts out as the icon itself
+        layer.x = layer.y = layer.angle = layer.skew = 0.0
+        layer.scale = layer.stretch_x = layer.stretch_y = 1.0
+        layer.mirror, layer.mask = False, ""
+        local, width = np.array(points, float), layer.line_width
+    else:
+        inverse = np.linalg.inv(_stroke_matrix(layer, geometry(layer)))
+        local = np.array(points, float) @ inverse[:2, :2].T + inverse[:2, 2]
+        width = layer.line_width / (layer.scale * float(np.sqrt(layer.stretch_x * layer.stretch_y)))
+    stroke = {"points": [[round(float(x), 2), round(float(y), 2)] for x, y in local],
+              "width": round(width, 3), "color": layer.color}
+    _set_strokes(layer, layer.strokes + [stroke], canvas, geometry)
+
+
+def remove_stroke(layer: Layer, x: float, y: float, reach: float, canvas: tuple[int, int], geometry) -> bool:
+    """Remove the topmost line within `reach` icon pixels of an icon point."""
+    if not layer.strokes:
+        return False
+    matrix = _stroke_matrix(layer, geometry(layer))
+    zoom = layer.scale * float(np.sqrt(layer.stretch_x * layer.stretch_y))
+    for index in reversed(range(len(layer.strokes))):
+        stroke = layer.strokes[index]
+        pts = np.array(stroke["points"], float) @ matrix[:2, :2].T + matrix[:2, 2]
+        if layer_art.distance((x, y), pts) <= stroke["width"] * zoom / 2 + reach:
+            _set_strokes(layer, layer.strokes[:index] + layer.strokes[index + 1:], canvas, geometry)
+            return True
+    return False
+
+
+def restyle_strokes(layer: Layer, canvas: tuple[int, int], geometry) -> None:
+    """Give every line the layer's current pen colour and width."""
+    if layer.strokes:
+        width = layer.line_width / (layer.scale * float(np.sqrt(layer.stretch_x * layer.stretch_y)))
+        _set_strokes(layer, [{**s, "width": round(width, 3), "color": layer.color} for s in layer.strokes],
+                     canvas, geometry)
+
+
+def _stroke_matrix(layer: Layer, geo) -> np.ndarray:
+    """3x3 map from a draw layer's own coordinates to icon pixels."""
+    x0, y0, x1, y1 = layer_art.stroke_box(layer.strokes)
+    cx, cy, w, h, _ = geo
+    size = np.array([[(-1 if layer.mirror else 1) * w / (x1 - x0), 0], [0, h / (y1 - y0)]])
+    out = np.eye(3)
+    out[:2, :2] = frame_matrix(layer, geo) @ size
+    out[:2, 2] = (cx, cy) - out[:2, :2] @ ((x0 + x1) / 2, (y0 + y1) / 2)
+    return out
+
+
+def _set_strokes(layer: Layer, strokes: list, canvas, geometry) -> None:
+    follows = bool(layer.mask) and layer.mask_relative and bool(strokes)
+    if follows:                                 # the box changes: hold the mask on the icon meanwhile
+        set_mask_relative(layer, False, canvas, geometry(layer))
+    matrix = _stroke_matrix(layer, geometry(layer)) if layer.strokes else np.eye(3)
+    layer.strokes = strokes
+    if strokes:
+        x0, y0, x1, y1 = layer_art.stroke_box(strokes)
+        place_centre(layer, *(matrix @ ((x0 + x1) / 2, (y0 + y1) / 2, 1))[:2], geometry)
+    if follows:
+        set_mask_relative(layer, True, canvas, geometry(layer))

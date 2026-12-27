@@ -1,6 +1,9 @@
 @WSF_RECOVERY_DAYS = 730
 @WSF_AID_DESIRE = 200
 @WSF_AID_DESIRE_END = -200
+# Majors anywhere are eager, minors help on their own continent only (as in lok_war_support.txt)
+@WSF_MINOR_DESIRE = 75
+@WSF_MINOR_DESIRE_END = -75
 
 # WSF_contender is the newly created country, not the event recipient (ZZZ).
 WSF_set_up_claimant = {
@@ -57,16 +60,37 @@ WSF_rally_aid = {
 			}
 		}
 		add_ai_strategy = {
-			type = send_volunteers_desire
-			id = PREV
-			value = @WSF_AID_DESIRE
-		}
-		add_ai_strategy = {
 			type = send_lend_lease_desire
 			id = PREV
 			value = @WSF_AID_DESIRE
 		}
 		PREV = { add_to_array = { array = WSF_helpers value = PREV } }
+		if = {
+			limit = { is_major = yes }
+			add_ai_strategy = {
+				type = send_volunteers_desire
+				id = PREV
+				value = @WSF_AID_DESIRE
+			}
+			PREV = { add_to_array = { array = WSF_major_volunteers value = PREV } }
+		}
+		else_if = {
+			limit = { is_on_same_continent_as = PREV }
+			add_ai_strategy = {
+				type = send_volunteers_desire
+				id = PREV
+				value = @WSF_MINOR_DESIRE
+			}
+			PREV = { add_to_array = { array = WSF_minor_volunteers value = PREV } }
+		}
+		else = {
+			add_ai_strategy = {
+				type = send_volunteers_desire
+				id = PREV
+				value = @WSF_AID_DESIRE_END
+			}
+			PREV = { add_to_array = { array = WSF_distant_minors value = PREV } }
+		}
 	}
 }
 
@@ -75,17 +99,39 @@ WSF_withdraw_aid = {
 	for_each_scope_loop = {
 		array = WSF_helpers
 		add_ai_strategy = {
-			type = send_volunteers_desire
-			id = PREV
-			value = @WSF_AID_DESIRE_END
-		}
-		add_ai_strategy = {
 			type = send_lend_lease_desire
 			id = PREV
 			value = @WSF_AID_DESIRE_END
 		}
 	}
+	for_each_scope_loop = {
+		array = WSF_major_volunteers
+		add_ai_strategy = {
+			type = send_volunteers_desire
+			id = PREV
+			value = @WSF_AID_DESIRE_END
+		}
+	}
+	for_each_scope_loop = {
+		array = WSF_minor_volunteers
+		add_ai_strategy = {
+			type = send_volunteers_desire
+			id = PREV
+			value = @WSF_MINOR_DESIRE_END
+		}
+	}
+	for_each_scope_loop = {
+		array = WSF_distant_minors
+		add_ai_strategy = {
+			type = send_volunteers_desire
+			id = PREV
+			value = @WSF_AID_DESIRE
+		}
+	}
 	clear_array = WSF_helpers
+	clear_array = WSF_major_volunteers
+	clear_array = WSF_minor_volunteers
+	clear_array = WSF_distant_minors
 }
 
 # Scope: the reunified country. Claimants cannot join factions until they align.

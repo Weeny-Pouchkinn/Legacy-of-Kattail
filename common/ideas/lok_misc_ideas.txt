@@ -299,6 +299,57 @@ ideas = {
 			}
 		}
 
+		# Given and taken by lok_update_herzlands_pressure
+		herzlands_expectations_of_victory = {
+			picture = GFX_idea_KTZ_grand_expectation
+
+			allowed = { always = no }
+
+			removal_cost = -1
+
+			modifier = {
+				war_support_weekly = -0.01
+			}
+		}
+
+		# A collapsing Uniter (lok_start_herzlands_collapse) only surrenders once everything has fallen
+		herzlands_to_the_bitter_end = {
+			picture = GFX_idea_KTZ_grand_expectation
+
+			allowed = { always = no }
+
+			removal_cost = -1
+
+			modifier = {
+				surrender_limit = 1
+				# No modifier forbids training: divisions need more training than they can ever get
+				minimum_training_level = 10
+				training_time_factor = 10
+				industrial_capacity_dockyard = -1
+				army_attack_factor = -0.5
+				army_defence_factor = -0.5
+				army_org_factor = -0.5
+			}
+		}
+
+		# CLE and PAW, for a year (lok_free_from_elwins_grasp)
+		lok_freed_from_elwins_grasp = {
+			picture = generic_pp_unity_bonus
+
+			allowed = { always = no }
+
+			removal_cost = -1
+
+			modifier = {
+				political_power_factor = 0.25
+				production_speed_arms_factory_factor = 0.20
+				conscription_factor = 0.20
+			}
+		}
+
+		# The three warlord spirits only differ by name, see lok_update_herzlands_warlord_spirit.
+		# 0.006 cancels the highest weekly loss in the defines (MAX_..._WEEKLY_WAR_SUPPORT_PENALTY). The loss from
+		# being in an offensive war is cancelled by the dynamic modifier lok_herzlands_warlord_war_support.
 		herzlands_warlord_idea = {
 			picture = GFX_idea_herzlands_warlord_idea
 			
@@ -308,9 +359,52 @@ ideas = {
 
 			modifier = {
 				war_stability_factor = 0.20
-				weekly_bombing_war_support = 0.002
-				weekly_casualties_war_support = 0.002
-				weekly_convoys_war_support = 0.002
+				weekly_bombing_war_support = 0.006
+				weekly_casualties_war_support = 0.006
+				weekly_convoys_war_support = 0.006
+				custom_modifier_tooltip = herzlands_warlord_offensive_war_tt
+				mobilization_speed = 0.20
+				mobilization_laws_cost_factor = -0.20
+				ai_focus_aggressive_factor = 2
+				production_speed_arms_factory_factor = 0.20
+				production_speed_industrial_complex_factor = -0.50
+			}
+		}
+
+		herzlands_warlord_regionalist_idea = {
+			picture = GFX_idea_herzlands_warlord_idea
+
+			allowed = { always = no }
+
+			removal_cost = -1
+
+			modifier = {
+				war_stability_factor = 0.20
+				weekly_bombing_war_support = 0.006
+				weekly_casualties_war_support = 0.006
+				weekly_convoys_war_support = 0.006
+				custom_modifier_tooltip = herzlands_warlord_offensive_war_tt
+				mobilization_speed = 0.20
+				mobilization_laws_cost_factor = -0.20
+				ai_focus_aggressive_factor = 2
+				production_speed_arms_factory_factor = 0.20
+				production_speed_industrial_complex_factor = -0.50
+			}
+		}
+
+		herzlands_warlord_uniter_idea = {
+			picture = GFX_idea_herzlands_warlord_idea
+
+			allowed = { always = no }
+
+			removal_cost = -1
+
+			modifier = {
+				war_stability_factor = 0.20
+				weekly_bombing_war_support = 0.006
+				weekly_casualties_war_support = 0.006
+				weekly_convoys_war_support = 0.006
+				custom_modifier_tooltip = herzlands_warlord_offensive_war_tt
 				mobilization_speed = 0.20
 				mobilization_laws_cost_factor = -0.20
 				ai_focus_aggressive_factor = 2

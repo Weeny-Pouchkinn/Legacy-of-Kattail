@@ -1,0 +1,798 @@
+# Collapse of a Herzlands Uniter . Its dead nations rebel in their capitals. Rules: stage 4 of
+# agent_configuration/memory/plans/herzlands-warlords.md. See lok_herzlands_collapse_effects.md.
+# Every step writes a "herzlands collapse" line to game.log.
+@DAYS_UNTIL_CERTAIN_FALL = 180
+
+# ROOT and scope: the collapsing Uniter. Its own nation does not return.
+lok_start_herzlands_collapse = {
+	if = {
+		limit = { NOT = { has_country_flag = lok_herzlands_collapsing } }
+		set_country_flag = lok_herzlands_collapsing
+		add_to_array = { array = global.lok_herzlands_collapsing value = THIS }
+		clear_array = lok_collapse_sides
+		log = "[GetDateText]: herzlands collapse: START [Root.GetName], [?num_owned_states] states"
+		lok_set_herzlands_starting_capitals = yes
+		lok_stop_being_herzlands_uniter = yes
+		add_ideas = herzlands_to_the_bitter_end
+
+		lok_strip_herzlands_claims = yes
+		news_event = { id = LOK_news.39 hours = 6 }
+		country_event = { id = lok_herzlands.2 }
+
+		every_subject_country = { lok_end_all_wars = yes }
+		lok_end_wars_of_collapsing_uniter = yes
+		lok_free_subjects_and_leave_faction = yes
+
+		lok_settle_occupied_states = yes
+		lok_return_land_outside_herzlands = yes
+		lok_list_collapse_nations = yes
+		# Fewest free cores first, since many nations share cores with a bigger one
+		while_loop_effect = {
+			limit = { check_variable = { lok_collapse_nations^num > 0 } }
+			lok_find_next_collapse_nation = yes
+			remove_from_array = { array = lok_collapse_nations value = lok_collapse_next }
+			var:lok_collapse_next = { lok_create_collapse_nation = yes }
+		}
+		lok_give_rebels_more_states = yes
+		for_each_scope_loop = {
+			array = lok_collapse_sides
+			lok_make_splinter_regionalist = yes
+			set_temp_variable = { lok_collapse_garrisons = constant:lok_herzlands_collapse.garrisons_per_state }
+			lok_spawn_splinter_garrisons = yes
+			declare_war_on = {
+				target = ROOT
+				type = annex_everything
+			}
+		}
+
+		set_temp_variable = { lok_collapse_handout = constant:lok_herzlands_collapse.first_handout }
+		lok_share_out_collapsing_forces = yes
+		set_variable = { lok_collapse_handouts_left = constant:lok_herzlands_collapse.weekly_handouts }
+		country_event = { id = lok_herzlands.11 days = 7 }
+		country_event = { id = lok_herzlands.12 days = @DAYS_UNTIL_CERTAIN_FALL }
+		country_event = { id = lok_herzlands.13 days = 1 }
+		lok_inform_about_herzlands_collapse = yes
+	}
+}
+
+# ROOT and scope: the Uniter.
+lok_free_subjects_and_leave_faction = {
+	clear_temp_array = lok_collapse_freed
+	every_subject_country = {
+		add_to_temp_array = { lok_collapse_freed = THIS }
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_freed
+		ROOT = { end_puppet = PREV }
+		lok_end_all_wars = yes
+	}
+	if = {
+		limit = { is_faction_leader = yes }
+		dismantle_faction = yes
+	}
+	else_if = {
+		limit = { is_in_faction = yes }
+		leave_faction = yes
+	}
+}
+
+# ROOT and scope: the collapsing Uniter. White peace with everyone except other Uniters. White peace hands
+# occupied states back, so their occupiers are stored first.
+lok_end_wars_of_collapsing_uniter = {
+	clear_array = lok_collapse_enemies
+	clear_array = lok_collapse_uniters
+	clear_array = lok_collapse_receivers
+	every_enemy_country = {
+		if = {
+			limit = { lok_stays_at_war_with_collapsing_uniter = no }
+			add_to_array = { array = ROOT.lok_collapse_enemies value = THIS }
+		}
+		else_if = {
+			limit = { lok_is_active_herzlands_uniter = yes }
+			add_to_array = { array = ROOT.lok_collapse_uniters value = THIS }
+		}
+	}
+	every_owned_state = {
+		limit = {
+			controller = { is_in_array = { array = ROOT.lok_collapse_enemies value = THIS } }
+		}
+		set_state_flag = lok_collapse_occupied
+		controller = {
+			PREV = { set_variable = { lok_collapse_occupier = PREV } }
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_enemies
+		if = {
+			limit = { has_war_with = ROOT }
+			white_peace = ROOT
+		}
+	}
+}
+
+# ROOT and scope: the Uniter, after its peace. Occupiers get their cores first, then every living warlord
+# its cores, then the occupiers whatever else they held. They may give that back in lok_herzlands.19.
+lok_settle_occupied_states = {
+	every_owned_state = {
+		limit = { has_state_flag = lok_collapse_occupied }
+		var:lok_collapse_occupier = {
+			if = {
+				limit = {
+					exists = yes
+					PREV = { is_core_of = PREV }
+				}
+				PREV = {
+					set_state_flag = { flag = lok_collapse_returned value = 1 days = 30 }
+					transfer_state_to = PREV
+				}
+			}
+		}
+	}
+	lok_return_cores_to_living_nations = yes
+	every_owned_state = {
+		limit = { has_state_flag = lok_collapse_occupied }
+		var:lok_collapse_occupier = {
+			if = {
+				limit = { exists = yes }
+				PREV = {
+					set_state_flag = { flag = lok_collapse_kept value = 1 days = 30 }
+					transfer_state_to = PREV
+				}
+			}
+		}
+	}
+	every_state = {
+		limit = { has_state_flag = lok_collapse_occupied }
+		clr_state_flag = lok_collapse_occupied
+		clear_variable = lok_collapse_occupier
+	}
+}
+
+# ROOT and scope: the Uniter, once the splinters exist.
+lok_inform_about_herzlands_collapse = {
+	for_each_scope_loop = {
+		array = lok_collapse_enemies
+		if = {
+			limit = { exists = yes }
+			country_event = { id = lok_herzlands.19 }
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_uniters
+		if = {
+			limit = { exists = yes }
+			country_event = { id = lok_herzlands.20 }
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_receivers
+		if = {
+			limit = { NOT = { is_in_array = { array = ROOT.lok_collapse_enemies value = THIS } } }
+			country_event = { id = lok_herzlands.21 }
+		}
+	}
+}
+
+# COUNTRY: a splinter. A Regionalist without national content, like any other warlord that lost its content.
+lok_make_splinter_regionalist = {
+	set_country_flag = nation_content_ended
+	lok_reset_herzlands_regionalist = yes
+	if = {
+		limit = {
+			NOT = {
+				has_dynamic_modifier = { modifier = lok_herzlands_warlord_war_support }
+			}
+		}
+		add_dynamic_modifier = { modifier = lok_herzlands_warlord_war_support }
+	}
+}
+
+# Any scope. The capitals of history/countries, also for nations that do not exist. Checked by
+# validate_herzlands.py.
+lok_set_herzlands_starting_capitals = {
+	282 = { AKR = { set_variable = { lok_starting_capital = PREV } } }
+	1408 = { AUR = { set_variable = { lok_starting_capital = PREV } } }
+	662 = { BLM = { set_variable = { lok_starting_capital = PREV } } }
+	168 = { CAT = { set_variable = { lok_starting_capital = PREV } } }
+	1447 = { CLE = { set_variable = { lok_starting_capital = PREV } } }
+	90 = { ELO = { set_variable = { lok_starting_capital = PREV } } }
+	1460 = { FRA = { set_variable = { lok_starting_capital = PREV } } }
+	220 = { HIM = { set_variable = { lok_starting_capital = PREV } } }
+	1467 = { HYP = { set_variable = { lok_starting_capital = PREV } } }
+	470 = { IMF = { set_variable = { lok_starting_capital = PREV } } }
+	13 = { KKH = { set_variable = { lok_starting_capital = PREV } } }
+	597 = { KPK = { set_variable = { lok_starting_capital = PREV } } }
+	31 = { KTV = { set_variable = { lok_starting_capital = PREV } } }
+	509 = { KTW = { set_variable = { lok_starting_capital = PREV } } }
+	29 = { KVK = { set_variable = { lok_starting_capital = PREV } } }
+	1469 = { LIO = { set_variable = { lok_starting_capital = PREV } } }
+	85 = { MEC = { set_variable = { lok_starting_capital = PREV } } }
+	593 = { MEO = { set_variable = { lok_starting_capital = PREV } } }
+	110 = { MEW = { set_variable = { lok_starting_capital = PREV } } }
+	475 = { NAV = { set_variable = { lok_starting_capital = PREV } } }
+	601 = { NEU = { set_variable = { lok_starting_capital = PREV } } }
+	1502 = { NKB = { set_variable = { lok_starting_capital = PREV } } }
+	486 = { OST = { set_variable = { lok_starting_capital = PREV } } }
+	1464 = { PAW = { set_variable = { lok_starting_capital = PREV } } }
+	19 = { PMB = { set_variable = { lok_starting_capital = PREV } } }
+	600 = { POT = { set_variable = { lok_starting_capital = PREV } } }
+	173 = { PRL = { set_variable = { lok_starting_capital = PREV } } }
+	481 = { PTQ = { set_variable = { lok_starting_capital = PREV } } }
+	50 = { SIL = { set_variable = { lok_starting_capital = PREV } } }
+	121 = { STR = { set_variable = { lok_starting_capital = PREV } } }
+	84 = { TAI = { set_variable = { lok_starting_capital = PREV } } }
+	1428 = { WPR = { set_variable = { lok_starting_capital = PREV } } }
+}
+
+# ROOT and scope: the Uniter. Living warlords, freed subjects included, get their cores back in peace.
+lok_return_cores_to_living_nations = {
+	every_owned_state = {
+		for_each_scope_loop = {
+			array = core_countries
+			if = {
+				limit = {
+					exists = yes
+					is_herzlands_warlord = yes
+					NOT = { tag = ROOT }
+					PREV = { is_owned_by = ROOT }
+				}
+				PREV = {
+					set_state_flag = { flag = lok_collapse_returned value = 1 days = 30 }
+					transfer_state_to = PREV
+				}
+				if = {
+					limit = { NOT = { is_in_array = { array = ROOT.lok_collapse_receivers value = THIS } } }
+					add_to_array = { array = ROOT.lok_collapse_receivers value = THIS }
+				}
+				log = "[GetDateText]: herzlands collapse: [This.GetName] lives and gets [Prev.GetName] back"
+			}
+		}
+	}
+}
+
+# ROOT and scope: the Uniter. Land outside the Herzlands goes back to its original owner. A dead one is
+# released in peace on its original cores, unlike the warlords, which rebel.
+lok_return_land_outside_herzlands = {
+	clear_array = lok_collapse_released
+	every_owned_state = {
+		limit = {
+			lok_is_foreign_land_of_collapsing_uniter = yes
+			var:lok_starting_owner = {
+				PREV = { is_core_of = PREV }
+			}
+		}
+		lok_return_state_to_starting_owner = yes
+	}
+	# Cores of other living nations, where the original owner has none
+	every_owned_state = {
+		limit = { lok_is_foreign_land_of_collapsing_uniter = yes }
+		for_each_scope_loop = {
+			array = core_countries
+			if = {
+				limit = {
+					exists = yes
+					NOT = { tag = ROOT }
+					PREV = { is_owned_by = ROOT }
+				}
+				PREV = {
+					set_state_flag = { flag = lok_collapse_returned value = 1 days = 30 }
+					transfer_state_to = PREV
+				}
+				if = {
+					limit = {
+						NOT = { is_in_array = { array = ROOT.lok_collapse_released value = THIS } }
+						NOT = { is_in_array = { array = ROOT.lok_collapse_receivers value = THIS } }
+					}
+					add_to_array = { array = ROOT.lok_collapse_receivers value = THIS }
+				}
+			}
+		}
+	}
+	# What an owner that lives or was just released held without a core
+	every_owned_state = {
+		limit = {
+			lok_is_foreign_land_of_collapsing_uniter = yes
+			var:lok_starting_owner = { exists = yes }
+		}
+		lok_return_state_to_starting_owner = yes
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_released
+		lok_end_herzlands_content = yes
+		set_temp_variable = { lok_collapse_garrisons = constant:lok_herzlands_collapse.released_garrisons_per_state }
+		lok_spawn_splinter_garrisons = yes
+		log = "[GetDateText]: herzlands collapse: [This.GetName] is released in peace with [?num_owned_states] states"
+	}
+}
+
+# STATE outside the Herzlands, ROOT: the Uniter.
+lok_return_state_to_starting_owner = {
+	var:lok_starting_owner = {
+		if = {
+			limit = { exists = no }
+			add_to_array = { array = ROOT.lok_collapse_released value = THIS }
+		}
+		else_if = {
+			limit = {
+				NOT = { is_in_array = { array = ROOT.lok_collapse_released value = THIS } }
+				NOT = { is_in_array = { array = ROOT.lok_collapse_receivers value = THIS } }
+			}
+			add_to_array = { array = ROOT.lok_collapse_receivers value = THIS }
+		}
+	}
+	if = {
+		limit = { is_core_of = ROOT }
+		remove_core_of = ROOT
+	}
+	set_state_flag = { flag = lok_collapse_returned value = 1 days = 30 }
+	transfer_state_to = var:lok_starting_owner
+}
+
+# ROOT and scope: the Uniter. Fills lok_collapse_nations with the dead warlords that have cores in its
+# land, and lok_collapse_free_cores on each of them.
+lok_list_collapse_nations = {
+	clear_array = lok_collapse_nations
+	every_owned_state = {
+		for_each_scope_loop = {
+			array = core_countries
+			if = {
+				limit = {
+					exists = no
+					is_herzlands_warlord = yes
+					NOT = { tag = ROOT }
+				}
+				if = {
+					limit = { NOT = { is_in_array = { array = ROOT.lok_collapse_nations value = THIS } } }
+					add_to_array = { array = ROOT.lok_collapse_nations value = THIS }
+					set_variable = { lok_collapse_free_cores = 0 }
+				}
+				add_to_variable = { lok_collapse_free_cores = 1 }
+			}
+		}
+	}
+	# Nations without a free capital choose last, so that they do not take the capital of another one
+	for_each_scope_loop = {
+		array = lok_collapse_nations
+		if = {
+			limit = {
+				NOT = {
+					var:lok_starting_capital = {
+						is_owned_by = ROOT
+						is_core_of = PREV
+					}
+				}
+			}
+			add_to_variable = { lok_collapse_free_cores = constant:lok_herzlands_collapse.no_capital_delay }
+		}
+	}
+}
+
+# ROOT and scope: the Uniter. Sets lok_collapse_next to the listed nation with the fewest free cores.
+lok_find_next_collapse_nation = {
+	set_temp_variable = { lok_collapse_fewest = 9999 }
+	for_each_scope_loop = {
+		array = lok_collapse_nations
+		if = {
+			limit = { check_variable = { lok_collapse_free_cores < lok_collapse_fewest } }
+			set_temp_variable = { lok_collapse_fewest = lok_collapse_free_cores }
+			ROOT = { set_variable = { lok_collapse_next = PREV } }
+		}
+	}
+}
+
+# Scope: a dead nation, ROOT: the Uniter. It rebels in its capital, more states follow in lok_give_rebels_more_states.
+lok_create_collapse_nation = {
+	save_event_target_as = lok_collapse_nation
+	set_temp_variable = { lok_collapse_has_seat = 0 }
+	if = {
+		limit = {
+			var:lok_starting_capital = {
+				is_owned_by = ROOT
+				is_core_of = PREV
+			}
+		}
+		ROOT = { set_variable = { lok_collapse_seat = PREV.lok_starting_capital } }
+		set_temp_variable = { lok_collapse_has_seat = 1 }
+	}
+	else = {
+		set_temp_variable = { lok_collapse_most_people = -1 }
+		ROOT = {
+			every_owned_state = {
+				limit = {
+					is_core_of = event_target:lok_collapse_nation
+					check_variable = { state_population_k > lok_collapse_most_people }
+				}
+				set_temp_variable = { lok_collapse_most_people = state_population_k }
+				set_temp_variable = { lok_collapse_has_seat = 1 }
+				ROOT = { set_variable = { lok_collapse_seat = PREV } }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_collapse_has_seat > 0 } }
+		ROOT = {
+			var:lok_collapse_seat = { transfer_state_to = event_target:lok_collapse_nation }
+		}
+		lok_end_herzlands_content = yes
+		add_to_array = { array = ROOT.lok_collapse_sides value = THIS }
+		lok_take_random_ideology = yes
+		log = "[GetDateText]: herzlands collapse: [This.GetName] rebels"
+	}
+	else = {
+		log = "[GetDateText]: herzlands collapse: no free core left for [This.GetTag]"
+	}
+}
+
+# ROOT and scope: the Uniter, once every rebel has its capital. Each rebel starts with one connected block of
+# 1 to starting_states_max of its cores, all sizes equally likely, less if no more of its cores are adjacent.
+lok_give_rebels_more_states = {
+	for_each_scope_loop = {
+		array = lok_collapse_sides
+		save_event_target_as = lok_collapse_side
+		set_temp_variable_to_random = lok_collapse_size
+		multiply_temp_variable = { lok_collapse_size = constant:lok_herzlands_collapse.starting_states_max }
+		# The capital is the first state
+		for_loop_effect = {
+			start = 1
+			end = lok_collapse_size
+			ROOT = {
+				random_owned_state = {
+					limit = {
+						is_core_of = event_target:lok_collapse_side
+						any_neighbor_state = { is_owned_by = event_target:lok_collapse_side }
+					}
+					transfer_state_to = event_target:lok_collapse_side
+				}
+			}
+		}
+	}
+}
+
+# COUNTRY. Gestalt is left out, it belongs to hiveminds.
+lok_take_random_ideology = {
+	random_list = {
+		1 = {
+			set_politics = { ruling_party = communism elections_allowed = no }
+			add_popularity = { ideology = communism popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = socialism elections_allowed = no }
+			add_popularity = { ideology = socialism popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = social_democratic elections_allowed = no }
+			add_popularity = { ideology = social_democratic popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = social_liberal elections_allowed = no }
+			add_popularity = { ideology = social_liberal popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			add_popularity = { ideology = democratic popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = social_conservative elections_allowed = no }
+			add_popularity = { ideology = social_conservative popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = authoritarian_democratic elections_allowed = no }
+			add_popularity = { ideology = authoritarian_democratic popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			add_popularity = { ideology = neutrality popularity = 0.5 }
+		}
+		1 = {
+			set_politics = { ruling_party = fascism elections_allowed = no }
+			add_popularity = { ideology = fascism popularity = 0.5 }
+		}
+	}
+}
+
+# COUNTRY: a new splinter or released nation. Input: temp lok_collapse_garrisons, the infantry divisions and
+# as many motorized ones in each of its states.
+lok_spawn_splinter_garrisons = {
+	division_template = {
+		name = "Basic Garrison"
+		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+		}
+	}
+	division_template = {
+		name = "Basic Motorized"
+		regiments = {
+			motorized = { x = 0 y = 0 }
+			motorized = { x = 0 y = 1 }
+			motorized = { x = 1 y = 0 }
+			motorized = { x = 1 y = 1 }
+		}
+	}
+	add_fuel = constant:lok_herzlands_collapse.starting_fuel
+	save_event_target_as = lok_collapse_garrison_owner
+	every_owned_state = {
+		for_loop_effect = {
+			end = lok_collapse_garrisons
+			create_unit = {
+				division = "division_template = \"Basic Garrison\" start_experience_factor = 0.1 start_equipment_factor = 1.0"
+				owner = event_target:lok_collapse_garrison_owner
+				count = 1
+			}
+			# Infantry instead without trucks
+			if = {
+				limit = {
+					event_target:lok_collapse_garrison_owner = { has_tech = motorised_infantry }
+				}
+				create_unit = {
+					division = "division_template = \"Basic Motorized\" start_experience_factor = 0.1 start_equipment_factor = 1.0"
+					owner = event_target:lok_collapse_garrison_owner
+					count = 1
+				}
+			}
+			else = {
+				create_unit = {
+					division = "division_template = \"Basic Garrison\" start_experience_factor = 0.1 start_equipment_factor = 1.0"
+					owner = event_target:lok_collapse_garrison_owner
+					count = 1
+				}
+			}
+		}
+	}
+}
+
+# ROOT and scope: the Uniter. Input: temp lok_collapse_handout, the part of its present forces to give
+# away in equal shares to the living sides. Each transfer shrinks what is left, hence the division.
+lok_share_out_collapsing_forces = {
+	set_temp_variable = { lok_collapse_living = 0 }
+	set_temp_variable = { lok_collapse_ports = 0 }
+	for_each_scope_loop = {
+		array = lok_collapse_sides
+		if = {
+			limit = { exists = yes }
+			add_to_temp_variable = { lok_collapse_living = 1 }
+			if = {
+				limit = { lok_has_port = yes }
+				add_to_temp_variable = { lok_collapse_ports = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_collapse_living > 0 } }
+		set_temp_variable = { lok_collapse_share = lok_collapse_handout }
+		divide_temp_variable = { lok_collapse_share = lok_collapse_living }
+		set_temp_variable = { lok_collapse_left = 1 }
+		# Ships only go to sides with a port
+		set_temp_variable = { lok_collapse_ship_share = 0 }
+		if = {
+			limit = { check_variable = { lok_collapse_ports > 0 } }
+			set_temp_variable = { lok_collapse_ship_share = lok_collapse_handout }
+			divide_temp_variable = { lok_collapse_ship_share = lok_collapse_ports }
+		}
+		set_temp_variable = { lok_collapse_ships_left = 1 }
+		for_each_scope_loop = {
+			array = lok_collapse_sides
+			if = {
+				limit = {
+					exists = yes
+					check_variable = { lok_collapse_left > 0.001 }
+				}
+				set_temp_variable = { lok_collapse_size = lok_collapse_share }
+				divide_temp_variable = { lok_collapse_size = lok_collapse_left }
+				clamp_temp_variable = { var = lok_collapse_size min = 0 max = 1 }
+				set_temp_variable = { lok_collapse_ships = 0 }
+				if = {
+					limit = {
+						lok_has_port = yes
+						check_variable = { lok_collapse_ships_left > 0.001 }
+					}
+					set_temp_variable = { lok_collapse_ships = lok_collapse_ship_share }
+					divide_temp_variable = { lok_collapse_ships = lok_collapse_ships_left }
+					clamp_temp_variable = { var = lok_collapse_ships min = 0 max = 1 }
+					subtract_from_temp_variable = { lok_collapse_ships_left = lok_collapse_ship_share }
+				}
+				meta_effect = {
+					text = {
+						ROOT = {
+							transfer_units_fraction = {
+								target = [TARGET]
+								size = [SHARE]
+								navy_ratio = [SHIPS]
+							}
+						}
+					}
+					TARGET = "[This.GetTag]"
+					SHARE = "[?lok_collapse_size|3]"
+					SHIPS = "[?lok_collapse_ships|3]"
+				}
+				subtract_from_temp_variable = { lok_collapse_left = lok_collapse_share }
+			}
+		}
+	}
+}
+
+# Any scope, daily from on_daily_ZZZ. Only loops over collapsing Uniters.
+lok_check_collapsing_uniters = {
+	for_each_scope_loop = {
+		array = global.lok_herzlands_collapsing
+		if = {
+			limit = {
+				exists = yes
+				NOT = {
+					any_controlled_state = { always = yes }
+				}
+			}
+			log = "[GetDateText]: herzlands collapse: [This.GetName] controls nothing any more, never capitulated"
+			country_event = { id = lok_herzlands.12 }
+		}
+	}
+}
+
+# ROOT and scope: a collapsing Uniter that falls. Others get a normal peace conference. It disappears
+# without one: enemies own what they control, the rest goes to neighbouring splinters, or to neighbouring
+# victors without splinters. From on_capitulation_immediate or lok_herzlands.12 (nothing left, time limit, debug).
+lok_fell_herzlands_uniter = {
+	log = "[GetDateText]: herzlands collapse: FALL of [Root.GetName], [?num_owned_states] states to hand over"
+	clear_array = lok_collapse_heirs
+	set_temp_variable = { lok_collapse_has_sides = 0 }
+	for_each_scope_loop = {
+		array = lok_collapse_sides
+		if = {
+			limit = { exists = yes }
+			add_to_array = { array = ROOT.lok_collapse_heirs value = THIS }
+			set_temp_variable = { lok_collapse_has_sides = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_collapse_heirs^num < 1 } }
+		every_enemy_country = {
+			limit = {
+				any_controlled_state = { is_owned_by = ROOT }
+			}
+			add_to_array = { array = ROOT.lok_collapse_heirs value = THIS }
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_collapse_heirs^num < 1 } }
+		every_enemy_country = {
+			add_to_array = { array = ROOT.lok_collapse_heirs value = THIS }
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_collapse_heirs^num > 0 } }
+		# Without a war there is no peace conference. White peace hands occupied states back, so their
+		# occupiers are stored first
+		every_owned_state = {
+			limit = {
+				controller = { has_war_with = ROOT }
+			}
+			set_state_flag = lok_collapse_occupied
+			controller = {
+				PREV = { set_variable = { lok_collapse_occupier = PREV } }
+			}
+		}
+		every_subject_country = { lok_end_all_wars = yes }
+		lok_end_all_wars = yes
+		lok_free_subjects_and_leave_faction = yes
+		lok_stop_being_herzlands_uniter = yes
+		every_owned_state = {
+			limit = { has_state_flag = lok_collapse_occupied }
+			clr_state_flag = lok_collapse_occupied
+			if = {
+				limit = {
+					var:lok_collapse_occupier = { exists = yes }
+				}
+				transfer_state_to = var:lok_collapse_occupier
+			}
+			clear_variable = lok_collapse_occupier
+		}
+		# One ring of states at a time. The heir is stored first, so that nobody sweeps through the country
+		# within one ring. Land without a neighbouring heir starts with one state for any of them
+		while_loop_effect = {
+			limit = {
+				any_owned_state = { always = yes }
+			}
+			set_temp_variable = { lok_collapse_spread = 0 }
+			every_owned_state = {
+				save_event_target_as = lok_collapse_orphan
+				random_neighbor_state = {
+					limit = {
+						owner = { is_in_array = { array = ROOT.lok_collapse_heirs value = THIS } }
+					}
+					owner = {
+						# Not PREV.PREV, which is a country here
+						event_target:lok_collapse_orphan = {
+							set_variable = { lok_collapse_heir = PREV }
+							set_state_flag = lok_collapse_has_heir
+						}
+					}
+					set_temp_variable = { lok_collapse_spread = 1 }
+				}
+			}
+			if = {
+				limit = { check_variable = { lok_collapse_spread > 0 } }
+				every_owned_state = {
+					limit = { has_state_flag = lok_collapse_has_heir }
+					clr_state_flag = lok_collapse_has_heir
+					transfer_state_to = var:lok_collapse_heir
+					clear_variable = lok_collapse_heir
+				}
+			}
+			else = {
+				random_owned_state = {
+					random_scope_in_array = {
+						array = ROOT.lok_collapse_heirs
+						PREV = { transfer_state_to = PREV }
+						log = "[GetDateText]: herzlands collapse: [Prev.GetName] has no heir next to it and goes to [This.GetName]"
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = { always = yes }
+			}
+			log = "[GetDateText]: herzlands collapse: FAILED, [Root.GetName] still owns [?num_owned_states] states"
+		}
+		else = {
+			log = "[GetDateText]: herzlands collapse: all land handed over"
+		}
+		clr_country_flag = lok_herzlands_collapsing
+		remove_from_array = { array = global.lok_herzlands_collapsing value = THIS }
+		if = {
+			limit = { check_variable = { lok_collapse_has_sides > 0 } }
+			lok_give_splinters_their_cores = yes
+			for_each_scope_loop = {
+				array = lok_collapse_heirs
+				country_event = { id = lok_herzlands.14 days = 1 }
+			}
+		}
+	}
+	else = {
+		log = "[GetDateText]: herzlands collapse: FAILED, nobody can take the land of [Root.GetName]"
+	}
+}
+
+# ROOT and scope: the Uniter, after its land was handed over to the array lok_collapse_heirs. Every splinter
+# gets cores and claims on its own land and loses those it has elsewhere in the land of the others. The Uniter keeps only its starting cores there.
+lok_give_splinters_their_cores = {
+	for_each_scope_loop = {
+		array = lok_collapse_heirs
+		save_event_target_as = lok_collapse_side
+		every_owned_state = {
+			add_core_of = event_target:lok_collapse_side
+			add_claim_by = event_target:lok_collapse_side
+			if = {
+				limit = {
+					is_core_of = ROOT
+					has_variable = lok_starting_owner
+					NOT = { var:lok_starting_owner = { tag = ROOT } }
+				}
+				remove_core_of = ROOT
+			}
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_collapse_heirs
+		save_event_target_as = lok_collapse_side
+		clear_temp_array = lok_collapse_lost_cores
+		every_state = {
+			limit = {
+				is_core_of = event_target:lok_collapse_side
+				NOT = { is_owned_by = event_target:lok_collapse_side }
+				owner = { is_in_array = { array = ROOT.lok_collapse_sides value = THIS } }
+			}
+			add_to_temp_array = { lok_collapse_lost_cores = THIS }
+		}
+		for_each_scope_loop = {
+			array = lok_collapse_lost_cores
+			remove_core_of = event_target:lok_collapse_side
+			if = {
+				limit = { is_claimed_by = event_target:lok_collapse_side }
+				remove_claim_by = event_target:lok_collapse_side
+			}
+		}
+	}
+}

@@ -695,3 +695,314 @@ country_event = {
 	}
 }
 
+# Split Elwin for good, from lok_debug_split_elwin. ROOT is SIL. Every breakaway, Katown with its
+# outskirts, Clermeowth and Pawris get all their cores and SIL ceases to exist.
+# 38, 39, 657, 658 and 659 are cores of SIL only and go to a neighbour.
+country_event = {
+	id = lok_debug.22
+	hidden = yes
+	title = "Split Elwin for Good"
+	desc = "Every breakaway state is released and Elwin ceases to exist."
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			every_subject_country = { lok_end_all_wars = yes }
+			lok_end_all_wars = yes
+			clear_temp_array = lok_elwin_subjects
+			every_subject_country = {
+				add_to_temp_array = { lok_elwin_subjects = THIS }
+			}
+			for_each_scope_loop = {
+				array = lok_elwin_subjects
+				ROOT = { end_puppet = PREV }
+			}
+			lok_stop_being_herzlands_uniter = yes
+			if = {
+				limit = { is_faction_leader = yes }
+				dismantle_faction = yes
+			}
+
+			every_state = {
+				limit = {
+					OR = {
+						is_core_of = KKH
+						state = 38
+					}
+				}
+				transfer_state_to = KKH
+			}
+			transfer_units_fraction = {
+				target = KKH
+				stockpile_ratio = 0.3
+				army_ratio = 0.3
+				navy_ratio = 0.3
+				air_ratio = 0.3
+			}
+			SIL_Fritz = {
+				set_nationality = KKH
+				add_country_leader_role = {
+					country_leader = {
+						ideology = kaiserism
+						expire = "1965.1.1.1"
+					}
+					promote_leader = yes
+				}
+			}
+			every_state = {
+				limit = { is_core_of = KVK }
+				transfer_state_to = KVK
+			}
+			transfer_units_fraction = {
+				target = KVK
+				stockpile_ratio = 0.3
+				army_ratio = 0.3
+				navy_ratio = 0.3
+				air_ratio = 0.3
+			}
+			every_state = {
+				limit = { is_core_of = BLM }
+				transfer_state_to = BLM
+			}
+			transfer_units_fraction = {
+				target = BLM
+				stockpile_ratio = 0.05
+				army_ratio = 0.05
+				navy_ratio = 0.05
+				air_ratio = 0.05
+			}
+			every_state = {
+				limit = { is_core_of = AKR }
+				transfer_state_to = AKR
+			}
+			transfer_units_fraction = {
+				target = AKR
+				stockpile_ratio = 0.05
+				army_ratio = 0.05
+				navy_ratio = 0.05
+				air_ratio = 0.05
+			}
+			SIL_Meowtin_Hessler = {
+				set_nationality = AKR
+				add_country_leader_role = {
+					country_leader = {
+						ideology = despotism
+						expire = "1965.1.1.1"
+					}
+					promote_leader = yes
+				}
+			}
+			every_state = {
+				limit = {
+					OR = {
+						is_core_of = KTV
+						state = 657
+						state = 658
+						state = 659
+					}
+				}
+				transfer_state_to = KTV
+			}
+			transfer_units_fraction = {
+				target = KTV
+				stockpile_ratio = 0.1
+				army_ratio = 0.1
+				navy_ratio = 0.1
+				air_ratio = 0.1
+			}
+			SIL_Hans = {
+				set_nationality = KTV
+				add_country_leader_role = {
+					country_leader = {
+						ideology = councilism
+						expire = "1965.1.1.1"
+					}
+					promote_leader = yes
+				}
+			}
+			every_state = {
+				limit = { is_core_of = PMB }
+				transfer_state_to = PMB
+			}
+			transfer_units_fraction = {
+				target = PMB
+				stockpile_ratio = 0.075
+				army_ratio = 0.075
+				navy_ratio = 0.075
+				air_ratio = 0.075
+			}
+			SIL_Ulrich_Blutstein = {
+				set_nationality = PMB
+				add_country_leader_role = {
+					country_leader = {
+						ideology = despotism
+						expire = "1965.1.1.1"
+					}
+					promote_leader = yes
+				}
+			}
+			# Katown and its outskirts. Wachatgon (39) is part of Greater Katown
+			every_state = {
+				limit = {
+					OR = {
+						is_core_of = KTW
+						state = 39
+					}
+				}
+				transfer_state_to = KTW
+			}
+			every_state = {
+				limit = { is_core_of = CLE }
+				transfer_state_to = CLE
+			}
+			CLE = {
+				drop_cosmetic_tag = yes
+				if = {
+					limit = { is_in_faction = yes }
+					leave_faction = yes
+				}
+				if = {
+					limit = { is_subject = yes }
+					var:overlord = { end_puppet = PREV }
+				}
+			}
+			every_state = {
+				limit = { is_core_of = PAW }
+				transfer_state_to = PAW
+			}
+			PAW = {
+				drop_cosmetic_tag = yes
+				if = {
+					limit = { is_in_faction = yes }
+					leave_faction = yes
+				}
+				if = {
+					limit = { is_subject = yes }
+					var:overlord = { end_puppet = PREV }
+				}
+			}
+			# Land conquered since the start goes back to its first owner
+			every_owned_state = {
+				limit = {
+					NOT = { var:lok_starting_owner = { tag = ROOT } }
+				}
+				transfer_state_to = var:lok_starting_owner
+			}
+			lok_update_herzlands_blockers = yes
+			if = {
+				limit = { country_exists = SIL }
+				log = "[GetDateText]: Elwin split: FAILED, SIL still owns [?SIL.num_owned_states] states"
+			}
+			else = {
+				log = "[GetDateText]: Elwin split: SIL is gone"
+			}
+		}
+	}
+
+	option = {
+		name = "Done"
+	}
+}
+
+# From lok_debug_assign_herzlands_types, sent to every warlord because the type effects need it as ROOT
+country_event = {
+	id = lok_debug.23
+	hidden = yes
+	title = "Assign Herzlands Warlord Types"
+	desc = "Auralia and Meownich become Uniters, everyone else becomes a Regionalist."
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = { lok_debug_assign_herzlands_type = yes }
+	}
+
+	option = {
+		name = "Done"
+	}
+}
+
+# Engine test for puppet colours, plan puppet-colors.md. Temporary.
+country_event = {
+	id = lok_debug.24
+	title = "Puppet Colour Test"
+	desc = "Look at Puffiland on the map after steps 1 and 2. Steps 3 to 6 write to game.log. Take them in order."
+	is_triggered_only = yes
+
+	option = {
+		name = "1. Rosthariland and Vostadaur take the dark shade"
+		trigger = {
+			PMA = { is_subject_of = PUF }
+			PMW = { is_subject_of = PUF }
+		}
+		log = "[GetDateText]: puppet colour test: START step 1, colour"
+		# PMA keeps an autonomy level with use_overlord_color, PMW moves to one without it
+		PMA = { set_cosmetic_tag = PUF_PUPPET }
+		PUF = { set_autonomy = { target = PMW autonomy_state = autonomy_dominion } }
+		PMW = { set_cosmetic_tag = PUF_PUPPET }
+		log = "[GetDateText]: puppet colour test: END step 1, colour"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "2. Both drop the dark shade"
+		trigger = {
+			OR = {
+				PMA = { has_cosmetic_tag = PUF_PUPPET }
+				PMW = { has_cosmetic_tag = PUF_PUPPET }
+			}
+		}
+		log = "[GetDateText]: puppet colour test: START step 2, drop"
+		PMA = { drop_cosmetic_tag = yes }
+		PMW = { drop_cosmetic_tag = yes }
+		log = "[GetDateText]: puppet colour test: END step 2, drop"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "3. Free Western Puffiland"
+		trigger = {
+			PMM = { is_subject_of = PUF }
+		}
+		log = "[GetDateText]: puppet colour test: START step 3, set_autonomy to free"
+		PUF = { set_autonomy = { target = PMM autonomy_state = autonomy_free } }
+		log = "[GetDateText]: puppet colour test: END step 3, set_autonomy to free"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "4. Puppet Western Puffiland with set_autonomy"
+		trigger = {
+			PMM = { exists = yes is_subject = no }
+		}
+		log = "[GetDateText]: puppet colour test: START step 4, set_autonomy to puppet"
+		PUF = { set_autonomy = { target = PMM autonomy_state = autonomy_puppet } }
+		log = "[GetDateText]: puppet colour test: END step 4, set_autonomy to puppet"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "5. Change the autonomy level of Western Puffiland"
+		trigger = {
+			PMM = { is_subject_of = PUF }
+		}
+		log = "[GetDateText]: puppet colour test: START step 5, set_autonomy to integrated puppet"
+		PUF = { set_autonomy = { target = PMM autonomy_state = autonomy_integrated_puppet } }
+		log = "[GetDateText]: puppet colour test: END step 5, set_autonomy to integrated puppet"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "6. Puppet Western Puffiland with the puppet effect (after step 3)"
+		trigger = {
+			PMM = { exists = yes is_subject = no }
+		}
+		log = "[GetDateText]: puppet colour test: START step 6, puppet effect"
+		PUF = { puppet = PMM }
+		log = "[GetDateText]: puppet colour test: END step 6, puppet effect"
+		country_event = { id = lok_debug.24 }
+	}
+
+	option = {
+		name = "Done"
+	}
+}

@@ -7999,6 +7999,9 @@ on_actions = {
 					add_dynamic_modifier = {
 						modifier = LOK_KSK_IPF_activity
 					}
+					add_dynamic_modifier = {
+						modifier = lok_herzlands_warlord_war_support
+					}
 					#Initialize KSK/IPF
 					if = {
 						limit = { has_fascist_gov_group = yes }
@@ -8850,8 +8853,17 @@ on_actions = {
 		}
 	}
 
+	on_daily_ZZZ = { #for daily effects that are only needed ONCE
+		effect = {
+			lok_update_herzlands_pressure_of_all = yes
+			lok_check_collapsing_uniters = yes
+		}
+	}
+
 	on_weekly_ZZZ = { #for weekly effects that are only needed ONCE
 		effect = {
+			lok_update_herzlands_blockers = yes
+			lok_check_herzlandish_strife = yes
 			# The Steel Steppes Union breaks up once Roqualia is gone. ROQ cannot check this itself.
 			if = {
 				limit = { MCF_ssu_outlived_roqualia = yes }
@@ -9222,6 +9234,7 @@ on_actions = {
 				}
 			}
 			lok_schedule_peace_remnant_check = yes
+			lok_herzlands_peace_signed = yes
 		}
 	}
 
@@ -9265,6 +9278,7 @@ on_actions = {
 				}
 				else = { lok_painter_control_substates = yes }
 			}
+			lok_herzlands_state_changed_hands = yes
 			if = { #Count how many Herzlands state a Herzlands nation owns, update when territory changes.
 				limit = { FROM.FROM = { is_in_array = { array = global.herzlands_states_array value = THIS } } }
 				ROOT = { if = { limit = { is_herzlands_warlord = yes } add_to_variable = { current_herzlands_state_count = 1 } } }
@@ -10007,6 +10021,7 @@ on_actions = {
 				limit = { original_tag = PAW }
 				drop_cosmetic_tag = yes
 			}
+			lok_free_from_elwins_grasp = yes
 		}
 	}
 
@@ -10261,6 +10276,12 @@ on_actions = {
 					FROM = { tag = FLE }
 				}
 				FLE = { country_event = FLE_war.3 }
+			}
+			# Last, since it ends the wars checked above: a collapsing Uniter disappears without a peace conference
+			if = {
+				limit = { ROOT = { has_country_flag = lok_herzlands_collapsing } }
+				log = "[GetDateText]: herzlands collapse: [Root.GetName] capitulates"
+				ROOT = { lok_fell_herzlands_uniter = yes }
 			}
 		}
 	}

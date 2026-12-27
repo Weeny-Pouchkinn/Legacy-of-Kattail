@@ -81,6 +81,7 @@
 - create_dynamic_country gives the new country the cores of the tag it copies. Never remove them again: the real tag lost its cores too (user test). Use copy_tag = BPT, the blank template, then add cores, inherit_technology and the species idea (KKN_set_up_colony). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event (WSF_install_zimmewrman).
 - Journal decisions stay visible before they can be taken. Put progress flags, dates and wars in available, with a custom_trigger_tooltip for each flag. Keep visible for the wrong ideology path, targets that are gone and finished steps.
 - When a script edits decision blocks, handle one-line visible = { ... } first. A lazy multi-line pattern runs past it and deletes the fields that follow. Compare the sub-blocks with git HEAD afterwards.
+- Before exempting a country through a shared trigger, check every caller. lok_waits_for_herzlands_content also switched off the generic wars, so adding CLE to it would have left CLE without targets. Split the trigger by meaning.
 - Unlock follow-up decisions by who holds the states (ownership, puppet, ally), not by flags set in peace or capitulation hooks. Console annexations and unplanned transfers skip those hooks.
 - Never block a repeatable decision with a flag that only an event answer clears. An unanswered event then blocks it silently.
 - After writing script, run agent_tools/validate_oshia.py or grep new trigger names in the game documentation. An invented trigger only shows in error.log.
@@ -91,6 +92,8 @@
 - An event window stays open for days, so two nations can answer the same question. Recheck the state of the world in the option, not only in the decision that sent the event.
 - State IDs in old lists or old commits may have moved or been split (324 went from the Khaganate to Pawtique). Check the owner and compare the provinces before reusing a list. For borders the user designed, look for an earlier list in git instead of deriving one from nations.
 - In targeted decisions visible and available run every frame for every target. Put state and country searches in target_trigger or target_root_trigger (once a day) and keep flags in visible. If a week of delay is fine, fill an array in on_weekly and use it as target_array (lok_update_release_candidates). validate_performance.py checks this.
+- highlight_states_trigger runs for each of the 1,911 states for every visible decision. Never search a global array or loop in it. Start with the check that rejects most states, such as is_core_of or is_owned_by.
+- Hovering a decision evaluates its effects, hidden_effect included. Put loops over many states in a hidden event fired from it, and loop over an array with for_each_scope_loop instead of every_state with is_in_array.
 - Strategic resources (stratres) are shelved, not removed. Search for SHELVED before touching them.
 - A validator should test the repaired content, not file hashes, line distances or the file a sprite happens to be in. Those break on unrelated later work.
 - Script written by a generator must be changed in the generator. Diff its output against the repo before rerunning it, later hand edits may be missing.
@@ -104,3 +107,8 @@
 - `building_target` never counts power plants or reactors as done and outranks railways, supply hubs and
   air bases. Prefer `build_building`, and always set `abort_when_not_enabled = yes`.
 - A new unit type is unused by the AI until a target template in common/ai_templates contains it.
+
+- To compare a country stored in a variable with a scope, use var:x = { tag = FROM } behind has_variable = x. Vanilla does this, and
+  never writes check_variable = { x = FROM }.
+- PREV.PREV does not reach the scope two levels up inside nested effect scopes (it gave a country instead of a state).
+  Use save_event_target_as in the outer scope and event_target: in the inner one.

@@ -1,22 +1,310 @@
 # Herzlands warlord types. The two type flags are only written in lok_herzlands_effects.txt.
+@OVERWHELMED_STRENGTH = 0.25 # Below this an AI may give in to a demand
+@MIN_WAR_SUPPORT_TO_ATTACK = 0.2 # At 1% a week an AI Uniter has at least 20 weeks to win
 
 # COUNTRY. A warlord without a goal yet.
 lok_is_herzlands_ambivalent = {
 	is_herzlands_warlord = yes
 	NOT = { has_country_flag = herzlands_warlord_regionalist }
 	NOT = { has_country_flag = herzlands_warlord_uniter }
+	NOT = { has_country_flag = lok_herzlands_reunified }
 }
 
-# COUNTRY. Never committed by the five year event, only by its own content.
+# COUNTRY. Never committed by the five year event, only by its own content. A Regionalist without
+# claims secures its region at once, which would close the way to the Uniter decision for good.
 lok_waits_for_herzlands_content = {
 	OR = {
-		tag = AUR
+		lok_has_own_herzlands_wars = yes
+		tag = CLE
+		tag = HYP
+		tag = NEU
+		AND = {
+			tag = MEW
+			has_communist_gov_group = yes
+		}
+		AND = {
+			tag = PRL
+			has_democratic_gov_group = yes
+		}
+	}
+	NOT = { has_country_flag = nation_content_ended }
+}
+
+# COUNTRY. Its content brings its wars, so it gets no generic unification wars.
+lok_has_own_herzlands_wars = {
+	OR = {
+		lok_is_exempt_from_herzlands_pressure = yes
 		tag = TAI
 	}
 	NOT = { has_country_flag = nation_content_ended }
 }
 
+# COUNTRY. Not decided yet, or a Regionalist that has not realized its identity.
+lok_can_still_become_herzlands_uniter = {
+	is_herzlands_warlord = yes
+	NOT = { has_global_flag = lok_herzlandish_strife_ended }
+	NOT = { has_country_flag = herzlands_warlord_uniter }
+	NOT = { has_country_flag = lok_herzlands_reunified }
+	NOT = { has_country_flag = lok_herzlands_regionalist_locked }
+	NOT = { has_country_flag = lok_herzlands_identity_realized }
+}
+
+# COUNTRY. A Regionalist that still wants its region. Also the ones without national content.
+lok_is_seeking_herzlands_identity = {
+	has_country_flag = herzlands_warlord_regionalist
+	NOT = { has_country_flag = lok_herzlands_identity_realized }
+}
+
 # Two weeks after lok_herzlands.1, so it only concerns warlords that appear later.
 lok_herzlands_commitment_due = {
 	date > 105.1.14
+}
+
+# COUNTRY. A Uniter that still has to reunify the Herzlands. It can lose war support and collapse.
+lok_is_active_herzlands_uniter = {
+	exists = yes
+	is_subject = no
+	has_country_flag = herzlands_warlord_uniter
+	NOT = { has_country_flag = lok_herzlands_reunified }
+}
+
+# COUNTRY. While one of these exists the Herzlandish Strife goes on.
+lok_is_herzlands_blocker = {
+	exists = yes
+	is_subject = no
+	OR = {
+		lok_is_herzlands_ambivalent = yes
+		lok_is_active_herzlands_uniter = yes
+		lok_is_seeking_herzlands_identity = yes
+	}
+}
+
+# COUNTRY. Its lands count for the war support of a Uniter. Puppets never do, whoever holds them.
+lok_is_qualifying_herzlands_opponent = {
+	is_herzlands_warlord = yes
+	is_subject = no
+	NOT = { has_country_flag = herzlands_warlord_uniter }
+}
+
+# COUNTRY. Uses the weekly count of lok_count_herzlands_ambitions. No ambitions at all are enough.
+lok_has_enough_herzlands_ambitions = {
+	has_country_flag = lok_herzlands_ambitions_counted
+	check_variable = {
+		var = lok_herzlands_ambitions_held
+		value = lok_herzlands_ambitions_needed
+		compare = greater_than_or_equals
+	}
+}
+
+# Any scope. Checked weekly by lok_check_herzlandish_strife. A reunified Herzlands is not fractured.
+lok_herzlandish_strife_is_over = {
+	NOT = { has_global_flag = lok_herzlandish_strife_ended }
+	check_variable = { global.lok_herzlands_blockers^num < 1 }
+	NOT = {
+		any_country = {
+			is_herzlands_warlord = yes
+			OR = {
+				has_country_flag = lok_herzlands_reunified
+				any_enemy_country = { is_herzlands_warlord = yes }
+			}
+		}
+	}
+}
+
+# COUNTRY. One war of the unification category at a time, and only at peace.
+lok_can_prepare_herzlands_war = {
+	is_subject = no
+	has_war = no
+	custom_trigger_tooltip = {
+		tooltip = lok_herzlands_no_other_preparation_tt
+		NOT = { has_country_flag = lok_herzlands_war_prepared }
+	}
+}
+
+# ROOT: a country preparing a war, FROM: its target. The target is not checked for being in reach.
+lok_is_valid_herzlands_war_target = {
+	NOT = { has_global_flag = lok_herzlandish_strife_ended }
+	FROM = {
+		exists = yes
+		is_subject = no
+		NOT = { tag = ROOT }
+		NOT = { has_war_with = ROOT }
+	}
+}
+
+# ROOT: a country preparing a war, FROM: its target. Shown in available, so that the decision stays visible.
+lok_can_reach_herzlands_war_target = {
+	if = {
+		limit = { FROM = { tag = MEC } }
+		custom_trigger_tooltip = {
+			tooltip = lok_herzlands_reach_MEC_tt
+			FROM = { lok_is_within_herzlands_war_reach = yes }
+		}
+	}
+	else_if = {
+		limit = { FROM = { tag = NAV } }
+		custom_trigger_tooltip = {
+			tooltip = lok_herzlands_reach_NAV_tt
+			FROM = { lok_is_within_herzlands_war_reach = yes }
+		}
+	}
+	else = {
+		custom_trigger_tooltip = {
+			tooltip = lok_herzlands_reach_tt
+			FROM = { lok_is_within_herzlands_war_reach = yes }
+		}
+	}
+}
+
+# Scope: the target, ROOT: the attacker. It or one of its subjects borders ROOT. The two sea powers can
+# also be attacked from the coasts facing them.
+lok_is_within_herzlands_war_reach = {
+	OR = {
+		is_neighbor_of = ROOT
+		ROOT = {
+			any_neighbor_country = { is_subject_of = PREV.PREV }
+		}
+		AND = {
+			tag = MEC
+			ROOT = { lok_controls_coast_facing_MEC = yes }
+		}
+		AND = {
+			tag = NAV
+			ROOT = { lok_controls_coast_facing_NAV = yes }
+		}
+	}
+}
+
+# COUNTRY. The coastal states ELO, CLE and AUR start with. Also named in lok_herzlands_reach_MEC_tt.
+lok_controls_coast_facing_MEC = {
+	OR = {
+		# Elowia
+		controls_state = 90
+		controls_state = 283
+		controls_state = 577
+		# Clermeowth
+		controls_state = 66
+		controls_state = 584
+		controls_state = 1447
+		# Auralia
+		controls_state = 116
+		controls_state = 519
+		controls_state = 520
+		controls_state = 1407
+		controls_state = 1408
+		controls_state = 1411
+	}
+}
+
+# COUNTRY. The coastal states FRA and PTQ start with. Also named in lok_herzlands_reach_NAV_tt.
+lok_controls_coast_facing_NAV = {
+	OR = {
+		# Frankfurr
+		controls_state = 40
+		controls_state = 477
+		controls_state = 585
+		controls_state = 586
+		controls_state = 587
+		controls_state = 588
+		controls_state = 589
+		controls_state = 1459
+		controls_state = 1460
+		controls_state = 1462
+		# the Quarries
+		controls_state = 37
+		controls_state = 54
+		controls_state = 70
+		controls_state = 88
+		controls_state = 324
+		controls_state = 481
+		controls_state = 564
+		controls_state = 565
+		controls_state = 566
+		controls_state = 567
+		controls_state = 568
+	}
+}
+
+# COUNTRY. Has somebody to fight for its claims without breaking an alliance.
+lok_has_herzlands_claim_war_target = {
+	any_of_scopes = {
+		array = lok_herzlands_claim_targets
+		exists = yes
+		is_subject = no
+		NOT = { is_in_faction_with = ROOT }
+		lok_is_within_herzlands_war_reach = yes
+	}
+}
+
+# COUNTRY. An AI Uniter has enough war support for a war of several months.
+lok_can_afford_herzlands_unification_war = {
+	has_war_support > @MIN_WAR_SUPPORT_TO_ATTACK
+}
+
+# ROOT: a Uniter, scope: the same. Somebody it could attack instead of a player.
+lok_has_ai_herzlands_unification_target = {
+	any_of_scopes = {
+		array = lok_herzlands_unification_targets
+		is_ai = yes
+		exists = yes
+		is_subject = no
+		NOT = { is_in_faction_with = ROOT }
+		lok_is_within_herzlands_war_reach = yes
+	}
+}
+
+# ROOT: a Regionalist, FROM: its target. It does not claim every state of the target, so it asks first.
+lok_herzlands_claims_are_partial = {
+	FROM = {
+		any_owned_state = {
+			NOT = { is_core_of = ROOT }
+			NOT = { is_claimed_by = ROOT }
+		}
+	}
+}
+
+# ROOT: the target of a demand, FROM: the Regionalist. Its army is less than a quarter as strong.
+lok_is_overwhelmed_by_herzlands_claimant = {
+	strength_ratio = {
+		tag = FROM
+		ratio < @OVERWHELMED_STRENGTH
+	}
+}
+
+# COUNTRY: an enemy of a collapsing Uniter. Other Uniters and their subjects fight on.
+lok_stays_at_war_with_collapsing_uniter = {
+	OR = {
+		lok_is_active_herzlands_uniter = yes
+		AND = {
+			is_subject = yes
+			var:overlord = { lok_is_active_herzlands_uniter = yes }
+		}
+	}
+}
+
+# COUNTRY. Can take over ships.
+lok_has_port = {
+	any_owned_state = { naval_base > 0 }
+}
+
+# COUNTRY. Its own content decides when it collapses: no Expectations of Victory, no war support changes, no
+# collapse below 0% and never turned Regionalist. Ends with its content, so it can return as a splinter.
+lok_is_exempt_from_herzlands_pressure = {
+	has_country_flag = exempt_from_warlord_collapse_mechanics
+	NOT = { has_country_flag = nation_content_ended }
+}
+
+# COUNTRY. An active Uniter that wins and loses war support and can collapse from it.
+lok_is_pressured_herzlands_uniter = {
+	lok_is_active_herzlands_uniter = yes
+	lok_is_exempt_from_herzlands_pressure = no
+}
+
+# STATE owned by ROOT, a collapsing Uniter. Land that no warlord owned at the start. What an enemy holds stays
+# with it.
+lok_is_foreign_land_of_collapsing_uniter = {
+	is_controlled_by = ROOT
+	NOT = { is_in_array = { array = global.herzlands_states_array value = THIS } }
+	has_variable = lok_starting_owner
+	var:lok_starting_owner = { is_herzlands_warlord = no }
 }

@@ -35,8 +35,16 @@ between picking states and whole strategic regions at any time, **Clear
 selection** empties it, Enter confirms) or
 **dynamic** (filled in with each tag of a batch). Any dynamic layer makes the
 composition a batch; a batch allows one dynamic flag layer and one dynamic
-shape layer, and both follow the same tag.
+shape layer, and both follow the same tag. **Text** and **freedraw** layers
+are always fixed.
 
+- **Text** (+ Text): type one or more lines and pick any installed font, size,
+  colour and alignment. Setups store the font's name, not the font, so another
+  computer needs it installed too. Restart the painter after installing a font.
+- **Freedraw** (+ Freedraw): with **Draw in the preview** ticked, each left drag
+  adds a line, Shift makes it straight, a click makes a dot and right-click
+  removes a line. The pen's colour and width apply to new lines; **Use pen for
+  all lines** restyles the others. Untick it to move or resize the drawing.
 - Flags: template (Flag Waving, Flag Sideways, Flag Overlay, Flag Overlay2),
   ideology (a fixed ideology or the tag's starting ruling party; falls back to
   the base flag, then any ideology flag), Mirror (pole on the other side; the
@@ -91,8 +99,19 @@ shape layer, and both follow the same tag.
 - **View:** wheel zooms about the cursor (1x to 24x), dragging empty space or
   middle-dragging pans, **Fit** centres the icon.
 - Preview works like an image editor: click a layer to select it, drag inside
-  to move, drag a corner to resize (opposite corner fixed), drag the round knob
-  to rotate (Shift snaps to 15°); a shape's square handle sets its radius.
+  to move, drag a corner to resize in proportion (opposite corner fixed), drag a
+  side to stretch the width or height only, drag the round knob to rotate (Shift
+  snaps to 15°). A shape stays centred on its circle: corners set the radius.
+  The stretch and skew are also fields in the properties.
+- **Several layers:** Shift+click (or Ctrl+click) layers in the preview, or
+  Shift / Ctrl select them in the list. The box round them moves, resizes,
+  stretches and rotates them as one picture, with their outlines and cast
+  shadows resized to match. Masks that follow the background stay where they
+  are. Clicking one of them without dragging selects it alone. Duplicate, Remove, Up, Down and
+  Show/Hide work on all of them.
+- **Undo edit / Redo edit** (Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z) step through every change to
+  the icon, including New and Load setup, up to 200 steps. Generated icons are
+  drafts: the main window's Undo and Redo are for those.
   Ctrl+wheel: radius / scale; Shift+wheel: rotation. Image and flag layers also
   have an Angle field.
 - **Icon type** (top of the panel): Focus (100×88), National spirit (60×68),
@@ -160,7 +179,7 @@ shape layer, and both follow the same tag.
   sprite uses any more are deleted. Regenerating a group with fewer tags asks
   whether to remove the group's icons for the tags left out. One confirmation
   lists all of it first. Icons are drafts: one
-  Undo removes a whole batch, Save writes them with backups. Shapes of a
+  Undo in the main window removes a whole batch, Save writes them with backups. Shapes of a
   dynamic shape layer are dumped to `generated_shapes/<group or name>/`.
 - **Generate outside mod…** writes the same icons immediately into
   `generated_icons/<group or name>/`, laid out like the mod

@@ -1147,26 +1147,12 @@ country_event = {
 
 	option = {
 		name = AUR_event.40.a
-		add_ideas = AUR_utter_failstate
 		load_focus_tree = EMPTY_TREE
 		clr_country_flag = AUR_herald_sanity_active
-		every_country = {
-			limit = { is_subject_of = AUR }
-			AUR = { set_autonomy = { target = PREV autonomy_state = autonomy_free } }
-		}
-		every_country = {
-			limit = { is_in_faction_with = AUR }
-			leave_faction = yes
-		}
-		start_civil_war = { ideology = neutrality size = 0.5 }
-		every_country = {
-			limit = { is_herzlands_warlord = yes }
-			AUR = {
-				declare_war_on = {
-					target = PREV
-					type = annex_everything
-				}
-			}
+		# Frees subjects, ends the faction and brings To The Bitter End
+		custom_effect_tooltip = lok_herzlands.2.a_tt
+		hidden_effect = {
+			country_event = { id = lok_herzlands.10 }
 		}
 	}
 }
@@ -1184,24 +1170,17 @@ country_event = {
 
 	option = {
 		name = AUR_event.41.a
-		add_ideas = AUR_utter_failstate
 		load_focus_tree = EMPTY_TREE
 		kill_country_leader = yes
-		every_country = {
-			limit = { is_puppet_of = AUR }
-			AUR = { set_autonomy = { target = PREV autonomy_state = autonomy_free } }
-		}
-		every_country = {
-			limit = { is_in_faction_with = AUR }
-			leave_faction = yes
-		}
-		start_civil_war = {
-			ideology = fascism
-			size = 0.7
-		}
+		# Before the collapse, which makes peace with those already at war
 		every_neighbor_country = {
 			limit = { NOT = { has_war_with = AUR } OR = { is_herzlands_warlord = yes is_herzlands_neighbor = yes } }
 			country_event = { id = AUR_event.42 days = 5 }
+		}
+		# Frees subjects, ends the faction and brings To The Bitter End
+		custom_effect_tooltip = lok_herzlands.2.a_tt
+		hidden_effect = {
+			country_event = { id = lok_herzlands.10 }
 		}
 	}
 }

@@ -397,288 +397,6 @@ lok_journal_entries_cat = {
 		}
 	}
 	
-	#CLE
-	CLE_demand_land_from_TAI = {
-		icon = generic_form_nation
-		
-		allowed = {
-			original_tag = CLE
-		}
-
-		available = {
-			date > "105.1.1"
-			is_subject = no
-			NOT = {
-				has_war_with = TAI
-				is_in_faction_with = TAI
-				TAI = { is_subject_of = CLE }
-			}
-		}
-
-		fire_only_once = yes
-
-		remove_effect = {
-			TAI = {
-				country_event = { id = LOK_CLE.1 days = 2 }
-				every_core_state = {
-					limit = { any_neighbor_state = { is_controlled_by = CLE } }
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-					}
-					add_claim_by = ROOT
-				}
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-
-	CLE_fight_PAW = {
-		icon = generic_form_nation
-		
-		allowed = {
-			original_tag = CLE
-		}
-
-		visible = {
-			NOT = { has_war_with = PAW }
-			NOT = { is_in_faction_with = PAW }
-			NOT = { PAW = { is_subject_of = CLE } }
-		}
-
-		available = {
-			date > "105.6.1"
-			is_subject = no
-		}
-
-		fire_only_once = yes
-
-		complete_effect = {
-			PAW = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					country_exists = PAW
-					NOT = { tag = PAW }
-					NOT = { has_war_with = PAW }
-					NOT = { is_in_faction_with = PAW }
-					NOT = { is_subject_of = PAW }
-					PAW = { NOT = { is_subject_of = PREV } }
-				}
-				declare_war_on = {
-					target = PAW
-					type = annex_everything
-				}
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-
-	PAW_annex_tailsbaden = {
-		icon = generic_form_nation
-		
-		allowed = {
-			tag = PAW
-		}
-
-		visible = {
-			NOT = { has_war_with = TAI }
-			NOT = { is_in_faction_with = TAI }
-			NOT = { TAI = { is_subject_of = PAW } }
-		}
-
-		available = {
-			tag = PAW
-			date > "106.1.1"
-			is_subject = no
-		}
-
-		fire_only_once = yes
-
-		complete_effect = {
-			TAI = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			declare_war_on = {
-				target = TAI
-				type = annex_everything
-			}
-			TAI = {
-				every_core_state = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-					}
-					add_claim_by = ROOT
-				}
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-	
-	PAW_seize_the_north = {
-		icon = generic_form_nation
-		
-		allowed = {
-			original_tag = PAW
-		}
-
-		available = {
-			date > "107.1.1"
-			is_subject = no
-		}
-
-		fire_only_once = yes
-
-		complete_effect = {
-			KKH = { country_event = { id = LOK_generic.1 } }
-			KTV = { country_event = { id = LOK_generic.1 } }
-			KTW = { country_event = { id = LOK_generic.1 } }
-			KVK = { country_event = { id = LOK_generic.1 } }
-			SIL = { country_event = { id = LOK_generic.1 } }
-		}
-
-		remove_effect = {
-			if = {
-				limit = {
-					country_exists = KVK
-					NOT = {
-						has_war_with = KVK
-						is_in_faction_with = KVK
-						KVK = { is_subject_of = PAW }
-					}
-				}
-				KVK = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						every_owned_state = {
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-						}
-					}
-					every_owned_state = { add_claim_by = ROOT }
-				}
-				declare_war_on = { target = KVK type = annex_everything }
-			}
-			if = {
-				limit = {
-					country_exists = KKH
-					NOT = {
-						has_war_with = KKH
-						is_in_faction_with = KKH
-						KKH = { is_subject_of = PAW }
-					}
-				}
-				KKH = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						every_owned_state = {
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-						}
-					}
-					every_owned_state = { add_claim_by = ROOT }
-				}
-				declare_war_on = { target = KKH type = annex_everything }
-			}
-			if = {
-				limit = {
-					country_exists = KTV
-					NOT = {
-						has_war_with = KTV
-						is_in_faction_with = KTV
-						KTV = { is_subject_of = PAW }
-					}
-				}
-				KTV = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						every_owned_state = {
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-						}
-					}
-					every_owned_state = { add_claim_by = ROOT }
-				}
-				declare_war_on = { target = KTV type = annex_everything }
-			}
-			if = {
-				limit = {
-					country_exists = SIL
-					NOT = {
-						has_war_with = SIL
-						is_in_faction_with = SIL
-						SIL = { is_subject_of = PAW }
-					}
-				}
-				SIL = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						every_owned_state = {
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-						}
-					}
-					every_owned_state = { add_claim_by = ROOT }
-				}
-				declare_war_on = { target = SIL type = annex_everything }
-			}
-			if = {
-				limit = {
-					country_exists = KTW
-					NOT = {
-						has_war_with = KTW
-						is_in_faction_with = KTW
-						KTW = { is_subject_of = PAW }
-					}
-				}
-				KTW = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						every_owned_state = {
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-							reduce_compliance_coring_threshold_by_10 = yes
-						}
-					}
-					every_owned_state = { add_claim_by = ROOT }
-				}
-				declare_war_on = { target = KTW type = annex_everything }
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
-		}
-	}
-
 
 	#OST
 	OST_restore_kocura = {
@@ -1153,47 +871,70 @@ lok_journal_entries_cat = {
 		}
 	}
 
-	MEW_up_the_seaboard = {
+	# Without the pact with Auralia (AUR_event.6), which attacks the South together with Meownich
+	MEW_strike_at_the_south = {
 		icon = generic_form_nation
-		
+
 		allowed = {
 			tag = MEW
 		}
 
+		visible = {
+			NOT = { has_country_flag = signed_regency_pakt }
+			OR = {
+				country_exists = LIO
+				country_exists = MEO
+			}
+		}
+
 		available = {
 			has_communist_gov_group = yes
-			has_country_flag = formed_css
 			is_subject = no
-			date > "105.6.1"
-			NOT = { is_in_faction_with = OST }
-			country_exists = OST
-			NOT = { has_war_with = OST }
+			date > "106.1.1"
 		}
 
 		fire_only_once = yes
 
 		complete_effect = {
-			OST = { country_event = { id = LOK_generic.1 } }
+			custom_effect_tooltip = MEW_strike_at_the_south_tt
+			hidden_effect = {
+				LIO = { country_event = { id = LOK_generic.1 } }
+				MEO = { country_event = { id = LOK_generic.1 } }
+			}
 		}
 
 		remove_effect = {
-			declare_war_on = {
-				target = OST
-				type = annex_everything
-			}
-			OST = {
-				every_core_state = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
+			hidden_effect = {
+				LIO = { every_core_state = { add_claim_by = MEW } }
+				MEO = { every_core_state = { add_claim_by = MEW } }
+				if = {
+					limit = {
+						country_exists = LIO
+						NOT = { has_war_with = LIO }
+						NOT = { is_in_faction_with = LIO }
+						LIO = { NOT = { is_subject_of = MEW } }
 					}
-					add_claim_by = MEW
+					declare_war_on = {
+						target = LIO
+						type = annex_everything
+					}
+				}
+				if = {
+					limit = {
+						country_exists = MEO
+						NOT = { has_war_with = MEO }
+						NOT = { is_in_faction_with = MEO }
+						MEO = { NOT = { is_subject_of = MEW } }
+					}
+					declare_war_on = {
+						target = MEO
+						type = annex_everything
+					}
 				}
 			}
 		}
+
+		days_remove = 15
 
 		ai_will_do = {
 			base = 1000

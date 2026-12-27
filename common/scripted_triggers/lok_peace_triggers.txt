@@ -14,6 +14,35 @@ lok_is_releasable_conquest = {
 	}
 }
 
+# Country scope: a nation, existing or not. ROOT = the occupier. Nations decide_fate_of_nation
+# can target. Shared with lok_pick_smallest_fate_candidate, which must never pick any other.
+lok_can_be_fate_target = {
+	is_dynamic_country = no
+	is_non_playable_country = no
+	NOT = { tag = ROOT }
+	NOT = { tag = NMI } #hiveminds do be iffy
+	NOT = { tag = DUR }
+	NOT = { tag = SLC }
+	# A surviving nation may be released from our land too, unless we hold it already
+	NOT = { is_subject_of = ROOT }
+	# Our own nation's land is ours, not something to release
+	ROOT = { NOT = { original_tag = PREV } }
+}
+
+# Country scope: a nation, existing or not. ROOT = the occupier, who has not settled its fate yet.
+lok_fate_is_undecided = {
+	# Set for good: we settle the fate of a nation only once
+	ROOT = { NOT = { has_country_flag = decided_fate_of_@PREV } }
+	# A nation we released gets the land back through return_occupied_cores_to_puppet
+	NOT = {
+		any_of_scopes = {
+			array = ROOT.lok_released_nations
+			original_tag = PREV
+			lok_is_bound_released_nation = yes
+		}
+	}
+}
+
 # State scope, ROOT = the releaser, FROM = a nation ROOT released: land that
 # return_occupied_cores_to_puppet hands back to it.
 lok_is_returnable_to_released_nation = {

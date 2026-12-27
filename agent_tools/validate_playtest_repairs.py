@@ -84,7 +84,6 @@ def main():
     print('PASS occupation persistence/cleanup and localisation encoding/scopes')
 
     for filename, key, identifier in [
-        ('common/decisions/lok_journal_entries.txt', 'CLE_fight_PAW', None),
         ('common/decisions/lok_skeleton_decisions.txt', 'NEU_seize_the_north', None),
         ('events/ROQ_events.txt', 'country_event', 'ROQ_event.5'),
         ('events/ROQ_events.txt', 'country_event', 'ROQ_event.6'),
@@ -109,7 +108,7 @@ def main():
     assert 'division_template = \\"Meownichian Garrison\\"' in journal
     oob = (ROOT/'history/units/MEW_1936.txt').read_text(encoding='utf-8-sig')
     assert 'name = "Meownichian Garrison"' in oob
-    for identifier in ['NEU_meo_blitz', 'PAW_seize_the_north']:
+    for identifier in ['NEU_meo_blitz']:
         branch = next(n for _, n in walk(jn) if n.key == identifier)
         paths = [path for path, n in walk(branch.children) if n.key == 'reduce_compliance_coring_threshold_by_10']
         assert paths and all('/every_owned_state[' in path for path in paths)

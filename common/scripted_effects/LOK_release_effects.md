@@ -90,6 +90,17 @@ stores those states in `lok_release_own_cores` first and gives the cores back at
 - Scope and ROOT: the owner. Called in `on_weekly` for playable countries. Searches the owned states once and refills
   `lok_fate_candidates` and `lok_return_candidates`, the `target_array` of the two release decisions. Both decisions
   remove their target when taken, so nothing reappears before the next week.
+- Ends with `lok_pick_smallest_fate_candidate`.
+
+### lok_pick_smallest_fate_candidate
+- Scope and ROOT: the occupier. Input: `lok_fate_candidates`. Output: the variable `lok_smallest_fate_candidate`,
+  cleared when nothing can be released.
+- Picks the nation with the fewest core states, counted over the whole nation and not only our land. `ai_will_do` of
+  `decide_fate_of_nation` is 0 for every other target, so splinters come before the nation they belong to, without
+  naming tags. Players may release in any order.
+- Runs weekly and after each answer to `lok_peace.1`. Example: `lok_pick_smallest_fate_candidate = yes`.
+- Skips nations the decision cannot take (`lok_can_be_fate_target`, `lok_fate_is_undecided`) or without land left. Add
+  new target conditions to those triggers, not to the decision, or a pick the AI cannot take blocks the rest.
 
 ## Example
 

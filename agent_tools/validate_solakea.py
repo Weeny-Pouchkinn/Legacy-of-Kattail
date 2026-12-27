@@ -56,6 +56,13 @@ def main():
     assert re.search(r'set_country_flag = decided_fate_of_@FROM\s', fate), 'the fate of a nation is settled once, without a time limit'
     assert 'target_array = lok_fate_candidates' in fate and 'target_array = lok_return_candidates' in fate
     assert 'lok_update_release_candidates = yes' in source('common/on_actions/LOK_on_actions.txt')
+    # The AI releases the smallest nation first. An invalid pick would block every other release
+    pick = block(release, 'lok_pick_smallest_fate_candidate')
+    for trigger in ('lok_can_be_fate_target = yes', 'lok_fate_is_undecided = yes'):
+        assert trigger in pick and trigger in block(fate, 'decide_fate_of_nation'), (trigger, 'not shared')
+    assert 'var:lok_smallest_fate_candidate = { tag = FROM }' in block(fate, 'decide_fate_of_nation')
+    assert 'lok_pick_smallest_fate_candidate = yes' in block(release, 'lok_update_release_candidates')
+    assert source('events/LOK_events.txt').count('lok_pick_smallest_fate_candidate = yes') == 2, 'pick again after each answer'
     # any_country_with_original_tag and its relatives do nothing without original_tag_to_check
     for folder in ('common', 'events'):
         for path in (ROOT / folder).rglob('*.txt'):

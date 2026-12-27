@@ -2,14 +2,79 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-27 - Smallest release first - Claude Code
+
+The AI only releases the candidate with the fewest core states (lok_pick_smallest_fate_candidate, see LOK_release_effects.md). Parents such as ROQ and ACR come last with the land left over. Not tested in game.
+
+## 2026-12-27 - Painter icon editor - Claude Code
+
+The Focus Icon Generator has multi-selection, side stretching, text and freedraw layers, a layer scrollbar and its own Undo/Redo. Tests pass, not yet tried by the user. See painter_data/MODLOG.md.
+
+## 2026-12-27 - Herzlands stage 5, countries - Claude Code
+
+Built and untested in game: Realize Our Regional Identity (splinters included), Uniter paths of CLE, KTW, HYP, NEU, MEW, PRL and SIL, HYP's march, spirits for CLE, PAW and KTW, united names. National decisions are in lok_herzlands_country_decisions.txt. FRA is shelved behind lok_fra_content_is_enabled. MEW no longer attacks OST, and attacks LIO and MEO in 106 without the pact. Open: AUR and TAI proclamations, claim lists from the painted maps, AUR focus weights.
+
+## 2026-12-27 - Mech rework - Claude Code
+
+One leg module, tank_legged_locomotion (+50% cost, -40% armour, -20% reliability), replaces the four leg types. The four walker techs are gone: sp_land_walker_prototypes unlocks the module and all four mech battalions. The terrain bonuses from those techs are gone too. New placeholder role icon in role_icons/lok_walker_role.dds and frame 4 of land_equipment_role_icons.dds. Not tested in game: the role list, production icons, project output and the NMI, PER and ROQ starting walker.
+
+## 2026-12-27 - Herzlands collapse complete - Claude Code
+
+A Uniter below 0% war support now collapses for real. New since the engine test: events for enemies, other Uniters and living warlords (lok_herzlands.2, .19 to .21), cores and claims for splinters at the fall, Regionalist spirit for all of them, ships only for sides with a port. The prototype is gone. Splinter civil wars were removed again on request: every dead nation rebels in a connected block of 1 to 4 cores around its capital with its original tag, 6 infantry and 6 motorized divisions per state. Land outside the Herzlands returns to its original owner, a dead one is released in peace (lok_return_land_outside_herzlands). A collapsing Uniter that surrenders disappears without a peace conference (lok_fell_herzlands_uniter), other Uniters get a normal one. AUR_event.40 and .41 start the same collapse, and the flag exempt_from_warlord_collapse_mechanics keeps AUR out of the war support pressure. To The Bitter End blocks training and halves army stats. Untested in game, results are the "herzlands collapse" lines in game.log, look for FAILED.
+
+## 2026-12-27 - Herzlands campaigns and demands - Claude Code
+
+The collapse test works in game, stages 4b to 4e can be built. Sides now get 3 garrisons per state. Katzen infantry models for AKR, BLM, KTV, KTW and PMB, also for infantry_equipment_0 (with KKH and KVK). Uniter campaigns take 60 days, warn the target and avoid players. Regionalists demand partial claims first (lok_herzlands.16 to .18). Not tested in game: the models, the demand and the campaigns.
+
+## 2026-12-27 - Puppet colours, engine test - Claude Code
+
+Stage 1 of plans/puppet-colors.md is built and untested: debug decision "Test Puppet Colors" (lok_debug.24), log lines under "puppet colour test". Do not build the generator before the user has reported the results. Special puppets will opt out with the country flag exclude_from_dynamic_puppet.
+
+## 2026-12-27 - AI navy crash - Claude Code
+
+The crash in the first game days (15 crash folders since 2026-12-13, offset 11433824) came from the AI navy. The base game's ENG task force templates still loaded and used battle_cruiser, removed on 2026-12-13. KEP hits it when planning a naval invasion. Overrode the 14 country templates in common/ai_navy/taskforce and fleet with empty files. validate_naval_designer.py now rejects unknown ship types. The user played past the crash date without a crash. Collapse rivals that win take the original cosmetic tag. PMB has two different colours in colors.txt (lines 414 and 444), cosmetic.txt uses the second.
+
+## 2026-12-27 - SP artillery - Codex
+
+Installed woodland PLL-05 and 2S3 models for light and medium artillery. Blender reimport passed. Check scale and firing effects in game.
+
+## 2026-12-27 - Chassis artwork - Codex
+
+Used 144 x 56 design icons with increasing IFV, MBT and Siegebreaker sizes. Preserved original bare chassis dimensions and added Prototype equipment names. Check unmodified chassis and saved variants side by side in production.
+
+## 2026-12-27 - Equipment profiles - Codex
+
+Installed 24 side-profile equipment defaults and 12 tank chassis research images. Verify new designs and the four Kaisertech variants in game.
+
+## 2026-12-27 - Thundermaster charge - Codex
+
+- Rebuilt lok_thundermaster with muted armour, rabbit muzzle and a two-handed running attack. Build attack, --idle and --run with build_thundermaster.py before export_thundermaster.py. Reimport passed grip, lunge, discharge and loop checks. Runtime untested.
+
+## 2026-12-27 - Herzlands warlords, second pass - Claude
+
+- The user played NKB as a debug Uniter and saw no conquest decisions: they were limited to SIL, MEW and PRL. Now every Uniter has them except AUR and TAI while their content runs.
+- The strife ends weekly for all warlords at once (lok_check_herzlandish_strife), no decision any more. Three warlord spirits, one per type, cancel war support loss from war. Events lok_herzlands.5 and .6 mark the start and end of the weekly loss.
+- POT is a warlord. The scripted CLE and PAW wars are gone. Debug decisions: assign all types, split Elwin for good (lok_debug.22, SIL disappears). Untested in game.
+- War decisions need a border with the target, except MEC and NAV from listed coasts. Others stay visible for Regionalists only.
+- The end of the strife and reunite_herzlands remove the katzen_collapse spirits for free.
+- Hover lag of reunite_herzlands and move_capital_to_katown: their state loops moved to the hidden events lok_herzlands.8 and .9.
+- Lag with visible claim wars: their highlight searched the 282-state array for every state on the map. Fixed, validate_performance.py now checks highlights. Not measured in game.
+- Stage 4a, an engine test of the collapse into paired civil wars, worked in game (2026-12-27). 4b to 4e are built.
+- Check in game: has_offensive_war must cancel exactly the -20% of an offensive war. Open: what to do with a Regionalist that never reaches 80%, see the plan.
+
 ## 2026-12-26 - Thundermaster in-game trial - Codex
 
 - thundermasters now uses lok_thundermaster_entity. PLR Royal Thundermaster Guard starts in Greater Bunville. Revert the sprite in common/units/paluush.txt to infantry to disable. Build both studies with agent_tools/build_thundermaster.py then run agent_tools/export_thundermaster.py. Four PDX clips reimported. Runtime scale and lightning untested.
 
+## 2026-12-27 - Herzlands warlords, stages 2 and 3 - Claude
+
+- Untested in game: reunite_herzlands now needs a Uniter at peace, weekly war support loss of fighting Uniters, war support for states taken, annexed or lost, and three war decisions in herzlands_unification_cat (30 days of preparation).
+- Test with the debug decisions "Become a Uniter" and "Become a Regionalist". War support below 0% does nothing until stage 4, which the user wants more chaotic than the prototype.
+- Open: 11 older scripted wars between warlords overlap with the new decisions, listed in the plan.
+
 ## 2026-12-26 - Herzlands warlords, stages 0 and 1 - Claude
 
 - The five old types are gone. A warlord is Ambivalent, Regionalist or Uniter, set only through lok_herzlands_effects.txt (see its .md). Plan: memory/plans/herzlands-warlords.md.
-- PROTOTYPE, untested in game: collapse of a Uniter, debug decision "Collapse this Warlord" or console event lok_herzlands.2 TAG. Results are in game.log under "collapse check".
 - Until stage 5 nobody becomes a Uniter: SIL, MEW and PRL turn Regionalist on day 1825. The user still owes the claim lists, only CLE and PAW have one.
 
 ## 2026-12-26 - Test game fixes, AI construction and mechs - Claude

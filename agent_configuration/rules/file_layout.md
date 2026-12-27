@@ -60,6 +60,7 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
   comparing multisets of complete localisation lines and parsed definitions.
 
 ## Unit models
+For two-handed animations, derive both hand targets from one weapon transform. Reimport the exported clip and check both grip positions in weapon space every frame, including recoil and the loop boundary.
 Check shared infantry weapons on both rifle and MG idle bones. Their grip origins differ. Move muzzle and cartridge locators with the geometry.
 
 Overriding a vanilla .mesh or .anim path also affects every DLC mesh bound to it. Search
@@ -79,6 +80,7 @@ normalize the cross product. Blender reimport alone does not detect this.
 
 Check sprite fallbacks, active designer model pools and scripted starting variants.
 Set model explicitly beside icon in create_equipment_variant for a required default.
+When a source mesh combines a gun with running gear, verify recoil by measuring exported vertex displacement on both parts. Check wheel hubs for daylight after reducing rims.
 For vehicle reductions, weld across material seams before simplifying connected parts. Preserve large panels and give wheel rims a separate budget. Compare the reimported DDS render with the approved preview.
 For closed armour meshes, test exported edge incidence after welding UV seams by position. Check for duplicate faces separately. A clean render alone cannot confirm closure. For floating details, check connectivity through shared positions and contacting surfaces on the reimported mesh during recoil and movement as well as at rest.
 Check the transition from any idle frame to attack start for mismatched turret poses.
@@ -92,4 +94,10 @@ Check reimported recoil weights by spatial bounds. A single weight per vertex ca
 For imported skinned models, inspect evaluated pose bounds by bone before scaling. Distorted cable weights can extend far beyond the vehicle and skew its apparent size.
 Check the entire walker as one connected assembly after simplification. Checking only isolated small pieces misses detached limbs that are internally connected.
 
+Country infantry models need `TAG_infantry_1_entity` to `_3_` and also `TAG_infantry_entity`, which infantry_equipment_0 (visual_level 0) uses. Without them the human model appears. Katzen tags are in gfx/entities/z_lok_units_infantry.asset.
+
 When replacing a generic unit mesh, compare mesh scale times entity scale on both the custom and fallback paths. Recheck the vanilla tanks.gfx override after game updates.
+
+Check equipment art at actual production size with all tier markers. Audit research, numbered chassis and archetype sprites separately from designer pools and explicit variant icons. Preserve original canvas, placement and alpha when recolouring bare chassis. Check tier-zero derived variant names separately from chassis names. Scale vehicle renders uniformly to fit the icon, then pad transparently. Never force both dimensions to meet a size target.
+
+The tank designer role icon has three sources: GFX_<role> (role_icons/), GFX_<role>_texticon and one frame of land_equipment_role_icons.dds (10 frames of 36x35). Replace all three. Mechs use the engine role "rocket", frame 4.

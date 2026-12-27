@@ -1,0 +1,287 @@
+# National decisions of the warlords in herzlands_unification_cat: who becomes a Uniter, and how.
+# The wars and victories every warlord shares are in lok_general_decisions.txt.
+@CLE_WAR_PREPARATION_DAYS = 30 # Same as WAR_PREPARATION_DAYS in lok_herzlands_effects.txt
+@HYP_MARCH_DAYS = 360
+
+herzlands_unification_cat = {
+
+	#CLERMEOWTH
+	# Clermeowth is not a Regionalist, so the shared claim war is not for it
+	CLE_attack_pawris = {
+		icon = GFX_decision_generic_military
+		days_remove = @CLE_WAR_PREPARATION_DAYS
+
+		allowed = { tag = CLE }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_country_flag = lok_freed_from_elwin
+			NOT = { has_idea = lok_freed_from_elwins_grasp }
+			country_exists = PAW
+			NOT = { has_war_with = PAW }
+			NOT = { PAW = { is_subject_of = ROOT } }
+		}
+
+		available = {
+			lok_can_prepare_herzlands_war = yes
+			NOT = { is_in_faction_with = PAW }
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = CLE_attack_pawris_tt
+			hidden_effect = {
+				set_country_flag = { flag = lok_herzlands_war_prepared value = 1 days = @CLE_WAR_PREPARATION_DAYS }
+				PAW = { country_event = { id = LOK_generic.1 } }
+			}
+		}
+
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						is_subject = no
+						country_exists = PAW
+						NOT = { has_war_with = PAW }
+						NOT = { is_in_faction_with = PAW }
+						NOT = { PAW = { is_subject_of = ROOT } }
+					}
+					declare_war_on = {
+						target = PAW
+						type = annex_everything
+					}
+					# Otherwise an offensive war costs 20% war support until the next daily update
+					force_update_dynamic_modifier = yes
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	CLE_proclaim_itchs_ambitions = {
+		icon = GFX_decision_herzlands
+
+		allowed = { tag = CLE }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_country_leader = { character = CLE_Itch ruling_only = yes }
+		}
+
+		available = {
+			is_subject = no
+			# Both states of the city
+			controls_state = 62
+			controls_state = 1464
+		}
+
+		fire_only_once = yes
+
+		complete_effect = { lok_proclaim_herzlands_uniter = yes }
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	#KATOWN
+	# Katown secured its periphery (KTW_event.3) and rebuilt for a year
+	KTW_proclaim_united_states = {
+		icon = GFX_decision_pyramid
+
+		allowed = { tag = KTW }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_country_flag = KTW_periphery_secured
+			NOT = { has_idea = KTW_repair_of_katown }
+		}
+
+		available = { is_subject = no }
+
+		fire_only_once = yes
+
+		complete_effect = {
+			set_cosmetic_tag = KTW_UNITER
+			lok_proclaim_herzlands_uniter = yes
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	# The pyramid stands alone after Katown failed to secure its periphery (KTW_event.5)
+	KTW_assault_pyramid = {
+		icon = GFX_decision_generic_military
+		allowed = {
+			is_herzlands_warlord = yes
+			NOT = { tag = KTW }
+		}
+		visible = {
+			KTW = {
+				has_country_flag = ktw_lockdown_active
+				exists = yes
+			}
+			any_neighbor_country = { tag = KTW }
+			NOT = { has_war_with = KTW }
+			NOT = { KTW = { is_subject_of = ROOT } }
+		}
+		available = {
+			is_subject = no
+			NOT = { is_in_faction_with = KTW }
+		}
+		complete_effect = {
+			declare_war_on = { target = KTW type = annex_everything }
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+
+	#HYPURRBOREA
+	HYP_march_to_katown = {
+		icon = GFX_decision_generic_military
+		days_remove = @HYP_MARCH_DAYS
+
+		allowed = { tag = HYP }
+
+		visible = {
+			has_global_flag = elwin_collapse_occured
+			lok_can_still_become_herzlands_uniter = yes
+		}
+
+		available = { is_subject = no }
+
+		fire_only_once = yes
+
+		modifier = {
+			# 50% more divisions in the same time
+			training_time_army_factor = -0.33
+			industrial_capacity_factory = 0.25
+		}
+
+		complete_effect = { custom_effect_tooltip = HYP_march_to_katown_tt }
+
+		remove_effect = {
+			hidden_effect = {
+				set_country_flag = HYP_marched_to_katown
+				if = {
+					limit = { is_subject = no }
+					lok_declare_march_to_katown = yes
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	HYP_proclaim_mekhanate = {
+		icon = GFX_decision_herzlands
+
+		allowed = { tag = HYP }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_country_flag = HYP_marched_to_katown
+		}
+
+		available = {
+			is_subject = no
+			controls_state = 509
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			set_cosmetic_tag = HYP_UNITER
+			lok_proclaim_herzlands_uniter = yes
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	#NEUKAT
+	NEU_become_uniter = {
+		icon = GFX_decision_herzlands
+
+		allowed = { tag = NEU }
+
+		visible = { lok_can_still_become_herzlands_uniter = yes }
+
+		available = {
+			is_subject = no
+			controls_state = 509
+		}
+
+		fire_only_once = yes
+
+		complete_effect = { lok_proclaim_herzlands_uniter = yes }
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	#MEOWNICH
+	# One state each of Struken, the White Peak Rangers, the Quarries and Lionita
+	MEW_become_uniter = {
+		icon = GFX_decision_herzlands
+
+		allowed = { tag = MEW }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_communist_gov_group = yes
+		}
+
+		available = {
+			is_subject = no
+			has_war = no
+			controls_state = 121
+			controls_state = 1428
+			controls_state = 481
+			controls_state = 1469
+		}
+
+		fire_only_once = yes
+
+		complete_effect = { lok_proclaim_herzlands_uniter = yes }
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	#PURRLIN
+	# Growlzi leads the federation (PRL_event.4)
+	PRL_become_uniter = {
+		icon = GFX_decision_herzlands
+
+		allowed = { tag = PRL }
+
+		visible = {
+			lok_can_still_become_herzlands_uniter = yes
+			has_country_flag = usf_formed
+		}
+
+		available = {
+			is_subject = no
+			has_war = no
+		}
+
+		fire_only_once = yes
+
+		complete_effect = { lok_proclaim_herzlands_uniter = yes }
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+}

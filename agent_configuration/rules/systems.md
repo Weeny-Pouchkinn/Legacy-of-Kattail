@@ -5,6 +5,13 @@
   and `common/decisions/categories` are replaced: vanilla ideas/decisions do not
   exist unless the mod defines them. `interface/` and `gfx/interface` are not
   replaced, so vanilla sprites work.
+- `replace_path` does not reach subfolders. `common/ai_navy` is replaced, but the base game's
+  `common/ai_navy/taskforce/ENG_*.txt` still load. Override such files with empty ones of the same name.
+  When removing a unit type, also check the base game files that still load: an AI navy template with an
+  unknown ship type crashes the game (validate_naval_designer.py checks this).
+- Crash without a script error: compare `exception.txt` offsets with older folders in `../../crashes` first.
+  The same offsets before your change mean the cause is older. The class names on the stack in
+  `minidump.dmp` show the subsystem.
 - Save compatibility does not matter (development branch).
 - Game logs: `../../logs/error.log` (the user's HOI4 documents folder).
   `errors.txt` and `loc_analysis_results.txt` are old snapshots, not current

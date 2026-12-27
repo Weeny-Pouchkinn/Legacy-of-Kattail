@@ -203,7 +203,50 @@ def validate_logistics():
     return ports
 
 
+def validate_ai_navy():
+    """Every ship type in the loaded AI navy templates must exist: an unknown one crashes the game.
+    replace_path does not reach subfolders, so base game files load unless a file here has their name."""
+    game = Path("C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV")
+    if not game.exists():
+        return
+    replaced = set(re.findall(r'replace_path="([^"]+)"', read(ROOT / "descriptor.mod")))
+
+    def loaded(folder):
+        files = {} if folder in replaced else {p.name: p for p in (game / folder).glob("*.txt")}
+        files.update({p.name: p for p in (ROOT / folder).glob("*.txt")})
+        return [(name, re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))) for name, p in sorted(files.items())]
+
+    def children(text):
+        depth, name = 0, None
+        for token in re.finditer(r'"[^"\n]*"|(\w+)\s*=\s*\{|[{}]', text):
+            if token[0][-1] == "{":
+                if not depth:
+                    name, start = token[1], token.end()
+                depth += 1
+            elif token[0] == "}":
+                depth -= 1
+                if not depth and name:
+                    yield name, text[start:token.start()]
+
+    units = {u for _, t in loaded("common/units") for b in blocks(t, "sub_units") for u, _ in children(b)}
+    assert "destroyer" in units
+    templates = set()
+    for name, t in loaded("common/ai_navy/taskforce"):
+        for template, body in children(t):
+            templates.add(template)
+            for key in ("min_composition", "optimal_composition"):
+                for composition in blocks(body, key):
+                    unknown = {u for u, _ in children(composition)} - units
+                    assert not unknown, f"{name}: {template} uses unknown ship types {sorted(unknown)}"
+    for name, t in loaded("common/ai_navy/fleet"):
+        for key in ("required_taskforces", "optional_taskforces"):
+            for group in blocks(t, key):
+                unknown = set(re.findall(r"(\w+)\s*=", group)) - templates
+                assert not unknown, f"{name}: unknown task forces {sorted(unknown)}"
+
+
 def main():
+    validate_ai_navy()
     ports = validate_logistics()
     modules = entries(EQ / "modules/00_ship_modules.txt")
     category = {k: values(b)["category"] for k, b in modules.items()}

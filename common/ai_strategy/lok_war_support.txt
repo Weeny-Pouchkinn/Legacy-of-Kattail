@@ -1,7 +1,13 @@
 # Volunteers and lend-lease for the regional wars that feed the world war.
 # Dynamic countries such as the West Flusion claimants have no fixed tag: use
 # add_ai_strategy with a scope id in their own events instead.
+# Lend-lease comes from every like-minded nation. Volunteers come from like-minded majors
+# anywhere, and from like-minded minors on the same continent only.
 @aid_desire = 200
+@major_volunteer_desire = 200
+@minor_volunteer_desire = 75
+# The engine itself likes to help nations of the same ideology, this outweighs it
+@distant_volunteer_desire = -200
 
 lok_aid_ACR = {
 	enable = {
@@ -29,14 +35,96 @@ lok_aid_ACR = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = ACR
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = ACR
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_ACR = {
+	enable = {
+		is_major = yes
+		# Neighbours that stay out of the Amphibian war
+		NOT = {
+			OR = {
+				original_tag = DAW
+				original_tag = BAZ
+				original_tag = EUL
+			}
+		}
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = ACR
+		ACR = {
+			OR = {
+				has_war_with = FOD
+				has_war_with = KKN
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ACR
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_ACR = {
+	enable = {
+		is_major = no
+		# Neighbours that stay out of the Amphibian war
+		NOT = {
+			OR = {
+				original_tag = DAW
+				original_tag = BAZ
+				original_tag = EUL
+			}
+		}
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = ACR
+		ACR = {
+			OR = {
+				has_war_with = FOD
+				has_war_with = KKN
+			}
+		}
+		is_on_same_continent_as = ACR
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ACR
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_ACR = {
+	enable = {
+		is_major = no
+		country_exists = ACR
+		ACR = {
+			OR = {
+				has_war_with = FOD
+				has_war_with = KKN
+			}
+		}
+		NOT = { is_on_same_continent_as = ACR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ACR
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -50,14 +138,59 @@ lok_aid_FOD = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = FOD
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = FOD
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_FOD = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = FOD
+		FOD = { has_war_with = ACR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FOD
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_FOD = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = FOD
+		FOD = { has_war_with = ACR }
+		is_on_same_continent_as = FOD
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FOD
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_FOD = {
+	enable = {
+		is_major = no
+		country_exists = FOD
+		FOD = { has_war_with = ACR }
+		NOT = { is_on_same_continent_as = FOD }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FOD
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -71,14 +204,59 @@ lok_aid_KKN = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = KKN
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = KKN
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_KKN = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = KKN
+		KKN = { has_war_with = ACR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KKN
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_KKN = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = KKN
+		KKN = { has_war_with = ACR }
+		is_on_same_continent_as = KKN
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KKN
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_KKN = {
+	enable = {
+		is_major = no
+		country_exists = KKN
+		KKN = { has_war_with = ACR }
+		NOT = { is_on_same_continent_as = KKN }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KKN
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -92,14 +270,59 @@ lok_aid_SAR = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = SAR
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = SAR
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_SAR = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		has_democratic_gov_group = yes
+		country_exists = SAR
+		SAR = { has_war_with = FRU }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SAR
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_SAR = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		has_democratic_gov_group = yes
+		country_exists = SAR
+		SAR = { has_war_with = FRU }
+		is_on_same_continent_as = SAR
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SAR
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_SAR = {
+	enable = {
+		is_major = no
+		country_exists = SAR
+		SAR = { has_war_with = FRU }
+		NOT = { is_on_same_continent_as = SAR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SAR
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -113,14 +336,59 @@ lok_aid_FRU = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = FRU
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = FRU
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_FRU = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = FRU
+		FRU = { has_war_with = SAR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FRU
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_FRU = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		has_fascist_gov_group = yes
+		country_exists = FRU
+		FRU = { has_war_with = SAR }
+		is_on_same_continent_as = FRU
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FRU
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_FRU = {
+	enable = {
+		is_major = no
+		country_exists = FRU
+		FRU = { has_war_with = SAR }
+		NOT = { is_on_same_continent_as = FRU }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FRU
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -137,14 +405,65 @@ lok_aid_FSR = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = FSR
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = FSR
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_FSR = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = FSR
+		FSR = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FSR
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_FSR = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = FSR
+		FSR = { has_war_with = ROQ }
+		is_on_same_continent_as = FSR
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FSR
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_FSR = {
+	enable = {
+		is_major = no
+		country_exists = FSR
+		FSR = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = FSR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FSR
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -161,14 +480,65 @@ lok_aid_DOM = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = DOM
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = DOM
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_DOM = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = DOM
+		DOM = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = DOM
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_DOM = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = DOM
+		DOM = { has_war_with = ROQ }
+		is_on_same_continent_as = DOM
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = DOM
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_DOM = {
+	enable = {
+		is_major = no
+		country_exists = DOM
+		DOM = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = DOM }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = DOM
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -185,14 +555,65 @@ lok_aid_MCF = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = MCF
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = MCF
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_MCF = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = MCF
+		MCF = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = MCF
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_MCF = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = MCF
+		MCF = { has_war_with = ROQ }
+		is_on_same_continent_as = MCF
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = MCF
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_MCF = {
+	enable = {
+		is_major = no
+		country_exists = MCF
+		MCF = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = MCF }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = MCF
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -209,14 +630,65 @@ lok_aid_KHA = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = KHA
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = KHA
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_KHA = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = KHA
+		KHA = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KHA
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_KHA = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = KHA
+		KHA = { has_war_with = ROQ }
+		is_on_same_continent_as = KHA
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KHA
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_KHA = {
+	enable = {
+		is_major = no
+		country_exists = KHA
+		KHA = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = KHA }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KHA
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -233,14 +705,65 @@ lok_aid_TEN = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = TEN
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = TEN
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_TEN = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = TEN
+		TEN = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = TEN
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_TEN = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = TEN
+		TEN = { has_war_with = ROQ }
+		is_on_same_continent_as = TEN
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = TEN
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_TEN = {
+	enable = {
+		is_major = no
+		country_exists = TEN
+		TEN = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = TEN }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = TEN
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -257,14 +780,65 @@ lok_aid_SLR = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = SLR
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = SLR
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_SLR = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = SLR
+		SLR = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SLR
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_SLR = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = SLR
+		SLR = { has_war_with = ROQ }
+		is_on_same_continent_as = SLR
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SLR
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_SLR = {
+	enable = {
+		is_major = no
+		country_exists = SLR
+		SLR = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = SLR }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SLR
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -281,14 +855,65 @@ lok_aid_NEK = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = NEK
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = NEK
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_NEK = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = NEK
+		NEK = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = NEK
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_NEK = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = NEK
+		NEK = { has_war_with = ROQ }
+		is_on_same_continent_as = NEK
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = NEK
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_NEK = {
+	enable = {
+		is_major = no
+		country_exists = NEK
+		NEK = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = NEK }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = NEK
+		value = @distant_volunteer_desire
 	}
 }
 
@@ -305,13 +930,64 @@ lok_aid_KUS = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = send_volunteers_desire
-		id = KUS
-		value = @aid_desire
-	}
-	ai_strategy = {
 		type = send_lend_lease_desire
 		id = KUS
 		value = @aid_desire
+	}
+}
+
+lok_volunteers_majors_KUS = {
+	enable = {
+		is_major = yes
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = KUS
+		KUS = { has_war_with = ROQ }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KUS
+		value = @major_volunteer_desire
+	}
+}
+
+lok_volunteers_minors_KUS = {
+	enable = {
+		is_major = no
+		has_war = no
+		is_subject = no
+		OR = {
+			has_communist_gov_group = yes
+			has_democratic_gov_group = yes
+		}
+		country_exists = KUS
+		KUS = { has_war_with = ROQ }
+		is_on_same_continent_as = KUS
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KUS
+		value = @minor_volunteer_desire
+	}
+}
+
+lok_volunteers_distant_minors_KUS = {
+	enable = {
+		is_major = no
+		country_exists = KUS
+		KUS = { has_war_with = ROQ }
+		NOT = { is_on_same_continent_as = KUS }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = KUS
+		value = @distant_volunteer_desire
 	}
 }

@@ -1,4 +1,4 @@
-"""Blender 4.3 background build. Pass -- --run for the stride or -- --portrait for a still."""
+"""Blender 4.3 background build. Build attack, --run and --idle separately. Use --idle --portrait for a still."""
 import bpy
 import numpy as np
 import math
@@ -13,8 +13,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = 20
 running = '--run' in sys.argv
-stem = 'Thundermaster_Run' if running else 'Thundermaster'
-scene.frame_end = 17 if running else 61
+idle = '--idle' in sys.argv
+attacking = not (running or idle)
+moving = not idle
+stem = 'Thundermaster_Run' if running else 'Thundermaster_Idle' if idle else 'Thundermaster'
+scene.frame_end = 33 if attacking else 17
 scene.frame_start = 1
 V = Vector
 pi = math.pi
@@ -35,13 +38,13 @@ def material(name, color, metal=0, glow=0):
     return m
 
 
-fur = material('Chestnut', 'a27860')
-cream = material('Ivory', 'f4debb')
+fur = material('Chestnut', '92745f')
+cream = material('Ivory', 'd6c6b0')
 pink = material('Ear velvet', 'b46260')
 dark = material('Seal', '362331')
-steel = material('Midnight enamel', '233962', .56)
-blue = material('Cobalt', '36578b', .48)
-gold = material('Antique gold', 'edaf54', .66)
+steel = material('Midnight enamel', '303945', .24)
+blue = material('Cobalt', '435470', .21)
+gold = material('Antique gold', 'b28b51', .38)
 hem = material('Indigo', '141930')
 leather = material('Wrap', '552f2a')
 eye = material('Obsidian', '211419', .12)
@@ -84,12 +87,14 @@ for mat in textured:
         noise += .6*(grain(6,270,u,v+.31*np.sin(2*pi*u))>1.55)
     rgb = color * np.maximum(.15,1+noise[:,:,None])
     if mat in (blue,steel):
-        # Gilt inlay and worn edges.
-        d = abs((u*12)%1-.5)
-        line = abs(v-.23-.29*d)
-        motif = (line<.018) | (abs(v-.093)<.012) | (d*1.6+abs(v-.39)<.078)
-        rgb[motif] = np.array([.78,.42,.13])*(1+noise[motif,None]*.55)
-        rgb[(v<.04)&(noise>-.04)] = (.38,.47,.6)
+        # Dark seams, highlights on rolled edges and rubbed patches on field armour.
+        fold = v+.034*np.sin(2*pi*4*u)+.009*grain(22,4)
+        wear = grain(20,14)+.46*grain(135,72)
+        rgb *= (.64+.4*np.sin(pi*v)-.32*np.exp(-((fold-.18)/.06)**2)
+                +.29*np.exp(-((fold-.26)/.044)**2))[:,:,None]
+        rgb[abs(v-.09)<.013] *= .33
+        rgb[(v<.04)&(wear>-.35)] = (.18,.205,.226)
+        rgb[(v>.08)&(v<.13)&(wear>1)] *= 2.4
     img = bpy.data.images.new(mat.name+' surface',1024,512,alpha=False)
     pixels = np.ones((512,1024,4),dtype='f')
     pixels[:,:,:3] = np.clip(rgb,0,1)**(1/2.2)
@@ -208,28 +213,35 @@ form(body,light,(0,-.395,.06),[(-.058,.002,.003),(0,.036,.012),(.058,.002,.003)]
 for z,r,m in [(.552,.353,gold),(.575,.36,steel),(.645,.316,gold)]:
     rod(body,m,(0,0,z),(0,0,z+.048),r,r-.017,14)
 
-# Broad cheeks, split muzzle, swept ears and inset brown eyes.
-oval(head,fur,(0,0,.075),(.32,.288,.31),n=16)
-oval(head,cream,(0,-.248,-.051),(.159,.124,.104))
+# Tapered skull, high-set lateral eyes, split upper lip and whisker pads.
+form(head,fur,(0,0,0),[(-.154,.115,.145,0,-.074),(-.097,.236,.253,0,-.048),
+     (.025,.31,.32,0,-.029),(.147,.292,.285,0,.005),(.248,.231,.197,0,.02),
+     (.304,.128,.123,0,.031),(.32,.048,.052,0,.03)],18,smooth=True)
+oval(head,cream,(0,-.318,-.077),(.118,.136,.072))
+oval(head,fur,(0,-.259,.049),(.151,.208,.124),(.32,0,0))
 ears = []
 for s in (-1,1):
-    ear = node('Ear',(s*.137,.024,.264),head)
+    ear = node('Ear',(s*.125,.039,.216),head)
     ears.append(ear)
-    for m,y,w,h in [(fur,0,.129,.79),(pink,-.043,.083,.706)]:
-        form(ear,m,(0,y,0),[(0,.045,.03),(.22,w*.89,.06),(.36,w,.062),
-             (h*.8,w*.58,.039,0,.047),(h,.006,.007,0,.121)],10,smooth=True)
-    oval(head,fur,(s*.167,-.134,.003),(.16,.155,.147))
+    for m,y,w,h in [(fur,0,.135,.82),(pink,-.036,.094,.74)]:
+        form(ear,m,(0,y,0),[(0,.054,.04),(.22,w*.8,.065),(.46,w,.065),
+             (h*.83,w*.72,.043,0,.045),(h*.963,w*.37,.026,0,.087),
+             (h,.014,.012,0,.095)],12,smooth=True)
+    oval(head,fur,(s*.167,-.154,.003),(.145,.168,.105))
+    oval(head,cream,(s*.12,-.253,-.048),(.126,.165,.086),(0,0,s*.45))
+    oval(head,cream,(s*.074,-.39,-.029),(.105,.109,.081))
+    socket = node('Eye',(s*.211,-.186,.142),head)
+    socket.rotation_euler = (-.13,0,s*.83)
+    oval(socket,iris,(0,0,0),(.059,.034,.069),n=16)
+    oval(socket,eye,(-s*.003,-.017,.002),(.047,.021,.055),n=16)
+    oval(socket,glint,(-.013,-.037,.023),(.012,.006,.013))
     for k in range(3):
-        rod(head,cream,(s*.19,-.185,.045-k*.043),(s*(.371-.017*k),-.104,.058-k*.07),.063,.002,6)
-    oval(head,cream,(s*.089,-.312,.002),(.128,.116,.094))
-    socket = node('Eye',(s*.158,-.231,.136),head)
-    socket.rotation_euler = (-.17,0,s*.53)
-    oval(socket,iris,(0,0,0),(.054,.031,.064),n=16)
-    oval(socket,eye,(-s*.004,-.023,.002),(.034,.012,.043),n=16)
-    oval(socket,glint,(-.012,-.034,.021),(.009,.004,.01))
-    for k in range(3):
-        oval(head,fur,(s*(.092+.021*k),-.428+.004*k,-.004+.019*(k%2)),(.005,.004,.005),n=6)
-form(head,dark,(0,-.422,.062),[(-.047,.008,.01),(.011,.063,.029),(.028,.046,.023)],7)
+        start = (s*(.107+.017*k),-.486+.013*k,-.028+.013*k)
+        rod(head,cream,start,(s*(.39+.03*k),-.402+.045*k,-.065+.055*k),.004,.0008,4)
+        oval(head,fur,start,(.006,.005,.006),n=6)
+    rod(head,dark,(0,-.496,-.034),(s*.047,-.489,-.057),.006,.002)
+rod(head,dark,(0,-.501,.014),(0,-.498,-.034),.006)
+form(head,pink,(0,-.49,.032),[(-.033,.009,.009),(.01,.054,.025),(.027,.035,.017)],8)
 
 for s in (-1,1):
     shoulder = node('Pauldron',(s*.415,0,.524),body)
@@ -239,42 +251,37 @@ for s in (-1,1):
         form(shoulder,gold,(0,0,z),[(0,r,.335-j*.025),(.027,r,.335-j*.025)],12)
         form(shoulder,blue if j==2 else steel,(0,0,z+.027),[(0,r,.334-j*.025),(.118,r*.72,.208),(.163,r*.39,.112)],12)
     oval(shoulder,gold,(0,-.294,.066),(.054,.034,.054))
-before_arm = set(body.children)
-rod(body,fur,(.435,0,.498),(.611,-.023,.201),.16,.124)
-rod(body,steel,(.611,-.023,.214),(.522,-.28,.074),.136,.101)
-rod(body,gold,(.54,-.226,.104),(.522,-.28,.074),.114)
-oval(body,fur,(.495,-.318,.032),(.109,.13,.125))
-for i in range(3):
-    oval(body,cream,(.443+i*.056,-.411,.012),(.039,.042,.063))
+def arm(side,label):
+    shoulder = node(label+'Upper',(side*.46,0,.474),body)
+    rod(shoulder,fur,(0,0,0),(0,0,.372),.149,.124)
+    cuff = node(label+'Cuff',(0,0,.372),shoulder)
+    oval(cuff,steel,(0,0,0),(.143,.143,.143))
+    rod(cuff,blue,(0,0,0),(0,0,.325),.146,.092)
+    for z in (.016,.086,.284):
+        rod(cuff,gold,(0,0,z),(0,0,z+.026),.155-.158*z)
+    paw = node(label+'Grip',(0,0,0),body)
+    oval(paw,fur,(side*.039,.013,0),(.105,.097,.109))
+    for k in range(4):
+        oval(paw,cream,(-side*.039,-.042,.069-.046*k),(.067,.052,.03))
+    oval(paw,fur,(side*.066,-.062,.047),(.044,.045,.068),(.44,0,0))
+    return shoulder,cuff,paw
 
-free = node('Free arm',(.435,0,.498),body)
-for part in set(body.children)-before_arm-{free}:
-    attach(free,part,free.location)
 
-upper = node('Casting arm',(-.46,0,.474),body)
-rod(upper,fur,(0,0,0),(0,0,.372),.149,.124)
-elbow = node('Cuff',(0,0,.372),upper)
-oval(elbow,steel,(0,0,0),(.143,.143,.143))
-rod(elbow,blue,(0,0,0),(0,0,.325),.146,.092)
-for z in (.016,.086,.284):
-    rod(elbow,gold,(0,0,z),(0,0,z+.026),.155-.158*z)
-hand = node('Grip',(-.68,-.5,.36),body)
-oval(hand,fur,(.034,.022,0),(.117,.109,.126))
-for k in range(4):
-    oval(hand,cream,(-.05,-.049,.078-.051*k),(.081,.059,.034))
-oval(hand,fur,(.072,-.07,.053),(.046,.051,.081),(.44,0,0))
-rod(hand,leather,(0,0,-.54),(0,0,.45),.035,.035)
-for k in range(9):
+rear = arm(-1,'Rear')
+front = arm(1,'Front')
+hand = rear[2]
+rod(hand,leather,(0,0,-.54),(0,0,.72),.035,.035)
+for k in range(11):
     z = -.47+.103*k
     rod(hand,gold,(0,0,z),(0,0,z+.014),.039)
 rod(hand,gold,(0,0,-.52),(0,0,-.635),.061,.002)
-rod(hand,steel,(0,0,.29),(0,0,.475),.053,.104)
+rod(hand,steel,(0,0,.56),(0,0,.745),.053,.104)
 for s in (-1,1):
-    rod(hand,gold,(0,0,.314),(s*.142,0,.467),.038,.052,5)
-    rod(hand,gold,(s*.142,0,.467),(s*.098,0,.68),.054,.001,5)
-rod(hand,light,(0,0,.45),(0,0,1.26),.072,.043,6)
+    rod(hand,gold,(0,0,.584),(s*.142,0,.737),.038,.052,5)
+    rod(hand,gold,(s*.142,0,.737),(s*.098,0,.95),.054,.001,5)
+rod(hand,light,(0,0,.72),(0,0,1.26),.072,.043,6)
 rod(hand,light,(0,0,1.26),(0,0,1.53),.043,.001,6)
-rod(hand,core,(0,0,.46),(0,0,1.45),.042,.009)
+rod(hand,core,(0,0,.73),(0,0,1.45),.042,.009)
 rng = random.Random(17)
 bolts = []
 for k in range(3):
@@ -303,25 +310,38 @@ def ease(x):
     return t*t*(3-2*t)
 
 
+def reach(parts,side,target,orientation,f):
+    upper,elbow,paw = parts
+    d = target-upper.location
+    assert .05 < d.length < .726, (f,side,d.length)
+    axis = d.normalized()
+    pole = V((side*.83,.1,-1))
+    bend = (pole-axis*axis.dot(pole)).normalized()
+    along = (.372**2-.354**2+d.length_squared)/(2*d.length)
+    joint = axis*along+bend*math.sqrt(.372**2-along**2)
+    for obj in parts:
+        obj.rotation_mode = 'QUATERNION'
+    rot = joint.to_track_quat('Z','Y')
+    key(upper,'rotation_quaternion',rot,f)
+    key(elbow,'rotation_quaternion',rot.inverted() @ (d-joint).to_track_quat('Z','Y'),f)
+    key(paw,'location',target,f)
+    key(paw,'rotation_quaternion',orientation,f)
+
+
 for f in range(1,scene.frame_end+1):
-    a = 0 if running else ease((f-11)/13)-ease((f-39)/17)
-    kick = ease((f-26)/3)-ease((f-29)/7)
-    breath = math.sin((f-1)*pi/30)
-    key(body,'rotation_euler',(.019*breath+.094*a-.078*kick,0,.21*a),f)
-    key(head,'rotation_euler',(-.057*a,0,-.21*a-.11),f)
+    phase = 2*pi*(f-1)/16
+    swing = math.sin(phase)
+    bounce = -math.cos(2*phase)
+    kick = (ease((f-9)/2)-ease((f-11)/6)) if attacking else 0
+    thrust = (ease((f-4)/5)-ease((f-9)/9)) if attacking else 0
+    yaw = -.64-.05*swing-.08*thrust if attacking else -.17*swing if running else 0
+    lean = .25+.032*bounce+.105*thrust-.14*kick if moving else .015*swing
+    key(body,'rotation_euler',(lean,0,yaw),f)
+    key(head,'rotation_euler',(-lean*.77,.09 if attacking else 0,-yaw-.04),f)
     for i,ear in enumerate(ears):
-        key(ear,'rotation_euler',(-.11-.35*a-.095*kick+.04*breath,(2*i-1)*(.35+i*.094),0),f)
-    # Solve two rigid arm segments in mantle space, with the elbow below the grip.
-    target = V((-.74-.095*a,-.435-.167*a+.095*kick,.349+.192*a+.044*kick))
-    if running:
-        phase = 2*pi*(f-1)/16
-        swing = math.sin(phase)
-        bounce = -math.cos(2*phase)
-        key(body,'rotation_euler',(.245+.039*bounce,0,-.17*swing),f)
-        key(head,'rotation_euler',(-.195+.04*math.sin(2*phase),0,.13*swing),f)
-        key(free,'rotation_euler',(-.16-.81*swing,0,0),f)
-        for i,ear in enumerate(ears):
-            key(ear,'rotation_euler',(-.72+.14*math.sin(2*phase+i*.4),(2*i-1)*.32,0),f)
+        sweep = -.69+.15*math.sin(2*phase+i*.4)-.21*kick if moving else -.14+.035*swing
+        key(ear,'rotation_euler',(sweep,(2*i-1)*(.26+.085*i),0),f)
+    if moving:
         for s,(hip,knee,foot) in legs.items():
             t = phase if s==1 else phase+pi
             lift = (1-math.cos(t))*.5
@@ -334,28 +354,27 @@ for f in range(1,scene.frame_end+1):
         bpy.context.view_layer.update()
         lowest = min((o.matrix_world @ p.co).z-base.location.z
                      for _,_,foot in legs.values() for o in foot.children for p in o.data.vertices)
-        key(base,'location',(0,0,-lowest+.002+.065*max(0,bounce)),f)
-        target = V((-.78,-.392+.132*swing,.445+.064*bounce))
-    d = target-upper.location
-    axis = d.normalized()
-    pole = V((-.32,0,-1))
-    bend = (pole-axis*axis.dot(pole)).normalized()
-    along = (.372**2-.354**2+d.length_squared)/(2*d.length)
-    joint = axis*along+bend*math.sqrt(.372**2-along**2)
-    for o in (upper,elbow,hand):
-        o.rotation_mode = 'QUATERNION'
-    rot = joint.to_track_quat('Z','Y')
-    key(upper,'rotation_quaternion',rot,f)
-    key(elbow,'rotation_quaternion',rot.inverted() @ (d-joint).to_track_quat('Z','Y'),f)
-    key(hand,'location',target,f)
-    direction = V((-.11*(1-a),-math.sin(.123+1.448*a-.048*kick),math.cos(.123+1.448*a-.048*kick)))
-    if running:
-        direction = V((-.14,-.38-.12*swing,1))
-    direction = body.rotation_euler.to_matrix().inverted() @ direction
-    key(hand,'rotation_quaternion',direction.to_track_quat('Z','Y'),f)
+        # The map entity owns travel. Return to its origin every two strides.
+        advance = (.52*ease((f-1)/8)-.22*ease((f-9)/3)-.30*ease((f-12)/20)) if attacking else 0
+        key(base,'location',(0,-advance,-lowest+.002+.065*max(0,bounce)),f)
+    inv = body.rotation_euler.to_matrix().inverted()
+    if attacking:
+        # Keep the two contacts 0.41 apart in spear space, even through recoil.
+        pitch = -.15+.04*bounce+.15*thrust+.14*kick
+        direction = V((.19-.19*thrust,-1,pitch)).normalized()
+        target = inv @ V((-.22,-.366-.074*thrust+.091*kick,.425+.035*bounce+.04*thrust))
+        orientation = (inv @ direction).to_track_quat('Z','Y')
+        reach(rear,-1,target,orientation,f)
+        reach(front,1,target+orientation @ V((0,0,.41)),orientation,f)
+    else:
+        target = V((-.78,-.392+.132*swing,.445+.064*bounce)) if running else V((-.74,-.435,.349))
+        direction = V((-.14,-.38-.12*swing,1)) if running else V((-.11,-.12,1))
+        reach(rear,-1,target,(inv @ direction).to_track_quat('Z','Y'),f)
+        free = V((.57,-.28-.31*swing,.159+.19*swing+.095*swing**2)) if running else V((.54,-.307,.09))
+        reach(front,1,free,V((0,-1,.3)).to_track_quat('Z','Y'),f)
     for i,bolt in enumerate(bolts):
-        visible = 27<=f<=36 and (f-27)%3==i
-        key(bolt,'scale',(1,1,min(1,(f-26)*.42)) if visible else (.00001,)*3,f)
+        visible = attacking and 9<=f<=14 and (f-9)%3==i
+        key(bolt,'scale',(1,1,1) if visible else (.001,)*3,f)
 
 scene.frame_set(1)
 bpy.context.preferences.filepaths.save_version = 0
@@ -392,26 +411,17 @@ for p,power,color in [((-3,-4,5),570,(1,.82,.64)),((2,-2,3),245,(.53,.72,1)),((0
     lamp.rotation_euler = (V((0,0,1.3))-V(p)).to_track_quat('-Z','Y').to_euler()
 flash = node('Flash',(0,0,1.38),hand,bpy.data.lights.new('Arc','POINT'))
 flash.data.color = (.05,.58,1)
-for f,power in [(1,9),(20,9),(26,88),(27,315),(31,126),(35,210),(37,9),(61,9)]:
+for f,power in ([(1,5),(7,8),(9,225),(12,130),(15,5),(33,5)] if attacking else [(1,5)]):
     key(flash.data,'energy',power,f)
 cam = scene.camera = node('View',(0,0,0),None,bpy.data.cameras.new('View'))
 cam.data.type = 'ORTHO'
-for f,aim,delta,width in [(1,(0,-.17,1.35),(-3,-7,1.25),3.58),(10,(0,-.17,1.35),(-3,-7,1.25),3.58),
-                          (26,(-.29,-1.89,1.32),(-7,-3.6,1.48),5.87),(38,(-.29,-1.89,1.32),(-7,-3.6,1.48),5.87),
-                          (57,(0,-.17,1.35),(-3,-7,1.25),3.58),(61,(0,-.17,1.35),(-3,-7,1.25),3.58)]:
-    key(cam,'location',V(aim)+V(delta),f)
-    key(cam,'rotation_euler',(-V(delta)).to_track_quat('-Z','Y').to_euler(),f)
-    key(cam.data,'ortho_scale',width,f)
-if running:
-    cam.animation_data_clear()
-    cam.data.animation_data_clear()
-    delta = V((7,-1.7,1.05))
-    cam.location = V((0,-.24,1.37))+delta
-    cam.rotation_euler = (-delta).to_track_quat('-Z','Y').to_euler()
-    cam.data.ortho_scale = 3.73
+delta = V((7,-3.3,1.55)) if attacking else V((7,-1.7,1.05)) if running else V((3,-7,1.28))
+cam.location = V((0,-2.14 if attacking else -.21,1.34))+delta
+cam.rotation_euler = (-delta).to_track_quat('-Z','Y').to_euler()
+cam.data.ortho_scale = 6.18 if attacking else 3.74
 scene.render.resolution_percentage = 100
 scene.render.resolution_x = 760
-scene.render.resolution_y = 660
+scene.render.resolution_y = 450 if attacking else 660
 scene.use_nodes = True
 tree = scene.node_tree
 glare = tree.nodes.new('CompositorNodeGlare')
@@ -428,7 +438,7 @@ if '--portrait' in sys.argv:
     bpy.ops.render.render(write_still=True)
     sys.exit(0)
 
-for f in ([1,28] if '--test' in sys.argv else range(1,scene.frame_end)):
+for f in ([1,10] if '--test' in sys.argv else range(1,scene.frame_end)):
     scene.frame_set(f)
     scene.render.filepath = str(out/f'{stem}_{f:02}.png')
     bpy.ops.render.render(write_still=True)

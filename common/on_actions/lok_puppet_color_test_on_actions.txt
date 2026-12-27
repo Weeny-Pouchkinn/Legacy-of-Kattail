@@ -1,0 +1,50 @@
+# Temporary. Shows which hooks fire for scripted autonomy changes, see lok_debug.24.
+# Silent until the debug decision sets lok_puppet_color_test. Delete after the test.
+# Plan: agent_configuration/memory/plans/puppet-colors.md
+
+on_actions = {
+	on_puppet = {
+		effect = {
+			if = {
+				limit = { has_global_flag = lok_puppet_color_test }
+				log = "[GetDateText]: puppet colour test: on_puppet fired, subject [Root.GetTag], overlord [From.GetTag]"
+			}
+		}
+	}
+
+	on_release_as_puppet = {
+		effect = {
+			if = {
+				limit = { has_global_flag = lok_puppet_color_test }
+				log = "[GetDateText]: puppet colour test: on_release_as_puppet fired, subject [Root.GetTag], overlord [From.GetTag]"
+			}
+		}
+	}
+
+	on_subject_autonomy_level_change = {
+		effect = {
+			if = {
+				limit = { has_global_flag = lok_puppet_color_test }
+				log = "[GetDateText]: puppet colour test: on_subject_autonomy_level_change fired, subject [Root.GetTag], overlord [From.GetTag]"
+			}
+		}
+	}
+
+	on_subject_free = {
+		effect = {
+			if = {
+				limit = { has_global_flag = lok_puppet_color_test }
+				log = "[GetDateText]: puppet colour test: on_subject_free fired, subject [Root.GetTag], overlord [From.GetTag]"
+			}
+		}
+	}
+
+	on_release_as_free = {
+		effect = {
+			if = {
+				limit = { has_global_flag = lok_puppet_color_test }
+				log = "[GetDateText]: puppet colour test: on_release_as_free fired, subject [Root.GetTag], overlord [From.GetTag]"
+			}
+		}
+	}
+}

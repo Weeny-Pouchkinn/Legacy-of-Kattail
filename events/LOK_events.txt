@@ -668,6 +668,7 @@ country_event = {
 			lok_create_blank_occupation_puppet = yes
 			clr_country_flag = deciding_nation_fate
 			clear_variable = lok_pending_release_country
+			lok_pick_smallest_fate_candidate = yes
 		}
 		ai_chance = {
 			base = 100
@@ -684,6 +685,7 @@ country_event = {
 			clear_array = lok_pending_occupation_puppet_states
 			clr_country_flag = deciding_nation_fate
 			clear_variable = lok_pending_release_country
+			lok_pick_smallest_fate_candidate = yes
 		}
 	}
 }
@@ -780,7 +782,7 @@ country_event = {
 	}
 }
 
-#Collapse of a Uniter. PROTOTYPE, only fired by lok_debug_collapse_uniter or the console
+# To the collapsing Uniter itself, from lok_start_herzlands_collapse
 country_event = {
 	id = lok_herzlands.2
 	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.2"}
@@ -791,32 +793,386 @@ country_event = {
 
 	option = {
 		name = lok_herzlands.2.a
-		custom_effect_tooltip = lok_collapse_herzlands_uniter_tt
-		hidden_effect = { lok_collapse_herzlands_uniter = yes }
+		custom_effect_tooltip = lok_herzlands.2.a_tt
 	}
 }
 
-#The day after a collapse: ends wars that survived it, then reports to game.log
+#The war support of a Uniter fell below a step (lok_warn_about_herzlands_war_support)
 country_event = {
-	id = lok_herzlands.3
+	id = lok_herzlands.4
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.4"}
+	is_triggered_only = yes
+	title = lok_herzlands.4.t
+	desc = lok_herzlands.4.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.4.a
+	}
+}
+
+#A Uniter starts losing war support (lok_update_herzlands_pressure)
+country_event = {
+	id = lok_herzlands.5
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.5"}
+	is_triggered_only = yes
+	title = lok_herzlands.5.t
+	desc = lok_herzlands.5.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.5.a
+	}
+}
+
+#A Uniter no longer fights any warlord that still stands (lok_update_herzlands_pressure)
+country_event = {
+	id = lok_herzlands.6
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.6"}
+	is_triggered_only = yes
+	title = lok_herzlands.6.t
+	desc = lok_herzlands.6.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.6.a
+	}
+}
+
+#The Herzlandish Strife ends, for every remaining warlord (lok_check_herzlandish_strife)
+country_event = {
+	id = lok_herzlands.7
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.7"}
+	is_triggered_only = yes
+	title = lok_herzlands.7.t
+	desc = lok_herzlands.7.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.7.a
+		lok_accept_herzlandish_borders = yes
+	}
+}
+
+#A Uniter has reunified the Herzlands (reunite_herzlands). Hidden, keeps the state loop out of the decision tooltip
+country_event = {
+	id = lok_herzlands.8
 	is_triggered_only = yes
 	hidden = yes
 
 	immediate = {
 		hidden_effect = {
-			if = {
-				limit = { has_war = yes }
-				log = "[GetDateText]: [Root.GetName]: collapse check: STILL AT WAR after the first pass, trying again"
-				lok_end_all_wars = yes
+			lok_mark_herzlands_reunified = yes
+			for_each_scope_loop = {
+				array = global.herzlands_states_array
+				reduce_compliance_coring_threshold_by_10 = yes
+				reduce_compliance_coring_threshold_by_10 = yes
 			}
-			if = {
-				limit = { has_war = yes }
-				log = "[GetDateText]: [Root.GetName]: collapse check: FAILED, white peace does not end every war"
-			}
-			else = {
-				log = "[GetDateText]: [Root.GetName]: collapse check: at peace"
-			}
-			log = "[GetDateText]: [Root.GetName]: collapse check: [?num_owned_states] states left, [?num_subjects] subjects left"
+			set_technology = { armored_blimp_carrier1 = 1 }
 		}
+	}
+}
+
+#The capital has moved to Katown (move_capital_to_katown). Hidden, keeps the state loop out of the decision tooltip
+country_event = {
+	id = lok_herzlands.9
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			for_each_scope_loop = {
+				array = global.herzlands_states_array
+				reduce_compliance_coring_threshold_by_10 = yes
+			}
+		}
+	}
+}
+
+# A Uniter (FROM) prepares a war against ROOT
+country_event = {
+	id = lok_herzlands.15
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.15"}
+	is_triggered_only = yes
+	title = lok_herzlands.15.t
+	desc = lok_herzlands.15.d
+	picture = GFX_report_event_generic_crisis
+
+	option = {
+		name = LOK_generic.1.a
+		add_war_support = 0.01
+	}
+
+	option = {
+		name = LOK_generic.1.b
+		add_stability = 0.01
+	}
+}
+
+# A Regionalist (FROM) demands its claims from ROOT. Refusing comes first: it is what happens without an answer
+country_event = {
+	id = lok_herzlands.16
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.16"}
+	is_triggered_only = yes
+	title = lok_herzlands.16.t
+	desc = lok_herzlands.16.d
+	picture = GFX_report_event_generic_crisis
+
+	option = {
+		name = lok_herzlands.16.a
+		custom_effect_tooltip = lok_herzlands.16.a_tt
+		hidden_effect = {
+			FROM = { country_event = { id = lok_herzlands.18 } }
+		}
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = lok_herzlands.16.b
+		lok_accept_herzlands_demand = yes
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				lok_is_overwhelmed_by_herzlands_claimant = yes
+			}
+		}
+	}
+}
+
+# The demand of ROOT was accepted by FROM
+country_event = {
+	id = lok_herzlands.17
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_herzlands.17"
+			lok_count_herzlands_ambitions = yes
+		}
+	}
+	is_triggered_only = yes
+	title = lok_herzlands.17.t
+	desc = lok_herzlands.17.d
+	picture = GFX_report_event_kattail
+
+	option = { name = lok_herzlands.17.a }
+}
+
+# The demand of ROOT was refused by FROM. The war preparations go on
+country_event = {
+	id = lok_herzlands.18
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.18"}
+	is_triggered_only = yes
+	title = lok_herzlands.18.t
+	desc = lok_herzlands.18.d
+	picture = GFX_report_event_generic_crisis
+
+	option = { name = lok_herzlands.18.a }
+}
+
+# Collapse of a Uniter (lok_herzlands_collapse_effects.txt)
+country_event = {
+	id = lok_herzlands.10
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = { lok_start_herzlands_collapse = yes }
+	}
+}
+
+# Weekly: another part of its forces changes sides, all of the rest with the last one
+country_event = {
+	id = lok_herzlands.11
+	is_triggered_only = yes
+	hidden = yes
+
+	trigger = { has_country_flag = lok_herzlands_collapsing }
+
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { lok_collapse_handout = 1 }
+			divide_temp_variable = { lok_collapse_handout = lok_collapse_handouts_left }
+			lok_share_out_collapsing_forces = yes
+			subtract_from_variable = { lok_collapse_handouts_left = 1 }
+			log = "[GetDateText]: herzlands collapse: handout done, [Root.GetName] has [?num_armies] divisions left, [?lok_collapse_handouts_left] handouts to go"
+			if = {
+				limit = { check_variable = { lok_collapse_handouts_left > 0 } }
+				country_event = { id = lok_herzlands.11 days = 7 }
+			}
+		}
+	}
+}
+
+# The Uniter falls
+country_event = {
+	id = lok_herzlands.12
+	is_triggered_only = yes
+	hidden = yes
+
+	trigger = { has_country_flag = lok_herzlands_collapsing }
+
+	immediate = {
+		hidden_effect = { lok_fell_herzlands_uniter = yes }
+	}
+}
+
+# Report on the Uniter and every side the day after the start
+country_event = {
+	id = lok_herzlands.13
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: herzlands collapse: [Root.GetName] has [?num_armies] divisions and [?num_owned_states] states, [?lok_collapse_sides^num] sides"
+			for_each_scope_loop = {
+				array = lok_collapse_sides
+				log = "[GetDateText]: herzlands collapse: side [This.GetName] ([This.GetTag]) has [?num_armies] divisions and [?num_owned_states] states"
+				if = {
+					limit = { NOT = { has_war_with = ROOT } }
+					log = "[GetDateText]: herzlands collapse: FAILED, [This.GetName] is not at war with the Uniter"
+				}
+			}
+		}
+	}
+}
+
+# Report of each splinter the day after the fall
+country_event = {
+	id = lok_herzlands.14
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: herzlands collapse: [Root.GetName] ([Root.GetTag]) owns [?num_owned_states] states after the fall"
+			if = {
+				limit = {
+					any_owned_state = { NOT = { is_core_of = ROOT } }
+				}
+				log = "[GetDateText]: herzlands collapse: FAILED, [Root.GetName] ([Root.GetTag]) has states without cores"
+			}
+			if = {
+				limit = { NOT = { has_idea = herzlands_warlord_regionalist_idea } }
+				log = "[GetDateText]: herzlands collapse: FAILED, [Root.GetName] ([Root.GetTag]) has no Regionalist spirit"
+			}
+		}
+	}
+}
+
+# To a former enemy of the collapsing Uniter (FROM), at peace with it now. It may keep what it occupied
+country_event = {
+	id = lok_herzlands.19
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.19"}
+	is_triggered_only = yes
+	title = lok_herzlands.19.t
+	desc = lok_herzlands.19.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.19.a
+		trigger = {
+			any_owned_state = { has_state_flag = lok_collapse_kept }
+		}
+		custom_effect_tooltip = lok_herzlands.19.a_tt
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = lok_herzlands.19.b
+		trigger = {
+			any_owned_state = { has_state_flag = lok_collapse_kept }
+			FROM = {
+				exists = yes
+				has_country_flag = lok_herzlands_collapsing
+			}
+		}
+		every_owned_state = {
+			limit = { has_state_flag = lok_collapse_kept }
+			display_individual_scopes = yes
+			transfer_state_to = FROM
+		}
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = lok_herzlands.19.c
+		trigger = {
+			NOT = {
+				any_owned_state = { has_state_flag = lok_collapse_kept }
+			}
+		}
+	}
+}
+
+# To another Uniter at war with the collapsing one (FROM). It fights on and may attack every splinter
+country_event = {
+	id = lok_herzlands.20
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.20"}
+	is_triggered_only = yes
+	title = lok_herzlands.20.t
+	desc = lok_herzlands.20.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.20.a
+		custom_effect_tooltip = lok_herzlands.20.a_tt
+		hidden_effect = {
+			for_each_scope_loop = {
+				array = FROM.lok_collapse_sides
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_war_with = ROOT }
+					}
+					ROOT = {
+						declare_war_on = {
+							target = PREV
+							type = annex_everything
+						}
+					}
+				}
+			}
+			# Otherwise an offensive war costs 20% war support until the next daily update
+			force_update_dynamic_modifier = yes
+		}
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = lok_herzlands.20.b
+		ai_chance = { base = 0 }
+	}
+}
+
+# To a living nation that got its land back from the collapsing Uniter (FROM) without a war
+country_event = {
+	id = lok_herzlands.21
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.21"}
+	is_triggered_only = yes
+	title = lok_herzlands.21.t
+	desc = lok_herzlands.21.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.21.a
+		effect_tooltip = {
+			every_owned_state = {
+				limit = { has_state_flag = lok_collapse_returned }
+				display_individual_scopes = yes
+				transfer_state_to = ROOT
+			}
+		}
+	}
+}
+
+#A warlord becomes a Uniter (lok_proclaim_herzlands_uniter). Hidden, keeps the state loop out of the decision tooltip
+country_event = {
+	id = lok_herzlands.22
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = { lok_become_herzlands_uniter = yes }
 	}
 }

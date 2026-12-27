@@ -36,7 +36,7 @@ def textures():
             tile = Image.new('RGB',(256,256),rgb)
         pos = (i%4*256,i//4*256)
         atlas.paste(tile,pos)
-        gloss = 145 if pbr.get('metallicFactor',1)>.25 else 46
+        gloss = 99 if pbr.get('metallicFactor',1)>.25 else 46
         spec.paste(Image.new('RGBA',tile.size,(40,42,42,gloss)),pos)
     atlas.save(OUT/'thunder_diff.dds',pixel_format='DXT5')
     spec.save(OUT/'thunder_spec.dds',pixel_format='DXT5')
@@ -44,8 +44,8 @@ def textures():
 
 
 if 'bpy' not in sys.modules:
-    if not (SRC/'Thundermaster_Run.blend').exists():
-        raise FileNotFoundError('Build the --run prototype first')
+    if not all((SRC/f'Thundermaster{suffix}.blend').exists() for suffix in ('','_Run','_Idle')):
+        raise FileNotFoundError('Build the attack, --idle and --run studies first')
     textures()
     blender = os.getenv('BLENDER_EXE','C:/Program Files/Blender Foundation/Blender 4.3/blender.exe')
     for args in ([],['--verify']):
@@ -58,11 +58,16 @@ import bpy
 from mathutils import Matrix, Vector
 from bl_ext.user_default.io_pdx_mesh.pdx_blender import blender_import_export as pdx
 
-clips = {'idle':41,'run':17,'attack':61,'death':21}
+clips = {'idle':41,'run':17,'attack':33,'death':21}
 size = 3.0
 
 
 def verify():
+    bpy.ops.wm.open_mainfile(filepath=str(SRC/'Thundermaster_Idle.blend'),load_ui=False)
+    bpy.context.scene.frame_set(1)
+    grips = {n:bpy.data.objects[n].matrix_world.copy() for n in ('FrontGrip','RearGrip')}
+    for m in grips.values():
+        m.translation *= size
     for clip,count in clips.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         pdx.import_meshfile(str(MESH),join_materials=False)
@@ -79,14 +84,22 @@ def verify():
             pose = [b.matrix.copy() for b in rig.pose.bones]
             assert all(math.isfinite(x) for m in pose for row in m for x in row)
             poses.append(pose)
+            if clip=='attack':
+                front,rear = (rig.pose.bones[n].matrix @ m for n,m in grips.items())
+                err = (front.translation - rear @ Vector((0,0,.41*size))).length
+                assert err<.001, (f,err)
+                if f==9:
+                    assert rig.pose.bones['Thundermaster'].matrix.translation.y < -1.5
+                if 9<=f<=14:
+                    assert (rear.to_3x3() @ Vector((0,0,1))).y < -.95
             bolts = [b for b in rig.pose.bones if b.name.startswith('Discharge')]
             assert len(bolts)==3
-            assert sum(b.matrix.to_scale().x>.5 for b in bolts)==int(clip=='attack' and 27<=f<=36), (clip,f)
-            if f in (1,5,30,count):
+            assert sum(b.matrix.to_scale().x>.5 for b in bolts)==int(clip=='attack' and 9<=f<=14), (clip,f)
+            if f in (1,5,10,count):
                 obj = model.evaluated_get(bpy.context.evaluated_depsgraph_get())
                 pts = [v.co.copy() for v in obj.data.vertices]
                 low = min(p.y for p in pts)
-                assert (low < -12) == (clip=='attack' and f==30), (clip,f,low)
+                assert (low < -12) == (clip=='attack' and f==10), (clip,f,low)
                 print(clip,f,'front',round(low,2),'height',round(max(p.z for p in pts),2))
         def delta(a,b):
             return max(abs(x-y) for m,n in zip(a,b) for r,s in zip(m,n) for x,y in zip(r,s))
@@ -111,7 +124,8 @@ def sample(filename,count):
 
 
 run = sample('Thundermaster_Run.blend',17)
-attack = sample('Thundermaster.blend',61)
+attack = sample('Thundermaster.blend',33)
+idle = sample('Thundermaster_Idle.blend',1)[0]
 # Flatten static child parts into the nearest moving joint.
 def joint(o):
     while o.name.split('.')[0] in ('Pauldron','Eye','Tasset'):
@@ -130,7 +144,7 @@ for obj in bpy.context.scene.objects:
     if obj.type!='MESH':
         continue
     name = joint(obj.parent)
-    rest = attack[0][name].copy()
+    rest = idle[name].copy()
     if name.startswith('Discharge'):
         # Bind the arcs at full thickness, then shrink them at the spear tip between strikes.
         rest = Matrix.Translation((0,0,1.35)) @ Matrix.Rotation(math.pi/2,4,'X')
@@ -193,7 +207,7 @@ for clip,count in clips.items():
     rig.animation_data_clear()
     scene.frame_start,scene.frame_end = 1,count
     for i in range(count):
-        frame = (run if clip=='run' else attack)[i if clip in ('run','attack') else 0]
+        frame = run[i] if clip=='run' else attack[i] if clip=='attack' else idle
         for name,rest in bind.items():
             motion = frame[name].copy()
             if name.startswith('Discharge'):
@@ -213,4 +227,3 @@ for clip,count in clips.items():
                 pb.keyframe_insert(data_path=prop,frame=i+1)
     scene.frame_set(1)
     pdx.export_animfile(str(OUT/(NAME+'_'+clip+'.anim')),frame_start=1,frame_end=count)
-

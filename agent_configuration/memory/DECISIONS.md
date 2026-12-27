@@ -1,5 +1,37 @@
 # Decisions
 
+## 2026-12-27 - Volunteers - Claude
+
+In the regional wars, like-minded majors are very eager to send volunteers and minors only do so on their own continent (user decision). Lend-lease has no such limit. See lok_war_support.txt and WSF_rally_aid.
+
+## 2026-12-27 - Herzlands regional identity and national paths - Claude
+
+A Regionalist wins by its own decision at 80% of its ambitions and at peace. The strife ends once all independent Regionalists have taken it. Splinters follow the same rules. CLE and NEU without success stay Ambivalent until conquered. The FRA content is shelved, not deleted: set lok_fra_content_is_enabled to always = yes to bring it back.
+
+## 2026-12-27 - Mech rework - Claude Code
+
+Mechs have no technologies. The Walker Prototypes special project is their only gate (user decision). Keep the tank_legged_locomotion_type category, since other leg types with different effects may follow.
+
+## 2026-12-27 - SP artillery - Codex
+
+Keep the six-wheeled PLL-05 intact for light SP artillery and use the tracked 2S3 Akatsiya for medium. Heavy artillery stays separate.
+
+## 2026-12-27 - Chassis artwork - Codex
+
+Use flat tanks and angled walkers for finished designs. Keep research and undesigned tank chassis turretless, including tier zero.
+
+## 2026-12-27 - Equipment profiles - Codex
+
+Use tiered model renders for IFVs, medium and heavy tanks, and the three regular walker types. Untiered and tier-zero entries use I. Keep specialist role icons separate.
+
+## 2026-12-27 - Herzlands collapse without civil wars - Claude
+
+A collapse never creates dynamic tags. Living nations get their cores back, dead ones return with their original tag in a connected block of 1 to 4 cores around their capital. Land outside the Herzlands goes back to its original owner, a dead one is released there in peace. A collapsing Uniter that surrenders gets no peace conference, other Uniters get a normal one: in a collapse enemies own what they control, neighbouring splinters or victors get the rest. AUR only falls through its own two timers, into the same collapse (flag exempt_from_warlord_collapse_mechanics). Paired civil wars were built and removed: too complex and too many dynamic tags.
+
+## 2026-12-27 - End of the Herzlandish Strife - Claude
+
+No single Regionalist ends the strife. A weekly check ends it once for every warlord. Warlords lose no war support from war itself, only a Uniter's Expectations of Victory drains it. POT is a Herzlands warlord.
+
 ## 2026-12-26 - Herzlands warlord types - Claude
 
 Three types only: Ambivalent, Regionalist, Uniter. The flags are written only by lok_herzlands_effects.txt. AUR and TAI commit only through their own content. Regionalist claims are native claims from fixed lists the user gives per country. Uniters lose no war support over uncored Herzlands states (user decisions).

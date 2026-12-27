@@ -1,4 +1,20 @@
-# Herzlands warlord types and the collapse of a Uniter. See lok_herzlands_effects.md.
+# Herzlands warlord types, victories, war support and the collapse of a Uniter.
+# See lok_herzlands_effects.md.
+@STATE_CAPTURED = 0.003
+@STATE_ANNEXED = 0.003
+@STATE_LOST = -0.003
+# A warning comes once below each step and again only after recovering by the margin
+@WARNING_FIRST = 0.30
+@WARNING_FIRST_RECOVERED = 0.35
+@WARNING_SECOND = 0.15
+@WARNING_SECOND_RECOVERED = 0.20
+@WARNING_LAST = 0.05
+@WARNING_LAST_RECOVERED = 0.10
+@WAR_PREPARATION_DAYS = 30 # Same as in lok_general_decisions.txt
+@UNIFICATION_WAR_PREPARATION_DAYS = 60 # Same as in lok_general_decisions.txt
+@IDENTITY_STABILITY = 0.10
+@IDENTITY_POLITICAL_POWER = 150
+@FREED_SPIRIT_DAYS = 365
 
 # Scope and ROOT: a Herzlands warlord. Safe to repeat.
 lok_become_herzlands_regionalist = {
@@ -7,15 +23,19 @@ lok_become_herzlands_regionalist = {
 		if = {
 			limit = {
 				is_herzlands_warlord = yes
+				NOT = { has_global_flag = lok_herzlandish_strife_ended }
 				NOT = { has_country_flag = herzlands_warlord_regionalist }
 			}
 			if = {
 				limit = { has_country_flag = herzlands_warlord_uniter }
 				lok_strip_herzlands_claims = yes
-				clr_country_flag = herzlands_warlord_uniter
+				lok_stop_being_herzlands_uniter = yes
 			}
 			set_country_flag = herzlands_warlord_regionalist
+			lok_update_herzlands_warlord_spirit = yes
 			lok_grant_herzlands_regionalist_claims = yes
+			lok_count_herzlands_ambitions = yes
+			lok_update_herzlands_blockers = yes
 		}
 	}
 }
@@ -27,11 +47,20 @@ lok_become_herzlands_uniter = {
 		if = {
 			limit = {
 				is_herzlands_warlord = yes
+				NOT = { has_global_flag = lok_herzlandish_strife_ended }
 				NOT = { has_country_flag = herzlands_warlord_uniter }
 				NOT = { has_country_flag = lok_herzlands_regionalist_locked }
+				NOT = { has_country_flag = lok_herzlands_identity_realized }
 			}
 			clr_country_flag = herzlands_warlord_regionalist
 			set_country_flag = herzlands_warlord_uniter
+			lok_update_herzlands_warlord_spirit = yes
+			clear_array = lok_herzlands_claim_targets
+			clear_array = lok_herzlands_ambition_states
+			if = {
+				limit = { NOT = { is_in_array = { array = global.lok_herzlands_uniters value = THIS } } }
+				add_to_array = { array = global.lok_herzlands_uniters value = THIS }
+			}
 			every_state = {
 				limit = {
 					is_in_array = { array = global.herzlands_states_array value = THIS }
@@ -44,19 +73,286 @@ lok_become_herzlands_uniter = {
 				set_country_flag = lok_herzlands_uniter_announced
 				news_event = { id = LOK_news.38 hours = 6 }
 			}
+			lok_find_herzlands_unification_targets = yes
+			lok_update_herzlands_blockers = yes
+			# This one no longer counts as an opponent of the other Uniters
+			lok_update_herzlands_pressure_of_all = yes
 		}
+	}
+}
+
+# COUNTRY: a warlord, in decisions and event options. The type is set by an event, because the loop over
+# every state would otherwise run every frame while the tooltip is open.
+lok_proclaim_herzlands_uniter = {
+	custom_effect_tooltip = lok_become_herzlands_uniter_tt
+	hidden_effect = { country_event = { id = lok_herzlands.22 } }
+}
+
+# COUNTRY. The victory of a Regionalist, from herzlands_realize_regional_identity. It stays a
+# Regionalist, but has no more claim wars. The blockers of the strife are refreshed weekly.
+lok_realize_regional_identity = {
+	add_stability = @IDENTITY_STABILITY
+	add_political_power = @IDENTITY_POLITICAL_POWER
+	lok_take_regional_name = yes
+	custom_effect_tooltip = lok_herzlands_identity_realized_tt
+	hidden_effect = {
+		set_country_flag = lok_herzlands_identity_realized
+		clear_array = lok_herzlands_claim_targets
+	}
+}
+
+# COUNTRY. One branch per name given by the user. The others keep their name.
+lok_take_regional_name = {
+	if = {
+		limit = { tag = PAW }
+		set_cosmetic_tag = PAW_ORDENSTAAT
+	}
+}
+
+# COUNTRY. The name of the united Herzlands, from reunite_herzlands.
+lok_take_united_herzlands_name = {
+	if = {
+		limit = {
+			tag = CLE
+			has_country_leader = { character = CLE_Itch ruling_only = yes }
+		}
+		set_cosmetic_tag = CLE_UNITED
+	}
+	else_if = {
+		limit = {
+			tag = MEW
+			has_communist_gov_group = yes
+		}
+		set_cosmetic_tag = MEW_UNITED
+	}
+	else_if = {
+		limit = { tag = NEU }
+		set_cosmetic_tag = NEU_UNITED
+	}
+	else_if = {
+		limit = {
+			tag = SIL
+			has_country_leader = { character = SIL_Elwin ruling_only = yes }
+		}
+		set_cosmetic_tag = SIL_UNITED
+	}
+	else_if = {
+		limit = { tag = KTW }
+		set_cosmetic_tag = KTW_UNITED
+	}
+	else_if = {
+		limit = { tag = HYP }
+		set_cosmetic_tag = HYP_UNITED
+	}
+	else = { set_cosmetic_tag = KTZ_UNITED }
+}
+
+# COUNTRY: CLE or PAW, no longer a puppet. From LOK_SIL.1 and on_subject_free, works once.
+lok_free_from_elwins_grasp = {
+	if = {
+		limit = {
+			exists = yes
+			OR = {
+				tag = CLE
+				tag = PAW
+			}
+			NOT = { has_country_flag = lok_freed_from_elwin }
+		}
+		set_country_flag = lok_freed_from_elwin
+		set_country_flag = lok_herzlands_freed_once
+		add_timed_idea = {
+			idea = lok_freed_from_elwins_grasp
+			days = @FREED_SPIRIT_DAYS
+		}
+	}
+}
+
+# Scope and ROOT: HYP, at the end of its march. War on every holder of a state BLM, KVK, KTV or KTW
+# has as a core at the start. Checked by validate_herzlands.py.
+lok_declare_march_to_katown = {
+	clear_temp_array = lok_march_targets
+	every_state = {
+		limit = {
+			OR = {
+				state = 23
+				state = 29
+				state = 31
+				state = 34
+				state = 36
+				state = 44
+				state = 45
+				state = 509
+				state = 661
+				state = 662
+				state = 663
+				state = 664
+				state = 665
+			}
+		}
+		owner = {
+			if = {
+				limit = {
+					is_subject = yes
+					NOT = { is_subject_of = ROOT }
+				}
+				var:overlord = { lok_add_march_target = yes }
+			}
+			else = { lok_add_march_target = yes }
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_march_targets
+		if = {
+			# The allies of an earlier target may have joined already
+			limit = { NOT = { has_war_with = ROOT } }
+			save_event_target_as = lok_march_target
+			ROOT = {
+				declare_war_on = {
+					target = event_target:lok_march_target
+					type = annex_everything
+				}
+			}
+		}
+	}
+	# Otherwise an offensive war costs 20% war support until the next daily update
+	force_update_dynamic_modifier = yes
+}
+
+# COUNTRY in the way of ROOT.
+lok_add_march_target = {
+	if = {
+		limit = {
+			NOT = { tag = ROOT }
+			NOT = { is_subject_of = ROOT }
+			NOT = { is_in_faction_with = ROOT }
+			NOT = { is_in_array = { array = lok_march_targets value = THIS } }
+		}
+		add_to_temp_array = { lok_march_targets = THIS }
 	}
 }
 
 # Scope: a Herzlands warlord, not necessarily ROOT. It was puppeted, collapsed or lost its content.
 # Regionalist for good, with its cores as its only ambitions.
 lok_reset_herzlands_regionalist = {
-	hidden_effect = {
-		lok_strip_herzlands_claims = yes
-		clr_country_flag = herzlands_warlord_uniter
-		set_country_flag = herzlands_warlord_regionalist
-		set_country_flag = lok_herzlands_regionalist_locked
+	if = {
+		limit = { lok_is_exempt_from_herzlands_pressure = no }
+		hidden_effect = {
+			lok_strip_herzlands_claims = yes
+			lok_stop_being_herzlands_uniter = yes
+			set_country_flag = herzlands_warlord_regionalist
+			set_country_flag = lok_herzlands_regionalist_locked
+			clr_country_flag = lok_herzlands_identity_realized
+			clr_country_flag = lok_herzlands_ambitions_counted
+			lok_update_herzlands_warlord_spirit = yes
+			clear_array = lok_herzlands_claim_targets
+			clear_array = lok_herzlands_ambition_states
+			lok_update_herzlands_blockers = yes
+		}
 	}
+}
+
+# COUNTRY: a warlord. One spirit per type, all with the same modifiers. None once the strife is over.
+lok_update_herzlands_warlord_spirit = {
+	if = {
+		limit = { has_global_flag = lok_herzlandish_strife_ended }
+		lok_remove_herzlands_warlord_spirit = yes
+	}
+	else_if = {
+		limit = { has_country_flag = herzlands_warlord_uniter }
+		if = {
+			limit = { NOT = { has_idea = herzlands_warlord_uniter_idea } }
+			lok_remove_herzlands_warlord_spirit = yes
+			add_ideas = herzlands_warlord_uniter_idea
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = herzlands_warlord_regionalist }
+		if = {
+			limit = { NOT = { has_idea = herzlands_warlord_regionalist_idea } }
+			lok_remove_herzlands_warlord_spirit = yes
+			add_ideas = herzlands_warlord_regionalist_idea
+		}
+	}
+}
+
+# COUNTRY. Also shown in the option of lok_herzlands.7.
+lok_remove_herzlands_warlord_spirit = {
+	if = {
+		limit = { has_idea = herzlands_warlord_idea }
+		remove_ideas = herzlands_warlord_idea
+	}
+	if = {
+		limit = { has_idea = herzlands_warlord_regionalist_idea }
+		remove_ideas = herzlands_warlord_regionalist_idea
+	}
+	if = {
+		limit = { has_idea = herzlands_warlord_uniter_idea }
+		remove_ideas = herzlands_warlord_uniter_idea
+	}
+}
+
+# Any scope, weekly from on_weekly_ZZZ, right after lok_update_herzlands_blockers. The strife ends once,
+# for every warlord at the same time. The global flag also hides herzlands_unification_cat.
+lok_check_herzlandish_strife = {
+	if = {
+		limit = { lok_herzlandish_strife_is_over = yes }
+		set_global_flag = lok_herzlandish_strife_ended
+		random_country = {
+			limit = { is_herzlands_warlord = yes }
+			news_event = { id = LOK_news.40 }
+		}
+		every_country = {
+			limit = { is_herzlands_warlord = yes }
+			country_event = { id = lok_herzlands.7 }
+		}
+	}
+}
+
+# COUNTRY. The option of lok_herzlands.7, shown as its tooltip.
+lok_accept_herzlandish_borders = {
+	lok_remove_herzlands_warlord_spirit = yes
+	lok_remove_katzen_collapse = yes
+	custom_effect_tooltip = lok_herzlands_category_closed_tt
+}
+
+# COUNTRY. Both ends of the strife remove the spirits of the Collapse for free: the option of
+# lok_herzlands.7 and reunite_herzlands. Otherwise fix_collapse_debuff does it step by step.
+lok_remove_katzen_collapse = {
+	if = {
+		limit = { has_idea = katzen_collapse_1 }
+		remove_ideas = katzen_collapse_1
+	}
+	if = {
+		limit = { has_idea = katzen_collapse_2 }
+		remove_ideas = katzen_collapse_2
+	}
+	if = {
+		limit = { has_idea = katzen_collapse_3 }
+		remove_ideas = katzen_collapse_3
+	}
+}
+
+# COUNTRY. Everything a Uniter carries, except its claims.
+lok_stop_being_herzlands_uniter = {
+	clr_country_flag = herzlands_warlord_uniter
+	if = {
+		limit = { is_in_array = { array = global.lok_herzlands_uniters value = THIS } }
+		remove_from_array = { array = global.lok_herzlands_uniters value = THIS }
+	}
+	clear_array = lok_herzlands_unification_targets
+	lok_lift_herzlands_pressure = yes
+}
+
+# COUNTRY. It has reunified the Herzlands: it cannot collapse any more and blocks nobody.
+lok_mark_herzlands_reunified = {
+	set_country_flag = lok_herzlands_reunified
+	if = {
+		limit = { is_in_array = { array = global.lok_herzlands_uniters value = THIS } }
+		remove_from_array = { array = global.lok_herzlands_uniters value = THIS }
+	}
+	clear_array = lok_herzlands_unification_targets
+	lok_lift_herzlands_pressure = yes
+	lok_update_herzlands_blockers = yes
 }
 
 # STATE, ROOT: the claimant. The coring reduction is given once per country and state.
@@ -187,6 +483,389 @@ lok_check_herzlands_type = {
 		}
 		lok_become_herzlands_regionalist = yes
 	}
+	# Nobody has the category and its decisions after the strife
+	if = {
+		limit = { NOT = { has_global_flag = lok_herzlandish_strife_ended } }
+		if = {
+			limit = { has_country_flag = herzlands_warlord_regionalist }
+			lok_count_herzlands_ambitions = yes
+		}
+		else_if = {
+			limit = { lok_is_active_herzlands_uniter = yes }
+			lok_find_herzlands_unification_targets = yes
+		}
+	}
+}
+
+# Scope and ROOT: a Regionalist. Its ambitions are the Herzlands states it has a core or claim on.
+# Sets lok_herzlands_ambitions, _held (by it or its subjects) and _needed, and fills
+# lok_herzlands_claim_targets with the independent countries behind the states it does not hold, and
+# lok_herzlands_ambition_states with all of them for the map button.
+lok_count_herzlands_ambitions = {
+	set_variable = { lok_herzlands_ambitions = 0 }
+	set_variable = { lok_herzlands_ambitions_held = 0 }
+	clear_array = lok_herzlands_claim_targets
+	clear_array = lok_herzlands_ambition_states
+	for_each_scope_loop = {
+		array = global.herzlands_states_array
+		if = {
+			limit = {
+				OR = {
+					is_core_of = ROOT
+					is_claimed_by = ROOT
+				}
+			}
+			ROOT = { add_to_variable = { lok_herzlands_ambitions = 1 } }
+			add_to_array = { array = ROOT.lok_herzlands_ambition_states value = THIS }
+			if = {
+				limit = {
+					OR = {
+						is_owned_by = ROOT
+						owner = { is_subject_of = ROOT }
+					}
+				}
+				ROOT = { add_to_variable = { lok_herzlands_ambitions_held = 1 } }
+			}
+			else = {
+				owner = {
+					if = {
+						limit = { is_subject = yes }
+						var:overlord = { lok_add_herzlands_claim_target = yes }
+					}
+					else = { lok_add_herzlands_claim_target = yes }
+				}
+			}
+		}
+	}
+	set_variable = { lok_herzlands_ambitions_needed = lok_herzlands_ambitions }
+	multiply_variable = { lok_herzlands_ambitions_needed = constant:lok_herzlands.ambition_share }
+	add_to_variable = { lok_herzlands_ambitions_needed = constant:lok_herzlands.round_up }
+	round_variable = lok_herzlands_ambitions_needed
+	set_country_flag = lok_herzlands_ambitions_counted
+}
+
+# COUNTRY that holds an ambition of ROOT.
+lok_add_herzlands_claim_target = {
+	if = {
+		limit = {
+			NOT = { tag = ROOT }
+			is_non_playable_country = no
+			NOT = { is_in_array = { array = ROOT.lok_herzlands_claim_targets value = THIS } }
+		}
+		add_to_array = { array = ROOT.lok_herzlands_claim_targets value = THIS }
+	}
+}
+
+# Scope and ROOT: a Uniter. Fills lok_herzlands_unification_targets with neighbouring warlords, or the
+# warlord above a puppet, plus MEC and NAV if it holds a coast facing them. AUR and TAI have wars of
+# their own and get none while their content runs.
+lok_find_herzlands_unification_targets = {
+	clear_array = lok_herzlands_unification_targets
+	if = {
+		limit = { lok_has_own_herzlands_wars = no }
+		every_neighbor_country = {
+			if = {
+				limit = { is_subject = yes }
+				var:overlord = { lok_add_herzlands_unification_target = yes }
+			}
+			else = { lok_add_herzlands_unification_target = yes }
+		}
+		if = {
+			limit = { lok_controls_coast_facing_MEC = yes }
+			MEC = { lok_add_herzlands_unification_target = yes }
+		}
+		if = {
+			limit = { lok_controls_coast_facing_NAV = yes }
+			NAV = { lok_add_herzlands_unification_target = yes }
+		}
+	}
+}
+
+# COUNTRY in reach of ROOT.
+lok_add_herzlands_unification_target = {
+	if = {
+		limit = {
+			is_herzlands_warlord = yes
+			NOT = { tag = ROOT }
+			NOT = { is_in_array = { array = ROOT.lok_herzlands_unification_targets value = THIS } }
+		}
+		add_to_array = { array = ROOT.lok_herzlands_unification_targets value = THIS }
+	}
+}
+
+# Any scope. The countries that keep the strife going, named in the category.
+# Weekly from on_weekly_ZZZ and on every change of type.
+lok_update_herzlands_blockers = {
+	clear_array = global.lok_herzlands_blockers
+	every_country = {
+		limit = { lok_is_herzlands_blocker = yes }
+		add_to_array = { array = global.lok_herzlands_blockers value = THIS }
+	}
+}
+
+# Any scope, daily from on_daily_ZZZ. Only loops over the few Uniters.
+lok_update_herzlands_pressure_of_all = {
+	for_each_scope_loop = {
+		array = global.lok_herzlands_uniters
+		if = {
+			limit = { lok_is_pressured_herzlands_uniter = yes }
+			lok_update_herzlands_pressure = yes
+		}
+	}
+}
+
+# COUNTRY: an active Uniter. Expectations of Victory last while it fights at least one independent
+# Ambivalent or Regionalist warlord that still stands. More of them change nothing.
+lok_update_herzlands_pressure = {
+	if = {
+		limit = { has_war_support < 0 }
+		# An hour later: it leaves the array this is called from
+		country_event = { id = lok_herzlands.10 hours = 1 }
+	}
+	else_if = {
+		limit = {
+			any_enemy_country = {
+				lok_is_qualifying_herzlands_opponent = yes
+				has_capitulated = no
+			}
+		}
+		if = {
+			limit = { NOT = { has_idea = herzlands_expectations_of_victory } }
+			add_ideas = herzlands_expectations_of_victory
+			country_event = { id = lok_herzlands.5 }
+		}
+		lok_warn_about_herzlands_war_support = yes
+	}
+	else_if = {
+		limit = { has_idea = herzlands_expectations_of_victory }
+		lok_lift_herzlands_pressure = yes
+		country_event = { id = lok_herzlands.6 }
+	}
+}
+
+lok_lift_herzlands_pressure = {
+	if = {
+		limit = { has_idea = herzlands_expectations_of_victory }
+		remove_ideas = herzlands_expectations_of_victory
+	}
+}
+
+# COUNTRY: a Uniter under pressure. A fall through several steps gives one warning.
+lok_warn_about_herzlands_war_support = {
+	if = {
+		limit = { has_war_support > @WARNING_FIRST_RECOVERED }
+		clr_country_flag = lok_herzlands_warned_first
+	}
+	if = {
+		limit = { has_war_support > @WARNING_SECOND_RECOVERED }
+		clr_country_flag = lok_herzlands_warned_second
+	}
+	if = {
+		limit = { has_war_support > @WARNING_LAST_RECOVERED }
+		clr_country_flag = lok_herzlands_warned_last
+	}
+	set_temp_variable = { lok_herzlands_new_warning = 0 }
+	if = {
+		limit = {
+			has_war_support < @WARNING_FIRST
+			NOT = { has_country_flag = lok_herzlands_warned_first }
+		}
+		set_country_flag = lok_herzlands_warned_first
+		set_temp_variable = { lok_herzlands_new_warning = @WARNING_FIRST }
+	}
+	if = {
+		limit = {
+			has_war_support < @WARNING_SECOND
+			NOT = { has_country_flag = lok_herzlands_warned_second }
+		}
+		set_country_flag = lok_herzlands_warned_second
+		set_temp_variable = { lok_herzlands_new_warning = @WARNING_SECOND }
+	}
+	if = {
+		limit = {
+			has_war_support < @WARNING_LAST
+			NOT = { has_country_flag = lok_herzlands_warned_last }
+		}
+		set_country_flag = lok_herzlands_warned_last
+		set_temp_variable = { lok_herzlands_new_warning = @WARNING_LAST }
+	}
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { lok_herzlands_new_warning > 0 }
+		}
+		set_variable = { lok_herzlands_warning_step = lok_herzlands_new_warning }
+		country_event = { id = lok_herzlands.4 }
+	}
+}
+
+# ROOT: the new controller, FROM: the old one, FROM.FROM: the state. From on_state_control_changed.
+# The state flag remembers a prize until it is annexed or lost, so whether it pays is settled at
+# capture, even if the opponent is puppeted in the peace deal.
+lok_herzlands_state_changed_hands = {
+	if = {
+		limit = {
+			ROOT = {
+				lok_is_pressured_herzlands_uniter = yes
+				has_war_with = FROM
+			}
+			FROM = { lok_is_qualifying_herzlands_opponent = yes }
+		}
+		ROOT = { add_war_support = @STATE_CAPTURED }
+		FROM.FROM = {
+			if = {
+				limit = { NOT = { is_owned_by = ROOT } }
+				set_state_flag = lok_herzlands_prize_@ROOT
+			}
+		}
+	}
+	if = {
+		limit = { FROM = { has_country_flag = herzlands_warlord_uniter } }
+		FROM.FROM = { clr_state_flag = lok_herzlands_prize_@FROM }
+		if = {
+			limit = {
+				FROM = {
+					lok_is_pressured_herzlands_uniter = yes
+					has_war_with = ROOT
+				}
+				ROOT = { lok_is_qualifying_herzlands_opponent = yes }
+			}
+			FROM = { add_war_support = @STATE_LOST }
+		}
+	}
+}
+
+# Scope and ROOT: a winner, from on_peaceconference_ended. Can run once per loser: each prize pays once.
+lok_herzlands_peace_signed = {
+	if = {
+		limit = { lok_is_pressured_herzlands_uniter = yes }
+		every_owned_state = {
+			limit = { has_state_flag = lok_herzlands_prize_@ROOT }
+			clr_state_flag = lok_herzlands_prize_@ROOT
+			ROOT = { add_war_support = @STATE_ANNEXED }
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = herzlands_warlord_regionalist }
+		lok_count_herzlands_ambitions = yes
+	}
+}
+
+# ROOT: the attacker, FROM: the target. A preparation of the unification category begins.
+lok_prepare_herzlands_war = {
+	set_country_flag = { flag = lok_herzlands_war_prepared value = 1 days = @WAR_PREPARATION_DAYS }
+	if = {
+		limit = { lok_herzlands_claims_are_partial = yes }
+		FROM = { country_event = { id = lok_herzlands.16 } }
+	}
+	else = {
+		FROM = { country_event = { id = LOK_generic.1 } }
+	}
+}
+
+# ROOT: a Uniter preparing a war, FROM: its target, which is warned.
+lok_prepare_herzlands_unification_war = {
+	set_country_flag = { flag = lok_herzlands_war_prepared value = 1 days = @UNIFICATION_WAR_PREPARATION_DAYS }
+	FROM = { country_event = { id = lok_herzlands.15 } }
+}
+
+# ROOT: a Regionalist preparing a war, FROM: its target. Only a tooltip: the demand and its states.
+lok_show_herzlands_demand = {
+	if = {
+		limit = { lok_herzlands_claims_are_partial = yes }
+		custom_effect_tooltip = herzlands_claim_demand_tt
+		effect_tooltip = {
+			FROM = {
+				every_owned_state = {
+					limit = {
+						OR = {
+							is_core_of = ROOT
+							is_claimed_by = ROOT
+						}
+					}
+					display_individual_scopes = yes
+					transfer_state_to = ROOT
+				}
+				every_subject_country = {
+					every_owned_state = {
+						limit = {
+							OR = {
+								is_core_of = ROOT
+								is_claimed_by = ROOT
+							}
+						}
+						display_individual_scopes = yes
+						transfer_state_to = ROOT
+					}
+				}
+			}
+		}
+	}
+}
+
+# ROOT: the target of a demand (lok_herzlands.16), FROM: the Regionalist. Calls off its war.
+lok_accept_herzlands_demand = {
+	every_owned_state = {
+		limit = {
+			OR = {
+				is_core_of = FROM
+				is_claimed_by = FROM
+			}
+		}
+		display_individual_scopes = yes
+		transfer_state_to = FROM
+	}
+	every_subject_country = {
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = FROM
+					is_claimed_by = FROM
+				}
+			}
+			display_individual_scopes = yes
+			transfer_state_to = FROM
+		}
+	}
+	hidden_effect = {
+		FROM = {
+			remove_targeted_decision = {
+				target = ROOT
+				decision = herzlands_claim_war
+			}
+			remove_targeted_decision = {
+				target = ROOT
+				decision = herzlands_break_alliance
+			}
+			clr_country_flag = lok_herzlands_war_prepared
+			country_event = { id = lok_herzlands.17 }
+		}
+	}
+}
+
+# ROOT: a Regionalist, FROM: a country behind its claims.
+lok_declare_herzlands_claim_war = {
+	if = {
+		limit = {
+			FROM = {
+				any_owned_state = {
+					is_claimed_by = ROOT
+					is_in_array = { array = global.herzlands_states_array value = THIS }
+				}
+			}
+		}
+		declare_war_on = {
+			target = FROM
+			type = take_claimed_state
+		}
+	}
+	else = {
+		# Only our cores, or the land of its puppets
+		declare_war_on = {
+			target = FROM
+			type = take_core_state
+		}
+	}
 }
 
 # ROOT: a country that just became a puppet. Clermeowth and Pawris start as puppets, so they keep
@@ -209,107 +888,6 @@ lok_herzlands_on_puppeted = {
 	}
 }
 
-# PROTOTYPE, untested in game. Scope and ROOT: the collapsing country, which stays playable.
-lok_collapse_herzlands_uniter = {
-	set_country_flag = lok_herzlands_collapsed
-
-	# Peace first, for its subjects too, so that nobody is freed into a war
-	every_subject_country = { lok_end_all_wars = yes }
-	lok_end_all_wars = yes
-
-	if = {
-		limit = { is_in_faction = yes }
-		if = {
-			limit = { is_faction_leader = yes }
-			random_other_country = {
-				limit = {
-					is_in_faction_with = ROOT
-					is_subject = no
-				}
-				set_faction_leader = yes
-			}
-		}
-		# Nobody could take over
-		if = {
-			limit = { is_faction_leader = yes }
-			dismantle_faction = yes
-		}
-		else = { leave_faction = yes }
-	}
-
-	clear_temp_array = lok_collapse_freed
-	every_subject_country = {
-		add_to_temp_array = { lok_collapse_freed = THIS }
-	}
-	for_each_scope_loop = {
-		array = lok_collapse_freed
-		ROOT = { end_puppet = PREV }
-		if = {
-			limit = { is_herzlands_warlord = yes }
-			lok_end_herzlands_content = yes
-		}
-	}
-	clear_array = lok_released_nations
-
-	# A country that lost all its starting land keeps one state, or it would vanish with its player
-	if = {
-		limit = {
-			NOT = {
-				any_owned_state = { var:lok_starting_owner = { tag = ROOT } }
-			}
-		}
-		if = {
-			limit = { any_owned_state = { is_capital = yes } }
-			random_owned_state = {
-				limit = { is_capital = yes }
-				set_state_flag = lok_collapse_kept_state
-			}
-		}
-		else = {
-			random_owned_state = { set_state_flag = lok_collapse_kept_state }
-		}
-	}
-
-	# Everything else goes back to its starting owner. A dead nation returns with its first state.
-	clear_temp_array = lok_collapse_revived
-	every_owned_state = {
-		limit = {
-			NOT = { has_state_flag = lok_collapse_kept_state }
-			NOT = { var:lok_starting_owner = { tag = ROOT } }
-		}
-		var:lok_starting_owner = {
-			if = {
-				limit = {
-					exists = no
-					NOT = { is_in_array = { array = lok_collapse_revived value = THIS } }
-				}
-				add_to_temp_array = { lok_collapse_revived = THIS }
-			}
-		}
-		transfer_state_to = var:lok_starting_owner
-	}
-	every_owned_state = { clr_state_flag = lok_collapse_kept_state }
-	for_each_scope_loop = {
-		array = lok_collapse_revived
-		lok_end_herzlands_content = yes
-	}
-
-	if = {
-		limit = { has_government = neutrality }
-		add_popularity = { ideology = authoritarian_democratic popularity = 0.5 }
-		set_politics = { ruling_party = authoritarian_democratic elections_allowed = no }
-	}
-	else = {
-		add_popularity = { ideology = neutrality popularity = 0.5 }
-		set_politics = { ruling_party = neutrality elections_allowed = no }
-	}
-	lok_end_herzlands_content = yes
-
-	news_event = { id = LOK_news.39 hours = 6 }
-	# Ends what is left of the wars and writes the result to game.log
-	country_event = { id = lok_herzlands.3 days = 1 }
-}
-
 # COUNTRY. White peace with every enemy, one by one, since a faction war holds one war per pair.
 lok_end_all_wars = {
 	clear_temp_array = lok_war_enemies
@@ -325,7 +903,7 @@ lok_end_all_wars = {
 	}
 }
 
-# COUNTRY. The rump, a freed subject or a revived nation: no national content, own land only.
+# COUNTRY: a nation revived by a collapse. No national content, own land only.
 lok_end_herzlands_content = {
 	set_country_flag = nation_content_ended
 	drop_cosmetic_tag = yes
@@ -337,4 +915,28 @@ lok_end_herzlands_content = {
 		limit = { is_herzlands_warlord = yes }
 		lok_reset_herzlands_regionalist = yes
 	}
+}
+
+# DEBUG, from lok_debug.23. Scope and ROOT: any warlord. Auralia and Meownich become Uniters, everyone
+# else a Regionalist with the claims of lok_grant_herzlands_regionalist_claims, whatever they were before.
+lok_debug_assign_herzlands_type = {
+	clr_country_flag = lok_herzlands_reunified
+	clr_country_flag = lok_herzlands_identity_realized
+	if = {
+		limit = { NOT = { has_country_flag = nation_content_ended } }
+		clr_country_flag = lok_herzlands_regionalist_locked
+	}
+	lok_stop_being_herzlands_uniter = yes
+	lok_strip_herzlands_claims = yes
+	clr_country_flag = herzlands_warlord_regionalist
+	if = {
+		limit = {
+			OR = {
+				tag = AUR
+				tag = MEW
+			}
+		}
+		lok_become_herzlands_uniter = yes
+	}
+	else = { lok_become_herzlands_regionalist = yes }
 }

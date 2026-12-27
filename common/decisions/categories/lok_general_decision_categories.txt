@@ -1,7 +1,7 @@
 herzlands_unification_cat = {
 	icon = GFX_decision_herzlands
 	visible = {
-		NOT = { has_country_flag = nation_content_ended }
+		NOT = { has_global_flag = lok_herzlandish_strife_ended }
 		is_herzlands_warlord = yes }
 	allowed = { is_herzlands_warlord = yes }
 	visible_when_empty = yes
@@ -21,14 +21,10 @@ herzlands_unification_cat = {
 	on_map_area = {
 		name = herzlands_regionalist_claims_target
 		target_root_trigger = { has_country_flag = herzlands_warlord_regionalist }
-		target_array = global.herzlands_states_array
+		# Refilled weekly by lok_count_herzlands_ambitions
+		target_array = lok_herzlands_ambition_states
 		target_trigger = {
-			FROM = {
-				OR = {
-					is_core_of = ROOT
-					is_claimed_by = ROOT
-				}
-			}
+			always = yes
 		}
 		zoom = 800
 	}
@@ -317,6 +313,7 @@ FRA_remnant_alliance = {
 		}
     }
 	visible = {
+		lok_fra_content_is_enabled = yes
 		NOT = { has_country_flag = nation_content_ended }
 		FRA = {
 			is_in_faction_with = NAV
@@ -330,6 +327,7 @@ FRA_three_civil_war = {
 		tag = FRA
 	}
 	visible = {
+		lok_fra_content_is_enabled = yes
 		NOT = { has_country_flag = nation_content_ended }
 		OR = {
 			country_exists = PUR

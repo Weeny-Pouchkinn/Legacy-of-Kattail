@@ -287,6 +287,50 @@ lok_update_release_candidates = {
 			}
 		}
 	}
+	lok_pick_smallest_fate_candidate = yes
+}
+
+# Scope and ROOT: the occupier. Stores in lok_smallest_fate_candidate the nation of lok_fate_candidates
+# with the fewest core states that decide_fate_of_nation can release now. The AI only releases
+# that one. The variable is cleared when there is none. Ties keep the first.
+lok_pick_smallest_fate_candidate = {
+	clear_variable = lok_smallest_fate_candidate
+	set_temp_variable = { lok_smallest_candidate = 0 }
+	set_temp_variable = { lok_smallest_core_count = 0 }
+	for_each_scope_loop = {
+		array = lok_fate_candidates
+		if = {
+			limit = {
+				lok_can_be_fate_target = yes
+				lok_fate_is_undecided = yes
+			}
+			set_temp_variable = { lok_candidate_core_count = 0 }
+			set_temp_variable = { lok_candidate_land_count = 0 }
+			every_core_state = {
+				add_to_temp_variable = { lok_candidate_core_count = 1 }
+				if = {
+					limit = { lok_is_releasable_conquest = yes }
+					add_to_temp_variable = { lok_candidate_land_count = 1 }
+				}
+			}
+			# An earlier release may have taken the last of its land
+			if = {
+				limit = {
+					check_variable = { lok_candidate_land_count > 0 }
+					OR = {
+						check_variable = { lok_smallest_candidate = 0 }
+						check_variable = { lok_candidate_core_count < lok_smallest_core_count }
+					}
+				}
+				set_temp_variable = { lok_smallest_candidate = THIS }
+				set_temp_variable = { lok_smallest_core_count = lok_candidate_core_count }
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { check_variable = { lok_smallest_candidate = 0 } } }
+		set_variable = { lok_smallest_fate_candidate = lok_smallest_candidate }
+	}
 }
 
 # Scope: a subject. Writes temp lok_dynamic_puppet_autonomy_rank (lower = less autonomy).

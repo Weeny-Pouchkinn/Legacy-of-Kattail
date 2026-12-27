@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageTk
 
 import focus_icon_model as fim
+import layer_art
 from character_ui import PortraitDialog
 from select_ui import Choice, ChoiceBox
 from small_portrait import generate_small_portrait
@@ -22,6 +23,9 @@ PREVIEW_PAD = 16
 RENDER_DELAY_MS = 15
 PAN_MARGIN = 0.25           # share of the view drawn beyond each edge when zoomed in
 ZOOMS = (1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24)
+HISTORY_LIMIT = 200
+HISTORY_DELAY_MS = 500      # typing and spinning within this pause is one Undo step
+PLAIN_KINDS = ("image", "text", "draw")     # kinds that never follow a country
 EMPTY = "@empty"
 IMAGE_FILES = [("Images", "*.png *.dds *.tga *.jpg *.jpeg *.bmp *.pdn"), ("All files", "*.*")]
 
@@ -38,6 +42,10 @@ def checker(size: tuple[int, int], cell: int = 8, phase: tuple[int, int] = (0, 0
     """Transparency checkerboard (a fresh copy; drawing on it never touches the cache).
     phase shifts the pattern, so a cropped view keeps the squares where they were."""
     return _checker(tuple(size), cell, (phase[0] % (2 * cell), phase[1] % (2 * cell))).copy()
+
+
+def positive(text) -> float:
+    return max(0.01, float(text))
 
 
 class GfxWorkspace(ttk.Frame):
@@ -240,8 +248,12 @@ class FocusIconGenerator(ttk.Frame):
         self.data = self.renderer = None
         self._last_library = {}          # library last chosen per purpose (images, a background pool)
         self.comp = fim.default_composition()
-        self.selected = 0 if self.comp.layers else None
+        self.selection = [0] if self.comp.layers else []       # layer indices, bottom to top
         self.setup_name = ""
+        self._undo, self._redo, self._history_job = [], [], None
+        self._present = self._snapshot()
+        self.draw_mode = tk.BooleanVar(value=False)
+        self._stroke = None             # icon points of the line being drawn
         self.preview_tag = tk.StringVar()
         self.zoom = tk.DoubleVar(value=4)
         self.view = [PREVIEW_PAD, PREVIEW_PAD]         # screen position of the icon's top-left corner
@@ -270,6 +282,9 @@ class FocusIconGenerator(ttk.Frame):
         self._building_props = False
         self._build()
         self.bind("<Map>", lambda e: self.after_idle(self.refresh))
+        top = self.winfo_toplevel()
+        for keys in ("<Control-z>", "<Control-Z>", "<Control-y>", "<Control-Y>"):
+            top.bind(keys, self.history_key, add="+")
 
     # ------------------------------------------------------------ layout
     def _build(self):
@@ -279,9 +294,12 @@ class FocusIconGenerator(ttk.Frame):
             ttk.Button(bar, text=text, command=command).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="Generate…", command=self.generate).pack(side="left", padx=(12, 6))
         ttk.Button(bar, text="Generate outside mod…", command=lambda: self.generate(outside=True)).pack(side="left", padx=(0, 6))
-        for text, command in [("Save", self.app.save), ("Undo", self.app.undo), ("Redo", self.app.redo),
-                              ("Discard drafts", self.app.discard)]:
+        for text, command in [("Save", self.app.save), ("Discard drafts", self.app.discard)]:
             ttk.Button(bar, text=text, command=command).pack(side="left", padx=(0, 6))
+        self.undo_button = ttk.Button(bar, text="Undo edit", command=self.undo, state="disabled")
+        self.undo_button.pack(side="left", padx=(12, 6))
+        self.redo_button = ttk.Button(bar, text="Redo edit", command=self.redo, state="disabled")
+        self.redo_button.pack(side="left", padx=(0, 6))
         ttk.Label(bar, textvariable=self.status, foreground="#555").pack(side="left", padx=12)
 
         split = ttk.Panedwindow(self, orient="horizontal")
@@ -317,15 +335,21 @@ class FocusIconGenerator(ttk.Frame):
 
         layers = ttk.LabelFrame(left, text="Layers (top first)", padding=6)
         layers.pack(fill="x", pady=(0, 6))
-        self.tree = ttk.Treeview(layers, columns=("mode", "shown"), show="tree headings", height=7, selectmode="browse")
+        box = ttk.Frame(layers)
+        box.pack(fill="x")
+        self.tree = ttk.Treeview(box, columns=("mode", "shown"), show="tree headings", height=7, selectmode="extended")
         self.tree.heading("#0", text="Layer")
         self.tree.heading("mode", text="Mode")
         self.tree.heading("shown", text="Shown")
         self.tree.column("#0", width=190)
         self.tree.column("mode", width=70, anchor="center")
         self.tree.column("shown", width=50, anchor="center")
-        self.tree.pack(fill="x")
+        tree_bar = ttk.Scrollbar(box, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=tree_bar.set)
+        tree_bar.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="x", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self.tree_selected)
+        self.tree.bind("<MouseWheel>", self.tree_wheel)
         row = ttk.Frame(layers)
         row.pack(fill="x", pady=(4, 0))
         for text, command in [("+ Image…", self.add_image), ("+ Flag", self.add_flag), ("+ Shape", self.add_shape),
@@ -333,9 +357,14 @@ class FocusIconGenerator(ttk.Frame):
             ttk.Button(row, text=text, command=command).pack(side="left", padx=(0, 4))
         row = ttk.Frame(layers)
         row.pack(fill="x", pady=(4, 0))
+        for text, command in [("+ Text", self.add_text), ("+ Freedraw", self.add_drawing),
+                              ("Show/Hide", self.toggle_layer)]:
+            ttk.Button(row, text=text, command=command).pack(side="left", padx=(0, 4))
+        row = ttk.Frame(layers)
+        row.pack(fill="x", pady=(4, 0))
         for text, command in [("Duplicate", self.duplicate_layer), ("Remove", self.remove_layer),
                               ("Up", lambda: self.move_layer(1)),
-                              ("Down", lambda: self.move_layer(-1)), ("Show/Hide", self.toggle_layer)]:
+                              ("Down", lambda: self.move_layer(-1))]:
             ttk.Button(row, text=text, command=command).pack(side="left", padx=(0, 4))
 
         self.props = ttk.LabelFrame(left, text="Layer properties", padding=6)
@@ -387,11 +416,10 @@ class FocusIconGenerator(ttk.Frame):
         self.preview_tag.trace_add("write", lambda *a: self.schedule_render())
 
         self.canvas = tk.Canvas(right, background="#2b2b2e", highlightthickness=0)
-        self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Button-1>", self.press)
         self.canvas.bind("<B1-Motion>", self.motion)
         self.canvas.bind("<ButtonRelease-1>", self.release)
-        self.canvas.bind("<Button-3>", lambda e: self.mask_press(e, hide=False))
+        self.canvas.bind("<Button-3>", self.right_press)
         self.canvas.bind("<B3-Motion>", lambda e: self.mask_stroke(e, hide=False))
         self.canvas.bind("<ButtonRelease-3>", self.release)
         self.canvas.bind("<Button-2>", self.pan_start)
@@ -399,11 +427,16 @@ class FocusIconGenerator(ttk.Frame):
         self.canvas.bind("<MouseWheel>", self.wheel)
         self.canvas.bind("<Motion>", self.hover)
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete("brush"))
-        ttk.Label(right, text="Wheel zooms; drag empty space or middle-drag pans. Click a layer to select it; drag "
-                              "inside to move, a corner to resize, the knob to rotate (Shift snaps to 15°); a shape's "
-                              "square handle sets its radius. Ctrl+wheel: radius / scale, Shift+wheel: rotation. "
-                              "Mask painting: left hides, right reveals.", foreground="#555",
-                  wraplength=700).pack(anchor="w", pady=(4, 0))
+        hint = ttk.Label(right, text="Wheel zooms; drag empty space or middle-drag pans. Click a layer to select it, "
+                              "Shift+click adds or removes layers. Drag inside to move, a corner to resize in "
+                              "proportion, a side to stretch, the knob to rotate (Shift snaps to 15°). Several "
+                              "selected layers change as one. Ctrl+wheel: radius / scale, Shift+wheel: rotation. "
+                              "Mask painting: left hides, right reveals. Freedraw: left draws (Shift: straight "
+                              "line), right removes a line. Ctrl+Z / Ctrl+Y: undo / redo.", foreground="#555",
+                         wraplength=700)
+        hint.pack(side="bottom", fill="x", pady=(4, 0))         # before the canvas, so it is never cut off
+        hint.bind("<Configure>", lambda e: hint.configure(wraplength=max(200, e.width)))
+        self.canvas.pack(fill="both", expand=True)
 
     # ------------------------------------------------------------ state
     def refresh(self):
@@ -440,6 +473,7 @@ class FocusIconGenerator(ttk.Frame):
         self.build_props()
         self.update_batch()
         self.schedule_render()
+        self.record()
 
     def batch_type(self):
         return fim.icon_type(self.comp.icon_type).batch
@@ -456,34 +490,118 @@ class FocusIconGenerator(ttk.Frame):
         else:
             self.batch_frame.pack_forget()
 
+    # ------------------------------------------------------------ undo / redo
+    # Edits of the icon itself. Drafts made by Generate belong to the main window's Undo.
+    def _snapshot(self):
+        return copy.deepcopy(self.comp), list(self.selection), self.setup_name
+
+    def schedule_record(self):
+        """Safety net for every edit; typing and spinning become one step after a short pause."""
+        if self._history_job is not None:
+            self.after_cancel(self._history_job)
+        self._history_job = self.after(HISTORY_DELAY_MS, self.record)
+
+    def mid_drag(self):
+        return self._drag is not None or self._stroke is not None or self._mask_last is not None
+
+    def record(self):
+        """Make the edits since the last step an Undo step (nothing when there are none)."""
+        if self._history_job is not None:
+            self.after_cancel(self._history_job)
+            self._history_job = None
+        if self.mid_drag() or self.comp == self._present[0]:
+            return                                      # a drag is recorded when it is released
+        self._undo.append(self._present)
+        del self._undo[:-HISTORY_LIMIT]
+        self._redo.clear()
+        self._present = self._snapshot()
+        self.show_history()
+
+    def show_history(self):
+        self.undo_button.configure(state="normal" if self._undo else "disabled")
+        self.redo_button.configure(state="normal" if self._redo else "disabled")
+
+    def undo(self):
+        if self.mid_drag():
+            return
+        if self._filter_job is not None:                # typed batch filters not applied yet
+            self.after_cancel(self._filter_job)
+            self._apply_typed_filters()
+        self.record()
+        self._step_history(self._undo, self._redo)
+
+    def redo(self):
+        if self.mid_drag():
+            return
+        self.record()
+        self._step_history(self._redo, self._undo)
+
+    def _step_history(self, source, target):
+        if not source:
+            return
+        kind, count, selection = self.comp.icon_type, len(self.comp.layers), self.selection
+        target.append(self._present)
+        self._present = source.pop()
+        comp, old_selection, self.setup_name = self._present
+        self.comp = copy.deepcopy(comp)
+        keep = selection if count == len(comp.layers) else old_selection
+        self.selection = [i for i in keep if i < len(comp.layers)]
+        self.sync_all()
+        self.show_history()
+        if kind != self.comp.icon_type:
+            self.fit_view()
+
+    def history_key(self, event):
+        if not self.winfo_viewable():
+            return
+        redo = event.keysym.lower() == "y" or event.state & 1
+        (self.redo if redo else self.undo)()
+
+    # ------------------------------------------------------------ selection
     def layer(self):
-        if self.selected is None or not (0 <= self.selected < len(self.comp.layers)):
-            return None
-        return self.comp.layers[self.selected]
+        """The selected layer when exactly one is selected."""
+        return self.comp.layers[self.selection[0]] if len(self.selection) == 1 else None
+
+    def selected_layers(self):
+        return [self.comp.layers[i] for i in self.selection]
+
+    def select(self, indices):
+        self.selection = sorted(set(indices))
+        self.fill_tree()
+        self.build_props()
+        self.schedule_render()
+
+    def _row(self, layer):
+        mode = "-" if layer.kind in PLAIN_KINDS else ("dynamic" if layer.dynamic else "fixed")
+        return {"text": layer.label(), "values": (mode, "yes" if layer.visible else "no")}
 
     def fill_tree(self):
+        top = self.tree.yview()[0]
         self.tree.delete(*self.tree.get_children())
         for index in reversed(range(len(self.comp.layers))):
-            layer = self.comp.layers[index]
-            mode = "-" if layer.kind == "image" else ("dynamic" if layer.dynamic else "fixed")
-            self.tree.insert("", "end", iid=str(index), text=layer.label(),
-                             values=(mode, "yes" if layer.visible else "no"))
-        if self.layer() is not None:
-            self.tree.selection_set(str(self.selected))
+            self.tree.insert("", "end", iid=str(index), **self._row(self.comp.layers[index]))
+        self.tree.yview_moveto(top)
+        self.tree.selection_set([str(i) for i in self.selection])
+        if self.selection:
+            self.tree.see(str(self.selection[-1]))
 
     def tree_selected(self, event=None):
-        sel = self.tree.selection()
-        new = int(sel[0]) if sel else None
-        if new != self.selected:
-            self.selected = new
+        new = sorted(int(i) for i in self.tree.selection())
+        if new != self.selection:
+            self.record()
+            self.selection = new
             self.build_props()
             self.schedule_render()
 
+    def tree_wheel(self, event):
+        """Scroll only the list, not the whole panel as well."""
+        self.tree.yview_scroll(-1 if event.delta > 0 else 1, "units")
+        return "break"
+
     def layer_changed(self, rebuild=False):
-        layer = self.layer()
-        if layer is not None and self.tree.exists(str(self.selected)):
-            mode = "-" if layer.kind == "image" else ("dynamic" if layer.dynamic else "fixed")
-            self.tree.item(str(self.selected), text=layer.label(), values=(mode, "yes" if layer.visible else "no"))
+        for index in self.selection:
+            if self.tree.exists(str(index)):
+                self.tree.item(str(index), **self._row(self.comp.layers[index]))
         if rebuild:
             self.build_props()
         self.schedule_render()
@@ -501,6 +619,7 @@ class FocusIconGenerator(ttk.Frame):
         kind = next(k for k in fim.ICON_TYPES if self.type_text(k) == self.type_label.get())
         if kind == self.comp.icon_type:
             return
+        self.record()
         fim.convert_type(self.comp, kind)
         self.sync_all()
         self.fit_view()
@@ -518,13 +637,41 @@ class FocusIconGenerator(ttk.Frame):
         return w / 2, h / 2, min(w, h) * 0.38
 
     def insert_layer(self, layer):
-        index = (self.selected + 1) if self.layer() is not None else len(self.comp.layers)
-        self.comp.layers.insert(index, layer)
-        self.selected = index
+        self.insert_layers([layer])
+
+    def insert_layers(self, new):
+        """Add layers above the selection and select them."""
+        self.record()
+        index = self.selection[-1] + 1 if self.selection else len(self.comp.layers)
+        self.comp.layers[index:index] = new
+        self.selection = list(range(index, index + len(new)))
+        self.layers_edited()
+
+    def layers_edited(self):
         self.fill_tree()
         self.build_props()
         self.update_batch()
         self.schedule_render()
+        self.record()
+
+    def add_text(self):
+        font = layer_art.default_font()
+        if not font:
+            messagebox.showerror("Text", "No installed TrueType or OpenType fonts were found.", parent=self)
+            return
+        w, h = self.canvas_size()
+        layer = fim.Layer("text", text="Text", font=font, font_size=max(8, round(h * 0.3)), color="#ffffff")
+        fim.place_centre(layer, w / 2, h / 2, self.renderer.geometry)
+        self.mask_mode.set(False)
+        self.insert_layer(layer)
+        self.text_box.focus_set()
+        self.text_box.tag_add("sel", "1.0", "end-1c")
+
+    def add_drawing(self):
+        self.mask_mode.set(False)
+        self.draw_mode.set(True)
+        self.insert_layer(fim.Layer("draw", color="#ffffff", line_width=3.0, outline=False))
+        self._note("Draw in the preview. Untick 'Draw in the preview' to move or resize the drawing.")
 
     def picture_size(self, path):
         image = self.renderer.image(path) if self.renderer is not None else fim.load_rgba(path)
@@ -572,13 +719,13 @@ class FocusIconGenerator(ttk.Frame):
             self.after(150, lambda: self.status.set(text))
 
     def duplicate_layer(self):
-        layer = self.layer()
-        if layer is None:
+        if not self.selection:
             return
-        twin = copy.deepcopy(layer)
-        note = self._fit_dynamic_rule(twin)
-        self.insert_layer(twin)
-        self._note(note or "Layer duplicated (placed above the original).")
+        twins = [copy.deepcopy(l) for l in self.selected_layers()]
+        notes = [self._fit_dynamic_rule(t) for t in twins]
+        self.insert_layers(twins)
+        self._note(next(filter(None, notes), "") or ("Layer duplicated (placed above the original)."
+                   if len(twins) == 1 else f"{len(twins)} layers duplicated (placed above the originals)."))
 
     def save_shape(self):
         layer = self.layer()
@@ -638,30 +785,33 @@ class FocusIconGenerator(ttk.Frame):
         dialog.grab_set()
 
     def remove_layer(self):
-        if self.layer() is None:
+        if not self.selection:
             return
-        del self.comp.layers[self.selected]
-        self.selected = min(self.selected, len(self.comp.layers) - 1) if self.comp.layers else None
-        self.fill_tree()
-        self.build_props()
-        self.update_batch()
-        self.schedule_render()
+        self.record()
+        gone, first = set(self.selection), self.selection[0]
+        self.comp.layers = [l for i, l in enumerate(self.comp.layers) if i not in gone]
+        self.selection = [min(first, len(self.comp.layers) - 1)] if self.comp.layers else []
+        self.layers_edited()
 
     def move_layer(self, delta):
-        i = self.selected
-        if self.layer() is None or not (0 <= i + delta < len(self.comp.layers)):
-            return
+        """Move the selected layers one place, keeping their order."""
         layers = self.comp.layers
-        layers[i], layers[i + delta] = layers[i + delta], layers[i]
-        self.selected = i + delta
-        self.fill_tree()
-        self.schedule_render()
+        if not self.selection or not 0 <= self.selection[-1 if delta > 0 else 0] + delta < len(layers):
+            return
+        self.record()
+        for i in sorted(self.selection, reverse=delta > 0):
+            layers[i], layers[i + delta] = layers[i + delta], layers[i]
+        self.selection = [i + delta for i in self.selection]
+        self.layers_edited()
 
     def toggle_layer(self):
-        layer = self.layer()
-        if layer is not None:
-            layer.visible = not layer.visible
+        if self.selection:
+            self.record()
+            show = not all(l.visible for l in self.selected_layers())
+            for layer in self.selected_layers():
+                layer.visible = show
             self.layer_changed(rebuild=True)
+            self.record()
 
     # ------------------------------------------------------------ properties
     def build_props(self):
@@ -669,17 +819,29 @@ class FocusIconGenerator(ttk.Frame):
             w.destroy()
         layer = self.layer()
         if layer is None:
-            ttk.Label(self.props, text="Select or add a layer.").pack(anchor="w")
+            text = (f"{len(self.selection)} layers selected. They move, resize, stretch and rotate as one in the "
+                    "preview. Select a single layer to edit its properties.") if self.selection else \
+                "Select or add a layer."
+            ttk.Label(self.props, text=text, wraplength=330).pack(anchor="w")
             return
         self._building_props = True
         try:
             if layer.kind == "image":
                 self.entry_row("Name", "name")
                 ttk.Button(self.props, text="Replace image…", command=self.replace_image).pack(anchor="w", pady=2)
-                self.number_row("X", "x", -500, 500, 1)
-                self.number_row("Y", "y", -500, 500, 1)
-                self.number_row("Scale", "scale", 0.05, 8, 0.05)
-                self.number_row("Angle (°)", "angle", -180, 180, 1)
+                self.transform_rows()
+                self.check_row("Mirror", "mirror")
+                self.outline_rows()
+            elif layer.kind == "text":
+                self.entry_row("Name", "name")
+                self.text_rows(layer)
+                self.transform_rows()
+                self.check_row("Mirror", "mirror")
+                self.outline_rows()
+            elif layer.kind == "draw":
+                self.entry_row("Name", "name")
+                self.draw_rows()
+                self.transform_rows()
                 self.check_row("Mirror", "mirror")
                 self.outline_rows()
             elif layer.kind == "flag":
@@ -687,10 +849,7 @@ class FocusIconGenerator(ttk.Frame):
                 self.tag_row(layer)
                 self.ideology_row()
                 self.choice_row("Template", "template", fim.template_names())
-                self.number_row("X", "x", -500, 500, 1)
-                self.number_row("Y", "y", -500, 500, 1)
-                self.number_row("Scale", "scale", 0.05, 8, 0.05)
-                self.number_row("Angle (°)", "angle", -180, 180, 1)
+                self.transform_rows()
                 self.check_row("Mirror (pole on the other side)", "mirror")
                 self.check_row("Mirror the flag artwork too", "mirror_artwork")
                 self.outline_rows()
@@ -714,7 +873,8 @@ class FocusIconGenerator(ttk.Frame):
                 if layer.auto_fit:
                     self.number_row("Allowed rotation ± (°)", "max_rotation", 0, 90, 2, int)
                 else:
-                    self.number_row("Scale", "scale", 0.05, 8, 0.05)
+                    self.number_row("Scale", "scale", 0.05, 8, 0.05, positive)
+                self.stretch_rows()
                 self.check_row("Mirror", "mirror")
                 self.outline_rows()
                 self.check_row("Grime", "grime")
@@ -741,7 +901,11 @@ class FocusIconGenerator(ttk.Frame):
             except (ValueError, tk.TclError):
                 return
             if getattr(layer, attr) != value:
+                geo = self.geometry(layer) if attr in ("font", "font_size", "stretch_x", "stretch_y") else None
                 setattr(layer, attr, value)
+                if geo is not None and self.geometry(layer) is not None:        # these keep the centre
+                    fim.place_centre(layer, *geo[:2], self.renderer.geometry)
+                    self.sync_vars(layer, ["x", "y"])
                 self.layer_changed(rebuild=rebuild)
         var.trace_add("write", write)
 
@@ -762,11 +926,97 @@ class FocusIconGenerator(ttk.Frame):
         self._bind_var(var, attr, conv)
         setattr(self, f"_var_{attr}", var)
 
+    def transform_rows(self):
+        self.number_row("X", "x", -500, 500, 1)
+        self.number_row("Y", "y", -500, 500, 1)
+        self.number_row("Scale", "scale", 0.05, 8, 0.05, positive)
+        self.stretch_rows()
+        self.number_row("Angle (°)", "angle", -180, 180, 1)
+
+    def stretch_rows(self):
+        self.number_row("Stretch width", "stretch_x", 0.05, 8, 0.05, positive)
+        self.number_row("Stretch height", "stretch_y", 0.05, 8, 0.05, positive)
+        self.number_row("Skew", "skew", -4, 4, 0.05)
+
+    def text_rows(self, layer):
+        ttk.Label(self.props, text="Text (Enter starts a new line)").pack(anchor="w")
+        box = self.text_box = tk.Text(self.props, height=3, width=30, wrap="none", font=("Segoe UI", 10))
+        box.insert("1.0", layer.text)
+        box.pack(fill="x", pady=(0, 3))
+
+        def write(event=None):
+            if not box.edit_modified():
+                return
+            box.edit_modified(False)
+            if box.get("1.0", "end-1c") != layer.text:
+                self.set_text(layer, box.get("1.0", "end-1c"))
+        box.edit_modified(False)
+        box.bind("<<Modified>>", write)
+        names = layer_art.fonts()
+        var = tk.StringVar(value=layer.font)
+        ChoiceBox(self.row("Font"), values=list(names), textvariable=var, width=22).pack(
+            side="left", fill="x", expand=True)
+
+        def installed(name):
+            if name not in names:
+                raise ValueError(name)
+            return name
+        self._bind_var(var, "font", installed)
+        self.number_row("Font size (px)", "font_size", 4, 200, 1, positive)
+        self.colour_row("Text colour", "color")
+        self.choice_row("Align lines", "align", ("left", "center", "right"))
+
+    def set_text(self, layer, text):
+        """Change the text, holding its top and the edge (or centre) the lines are aligned to."""
+        old = self.geometry(layer)
+        layer.text = text
+        new = self.geometry(layer)
+        if old is not None and new is not None:
+            grown = new[2] - old[2], new[3] - old[3]
+            shift = fim.frame_matrix(layer, old) @ (
+                grown[0] * {"left": 0.5, "right": -0.5}.get(layer.align, 0), grown[1] / 2)
+            fim.place_centre(layer, old[0] + shift[0], old[1] + shift[1], self.renderer.geometry)
+            self.sync_vars(layer, ["x", "y"])
+        self.layer_changed()
+
+    def draw_rows(self):
+        ttk.Checkbutton(self.props, text="Draw in the preview (Shift: straight, right-click: remove)",
+                        variable=self.draw_mode, command=self.draw_toggled).pack(anchor="w")
+        self.colour_row("Pen colour", "color")
+        self.number_row("Pen width (px)", "line_width", 0.25, 60, 0.5, positive)
+        r = ttk.Frame(self.props)
+        r.pack(fill="x", pady=2)
+        ttk.Button(r, text="Use pen for all lines", command=self.restyle_drawing).pack(side="left")
+        ttk.Button(r, text="Clear lines", command=self.clear_drawing).pack(side="left", padx=4)
+
+    def draw_toggled(self):
+        if self.draw_mode.get():
+            self.mask_mode.set(False)
+        self.schedule_render()
+
+    def mask_toggled(self):
+        if self.mask_mode.get():
+            self.draw_mode.set(False)
+        self.schedule_render()
+
+    def restyle_drawing(self):
+        w, h = self.canvas_size()
+        self.record()
+        fim.restyle_strokes(self.layer(), (h, w), self.renderer.geometry)
+        self.layer_changed(rebuild=True)
+        self.record()
+
+    def clear_drawing(self):
+        self.record()
+        self.layer().strokes = []
+        self.layer_changed(rebuild=True)
+        self.record()
+
     def mask_rows(self):
         box = ttk.LabelFrame(self.props, text="Mask (hide parts without erasing)", padding=4)
         box.pack(fill="x", pady=(6, 2))
         ttk.Checkbutton(box, text="Paint mask in the preview (left hides, right reveals)", variable=self.mask_mode,
-                        command=self.schedule_render).pack(anchor="w")
+                        command=self.mask_toggled).pack(anchor="w")
         r = ttk.Frame(box)
         r.pack(fill="x", pady=1)
         ttk.Label(r, text="Brush size (px)", width=22).pack(side="left")
@@ -995,6 +1245,7 @@ class FocusIconGenerator(ttk.Frame):
     def folder_changed(self):
         value = self.output_folder.get()
         self.comp.output_folder = "" if value == "(root)" else value
+        self.record()
         self._note(f"Icons will go to {fim.output_dir(self.comp.output_folder, self.comp.icon_type)}/")
 
     def new_folder(self):
@@ -1009,11 +1260,13 @@ class FocusIconGenerator(ttk.Frame):
             return
         self.comp.output_folder = name
         self.refresh_folders(extra=[name])
+        self.record()
         self._note(f"Icons will go to {fim.output_dir(name, self.comp.icon_type)}/ "
                    "(the folder is created when you Save).")
 
     def choose_background(self):
         def use(path):
+            self.record()
             self.comp.background = "" if path == EMPTY else path
             self.sync_all()
             self.fit_view()
@@ -1168,13 +1421,15 @@ class FocusIconGenerator(ttk.Frame):
     def import_texture(self, kind):
         path = filedialog.askopenfilename(parent=self, title=f"Import {kind} texture", filetypes=IMAGE_FILES)
         if path:
+            self.record()
             setattr(self.comp, f"{kind}_texture", path)
             self.sync_all()
 
     def new(self):
         if messagebox.askyesno("New composition", "Start over from the default composition?", parent=self):
+            self.record()
             self.comp = fim.default_composition(self.comp.icon_type)
-            self.selected = 0
+            self.selection = [0] if self.comp.layers else []
             self.setup_name = ""
             self.sync_all()
 
@@ -1215,13 +1470,14 @@ class FocusIconGenerator(ttk.Frame):
                 return
             name = names[lb.curselection()[0]]
             dialog.destroy()
+            self.record()
             try:
                 self.comp = fim.load_setup(fim.SETUP_DIR / name)
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 messagebox.showerror("Load setup", str(exc), parent=self)
                 return
             self.setup_name = name
-            self.selected = len(self.comp.layers) - 1 if self.comp.layers else None
+            self.selection = [len(self.comp.layers) - 1] if self.comp.layers else []
             self.sync_all()
             self.fit_view()
             self.status.set(f"Loaded setup {name}")
@@ -1285,6 +1541,7 @@ class FocusIconGenerator(ttk.Frame):
     def schedule_render(self):
         """Throttled, not debounced: while dragging, the preview keeps redrawing (about every
         frame) instead of waiting for the mouse to stop."""
+        self.schedule_record()
         if self._render_job is None:
             self._render_job = self.after(RENDER_DELAY_MS, self.render_preview)
 
@@ -1332,8 +1589,9 @@ class FocusIconGenerator(ttk.Frame):
             view.alpha_composite(big)
             self._photo = ImageTk.PhotoImage(view)
             self.canvas.create_image(left, top, anchor="nw", image=self._photo)
-        if not self.mask_mode.get():
-            self.draw_handles(z)
+        if not self.mask_mode.get() and not self.drawing():
+            self.draw_handles()
+        self.draw_stroke()
         problems = fim.problems(self.comp)
         single = "Bespoke icon" if self.batch_type() else fim.icon_type(self.comp.icon_type).label
         self.status.set(problems[0] if problems else (f"Previewing {self.current_tag()}" if self.comp.is_batch else single))
@@ -1348,75 +1606,108 @@ class FocusIconGenerator(ttk.Frame):
         except (OSError, ValueError, KeyError, AttributeError):
             return None
 
-    def to_screen(self, cx, cy, dx, dy, angle):
-        """Screen point of offset (dx, dy) from the centre, rotated counter-clockwise."""
+    def to_screen(self, point):
         z = self.z()
-        t = math.radians(angle)
-        x = dx * math.cos(t) + dy * math.sin(t)
-        y = -dx * math.sin(t) + dy * math.cos(t)
-        return self.view[0] + (cx + x) * z, self.view[1] + (cy + y) * z
+        return self.view[0] + point[0] * z, self.view[1] + point[1] * z
 
-    def handles(self, layer):
-        """Screen positions: centre, four corners (or the radius handle) and the rotation knob."""
-        geo = self.geometry(layer)
-        if geo is None:
-            return None
-        cx, cy, w, h, angle = geo
-        z = self.z()
-        centre = self.to_screen(cx, cy, 0, 0, angle)
-        if layer.kind == "shape":
-            corners = [self.to_screen(cx, cy, w / 2, 0, angle)]           # radius handle on the edge
-        else:
-            corners = [self.to_screen(cx, cy, sx * w / 2, sy * h / 2, angle)
-                       for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        knob = self.to_screen(cx, cy, 0, -h / 2 - self.KNOB / z, angle)
-        top = self.to_screen(cx, cy, 0, -h / 2, angle)
-        return centre, corners, knob, top, geo
+    def box(self, layer):
+        """A layer's corners on the icon (clockwise from its top left), or None if it has none."""
+        geo = None if layer_art.is_empty(layer) else self.geometry(layer)
+        return None if geo is None else fim.layer_corners(layer, geo)
 
-    def draw_handles(self, z):
-        layer = self.layer()
-        if layer is None or not layer.visible:
+    def selection_box(self):
+        """Corners round what is selected: a single layer's own box, or the box round a group
+        (which turns and stretches with it during a drag)."""
+        if self._drag is not None and len(self.selection) > 1:
+            d = self._drag
+            return d["about"] + (d["corners"] - d["about"]) @ d["matrix"].T + d.get("shift", (0, 0))
+        boxes = [b for b in (self.box(l) for l in self.selected_layers() if l.visible) if b is not None]
+        if not boxes or len(self.selection) == 1:
+            return boxes[0] if boxes else None
+        points = np.concatenate(boxes)
+        (x0, y0), (x1, y1) = points.min(0), points.max(0)
+        return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+    def handles(self, box):
+        """Screen points of a box's handles: corners, sides (top, right, bottom, left), knob."""
+        corners = [np.array(self.to_screen(p)) for p in box]
+        sides = [(corners[i] + corners[(i + 1) % 4]) / 2 for i in range(4)]
+        edge = corners[1] - corners[0]
+        edge = edge / max(np.hypot(*edge), 1e-6)
+        return corners, sides, sides[0] + self.KNOB * np.array([edge[1], -edge[0]])
+
+    def draw_handles(self):
+        box = self.selection_box()
+        if box is None:
             return
-        found = self.handles(layer)
-        if found is None:
-            return
-        centre, corners, knob, top, (cx, cy, w, h, angle) = found
         colour = "#ffd24d"
-        if layer.kind == "shape":
-            for r, dash in ((layer.radius, (4, 3)), (layer.radius * (1 + layer.flow_out), (2, 4))):
-                self.canvas.create_oval(self.view[0] + (cx - r) * z, self.view[1] + (cy - r) * z,
-                                        self.view[0] + (cx + r) * z, self.view[1] + (cy + r) * z,
-                                        outline=colour, dash=dash)
-            self.canvas.create_line(centre[0] - 8, centre[1], centre[0] + 8, centre[1], fill=colour)
-            self.canvas.create_line(centre[0], centre[1] - 8, centre[0], centre[1] + 8, fill=colour)
-        else:
-            self.canvas.create_polygon(*[c for p in corners for c in p], outline=colour, fill="", dash=(4, 3))
+        layer = self.layer()
+        if layer is None:                               # thin boxes show what is in the group
+            for other in self.selected_layers():
+                inner = self.box(other) if other.visible else None
+                if inner is not None:
+                    self.canvas.create_polygon(*[c for p in inner for c in self.to_screen(p)], outline=colour,
+                                               fill="", dash=(1, 4))
+        corners, sides, knob = self.handles(box)
+        self.canvas.create_polygon(*[c for p in corners for c in p], outline=colour, fill="",
+                                   dash=(4, 3) if layer is None or layer.kind != "shape" else (1, 5))
+        if layer is not None and layer.kind == "shape":
+            centre, turns = box.mean(0), np.linspace(0, 2 * np.pi, 48, endpoint=False)
+            right, down = (box[1] - box[0]) / 2, (box[3] - box[0]) / 2
+            for k, dash in ((1, (4, 3)), (1 + layer.flow_out, (2, 4))):
+                ring = centre + k * (np.cos(turns)[:, None] * right + np.sin(turns)[:, None] * down)
+                self.canvas.create_polygon(*[c for p in ring for c in self.to_screen(p)], outline=colour, fill="",
+                                           dash=dash)
+            x, y = self.to_screen(centre)
+            self.canvas.create_line(x - 8, y, x + 8, y, fill=colour)
+            self.canvas.create_line(x, y - 8, x, y + 8, fill=colour)
         s = self.HANDLE
-        for x, y in corners:
-            self.canvas.create_rectangle(x - s, y - s, x + s, y + s, outline="#1d1d1f", fill=colour)
-        self.canvas.create_line(*top, *knob, fill=colour)
+        self.canvas.create_line(*sides[0], *knob, fill=colour)
         self.canvas.create_oval(knob[0] - s, knob[1] - s, knob[0] + s, knob[1] + s, outline="#1d1d1f", fill=colour)
+        for points, half in ((sides, s - 1), (corners, s)):
+            for x, y in points:
+                self.canvas.create_rectangle(x - half, y - half, x + half, y + half, outline="#1d1d1f", fill=colour)
 
-    def hit(self, layer, x, y):
-        """'rotate', 'corner<i>', 'move' or None for a screen point on the layer's handles/box."""
-        found = self.handles(layer)
-        if found is None:
+    def covers(self, box, x, y, round_shape=False):
+        """Whether a screen point is inside a box (or the ellipse in it)."""
+        centre = box.mean(0)
+        axes = np.column_stack([(box[1] - box[0]) / 2, (box[3] - box[0]) / 2])
+        if abs(np.linalg.det(axes)) < 1e-9:
+            return False
+        u, v = np.linalg.solve(axes, np.array(self.icon_xy(x, y)) - centre)
+        return bool(np.hypot(u, v) <= 1 if round_shape else max(abs(u), abs(v)) <= 1)
+
+    def hit(self, x, y):
+        """'rotate', 'corner<i>', 'side<i>', 'move' or None for a screen point on the selection."""
+        box = self.selection_box()
+        if box is None:
             return None
-        centre, corners, knob, _, (cx, cy, w, h, angle) = found
-        reach = self.HANDLE + 3
-        if math.dist((x, y), knob) <= reach:
+        corners, sides, knob = self.handles(box)
+        full = self.HANDLE + 3
+        if math.dist((x, y), knob) <= full:
             return "rotate"
-        for i, c in enumerate(corners):
-            if math.dist((x, y), c) <= reach:
-                return f"corner{i}"
-        z = self.z()
-        if layer.kind == "shape":
-            return "move" if math.dist((x, y), centre) <= layer.radius * z else None
-        t = math.radians(angle)                       # into the layer's unrotated frame
-        dx, dy = (x - centre[0]) / z, (y - centre[1]) / z
-        ux = dx * math.cos(t) - dy * math.sin(t)
-        uy = dx * math.sin(t) + dy * math.cos(t)
-        return "move" if abs(ux) <= w / 2 and abs(uy) <= h / 2 else None
+        inside = self.covers(box, x, y)
+        # small boxes keep room in the middle to grab them for moving
+        reach = max(3, min(full, min(math.dist(corners[0], corners[1]), math.dist(corners[0], corners[3])) / 3)) \
+            if inside else full
+        parts = [(math.dist((x, y), p), f"{name}{i}") for name, points in (("corner", corners), ("side", sides))
+                 for i, p in enumerate(points)]
+        distance, part = min(parts)
+        if distance <= reach:
+            return part
+        layer = self.layer()
+        if layer is not None and layer.kind == "shape":
+            inside = self.covers(box, x, y, round_shape=True)
+        return "move" if inside else None
+
+    def layer_at(self, x, y, among=None):
+        """Index of the topmost visible layer under a screen point."""
+        for index in reversed(range(len(self.comp.layers)) if among is None else sorted(among)):
+            layer = self.comp.layers[index]
+            box = self.box(layer) if layer.visible else None
+            if box is not None and self.covers(box, x, y, layer.kind == "shape"):
+                return index
+        return None
 
     def z(self):
         try:
@@ -1456,15 +1747,65 @@ class FocusIconGenerator(ttk.Frame):
         self.schedule_render()                       # fills in parts that come into view
 
     def release(self, event=None):
-        self._drag = self._pan = self._mask_last = None
+        drag, stroke = self._drag, self._stroke
+        self._drag = self._pan = self._mask_last = self._stroke = None
+        if stroke is not None:
+            w, h = self.canvas_size()
+            fim.add_stroke(self.layer(), stroke, (h, w), self.renderer.geometry)
+            self.layer_changed(rebuild=True)
+        elif drag is not None and drag["moved"]:
+            self.schedule_render()                      # a group's box becomes upright again
+        elif drag is not None and drag["part"] == "move" and len(self.selection) > 1:
+            index = self.layer_at(event.x, event.y, self.selection)
+            if index is not None:                       # a click without a drag picks one of the group
+                self.select([index])
+        self.record()
+
+    def icon_xy(self, x, y):
+        z = self.z()
+        return (x - self.view[0]) / z, (y - self.view[1]) / z
 
     def icon_point(self, event):
-        z = self.z()
-        return (event.x - self.view[0]) / z, (event.y - self.view[1]) / z
+        return self.icon_xy(event.x, event.y)
+
+    # ------------------------------------------------------------ freehand lines
+    def drawing(self):
+        layer = self.layer()
+        return self.draw_mode.get() and layer is not None and layer.kind == "draw" and layer.visible
+
+    def stroke_motion(self, event):
+        point = self.icon_point(event)
+        if event.state & 1:                             # Shift: one straight line from the start
+            self._stroke[1:] = [point]
+        elif math.dist(point, self._stroke[-1]) * self.z() >= 1.5:
+            self._stroke.append(point)
+        self.draw_stroke()
+
+    def draw_stroke(self):
+        """The line being drawn, over the preview until the button is released."""
+        self.canvas.delete("stroke")
+        layer = self.layer()
+        if self._stroke is None or layer is None:
+            return
+        points = self._stroke if len(self._stroke) > 1 else self._stroke * 2
+        self.canvas.create_line(*[c for p in points for c in self.to_screen(p)], fill=layer.color, tags="stroke",
+                                width=max(1, layer.line_width * self.z()), capstyle="round", joinstyle="round")
+
+    def right_press(self, event):
+        if not self.drawing():
+            self.mask_press(event, hide=False)
+            return
+        w, h = self.canvas_size()
+        self.record()
+        if self._stroke is None and fim.remove_stroke(self.layer(), *self.icon_point(event), 3 / self.z(), (h, w),
+                                                      self.renderer.geometry):
+            self.layer_changed(rebuild=True)
+            self.record()
 
     def mask_press(self, event, hide=True):
         if not self.mask_mode.get() or self.layer() is None:
             return False
+        self.record()
         self._mask_last = None
         self.mask_stroke(event, hide)
         return True
@@ -1491,91 +1832,147 @@ class FocusIconGenerator(ttk.Frame):
     def draw_brush(self, event):
         self.canvas.delete("brush")
         try:
-            r = float(self.brush.get()) / 2 * self.z()
+            size = self.layer().line_width if self.drawing() else float(self.brush.get())
         except (tk.TclError, ValueError):
             return
+        r = size / 2 * self.z()
         self.canvas.create_oval(event.x - r, event.y - r, event.x + r, event.y + r, outline="#ff6060", tags="brush")
 
     def press(self, event):
+        self.canvas.focus_set()
         if self.mask_press(event, hide=True):
             return
-        layer = self.layer()
-        part = self.hit(layer, event.x, event.y) if layer is not None and layer.visible else None
+        self.record()
+        if self.drawing():
+            self._stroke = [self.icon_point(event)]
+            self.draw_stroke()
+            return
+        part = self.hit(event.x, event.y)
+        if event.state & 0x5 and part in (None, "move"):    # Shift or Ctrl: add or remove a layer
+            index = self.layer_at(event.x, event.y)
+            if index is not None:
+                self.select(set(self.selection) ^ {index})
+            return
         if part is None:                               # click selects the topmost layer under the cursor
-            for index in reversed(range(len(self.comp.layers))):
-                other = self.comp.layers[index]
-                if other.visible and self.hit(other, event.x, event.y) == "move":
-                    self.selected = index
-                    self.fill_tree()
-                    self.build_props()
-                    self.schedule_render()
-                    layer, part = other, "move"
-                    break
+            index = self.layer_at(event.x, event.y)
+            if index is not None:
+                self.select([index])
+                part = "move"
         if part is None:                               # empty space: pan the view
             self._drag = None
             self.pan_start(event)
             return
-        geo = self.geometry(layer)
-        self._drag = {"part": part, "start": (event.x, event.y), "layer": layer, "geo": geo,
-                      "x": layer.x, "y": layer.y, "scale": layer.scale, "radius": layer.radius,
-                      "angle": layer.rotation if layer.kind == "shape" else layer.angle,
-                      "corners": self.handles(layer)[1]}
+        self._drag = self.grab(part, self.icon_point(event), (event.x, event.y))
+
+    def grab(self, part, point=(0, 0), screen=(0, 0)):
+        """What a drag starts from; every step is worked out from here, so nothing drifts."""
+        corners = self.selection_box()
+        layers = [(l, copy.deepcopy(l), self.geometry(l)) for l in self.selected_layers()]
+        return {"part": part, "point": np.array(point), "screen": screen, "moved": False, "corners": corners,
+                "layers": [row for row in layers if row[2] is not None],
+                "about": corners.mean(0), "matrix": np.eye(2)}
 
     def motion(self, event):
         if self.mask_mode.get():
             self.mask_stroke(event, hide=True)
             return
+        if self._stroke is not None:
+            self.stroke_motion(event)
+            return
         if self._pan is not None:
             self.pan_move(event)
             return
         d = self._drag
-        if d is None or d["layer"] is not self.layer():
+        if d is None:
             return
-        layer = d["layer"]
-        z = self.z()
-        cx, cy, w, h, angle = d["geo"]
-        sx, sy = d["start"]
-        part = d["part"]
-        changed = []
-        if part == "move":
-            step = 0.5 if layer.kind == "shape" else 1
-            layer.x = round((d["x"] + (event.x - sx) / z) / step) * step
-            layer.y = round((d["y"] + (event.y - sy) / z) / step) * step
-            changed = ["x", "y"]
-        elif part == "rotate":
-            centre = self.to_screen(cx, cy, 0, 0, angle)
-            a0 = math.degrees(math.atan2(-(sy - centre[1]), sx - centre[0]))
-            a1 = math.degrees(math.atan2(-(event.y - centre[1]), event.x - centre[0]))
-            new = d["angle"] + (a1 - a0)
-            new = (new + 180) % 360 - 180
-            new = round(new / 15) * 15 if event.state & 1 else round(new, 1)
-            if layer.kind == "shape":
-                layer.rotation = new
-                changed = ["rotation"]
-            else:
-                layer.angle = new
-                changed = ["angle"]
-        elif layer.kind == "shape":                    # radius handle
-            centre = self.to_screen(cx, cy, 0, 0, angle)
-            layer.radius = max(2.0, round(math.dist((event.x, event.y), centre) / z * 2) / 2)
-            changed = ["radius"]
-        else:                                          # corner: uniform scale, opposite corner fixed
-            i = int(part[-1])
-            anchor = d["corners"][(i + 2) % 4]
-            grab = d["corners"][i]
-            vx, vy = grab[0] - anchor[0], grab[1] - anchor[1]
-            length2 = vx * vx + vy * vy or 1
-            s = max(0.05, ((event.x - anchor[0]) * vx + (event.y - anchor[1]) * vy) / length2)
-            layer.scale = max(0.05, round(d["scale"] * s, 3))
-            nw, nh = w / d["scale"] * layer.scale, h / d["scale"] * layer.scale
-            # new centre: midpoint of the fixed corner and the moved one, back in icon pixels
-            mx = anchor[0] + vx * s / 2
-            my = anchor[1] + vy * s / 2
-            ncx, ncy = (mx - self.view[0]) / z, (my - self.view[1]) / z
-            layer.x, layer.y = round(ncx - nw / 2, 1), round(ncy - nh / 2, 1)
-            changed = ["scale", "x", "y"]
-        self.sync_vars(layer, changed)
+        if not d["moved"] and math.dist((event.x, event.y), d["screen"]) < 3:
+            return                                     # still a click
+        d["moved"] = True
+        point = np.array(self.icon_point(event))
+        if len(self.selection) == 1:
+            self.drag_layer(d, point, bool(event.state & 1))
+        else:
+            self.drag_group(d, point, bool(event.state & 1))
         self.schedule_render()
+
+    @staticmethod
+    def pull(d, point, about):
+        """How far the grabbed corner or side is pulled away from `about` (1 = not at all)."""
+        i, corners = int(d["part"][-1]), d["corners"]
+        handle = corners[i] if d["part"].startswith("corner") else (corners[i] + corners[(i + 1) % 4]) / 2
+        arm = handle - about
+        return max(0.01, float((handle + point - d["point"] - about) @ arm / max(arm @ arm, 1e-9)))
+
+    @staticmethod
+    def opposite(d):
+        i, corners = (int(d["part"][-1]) + 2) % 4, d["corners"]
+        return corners[i] if d["part"].startswith("corner") else (corners[i] + corners[(i + 1) % 4]) / 2
+
+    @staticmethod
+    def turned(d, point):
+        centre = d["corners"].mean(0)
+        a, b = d["point"] - centre, point - centre
+        return math.degrees(math.atan2(-b[1], b[0]) - math.atan2(-a[1], a[0]))
+
+    def drag_layer(self, d, point, shift):
+        """One layer: corners keep the proportions, sides stretch along the layer's own axes.
+        The opposite corner or side stays put; a shape stays centred on its circle."""
+        layer, start, geo = d["layers"][0]
+        part, shape = d["part"], layer.kind == "shape"
+        centre = np.array(geo[:2])
+        if part == "move":
+            step = 0.5 if shape else 1
+            layer.x = round((start.x + point[0] - d["point"][0]) / step) * step
+            layer.y = round((start.y + point[1] - d["point"][1]) / step) * step
+        elif part == "rotate":
+            attr = "rotation" if shape else "angle"
+            new = (getattr(start, attr) + self.turned(d, point) + 180) % 360 - 180
+            setattr(layer, attr, round(new / 15) * 15 if shift else round(new, 1))
+        else:
+            about = centre if shape else self.opposite(d)
+            factor = self.pull(d, point, about)
+            if part.startswith("side"):
+                attr = "stretch_y" if part[-1] in "02" else "stretch_x"
+                new = max(0.02, round(getattr(start, attr) * factor, 3))
+            elif shape:
+                attr, new = "radius", max(2.0, round(start.radius * factor * 2) / 2)
+            else:
+                attr, new = "scale", max(0.02, round(start.scale * factor, 3))
+            setattr(layer, attr, new)
+            fim.place_centre(layer, *(about + (centre - about) * new / getattr(start, attr)), self.renderer.geometry)
+        self.sync_vars(layer, ["x", "y", "scale", "radius", "stretch_x", "stretch_y", "angle", "rotation"])
+
+    def drag_group(self, d, point, shift):
+        """Several layers change as one picture: positions, sizes, outlines and shadows together."""
+        part = d["part"]
+        if part == "move":
+            dx, dy = (round(float(v)) for v in point - d["point"])
+            for layer, start, _ in d["layers"]:
+                layer.x, layer.y = start.x + dx, start.y + dy
+            d["about"], d["matrix"] = d["corners"].mean(0), np.eye(2)
+            d["shift"] = (dx, dy)
+            return
+        if part == "rotate":
+            turn = self.turned(d, point)
+            self.transform_group(d, fim.turn_matrix(round(turn / 15) * 15 if shift else turn), d["corners"].mean(0))
+            return
+        about = self.opposite(d)
+        factor = max(self.pull(d, point, about), self.smallest(d))
+        if part.startswith("corner"):
+            self.transform_group(d, np.eye(2) * factor, about, factor)
+        else:
+            self.transform_group(d, np.diag((1, factor) if part[-1] in "02" else (factor, 1)), about)
+
+    @staticmethod
+    def smallest(d):
+        """Smallest resize factor that leaves every layer of the group usable."""
+        return min(1.0, max([0.05] + [2 / s.radius if s.kind == "shape" else 0.02 / s.scale
+                                      for _, s, _ in d["layers"]]))
+
+    def transform_group(self, d, matrix, about, uniform=1.0):
+        d["matrix"], d["about"] = matrix, about
+        for layer, start, geo in d["layers"]:
+            fim.transform_layer(layer, start, geo, matrix, about, self.renderer.geometry, uniform)
 
     def sync_vars(self, layer, attrs):
         self._building_props = True
@@ -1589,15 +1986,18 @@ class FocusIconGenerator(ttk.Frame):
         self._building_props = False
 
     def hover(self, event):
-        if self.mask_mode.get():
+        if self.mask_mode.get() or self.drawing():
             self.draw_brush(event)
             if str(self.canvas.cget("cursor")) != "crosshair":
                 self.canvas.configure(cursor="crosshair")
             return
         self.canvas.delete("brush")
-        layer = self.layer()
-        part = self.hit(layer, event.x, event.y) if layer is not None and layer.visible else None
-        cursor = {"move": "fleur", "rotate": "exchange"}.get(part, "sizing" if part else "")
+        part = self.hit(event.x, event.y)
+        cursor = {"move": "fleur", "rotate": "exchange", None: ""}.get(part, "sizing")
+        if part and part.startswith("side"):
+            (x0, y0), (x1, y1) = self.opposite({"part": part, "corners": self.selection_box()}), \
+                self.opposite({"part": f"side{(int(part[-1]) + 2) % 4}", "corners": self.selection_box()})
+            cursor = "sb_h_double_arrow" if abs(x1 - x0) >= abs(y1 - y0) else "sb_v_double_arrow"
         if str(self.canvas.cget("cursor")) != cursor:
             self.canvas.configure(cursor=cursor)
 
@@ -1612,6 +2012,18 @@ class FocusIconGenerator(ttk.Frame):
                 self.zoom_to(new, (event.x, event.y))
             return
         layer = self.layer()
+        if self.mid_drag():
+            return
+        if len(self.selection) > 1:
+            if self.selection_box() is not None:
+                d = self.grab("wheel")
+                if event.state & 1:
+                    self.transform_group(d, fim.turn_matrix(2 if up else -2), d["about"])
+                else:
+                    factor = max(1.05 if up else 1 / 1.05, self.smallest(d))
+                    self.transform_group(d, np.eye(2) * factor, d["about"], factor)
+                self.schedule_render()
+            return
         if layer is None or layer.kind == "image" and not layer.image:
             return
         if event.state & 1:

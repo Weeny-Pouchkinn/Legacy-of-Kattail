@@ -682,6 +682,48 @@ debug_decisions = {
 			country_event = { id = lok_debug.1 }
 		}
 	}
+	lok_debug_become_uniter = {
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			is_herzlands_warlord = yes
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = { lok_become_herzlands_uniter = yes }
+	}
+	lok_debug_become_regionalist = {
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			is_herzlands_warlord = yes
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = { lok_become_herzlands_regionalist = yes }
+	}
 	lok_debug_collapse_uniter = {
 		icon = generic_research
 		priority = 1000
@@ -702,7 +744,133 @@ debug_decisions = {
 		cost = 0
 
 		complete_effect = {
-			country_event = { id = lok_herzlands.2 }
+			country_event = { id = lok_herzlands.10 }
+		}
+	}
+	lok_debug_puppet_color_test = { # Temporary engine test, plan puppet-colors.md
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			set_global_flag = lok_puppet_color_test
+			country_event = { id = lok_debug.24 }
+		}
+	}
+	lok_debug_collapse_elwin = { # Like a Uniter without war support
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			if = {
+				limit = { country_exists = SIL }
+				SIL = { country_event = { id = lok_herzlands.10 } }
+			}
+		}
+	}
+	lok_debug_fell_collapsing_uniters = { # Skips the fighting and tests the handover of land
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			hidden_effect = {
+				for_each_scope_loop = {
+					array = global.lok_herzlands_collapsing
+					country_event = { id = lok_herzlands.12 }
+				}
+			}
+		}
+	}
+	lok_debug_assign_herzlands_types = { # AUR and MEW Uniters, everyone else Regionalist
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			hidden_effect = {
+				clr_global_flag = lok_herzlandish_strife_ended
+				every_country = {
+					limit = { is_herzlands_warlord = yes }
+					country_event = { id = lok_debug.23 }
+				}
+			}
+		}
+	}
+	lok_debug_split_elwin = { # SIL disappears, unlike lok_kill_elwin_debug
+		icon = generic_research
+		priority = 1000
+
+		available = {
+			is_ai = no
+			is_debug = yes
+		}
+
+		visible = {
+			is_ai = no
+			is_debug = yes
+			has_global_flag = show_debug_decisions_flag
+			country_exists = SIL
+		}
+
+		fire_only_once = no
+		cost = 0
+
+		complete_effect = {
+			SIL = { country_event = { id = lok_debug.22 } }
 		}
 	}
 	lok_kill_elwin_debug = {

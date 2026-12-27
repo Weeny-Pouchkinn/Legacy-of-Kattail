@@ -2,7 +2,8 @@
 
 Usage: python agent_tools/validate_performance.py [--list]
 visible and available run every frame while the decision view is open, target_trigger once a day
-(game documentation, common/decisions/_documentation.md). --list also prints accepted loops.
+(game documentation, common/decisions/_documentation.md). highlight_states_trigger runs for every state
+on the map for each visible decision. --list also prints accepted loops.
 Covers common/decisions/, common/on_actions/LOK_on_actions.txt and common/scripted_guis/.
 """
 import re
@@ -51,6 +52,15 @@ def main():
             for name, body in blocks(category, 1):
                 count += 1
                 parts = dict(blocks(body, 2))
+                for _, trigger in blocks(parts.get('highlight_states', ''), 3):
+                    slow = wide_loops(trigger, triggers) | set(re.findall(r'\barray\s*=\s*(global\.\w+)', trigger))
+                    for item in slow:
+                        problems.append(f'{path.name}: {name} searches {item} in its highlight for every state on the map')
+                # Decision tooltips run their effects again every frame, hidden ones too
+                for part in ('complete_effect', 'remove_effect'):
+                    if re.search(r'every_state\s*=\s*\{\s*limit\s*=\s*\{\s*is_in_array\s*=\s*\{[^}]*global\.', parts.get(part, '')):
+                        problems.append(f'{path.name}: {name} searches a global array for every state in {part}, which lags on hover. '
+                                        'Loop over the array in a hidden event')
                 if not re.search(r'(?m)^\t\t(?:targets|target_array|target_trigger|state_target)\s*=', body):
                     continue
                 for part in ('visible', 'available'):

@@ -27,7 +27,7 @@ WSF_install_zimmewrman (scope: claimant 107, from LOK_WSF.17) creates FKN_Zimmew
 
 WSF_reunite gives WSF_civil_war_recovery for 730 days. Once it ends, the decision WSF_align_in_the_world runs WSF_align (ROOT and scope: the reunified country), which reads WSF_claimant_id: 101 and 108 join the Socintern, 104, 106 and 107 ZETO, 105 the KW, 102 Roqualia under Delaparte (LOK_WSF.40), 103 stays neutral. The democrats also stay neutral if ZETO has no leader. It sets WSF_aligned, which unlocks the Norwegen, Propania and Roquijgrad wars. Claimants carry can_join_factions = no, so WSF_open_to_factions must run before any join.
 
-WSF_rally_aid (scope: a claimant) makes nations with the same government group want to send volunteers and lend-lease, and stores them in the claimant's WSF_helpers array. WSF_withdraw_aid cancels it with the opposite value. Example: `WSF_rally_aid = yes` in LOK_WSF.17.
+WSF_rally_aid (scope: a claimant) makes nations with the same government group want to send lend-lease (WSF_helpers array). Volunteers come from majors anywhere (WSF_major_volunteers) and minors on the same continent (WSF_minor_volunteers), other minors are put off (WSF_distant_minors). Each nation is sorted once, when the claimant appears. WSF_withdraw_aid cancels each with the opposite value. Example: `WSF_rally_aid = yes` in LOK_WSF.17.
 
 WSF_debug_win and WSF_debug_end_recovery are debug decisions for testing each outcome.
 

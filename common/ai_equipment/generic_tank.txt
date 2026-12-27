@@ -2783,7 +2783,7 @@ generic_land_cruiser_tanks = {
 }
 
 # Walking designs use the same hulls, turrets, armor, engines, and weapons as
-# tanks; choosing a leg module moves the finished design to its walker archetype.
+# tanks; Legged Locomotion moves the finished design to its walker archetype.
 generic_infantry_walkers = {
 	category = land
 	roles = { land_light_tank }
@@ -2804,7 +2804,7 @@ generic_infantry_walkers = {
 			modules = {
 				main_armament_slot = tank_heavy_machine_gun
 				turret_type_slot = tank_light_one_man_tank_turret
-				suspension_type_slot = tank_bipedal_locomotion
+				suspension_type_slot = tank_legged_locomotion
 				armor_type_slot = tank_riveted_armor
 				engine_type_slot = tank_gasoline_engine
 				special_type_slot_1 = empty
@@ -2816,7 +2816,7 @@ generic_infantry_walkers = {
 		}
 		allowed_modules = {
 			tank_heavy_machine_gun tank_light_one_man_tank_turret
-			tank_bipedal_locomotion tank_riveted_armor tank_gasoline_engine
+			tank_legged_locomotion tank_riveted_armor tank_gasoline_engine
 		}
 	}
 }
@@ -2837,40 +2837,9 @@ generic_battle_walkers = {
 			NOT = { lok_ai_land_can_design_armor = yes }
 		}
 	}
-	bipedal_battle_walker_default = {
-		priority = { factor = 10 }
-		# Until four legs are researched
-		enable = {
-			has_tech = light_walker_locomotion
-			NOT = { has_tech = combat_adapted_walker_locomotion }
-		}
-		history = yes
-		target_variant = {
-			match_value = 1500
-			type = battle_walker_chassis_1
-			modules = {
-				main_armament_slot = { any_of = { tank_small_cannon_2 tank_small_cannon tank_heavy_machine_gun } }
-				turret_type_slot = tank_medium_two_man_tank_turret
-				suspension_type_slot = tank_bipedal_locomotion
-				armor_type_slot = tank_riveted_armor
-				engine_type_slot = tank_gasoline_engine
-				special_type_slot_1 = empty
-				special_type_slot_2 = empty
-				special_type_slot_3 = empty
-				special_type_slot_4 = empty
-			}
-			upgrades = { tank_nsb_engine_upgrade = 5 tank_nsb_armor_upgrade = 4 }
-		}
-		allowed_modules = {
-			tank_small_cannon_2 tank_small_cannon tank_heavy_machine_gun
-			tank_medium_two_man_tank_turret tank_medium_one_man_tank_turret
-			tank_bipedal_locomotion tank_riveted_armor tank_gasoline_engine
-		}
-	}
-
 	basic_battle_walker_default = {
 		priority = { factor = 20 }
-		enable = { has_tech = combat_adapted_walker_locomotion }
+		enable = { lok_ai_land_has_walkers = yes }
 		history = yes
 		target_variant = {
 			match_value = 1500
@@ -2878,7 +2847,7 @@ generic_battle_walkers = {
 			modules = {
 				main_armament_slot = { any_of = { tank_small_cannon_2 tank_small_cannon tank_heavy_machine_gun } }
 				turret_type_slot = tank_medium_two_man_tank_turret
-				suspension_type_slot = tank_quadrupedal_locomotion
+				suspension_type_slot = tank_legged_locomotion
 				armor_type_slot = tank_riveted_armor
 				engine_type_slot = tank_gasoline_engine
 				special_type_slot_1 = empty
@@ -2891,7 +2860,7 @@ generic_battle_walkers = {
 		allowed_modules = {
 			tank_small_cannon_2 tank_small_cannon tank_heavy_machine_gun
 			tank_medium_two_man_tank_turret tank_medium_one_man_tank_turret
-			tank_quadrupedal_locomotion tank_riveted_armor tank_gasoline_engine
+			tank_legged_locomotion tank_riveted_armor tank_gasoline_engine
 		}
 	}
 }
@@ -2917,7 +2886,7 @@ generic_siegebreaker_walkers = {
 			modules = {
 				main_armament_slot = tank_heavy_machine_gun
 				turret_type_slot = tank_heavy_two_man_tank_turret
-				suspension_type_slot = tank_quadrupedal_locomotion
+				suspension_type_slot = tank_legged_locomotion
 				armor_type_slot = tank_riveted_armor
 				engine_type_slot = tank_gasoline_engine
 				special_type_slot_1 = empty
@@ -2929,7 +2898,7 @@ generic_siegebreaker_walkers = {
 		}
 		allowed_modules = {
 			tank_heavy_machine_gun tank_heavy_two_man_tank_turret
-			tank_quadrupedal_locomotion tank_riveted_armor tank_gasoline_engine
+			tank_legged_locomotion tank_riveted_armor tank_gasoline_engine
 		}
 	}
 }
@@ -2953,7 +2922,7 @@ generic_cruiser_walkers = {
 			match_value = 1500
 			type = cruiser_walker_chassis_1
 			modules = {
-				suspension_type_slot = tank_hexapedal_locomotion
+				suspension_type_slot = tank_legged_locomotion
 				lc_main_armament_slot = lc_heavy_naval_guns
 				lc_secondary_armament_slot = lc_medium_naval_guns
 				lc_special_features_slot_1 = lc_radio_module
@@ -2967,7 +2936,7 @@ generic_cruiser_walkers = {
 			upgrades = { tank_nsb_engine_upgrade = 12 tank_nsb_armor_upgrade = 10 }
 		}
 		allowed_modules = {
-			tank_hexapedal_locomotion lc_heavy_naval_guns lc_medium_naval_guns
+			tank_legged_locomotion lc_heavy_naval_guns lc_medium_naval_guns
 			lc_radio_1 lc_radio_2 lc_radio_3
 		}
 	}
