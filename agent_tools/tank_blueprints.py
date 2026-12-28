@@ -7,6 +7,7 @@ the gun, turret and suspension, and pointer lines for the armour and engine.
     python agent_tools/tank_blueprints.py pose     needs vehicle_camo.py prepare first
     python agent_tools/tank_blueprints.py draw [--only NAME] [--ruler]
     python agent_tools/tank_blueprints.py export --dest FOLDER
+    python agent_tools/tank_blueprints.py project  special project icons, straight into the mod
 
 The sheet goes to agent_tools/output/vehicle_camo/review_blueprints.png.
 """
@@ -39,6 +40,8 @@ DRAWINGS = {
                         armor=(400, 160), engine=(90, 148)),
     "medium_spg": dict(gun=[(256, 66, W, 101)], turret=[(70, 55, 256, 121)], suspension=[(0, 149, W, H)], armor=(386, 141), engine=(82, 128)),
     "heavy_tank": dict(gun=[(282, 130, W, 155)], turret=[(100, 110, 282, 156)], suspension=[(0, 190, W, H)], armor=(338, 176), engine=(62, 160)),
+    "atomic_tank": dict(gun=[(264, 95, W, 126)], turret=[(30, 40, 264, 137)], suspension=[(0, 180, W, H)], armor=(338, 152), engine=(98, 148)),
+    "atomic_mech": dict(solid=False, gun=[(292, 74, 360, 106)], turret=[(150, 20, 330, 104)], suspension=[(0, 104, W, H)], armor=(278, 64), engine=(212, 72)),
     "landcruiser": dict(main_armament=[(105, 20, 430, 85)], secondary_armament=[(320, 94, 418, 119)],
                         additional_armament=[(222, 122, 334, 138), (44, 84, 112, 104)], structural_features=[(0, 139, W, 197)],
                         suspension=[(0, 197, W, H)]),
@@ -50,6 +53,8 @@ DRAWINGS = {
     "super_heavy_mech": dict(solid=False, main_armament=[(272, 58, 304, 158)], secondary_armament=[(206, 58, 238, 162)], additional_armament=[(238, 30, 274, 63)],
                              structural_features=[(238, 63, 272, 124)], suspension=[(0, 124, 206, H), (238, 124, 272, H), (0, 162, W, H)]),
 }
+# Special project icons drawn from a model.
+PROJECTS = {"atomic_tank": "gfx/interface/special_project/project_icons/lok_sp_atomic_tank.dds"}
 
 
 def pose():
@@ -188,6 +193,23 @@ def draw(name):
     return name
 
 
+def project_icon(name, file):
+    """The model as the thin line drawing that special projects use, 161 by 98 pixels."""
+    global SIZE
+    q, normal = project(name)
+    low, high = q[..., :2].min((0, 1)), q[..., :2].max((0, 1))
+    full, SIZE = SIZE, (161, 98)
+    size = min(143 / (high[0] - low[0]), 76 / (high[1] - low[1]))
+    q[..., :2] = ((q[..., :2] - (low + high) / 2) * size + np.array(SIZE) / 2) * SCALE
+    q[..., 2] *= size * SCALE
+    depth, face, unit = raster(q, normal)
+    mark, _ = lines(depth, face, unit, np.ptp(q[..., 2]))
+    icon = picture(shrink(binary_dilation(mark, iterations=1)) * .95, (222, 222, 222))
+    SIZE = full
+    icon.save(V.ROOT / file)
+    print("Wrote", file)
+
+
 def sheet(names, ruler):
     """Each drawing alone and with all of its overlays, on the designer's own background."""
     w, h = SIZE
@@ -224,13 +246,16 @@ def export(names, dest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["pose", "draw", "export"])
+    parser.add_argument("stage", choices=["pose", "draw", "export", "project"])
     parser.add_argument("--only", nargs="*", default=list(DRAWINGS), choices=list(DRAWINGS))
     parser.add_argument("--dest")
     parser.add_argument("--ruler", action="store_true", help="show tenths, for setting DRAWINGS")
     args = parser.parse_args()
     if args.stage == "pose":
         pose()
+    elif args.stage == "project":
+        for name, file in PROJECTS.items():
+            project_icon(name, file)
     elif args.stage == "draw":
         with ProcessPoolExecutor(4) as pool:
             print("Drew", ", ".join(pool.map(draw, args.only)))

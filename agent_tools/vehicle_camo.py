@@ -78,7 +78,7 @@ VEHICLES = {
                                   camo_parts=[0, 10, 11, 12, 13, 22, 23, 24, 25, 26, 27, 31, 32, 33, 34, 35, 36, 45, 46, 52, 53],
                                   lamps=[54, 55]),
     "motorized": dict(label="Motorized (Ural)", mesh="modern/lok_ural", texture="modern/lok_ural_diffuse",
-                      icon=TECH + "motorized_equipment_{}.dds", tiers=[1], paint="texel", detail=1),
+                      icon=TECH + "motorized_equipment_{}.dds", tiers=[1, 2, 3], icons={2: TECH + "tech_trucks2.dds", 3: TECH + "tech_trucks3.dds"}, paint="texel", detail=1),
     "himars": dict(label="Rocket artillery (HIMARS)", mesh="modern/himars", texture="modern/himars_diffuse",
                    idle="modern/himars_idle", icon=PROFILES + "lok_himars_{}.dds", paint=("v", .875)),
     "artillery": dict(label="Towed artillery (2A65 Msta)", mesh="modern/msta", texture="modern/msta_diffuse", idle="modern/msta_idle", tiers=[None],
@@ -101,6 +101,21 @@ VEHICLES = {
                              lamps=[52, 53], detail=.6,
                              view=(-1, -.8, .15)),
 }
+
+# build_ground_units.py makes these meshes and their clips.
+for _name, _label, _atlas, _more in (
+        ("armored_car", "Armored car (HMMWV, turret)", "hmmwv", dict(icon=TECH + "motorized_equipment_1.dds", tiers=[1, 2, 3])),
+        ("armored_car_missile", "Anti-tank armored car (HMMWV, missiles)", "hmmwv", dict(frame=(8, 106, 3, 54), tiers=[None])),
+        ("aerocar", "Prototype Aerocar", "aerocar", dict(frame=(4, 121, 4, 52), tiers=[None])),
+        ("anti_air", "Towed anti-air (Hawk)", "hawk", dict(view=(-1, -.62, .3), tiers=[1, 2, 3, 4]))):
+    VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_atlas}_atlas", paint="texel", detail=.6, keep_red=True, **_more)
+
+
+# build_atomic_units.py makes these meshes. The upper half of their atlases takes the camouflage.
+for _name, _label, _more in (("atomic_tank", "Atomic Tank", dict(frame=(8, 136, 3, 50), keep_red=1.42, detail=.6)),
+                             ("atomic_mech", "Atomic Mech", dict(view=(-1, -.8, .15), keep_red=False, detail=.2))):
+    VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_name}_atlas", paint=("v", .5),
+                           tiers=[None], **_more)
 
 
 # --- PDX mesh files -------------------------------------------------------------------
@@ -129,7 +144,7 @@ def tokens(data):
         yield start, at, name, kind, payload, count
 
 
-WIDTH = {"p": 3, "n": 3, "ta": 4, "u0": 2, "u1": 2, "tri": 3, "ix": 4, "w": 4}
+WIDTH = {"p": 3, "n": 3, "ta": 4, "u0": 2, "u1": 2, "u2": 2, "u3": 2, "tri": 3, "ix": 4, "w": 4}
 
 
 def read_mesh(path):
@@ -394,6 +409,8 @@ def bake(vehicle):
         painted[used] = share[part[face[used]]] > .5
     if "strays" in spec:
         painted |= used & (chroma > spec["strays"])
+    if spec.get("keep_red"):  # Lights, extinguishers and warning marks.
+        painted &= ~(base[..., 0] > base[..., 1] * (1.55 if spec["keep_red"] is True else spec["keep_red"]))
     if "camo_parts" not in spec:
         line[~painted] = 1  # Tracks, tyres and textured metal already have their own detail.
     else:
@@ -413,14 +430,14 @@ def bake(vehicle):
     occlusion = occlusion.astype(np.float32)[near] / 255
     np.savez(CACHE / f"{vehicle}_bake.npz", base=base[near].astype(np.uint8), points=points[near].astype(np.float16),
              painted=painted[near], used=used, shade=((.62 + .38 * occlusion) * line[near]).astype(np.float32),
-             detail=detail.clip(.55, 1.4).astype(np.float32))
+             detail=detail.clip(.55, 1.4).astype(np.float32), face=face[near], line=line[near])
 
     # Rebuild the vertex arrays around the new UVs.
     keys = np.c_[tri.ravel(), (uv.reshape(-1, 2) * 1e6).round()].astype(np.int64)
     _, first, faces = np.unique(keys, axis=0, return_index=True, return_inverse=True)
     pick, faces = tri.ravel()[first], faces.reshape(-1, 3).astype("<i4")
     new_uv = uv.reshape(-1, 2)[first].astype("<f4")
-    arrays = {k: a[k][pick] for k in ("p", "n", "u1", "ix", "w") if k in a}
+    arrays = {k: a[k][pick] for k in ("p", "n", "u1", "u2", "u3", "ix", "w") if k in a}
     arrays.update(u0=new_uv, tri=faces)
     if "ta" in a:
         arrays["ta"] = tangents(arrays["p"], arrays["n"], new_uv, faces, dict(uv=old_uv, ta=a["ta"], tri=tri))
@@ -474,19 +491,24 @@ def icon(vehicle, scheme):
     spec = VEHICLES[vehicle]
     render = Image.open(CACHE / f"{vehicle}_{scheme}_icon.png").convert("RGBA")
     # Fit the vehicle itself. Thin antennas may run past the frame.
-    body = binary_opening(np.asarray(render)[..., 3] > 128, np.ones((9, 9)))
+    body = np.asarray(render)[..., 3] > 128
+    if not spec.get("fit_thin"):  # Rotor blades count as part of a helicopter.
+        body = binary_opening(body, np.ones((9, 9)))
     rows, cols = np.nonzero(body.any(1))[0], np.nonzero(body.any(0))[0]
     margin = min(rows[0], 60)
     render = render.crop((cols[0], rows[0] - margin, cols[-1] + 1, rows[-1] + 1))
     results = {}
     for tier in spec.get("tiers", [1, 2, 3, 4]) if "icon" in spec else [None]:
         if "icon" in spec:
-            old = np.asarray(Image.open(ROOT / spec["icon"].format(tier)).convert("RGBA"))
+            old = np.asarray(Image.open(ROOT / spec.get("icons", {}).get(tier, spec["icon"]).format(tier)).convert("RGBA"))
         else:
             # frame is the left, right, top and bottom of the area to fill.
             left, right, top, bottom = spec.get("frame", (40, 104, 2, 54))
             old = np.zeros((*spec.get("size", (56, 144)), 4), np.uint8)
             old[top:bottom, left:right, 3] = 255
+        # smooth draws at several times the size and shrinks the result, so thin slanted parts stay unbroken.
+        k = spec.get("smooth", 1)
+        old = old.repeat(k, 0).repeat(k, 1)
         height, width = old.shape[:2]
         body = old[..., 3] > 40
         if tier:
@@ -496,7 +518,7 @@ def icon(vehicle, scheme):
         scale = min((right - left) / render.width, (bottom - top) / (render.height - margin))
         w, h = max(1, round(render.width * scale)), max(1, round(render.height * scale))
         small = render.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
-        rgb = np.asarray(small.convert("RGB").filter(ImageFilter.UnsharpMask(.8, 60, 0))).astype(float)
+        rgb = np.asarray(small.convert("RGB").filter(ImageFilter.UnsharpMask(.8 * k, 60, 0))).astype(float)
         rgb = np.clip((rgb - 92) * 1.14 + 86, 6, 250)
         x, y = left + (right - left - w) // 2, bottom - h
         hidden = max(0, 2 - y)
@@ -506,14 +528,16 @@ def icon(vehicle, scheme):
         colour[y:y + h, x:x + w] = rgb
         solid = alpha > .35
         # A full dark outline with a softened outer pixel, then a soft shadow down and right.
-        line = np.maximum(binary_dilation(solid, np.ones((3, 3))), binary_dilation(solid, iterations=2) * .7)
+        line = np.maximum(binary_dilation(solid, np.ones((2 * k + 1,) * 2)), binary_dilation(solid, iterations=2 * k) * .7)
         shadow = np.zeros_like(alpha)
-        shadow[2:, 1:] = binary_dilation(solid, np.ones((3, 3)))[:-2, :-1]
-        shadow = (gaussian_filter(shadow, 1.5) * .5).clip(0, 1)
+        shadow[2 * k:, k:] = binary_dilation(solid, np.ones((2 * k + 1,) * 2))[:-2 * k, :-k]
+        shadow = (gaussian_filter(shadow, 1.5 * k) * .5).clip(0, 1)
         line = line + shadow * (1 - line)
         total = alpha + line * (1 - alpha)
         mixed = (colour * alpha[..., None] + np.array([14, 15, 12]) * (line * (1 - alpha))[..., None]) / np.maximum(total, 1e-6)[..., None]
         image = Image.fromarray(np.dstack([mixed, total * 255]).round().astype(np.uint8))
+        if k > 1:
+            image = image.convert("RGBa").reduce(k).convert("RGBA")
         if tier:
             numeral = Image.open(ROOT / TECH / f"mechanized_equipment_{tier}.dds").convert("RGBA").crop((109, 34, 144, 56))
             image.alpha_composite(numeral, (109, 34))

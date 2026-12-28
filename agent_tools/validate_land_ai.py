@@ -433,7 +433,7 @@ def check_shapes_and_modules(templates, units):
             for variant in group.children:
                 if variant.children and child(variant.children, "target_variant"):
                     enable = child(variant.children, "enable")
-                    assert enable and scalar(tank.text, enable.children, "always") == "no"
+                    assert enable and scalar(tank.text, enable.children, "is_special_project_completed") == "sp:sp_lok_atomic_tank"
     # Turrets can extend a chassis's main-armament categories. Check the new
     # medium guns against that extension, not just the chassis's small-gun slot.
     _, turret = modules["tank_medium_three_man_tank_turret"]

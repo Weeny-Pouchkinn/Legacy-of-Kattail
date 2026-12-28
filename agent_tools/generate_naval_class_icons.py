@@ -1,12 +1,14 @@
-"""Relabel ship class icons with the mod's hull codes (FF, DD, CG, SSBN, CVN, BCV).
+"""Relabel ship class icons with the mod's hull codes (FF, DD, CG, SSBN).
 
 Vanilla silhouettes are kept, except the cruiser's Kirov hull (naval_cruiser_hull.png).
 Only the letters are redrawn, by copying letters
 from other vanilla or mod naval icons or from the pixel masks below.
 
 Default: write icons and before/after sheets to agent_tools/output/naval_class_icons.
---install: also copy the icons into gfx/. Sources are read from vanilla, except
-the ballistic submarine silhouettes, so reruns are repeatable.
+install_ships.py draws the large silhouettes of the battleships, supercarriers,
+battlecarrier and ballistic submarine.
+--install: also copy the icons into gfx/. Sources are read from vanilla,
+so reruns are repeatable.
 """
 import argparse
 import os
@@ -186,32 +188,6 @@ def build():
                     im.putpixel((x, y), marked.getpixel((x, y)))
         done(im, rel, rel)
 
-    # N comes from the mod's own SSBN silhouette, B from vanilla BB.
-    ssbn = Image.open(MOD / (LARGE % "ballistic_submarine")).convert("RGBA")
-    n = ssbn.crop((49, 1, 57, 10))
-    b = vanilla(LARGE % "battleship").crop((79, 3, 86, 11))
-    plain = vanilla(LARGE % "carrier")
-    for tier, dst in (("_I", "super_carrier_I"), ("_II", "super_carrier_II")):
-        im = vanilla(LARGE % "modern_carrier")
-        cv = plain.crop((64, 0, 76, 8))
-        for x in (58, 83):
-            clear(im, (x, 1, x + 20, 10))
-            stamp(im, cv, (x, 1))
-            stamp(im, n, (x + 11, 1))
-        marked = vanilla(LARGE % ("carrier" + tier))
-        for y in range(im.height):
-            for x in (*range(25), *range(im.width - 25, im.width)):
-                if marked.getpixel((x, y)) != plain.getpixel((x, y)):
-                    im.putpixel((x, y), marked.getpixel((x, y)))
-        done(im, LARGE % "modern_carrier", LARGE % dst)
-    im = plain.copy()
-    cv = im.crop((64, 0, 76, 9))
-    clear(im, (64, 0, 76, 8))
-    clear(im, (82, 0, 94, 8))
-    for x in (60, 81):
-        stamp(im, b, (x, 0))
-        stamp(im, cv.crop((0, 0, 12, 8)), (x + 6, 0))
-    done(im, LARGE % "carrier", LARGE % "hyper_carrier_I")
     return made
 
 

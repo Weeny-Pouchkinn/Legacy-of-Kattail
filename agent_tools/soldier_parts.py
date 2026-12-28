@@ -110,7 +110,7 @@ def add_part(data, arrays, material):
     """Insert a second mesh with its own textures after the first one."""
     marks = list(V.tokens(data))
     first = next(i for i, t in enumerate(marks) if t[2] == "p")
-    last = max(i for i, t in enumerate(marks) if t[2] == "w")
+    last = next(i for i, t in enumerate(marks) if t[2] == "w" and i > first)  # Copies the first part only.
     start, end = data.rindex(b"[[[mesh\0", 0, marks[first][0]), marks[last][1]
     out, at = bytearray(), start
     for begin, stop, name, kind, _, count in marks[first:last + 1]:

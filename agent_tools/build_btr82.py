@@ -238,7 +238,7 @@ def verify():
 
 
 def install():
-    """Copy the painted result into the mod. The desert and snow textures switch by themselves."""
+    """Copy the painted result into the mod. install_camo.py adds the other colours."""
     sys.path.insert(0, str(ROOT / "agent_tools"))
     import soldier_parts
 
@@ -246,7 +246,7 @@ def install():
     (MODERN / "btr82.mesh").write_bytes(soldier_parts.rename_diffuse(data, "btr82_diffuse.dds"))
     for clip in CLIPS:
         (MODERN / f"btr82_{clip}.anim").write_bytes((CACHE / f"btr82_{clip}.anim").read_bytes())
-    for scheme, suffix in (("woodland", ""), ("desert", "_desert"), ("tundra", "_snow")):
+    for scheme, suffix in (("woodland", ""),):
         subprocess.run(["magick", str(CACHE / f"amphibious_mechanized_{scheme}.png"), "-alpha", "off", "-resize", "1024x1024", "-define", "dds:compression=dxt1",
                         "-define", "dds:mipmaps=10", str(MODERN / f"btr82_diffuse{suffix}.dds")], check=True)
     import vehicle_camo

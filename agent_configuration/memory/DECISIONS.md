@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-28 - Atomic Tank, Atomic Mech and reactors - Claude Code
+
+User decisions. IFVs and MBTs mount no reactors, and tier 4 tanks are conventional "Next-Generation" ones that need no Atomic Engines. Every Siegebreaker chassis takes the Repurposed Naval Reactor, not the modular one. modern_tank_chassis returns as the "Atomic Tank" with a walker, the "Atomic Mech": an expensive, specialised sidegrade that mounts any turret and gun but only atomic engines. A land special project unlocks both. It needs any tier 3 tank, armor_tech_3, engine_tech_3 and Atomic Engines. Never use models or art tagged NoAI.
+
 ## 2026-12-28 - Katzyusha previews - Codex
 
 Bind rocket_artillery, rocket_artillery3, rocket_artillery6 and rocket_artillery9 to HIMARS I through IV. Preserve all five standalone upgrade icons. Use the same animated entity for the brigade and DLC research previews.
@@ -94,7 +98,7 @@ Use Lagst's Light Assault Mech for medium_mech only. Keep the existing counter a
 
 ## 2026-12-24 - Woodland Leopard - Codex
 
-The woodland Leopard replaces the previous medium tank at the existing scale. No separate modern tank branch.
+The woodland Leopard replaces the previous medium tank at the existing scale. The Atomic Tank decision of 2026-12-28 replaced the rule against a modern tank branch.
 
 ## 2026-12-24 - Siegebreaker - Codex
 

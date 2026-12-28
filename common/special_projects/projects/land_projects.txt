@@ -61,6 +61,97 @@ sp_land_walker_prototypes = {
 	}
 }
 
+# Atomic Tank and Atomic Mech
+sp_lok_atomic_tank = {
+	specialization = specialization_land
+	narrative = { desc = LOK_SP_ATOMIC_TANK_DESC }
+	icon = GFX_LOK_sp_atomic_tank
+
+	project_tags = sp_tag_tank
+
+	available = {
+		FROM = {
+			is_special_project_completed = sp:sp_lok_atomic_engines
+			if = {
+				limit = { has_dlc = "No Step Back" }
+				OR = {
+					has_tech = advanced_light_tank_chassis
+					has_tech = advanced_medium_tank_chassis
+					has_tech = advanced_heavy_tank_chassis
+				}
+				has_tech = armor_tech_3
+				has_tech = engine_tech_3
+			}
+			else = {
+				OR = {
+					has_tech = advanced_light_tank
+					has_tech = advanced_medium_tank
+					has_tech = advanced_heavy_tank
+				}
+			}
+		}
+	}
+
+	# The AI's division templates use no Atomic Tanks yet, so it would waste the breakthroughs.
+	ai_will_do = { base = 0 }
+
+	breakthrough_cost = { specialization_land = 3 }
+	resource_cost = { resources = { steel = 10 chromium = 8 tungsten = 6 fissiles = 4 } }
+	prototype_time = sp_time.prototype.long
+	complexity = sp_complexity.large
+
+	project_output = {
+		enable_equipments = {
+			limit = { has_dlc = "No Step Back" }
+			modern_tank_chassis_1
+			atomic_walker_chassis_1
+			modern_tank_destroyer_chassis_1
+			modern_tank_artillery_chassis_1
+			modern_tank_aa_chassis_1
+		}
+		enable_equipments = {
+			limit = { NOT = { has_dlc = "No Step Back" } }
+			modern_tank_equipment_1
+			atomic_mech_equipment_1
+			modern_tank_destroyer_equipment_1
+			modern_tank_artillery_equipment_1
+			modern_tank_aa_equipment_1
+		}
+		enable_equipment_modules = {
+			limit = { has_dlc = "No Step Back" }
+			tank_liquid_metal_reactor
+			tank_gas_core_reactor
+			tank_legged_locomotion
+			tank_super_heavy_cannon
+		}
+		enable_subunits = {
+			modern_armor
+			atomic_mech
+			modern_tank_destroyer_brigade
+			modern_sp_artillery_brigade
+			modern_sp_anti_air_brigade
+			modern_tank_destroyer_support
+			modern_sp_anti_air_support
+		}
+	}
+
+	generic_prototype_rewards = {
+		sp_land_generic_reward_scientist_xp_1
+		sp_land_generic_reward_scientist_xp_2
+		sp_land_generic_reward_scientist_xp_3
+		sp_land_generic_reward_army_xp_1
+		sp_land_generic_reward_army_xp_2
+		sp_land_generic_reward_army_xp_3
+		sp_land_generic_reward_major_progress_1
+		sp_land_generic_reward_major_progress_2
+		sp_land_generic_reward_major_progress_3
+		sp_land_generic_reward_test_failure_1
+		sp_land_generic_reward_test_failure_2
+		sp_land_generic_reward_test_failure_3
+		sp_land_generic_reward_resource_scarcity
+	}
+}
+
 #
 sp_land_flamethrower_tank = {
 	specialization = specialization_land

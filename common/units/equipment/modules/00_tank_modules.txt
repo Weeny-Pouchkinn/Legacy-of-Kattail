@@ -676,6 +676,7 @@ equipment_modules = {
 			main_armament_slot = {
 				tank_medium_main_armament
 				tank_heavy_main_armament
+				tank_super_heavy_main_armament
 			}
 		}
 		add_stats = {
@@ -1665,29 +1666,65 @@ equipment_modules = {
 		}
 	}
 
-	# Nuclear powerplants share the normal engine category. Chassis-specific
-	# module-count limits in tank_chassis.txt control where they fit.
+	# Reactors burn no fuel. Siegebreakers take tank_naval_reactor_type besides normal engines,
+	# the Atomic Tank and Atomic Mech take tank_atomic_engine_type only. See tank_chassis.txt.
 	tank_repurposed_naval_reactor = {
 		abbreviation = "navrx"
-		category = tank_engine_type
+		category = tank_naval_reactor_type
 		sfx = sfx_ui_sd_module_engine
-		add_stats = { build_cost_ic = 8 fuel_consumption = -0.5 }
+		add_stats = { build_cost_ic = 8 }
 		multiply_stats = { maximum_speed = 0.50 breakthrough = 0.25 reliability = -0.30 }
 		build_cost_resources = { fissiles = 1 chromium = 2 }
 		dismantle_cost_ic = 4
 		xp_cost = 4
 	}
 
+	# Balanced
 	tank_modular_vehicle_reactor = {
 		abbreviation = "mvr"
-		category = tank_engine_type
+		category = tank_atomic_engine_type
 		sfx = sfx_ui_sd_module_engine
-		parent = tank_repurposed_naval_reactor
-		add_stats = { build_cost_ic = 12 fuel_consumption = -0.75 }
+		add_stats = { build_cost_ic = 12 }
 		multiply_stats = { maximum_speed = 0.50 breakthrough = 0.25 }
 		build_cost_resources = { fissiles = 1 chromium = 2 tungsten = 1 }
 		dismantle_cost_ic = 6
 		xp_cost = 5
+	}
+
+	# Armor and breakthrough
+	tank_liquid_metal_reactor = {
+		abbreviation = "lmr"
+		category = tank_atomic_engine_type
+		sfx = sfx_ui_sd_module_engine
+		add_stats = { build_cost_ic = 14 }
+		multiply_stats = { maximum_speed = 0.30 breakthrough = 0.40 defense = 0.20 armor_value = 0.20 reliability = -0.05 }
+		build_cost_resources = { fissiles = 1 chromium = 3 }
+		dismantle_cost_ic = 7
+		xp_cost = 5
+	}
+
+	# Speed
+	tank_gas_core_reactor = {
+		abbreviation = "gcr"
+		category = tank_atomic_engine_type
+		sfx = sfx_ui_sd_module_engine
+		add_stats = { build_cost_ic = 16 }
+		multiply_stats = { maximum_speed = 0.90 breakthrough = 0.15 reliability = -0.35 }
+		build_cost_resources = { fissiles = 2 tungsten = 2 }
+		dismantle_cost_ic = 8
+		xp_cost = 5
+	}
+
+	# Best at everything, at twice the price
+	tank_compact_fusion_core = {
+		abbreviation = "cfc"
+		category = tank_atomic_engine_type
+		sfx = sfx_ui_sd_module_engine
+		add_stats = { build_cost_ic = 28 }
+		multiply_stats = { maximum_speed = 1.00 breakthrough = 0.45 defense = 0.25 armor_value = 0.25 reliability = 0.10 }
+		build_cost_resources = { fissiles = 1 chromium = 3 tungsten = 3 }
+		dismantle_cost_ic = 14
+		xp_cost = 8
 	}
 }
 

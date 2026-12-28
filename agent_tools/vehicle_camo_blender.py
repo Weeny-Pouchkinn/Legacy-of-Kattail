@@ -5,7 +5,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 JOB = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text())
 CACHE = Path(JOB["cache"])
@@ -94,6 +94,19 @@ def render(vehicle, spec):
     if spec["idle"]:
         io.import_animfile(spec["idle"])
         scene.frame_set(1)
+    if spec.get("pose"):  # Turn one bone about a point, such as a gun raised for its icon.
+        bone, pivot, degrees, (reach, low) = spec["pose"]
+        for model in models:  # Parts on the centre line above low turn too, such as the recoil cradle.
+            for vertex in model.data.vertices:
+                if abs(vertex.co.x) < reach and vertex.co.z > low:
+                    for group in model.vertex_groups:
+                        group.remove([vertex.index])
+                    model.vertex_groups[bone].add([vertex.index], 1, "REPLACE")
+        rig = next(o for o in scene.objects if o.type == "ARMATURE")
+        move = Matrix.Translation(pivot) @ Matrix.Rotation(np.radians(degrees), 4, "X") @ Matrix.Translation(-Vector(pivot))
+        rig.animation_data_clear()  # Otherwise the clip sets the bone again.
+        rig.pose.bones[bone].matrix = rig.matrix_world.inverted() @ move @ rig.matrix_world @ rig.pose.bones[bone].matrix
+        bpy.context.view_layer.update()
     for obj in scene.objects:
         obj.hide_render = obj not in models
     graph = bpy.context.evaluated_depsgraph_get()
@@ -120,7 +133,8 @@ def render(vehicle, spec):
     scene.render.engine = "BLENDER_EEVEE_NEXT"
     scene.view_settings.view_transform = "Standard"
     for name, direction, (w, h), light in (("view", (-1, -1, .6), (480, 320), (.7, -.3, -.5)),
-                                          ("icon", spec["view"], (1000, 700), (.6, -.6, 0))):
+                                          ("icon", spec["view"], (1000, 700), (.6, -.6, 0)),
+                                          *([("below", (-1, -1, -.6), (480, 320), (2.2, -.3, -.5))] if spec.get("below") else [])):
         d = Vector(direction).normalized()
         turn = (-d).to_track_quat("-Z", "Y")
         axes = np.array(turn.to_matrix())

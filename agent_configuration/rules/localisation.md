@@ -15,6 +15,9 @@ Read [file layout](file_layout.md) before choosing a destination. Cosmetic names
   `localisation/english/modifiers_l_english.yml` (install) or the mod's
   `localisation/english/replace/lok_modifiers_l_english.yml`. Grep the exact
   case: `$MODIFIER_STABILITY_WEEKLY$` but `$economy_cost_factor$`.
+- A technology without its own name borrows the name of the equipment it enables, but only when it enables one.
+  With two or more the raw ID shows in game, so add `tech` and `tech_desc` keys that reference the main equipment
+  (seen in game 2026-12-28).
 - Never overwrite human-written loc.
 - Check mapmode tooltip FROM separately from the colour scope. Food showed a
   state name (Aurlean, state 743) despite country colouring. Resolve the name

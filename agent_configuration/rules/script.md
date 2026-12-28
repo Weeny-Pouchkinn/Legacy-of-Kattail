@@ -108,6 +108,7 @@
 - `building_target` never counts power plants or reactors as done and outranks railways, supply hubs and
   air bases. Prefer `build_building`, and always set `abort_when_not_enabled = yes`.
 - A new unit type is unused by the AI until a target template in common/ai_templates contains it.
+- Division templates: one battalion group per regiment column (guns get their own column), support companies fill rows from y = 0 without gaps or shared slots. Check with python agent_tools/audit_division_templates.py.
 
 - To compare a country stored in a variable with a scope, use var:x = { tag = FROM } behind has_variable = x. Vanilla does this, and
   never writes check_variable = { x = FROM }.
