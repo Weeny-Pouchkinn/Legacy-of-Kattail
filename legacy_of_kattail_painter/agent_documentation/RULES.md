@@ -15,7 +15,7 @@ user's working style, localisation conventions and shared-repo etiquette.
   Undo step, and if an exception is raised inside the block, every draft it touched is restored.
 - Exceptions: outputs that are explicitly *outside the mod*, which are written immediately into
   `painter_data/` folders. Examples are "Generate outside mod" icons in `generated_icons/`, saved
-  setups, shapes and library images. Keep them under `painter_data/`, never elsewhere in the mod.
+  setups, shapes, library images and focus tree prototypes (`focus_prototypes/`). Keep them under `painter_data/`, never elsewhere in the mod.
 - The only things that may write without the user pressing Save are tests on disposable fixtures and
   one-off tools the user asked for. Such tools must back up the files they change (see RECIPES.md).
 

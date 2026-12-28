@@ -2136,3 +2136,7 @@ Fixed the face of `humanoid_05_female_01` (tied bind pose vote) and the hidden p
 ## 2026-12-27: Icon generator layer editing
 
 Multi-selection with group move, resize, stretch and rotation, side handles for stretching, text and freedraw layers (`layer_art.py`), a scrollbar on the layer list, and an Undo/Redo history for the icon. The generator's Undo and Redo buttons no longer act on mod drafts; the main window's do. Layers gained `stretch_x`, `stretch_y` and `skew`; old setups load unchanged. New suite `test_layer_editing.py` (16 tests), full suite: 392 passed. Checked the panel in a hidden window with stand-in data. No game launched.
+
+## 2026-12-28: Prototyping Trees
+
+Focus Trees now has two subtabs. Focus Tree Editing is the old editor, unchanged. Prototyping Trees plans new or changed trees and exports them as Markdown for an agent (`focus_prototype_model.py`, `focus_prototype_ui.py`, `agent_tools/focus_prototype.py`). It reads the mod from disk and writes only `focus_prototypes/`. Closing the Painter asks about an unsaved prototype. New suite `test_focus_prototype.py` (12 tests), full suite: 404 passed. All 849 focuses of the 13 trees import with the same positions and links and export no actions. Built the real Painter hidden, and checked pictures of the canvas, text box, link picking and icon grid rendered off-screen. The user has not tried it yet. No game launched.

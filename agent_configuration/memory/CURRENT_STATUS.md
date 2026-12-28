@@ -2,6 +2,10 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-28 - Food balance - Claude Code
+
+Raised state food through Painter in the 17 nations that started below 50% of needs (RSA RQP PMM DUR SNO PGN DAR ANS MEO IMF NKS PMW PTQ NAE UMR HYP VPL, 75 states), aiming at 80% before imports. Added Nederkattens to has_mostly_carnivorous_trait as their description says, so KTN eats 959 instead of 898 (about 91% met). Targets are calibrated on the 100.1.4 save because raw estimates miss undelivered food, notably in SNO. agent_tools/food_audit.py reports every country. Check in game: food map mode after two weeks, SNO first.
+
 ## 2026-12-28 - Vanilla railway trusses - Codex
 
 Reverted the viaduct. Both vanilla meshes use one concrete and steel diffuse override. Rendered both sizes together. Check the river approach in game.
@@ -13,6 +17,10 @@ Both railway bridge sizes use the concrete viaduct. Checked rail endpoints and r
 ## 2026-12-28 - Power plant models - Codex
 
 Solar and fusion use lok_power meshes. Check fusion night emission and destroyed state in game, plus solar visibility at the shared nuclear_reactor_spawn.
+
+## 2026-12-28 - Focus tree prototypes - Claude Code
+
+Painter tab Focus Trees has a Prototyping Trees subtab for planning trees and exporting them to agents. Plans in painter_data/focus_prototypes, checked with agent_tools/focus_prototype.py. 404 Painter tests passed. User should check readability and dragging in the real window.
 
 ## 2026-12-28 - Modern airbase - Codex
 

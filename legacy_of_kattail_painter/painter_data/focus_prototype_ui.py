@@ -740,15 +740,15 @@ class PrototypeWorkspace(ttk.Frame):
         self.draw()
         x, y = self.points[k]
         self.editor = CardEditor(self.c, self, k)
-        self.editor_item = self.c.create_window(x, y + ICON_HEIGHT / 2 * self.zoom, window=self.editor, anchor='n')
-        self.reveal_editor()
+        y += ICON_HEIGHT / 2 * self.zoom
+        self.make_room(x, y)            # before placing it: panning a placed window leaves ghosts
+        self.editor_item = self.c.create_window(x, y, window=self.editor, anchor='n')
         self.editor.widgets['effects' if self.p.focuses[k]['title'] else 'title'].focus_set()
 
-    def reveal_editor(self):
+    def make_room(self, x, y):
         """Pan so the whole text box is inside the window. Its top wins when it cannot fit."""
         c = self.c
         self.editor.update_idletasks()
-        x, y = c.coords(self.editor_item)
         w, h = self.editor.winfo_reqwidth(), self.editor.winfo_reqheight()
 
         def shift(low, size, view, extent):

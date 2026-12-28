@@ -75,3 +75,7 @@ For map colour channels, write RGB / 255 with three decimal places on both creat
 ### Focus Trees
 
 focus_tree_model.py resolves native focus_tree blocks by file and ordinal. focus_tree_ui.py stages edits in Documents and routes localisation through CountryStore.set_loc. Keep AI instructions as comments within the focus. Preserve script key spelling and case-fold structural keys for lookup (UMR uses Focus, ID, X and Y). Test position conversion against the entire definition after reparse. Keep placement anchors independent of logical edges. Test against a multi-tree fixture and verify the untouched sibling after formatting.
+
+### Focus tree prototypes
+
+focus_prototype_model.py (no Tk) holds Prototype: import, links, undo, update_from, script_positions, problems, export and compare. focus_prototype_ui.py is the canvas. Both read trees and localisation from disk, because the export is for an agent that sees the disk, and must never write through Documents. JSON plans live in painter_data/focus_prototypes and exports in its exports folder, written at once. Links use internal keys ("+1" for planned focuses), so resolve names with Prototype.id. Links to removed focuses are kept for Restore, so use Prototype.effective for the result. agent_tools/focus_prototype.py imports the model.

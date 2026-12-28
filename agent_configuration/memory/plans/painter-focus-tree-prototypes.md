@@ -1,6 +1,6 @@
 # Painter focus tree prototypes
 
-Proposed 2026-12-28. Awaiting approval, nothing implemented.
+Approved and implemented 2026-12-28. User check of the real window pending.
 
 Purpose: plan a focus tree visually, then hand an agent one file that says what goes
 where. The prototype editor never changes focus trees, localisation or Painter drafts.
@@ -124,11 +124,12 @@ effects (user's words):
 
 ## 8. Validation before export
 
-- Refuse: missing or duplicate IDs, cycles, links to removed focuses, invalid days.
+- Refuse: missing or duplicate IDs, cycles, invalid days. Links to removed focuses are dropped
+  from the export and listed as open points.
 - List as open points: overlaps, empty title or effects on new focuses, a single optional
   prereq (same as mandatory), missing icon, a child placed above its prerequisite, a focus
   removed while other mod files still mention it.
-- Warn when the source tree has unsaved Painter drafts or has changed since import, because
+- Prototypes read the tree on disk. Warn when the source tree has unsaved Painter drafts or has changed since import, because
   the agent would see a different file.
 
 ## 9. Check after implementation

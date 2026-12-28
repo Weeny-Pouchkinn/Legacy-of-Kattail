@@ -103,3 +103,9 @@ Things that broke before. Add to this list when you find a new one.
 - **Icon generator edits need no undo code.** `FocusIconGenerator.record()` compares the composition with
   the last step, and `schedule_render()` queues it. Call `record()` before and after a one-click action so
   it does not merge with typing. Undo replaces `self.comp`, so never keep a layer object across edits.
+
+## Focus icons and canvas captures
+
+- Many mod focus icons have no `GFX_` prefix, and `CharacterStore.image` treats such names as file paths. Look the sprite up in `sprites()` and pass its texture.
+- Pan a canvas before placing an embedded window. Panning afterwards leaves ghost images.
+- To see a layout without showing it, place an `overrideredirect` window off-screen with alpha 0.99 and use PrintWindow. With alpha 1 Windows does not paint it and the picture is black.

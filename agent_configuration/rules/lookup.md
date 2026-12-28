@@ -24,6 +24,8 @@ the rules, architecture, module map, recipes, testing and pitfalls. Tools in
   (or `--find text`) instead of opening a tree; `python agent_tools/id_check.py <id>...`
   for whether IDs are free; `python agent_tools/focus_layout.py <TAG>` with `--grid`,
   `--free-near`, `--place X,Y --relative-to ID` or `--overlaps` for placement.
+- Focus tree plans exported by the Painter are in `painter_data/focus_prototypes/exports/`.
+  Follow the file, then run `python -B agent_tools/focus_prototype.py check "NAME"`.
 - Grep before reading. Never read these whole: `LOK_rename_state_effects.txt`
   (48k lines), `interface/LOK_focus_icons.gfx` (40k), big focus trees
   (`common/national_focus/KUS.txt` ~8k), `LOK_on_actions.txt` (~7k).

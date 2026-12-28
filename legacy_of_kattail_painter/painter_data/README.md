@@ -1404,6 +1404,8 @@ Use Apply to update drafts. Save writes them with the usual guards and backups. 
 
 ## Focus Trees
 
+The tab has two subtabs. Focus Tree Editing changes the real trees and is described first. Prototyping Trees plans changes for an agent.
+
 Select a definition by ID and file, then Open. Locate jumps to a focus even in a stack. Use Filter to isolate a matching allow_branch block. Purple dashed outlines mark possible offsets. This view does not evaluate game triggers. The grid uses 96 by 130 pixels at 100%. Pan with the middle button, zoom with the wheel and drag empty space to select. Ctrl toggles selection. Shift-drag includes descendants, including shared joins. Escape cancels a drag.
 
 Double-click empty space for a root, or select a focus and use New child. Select a destination and choose a source in the second toolbar. AND adds a prerequisite group, OR joins the last group, Exclusive links both sides. Edit native groups in Requirements. Normalise anchors rewrites just the open tree using the closest direct prerequisite, breaking ties to the left. Roots become absolute. Base positions are checked before staging.
@@ -1411,3 +1413,19 @@ Double-click empty space for a root, or select a focus and use New child. Select
 Double-click a focus for title, description, duration, icon and native scripts. Existing English keys stay in their files. Check the destination for new keys. Manage effects edits ordered native statements. Insert effect opens templates. Choose a type and Load effect fields. For construction choose specific states on the map (Enter confirms, Escape cancels), or supply a native random scope and limit. For dynamic modifiers load attributes, check units and polarity and review the generated tooltip. Review manually edited scripts and tooltips together. Start and bypass preview text can be included in the visible completion tooltip.
 
 For AI Implementation becomes plain phase-labelled comments in the focus. AI tasks finds these comments. Clear the note once handled. Apply to drafts groups the changes for undo. Save all drafts writes through the shared Painter save process including unrelated drafts. No separate tree project or task registry is used.
+
+### Prototyping Trees
+
+A prototype is a plan. It never changes focus trees, localisation or Painter drafts, and it has its own Save, Undo and Redo. Use New prototype to start blank or from an existing tree. Imported focuses start with "Effects unchanged". Prototypes read the saved trees on disk, not unsaved drafts from the other subtab.
+
+- Drag a focus to move it. Hold Shift to take its descendants along. Drag empty space or use Ctrl to select several.
+- Click an icon to choose art with search and previews. If nothing fits, describe the art you want.
+- Click the text box to edit title, description, length and effects in plain language. Click elsewhere, Done or Ctrl+Enter keeps the text. Escape cancels. IDs of new focuses follow the title until you type one.
+- Double-click or right-click empty space to add a focus.
+- Right-click a focus for Add/Remove Mandatory Prereq, Optional Prereq and Mutually Exclusive, then click the other focus. Valid focuses turn green. At least one of the optional prereqs must be done. The menu also has child, duplicate, reset and remove.
+- Removed focuses stay crossed out so that the plan states the removal. Restore brings them back.
+- Compact shows the game's spacing with titles only. The branch list isolates one allow_branch condition.
+- Notes and details holds general instructions for the agent and the ID prefix.
+- Update from tree takes over changes made to the real tree since the import, keeps your edits and lists conflicts. Use it too after an agent has implemented the plan.
+
+Export for agent saves the prototype, writes `focus_prototypes/exports/NAME.md` and copies a prompt with its path. Invalid lengths, IDs or cycles block the export. Unclear points are listed for you and in the file. After the work, `python -B agent_tools/focus_prototype.py check "NAME"` compares the real tree with the plan. Effects need reading by hand.
