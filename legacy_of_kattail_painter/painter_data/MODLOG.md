@@ -2140,3 +2140,7 @@ Multi-selection with group move, resize, stretch and rotation, side handles for 
 ## 2026-12-28: Prototyping Trees
 
 Focus Trees now has two subtabs. Focus Tree Editing is the old editor, unchanged. Prototyping Trees plans new or changed trees and exports them as Markdown for an agent (`focus_prototype_model.py`, `focus_prototype_ui.py`, `agent_tools/focus_prototype.py`). It reads the mod from disk and writes only `focus_prototypes/`. Closing the Painter asks about an unsaved prototype. New suite `test_focus_prototype.py` (12 tests), full suite: 404 passed. All 849 focuses of the 13 trees import with the same positions and links and export no actions. Built the real Painter hidden, and checked pictures of the canvas, text box, link picking and icon grid rendered off-screen. The user has not tried it yet. No game launched.
+
+## 2026-12-28: Opening existing trees in Prototyping Trees
+
+The list beside Open only held saved prototypes, so an existing tree seemed impossible to open. It now lists every tree as well. Names are optional, typed text that matches one entry is accepted, and an unreadable tree file no longer hides the others. Opened all 13 trees through the list in the real Painter, hidden. Full suite: 405 passed. No game launched.

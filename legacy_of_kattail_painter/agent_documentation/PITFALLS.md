@@ -52,6 +52,10 @@ Things that broke before. Add to this list when you find a new one.
 
 - Tk callbacks swallow exceptions into stderr unless you set `report_callback_exception`. In tests,
   collect them and assert the list is empty.
+- `ChoiceBox.commit()` silently restores the old choice when typed text is not an exact entry. For a list
+  the user types into, resolve it with `focus_prototype_ui.chosen`, which accepts one match or raises.
+- UI tests that call `ChoiceBox.set` skip what a user does. Also test typed text, empty fields and first use
+  with nothing saved.
 - `ChoiceBox` returns the **code**, so don't compare it with display labels.
 - `painter.py` is large. Grep for the method you need, such as `def pick`, `def _sync` or
   `def save`, instead of reading the whole file.

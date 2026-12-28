@@ -1416,7 +1416,7 @@ For AI Implementation becomes plain phase-labelled comments in the focus. AI tas
 
 ### Prototyping Trees
 
-A prototype is a plan. It never changes focus trees, localisation or Painter drafts, and it has its own Save, Undo and Redo. Use New prototype to start blank or from an existing tree. Imported focuses start with "Effects unchanged". Prototypes read the saved trees on disk, not unsaved drafts from the other subtab.
+A prototype is a plan. It never changes focus trees, localisation or Painter drafts, and it has its own Save, Undo and Redo. Choose an existing tree or a saved prototype in the list and press Open. New prototype also starts a blank tree. Names are optional. Imported focuses start with "Effects unchanged". Prototypes read the saved trees on disk, not unsaved drafts from the other subtab.
 
 - Drag a focus to move it. Hold Shift to take its descendants along. Drag empty space or use Ctrl to select several.
 - Click an icon to choose art with search and previews. If nothing fits, describe the art you want.

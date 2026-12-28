@@ -187,6 +187,11 @@ class PrototypeTests(unittest.TestCase):
         for part in ('ABC_a: is at 2,0, planned at 2,1', 'ABC_b: should be removed', 'ABC_new_focus: missing', 'ABC_d: requires'):
             self.assertTrue(any(part in line for line in found), (part, found))
 
+    def test_broken_file_is_listed_and_does_not_hide_other_trees(self):
+        (self.root / 'common/national_focus/BAD.txt').write_text('focus_tree = { id = X')
+        self.assertEqual([t[2] for t in fpm.tree_list(self.root)], ['ABC_PRE', 'ABC_TREE', ''])
+        self.assertIn('ABC_a', focus_ids(self.root))
+
     def test_blank_tree(self):
         p = Prototype.blank('New', 'XYZ')
         p.edit(p.add(0, 0), title='Start', icon='GFX_goal_x', effects='100 political power')
@@ -222,9 +227,16 @@ class PrototypeTests(unittest.TestCase):
                 w.pack(fill='both', expand=True)
                 w.refresh()
                 window.update()
+                w.saved_box.display.set('ABC_PRE')           # typed, not picked from the list
+                w.open()
+                self.assertEqual((w.p.data['name'], list(w.p.focuses)), ('ABC_PRE plan', ['ABC_pre']))
+                w.saved_box.display.set('ABC')               # both trees
+                with self.assertRaisesRegex(ValueError, 'matches 2 entries'):
+                    w.open()
+                self.assertTrue(w.confirm_leave())           # untouched, so no question
                 dialog = w.new()
                 dialog.widgets['name'].insert(0, 'Drawn')
-                dialog.widgets['source'].set(PATH + '#ABC_TREE')
+                dialog.widgets['source'].display.set('ABC_TREE')
                 dialog.ok()
                 window.update()
                 self.assertEqual(len(w.p.focuses), 4)
@@ -303,6 +315,7 @@ class PrototypeTests(unittest.TestCase):
                 self.assertIn('exports/Drawn.md', copied[0])
                 self.assertFalse(w.p.dirty)
                 self.assertTrue(w.confirm_leave())
+                self.assertEqual(set(w.saved_box.index.by_code), {'Drawn', PATH + '#ABC_PRE', PATH + '#ABC_TREE'})
                 w.saved_box.set('Drawn')
                 w.open()
                 window.update()

@@ -31,6 +31,21 @@ def plain(text):
     return re.sub('§.', '', text)
 
 
+def chosen(box):
+    """The code of a ChoiceBox. Typed text counts when it matches exactly one entry."""
+    text = box.display.get().strip()
+    code = box.index.resolve(text)
+    if code is None and text:
+        matches = box.index.matching(text)
+        if len(matches) != 1:
+            raise ValueError(f'"{text}" matches {len(matches) or "no"} entries. Pick one from the list.')
+        code = matches[0].code
+    code = code or ''
+    box.hide()
+    box.set(code)
+    return code
+
+
 class FocusIconDialog(tk.Toplevel):
     """Searchable thumbnail grid. Only visible icons are loaded, a few at a time."""
     CELL = (132, 122)
@@ -206,7 +221,7 @@ class FormDialog(tk.Toplevel):
         self.grab_set()
 
     def values(self):
-        return {k: w.get('1.0', 'end-1c') if isinstance(w, tk.Text) else w.commit() if isinstance(w, ChoiceBox) else w.get()
+        return {k: w.get('1.0', 'end-1c') if isinstance(w, tk.Text) else chosen(w) if isinstance(w, ChoiceBox) else w.get()
                 for k, w in self.widgets.items()}
 
     def ok(self):
@@ -290,6 +305,7 @@ class PrototypeWorkspace(ttk.Frame):
             return w
         top = ttk.Frame(self)
         top.pack(fill='x')
+        ttk.Label(top, text='Tree or saved prototype:').pack(side='left', padx=(4, 4))
         self.saved_box = ChoiceBox(top, width=46)
         self.saved_box.pack(side='left')
         for text, fn in (('Open', self.open), ('New prototype…', self.new), ('Save', self.save), ('Save as…', self.save_as),
@@ -344,18 +360,23 @@ class PrototypeWorkspace(ttk.Frame):
             self.revision = self.docs.revision
             self.images.clear()
             self.textures = None
-            if self.p:
-                self.draw()
+            self.after_idle(self.draw)      # after the tab has its size
         self.list_saved()
 
     def list_saved(self):
+        """Fill the main list: saved prototypes and every existing tree."""
+        self.trees = {}
         choices = []
+        for path, _, tree, count in fpm.tree_list(self.root_dir):
+            code = f'{path}#{tree}'
+            self.trees[code] = path, tree
+            choices.append(Choice(code, f'{tree}: existing tree, {count} focuses' if tree else 'Cannot be read'))
         for name in fpm.names(self.store):
             try:
                 p = Prototype.load(name, self.store)
                 n = p.counts()
                 planned = sum(n.values()) - n['same']
-                choices.append(Choice(name, f'{name}: {p.data["tree"]}, {planned} planned changes'))
+                choices.append(Choice(name, f'{name}: saved prototype of {p.data["tree"]}, {planned} planned changes'))
             except (ValueError, KeyError, OSError):
                 choices.append(Choice(name, name + ': unreadable'))
         self.saved_box.configure(values=choices)
@@ -363,7 +384,7 @@ class PrototypeWorkspace(ttk.Frame):
 
     def status(self, message=''):
         if not self.p:
-            self.info.configure(text='Open a prototype or choose New prototype. Prototypes are plans: they never change the real trees.')
+            self.info.configure(text='Choose an existing tree or a saved prototype above, then Open. Prototypes are plans: they never change the real trees.')
             return
         n, d = self.p.counts(), self.p.data
         parts = [('* ' if self.p.dirty else '') + d['name'], d['tree'],
@@ -387,8 +408,8 @@ class PrototypeWorkspace(ttk.Frame):
     def confirm_leave(self):
         """False when the user wants to stay with unsaved work."""
         self.finish()
-        if self.p is None or not self.p.dirty:
-            return True
+        if self.p is None or not self.p.dirty or (self.p.saved is None and not self.p.past):
+            return True         # nothing to lose, also for a tree opened only to look at it
         answer = messagebox.askyesnocancel('Unsaved prototype', f'Save the prototype "{self.p.data["name"]}" first?', parent=self)
         if answer:
             try:
@@ -399,13 +420,33 @@ class PrototypeWorkspace(ttk.Frame):
         return answer is not None
 
     def open(self):
-        name = self.saved_box.commit()
+        name = chosen(self.saved_box)
         if not name:
-            raise ValueError('Choose a saved prototype first')
-        if self.confirm_leave():
+            raise ValueError('Choose a tree or a saved prototype in the list first')
+        if not self.confirm_leave():
+            return
+        if name in self.trees:
+            self.start_from(name)
+        else:
             self.show(Prototype.load(name, self.store))
             if self.stale():
                 self.status('The real tree has changed since this was imported. Use Update from tree.')
+
+    def start_from(self, code, name=''):
+        """A new prototype of an existing tree."""
+        path, tree = self.trees[code]
+        self.show(Prototype.from_tree(name or self.free_name(tree or 'tree'), self.root_dir, path, tree,
+                                      fpm.disk_localisations(self.root_dir)))
+        if path in self.docs.changed:
+            messagebox.showwarning('Unsaved drafts', 'This tree has unsaved edits in Focus Tree Editing. The prototype '
+                                   'shows the saved tree, because that is what an agent will see.', parent=self)
+
+    def free_name(self, tree):
+        name = base = re.sub('[^A-Za-z0-9_ -]', '_', tree).strip('_') + ' plan'
+        i = 2
+        while self.exists(name):
+            name, i = f'{base} {i}', i + 1
+        return name
 
     def stale(self):
         d = self.p.data
@@ -417,23 +458,19 @@ class PrototypeWorkspace(ttk.Frame):
     def new(self):
         if not self.confirm_leave():
             return
-        trees = {f'{path}#{tree}': (path, tree) for path, _, tree, _ in fpm.tree_list(self.root_dir)}
-        choices = [BLANK] + [Choice(f'{path}#{tree}', f'{tree}: {count} focuses') for path, _, tree, count in fpm.tree_list(self.root_dir)]
+        self.list_saved()
+        choices = [BLANK] + [c for c in self.saved_box.index.source if c.code in self.trees]
 
         def accept(v):
-            name = fpm.check_name(v['name'])
-            if self.exists(name):
+            name = fpm.check_name(v['name']) if v['name'].strip() else ''
+            if name and self.exists(name):
                 raise ValueError('A prototype with that name already exists')
             if v['source']:
-                p = Prototype.from_tree(name, self.root_dir, *trees[v['source']], fpm.disk_localisations(self.root_dir))
+                self.start_from(v['source'], name)
             else:
-                p = Prototype.blank(name, v['tag'], v['tree'])
-            self.show(p)
-            if p.data['path'] in self.docs.changed:
-                messagebox.showwarning('Unsaved drafts', 'This tree has unsaved edits in Focus Tree Editing. The prototype '
-                                       'shows the saved tree, because that is what an agent will see.', parent=self)
+                self.show(Prototype.blank(name or self.free_name(v['tag']), v['tag'], v['tree']))
         return FormDialog(self, 'New prototype', [
-            ('name', 'Prototype name', '', None), ('source', 'Start from', '', choices),
+            ('name', 'Prototype name (optional)', '', None), ('source', 'Start from', '', choices),
             ('tag', 'Country tag (blank tree only)', '', None),
             ('tree', 'Tree ID (blank tree only, default TAG_TREE)', '', None)], accept)
 
@@ -643,6 +680,9 @@ class PrototypeWorkspace(ttk.Frame):
             return              # redrawn when the editor closes
         c.delete('all')
         if not self.p:
+            c.create_text(c.canvasx(c.winfo_width() / 2), c.canvasy(c.winfo_height() / 2), fill='#c4d0d0', justify='center',
+                          font=('Segoe UI', 14), text='Choose an existing tree or a saved prototype above and press Open.\n'
+                                                      'Use New prototype for a blank tree.')
             self.status()
             return
         z, (w, h) = self.zoom, self.cell

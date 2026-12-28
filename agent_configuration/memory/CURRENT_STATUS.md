@@ -2,6 +2,14 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-28 - Vehicle camo, BTR and drawings - Claude Code
+
+Installed: BTR-82A as the amphibious mechanized model (sprite lok_btr82, automatic desert and snow camo, icons I to III), towed guns a third smaller while firing, and rebuilt Akatsiya tracks. Awaiting the user's review and not installed: camo for the other vehicles and the howitzer, soldiers by nation (`LOOKS` in infantry_camo.py), chassis icons and tank designer drawings. Sheets are in agent_tools/output/vehicle_camo and usage is in agent_tools/vehicle_camo.md. User decisions: imperial blue with pickelhaube for AUR, KTZ and KTW, grey with field cap for SIL, CLE, PAW and NEU, woodland for other Katzen, all switching to desert or snow camo. ALK, CRE, RST and RSA get the human Solakean soldier. Roqualians have no camo. No cockades. The super-heavy mech keeps its model for now. Still open: which nation gets which vehicle scheme. Check in game: BTR driving, swimming and firing, and the gun's size when it fires.
+
+## 2026-12-28 - HIMARS repaint - Claude Code
+
+Repaired 1,770 broken tangents (white squares at the doors), remapped the hull UVs and repainted it in green and brown without black. The profile icons keep their original art (user decision). agent_tools/repaint_himars.py also makes olive and desert versions. Check the doors and paint in game.
+
 ## 2026-12-28 - Food balance - Claude Code
 
 Raised state food through Painter in the 17 nations that started below 50% of needs (RSA RQP PMM DUR SNO PGN DAR ANS MEO IMF NKS PMW PTQ NAE UMR HYP VPL, 75 states), aiming at 80% before imports. Added Nederkattens to has_mostly_carnivorous_trait as their description says, so KTN eats 959 instead of 898 (about 91% met). Targets are calibrated on the 100.1.4 save because raw estimates miss undelivered food, notably in SNO. agent_tools/food_audit.py reports every country. Check in game: food map mode after two weeks, SNO first.

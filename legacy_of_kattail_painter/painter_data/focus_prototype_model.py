@@ -47,11 +47,19 @@ def disk_localisations(root):
 
 
 def tree_list(root):
-    """[(path, index in file, tree ID, focus count)] for every tree that has focuses."""
+    """[(path, index in file, tree ID, focus count)] for every tree that has focuses.
+
+    A file that cannot be parsed is listed with an empty tree ID, so it does not vanish.
+    """
     out = []
     for path in sorted((Path(root) / TREES).glob('*.txt')):
         text = read_text(path)
-        for i, node in enumerate(trees(text)):
+        try:
+            found = trees(text)
+        except ValueError:
+            out.append((TREES + '/' + path.name, 0, '', 0))
+            continue
+        for i, node in enumerate(found):
             count = sum(n.key.lower() == 'focus' and n.children is not None for n in node.children)
             if count:
                 out.append((TREES + '/' + path.name, i, scalar(text, node.children, 'id'), count))
@@ -62,7 +70,11 @@ def focus_ids(root):
     ids = set()
     for path in (Path(root) / TREES).glob('*.txt'):
         text = read_text(path)
-        for top in parse(text):
+        try:
+            nodes = parse(text)
+        except ValueError:
+            continue                # tree_list reports the file
+        for top in nodes:
             for node in [top, *(top.children or [])]:
                 if node.children and node.key.lower() in ('focus', 'shared_focus', 'joint_focus'):
                     ids.update(value(text, n).strip('"') for n in node.children if n.key.lower() == 'id')

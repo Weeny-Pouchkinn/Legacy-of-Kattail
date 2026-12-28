@@ -83,6 +83,15 @@ For bright square artifacts inspect the exported tangent frames before removing 
 Run python agent_tools/check_mesh_tangents.py MESH on single-surface PDX exports.
 Collapsed UV islands can leave tangents parallel to normals, so the shader cannot
 normalize the cross product. Blender reimport alone does not detect this.
+Vehicle camouflage: avoid black patches, which stand out too much (user preference). Use a dark green near the base tone.
+Threshold a separate noise field per colour. Slicing one field into bands draws contour rings around every patch.
+Project UVs per side, since one projection for the whole vehicle smears the roof and front. See agent_tools/repaint_himars.py.
+Use agent_tools/vehicle_camo.py (vehicle_camo.md) to repaint any land vehicle or mech in woodland, desert, tundra and grey with icons.
+Use agent_tools/infantry_camo.py for the Katzen, Loxian, Sobaki and generic soldiers. Roqualian infantry has no camouflage (user decision). Each species has its own pattern in the shared scheme colours.
+The game swaps camouflage by itself: a texture named like the diffuse plus _desert or _snow, in the same folder, replaces it once a division is over 50% acclimatized and in that terrain. It needs no script. See vanilla common/acclimatation.txt.
+Vehicle icons need a full dark outline and a slight soft shadow behind them (user preference).
+Leave joints, tracks, guns and lower track guards as bare metal and mark panel seams. Vehicles camouflaged all over look bland (user preference).
+Attached models inherit the scale of the joint they hang on. Measure the frame animation before changing an entity scale, because the artillery frame enlarges the gun only while firing.
 
 Check sprite fallbacks, active designer model pools and scripted starting variants.
 Set model explicitly beside icon in create_equipment_variant for a required default.
@@ -139,3 +148,5 @@ For vehicle replacements target equipment unlocks and preserve standalone upgrad
 For PdxMeshAdvancedSnow put the night emission mask in normal-map blue.
 Keep it black on unlit ruins. The installed gfx/FX/pdxmesh.shader uses
 this channel to blend toward diffuse colour at night (lines 473-475, 555-560).
+
+For production icons with centerposition enabled, use asymmetric transparent padding for vertical alignment and check the outline and antenna clear every edge.
