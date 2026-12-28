@@ -69,7 +69,14 @@ lok_release_real_occupation_puppet = {
 		}
 		ROOT = {
 			if = {
-				limit = { lok_releases_union_members = yes }
+				limit = {
+					OR = {
+						lok_releases_union_members = yes
+						lok_releases_league_mandates = yes
+						# A subject. PRL takes the nation in lok_apply_release_style
+						lok_is_felinean_state = yes
+					}
+				}
 				release = PREV
 			}
 			else = {
@@ -225,8 +232,25 @@ lok_apply_release_style = {
 		}
 	}
 	else_if = {
+		limit = { ROOT = { lok_releases_felinean_states = yes } }
+		lok_PRL_become_felinean_state = yes
+	}
+	else_if = {
+		limit = { ROOT = { lok_is_felinean_state = yes } }
+		lok_PRL_become_felinean_state = yes
+		# PRL hands conquered cores back to it too
+		if = {
+			limit = { NOT = { is_in_array = { array = PRL.lok_released_nations value = THIS } } }
+			add_to_array = { array = PRL.lok_released_nations value = THIS }
+		}
+	}
+	else_if = {
 		limit = { ROOT = { lok_releases_bondsmandaats = yes } }
 		lok_become_bondsmandaat = yes
+	}
+	else_if = {
+		limit = { ROOT = { lok_releases_league_mandates = yes } }
+		lok_PRL_become_league_mandate = yes
 	}
 	else = {
 		ROOT = {
@@ -385,6 +409,7 @@ lok_set_dynamic_puppet_autonomy_rank = {
 		limit = {
 			OR = {
 				has_autonomy_state = autonomy_dominion
+				has_autonomy_state = autonomy_felinean_state
 				has_autonomy_state = autonomy_outer_mayorland
 				has_autonomy_state = autonomy_roqualian_puppet
 				has_autonomy_state = autonomy_satellite
@@ -455,6 +480,13 @@ lok_merge_selected_dynamic_puppets = {
 				}
 			}
 		}
+	}
+	if = {
+		limit = {
+			event_target:lok_dynamic_puppet_merge_loser = { has_country_flag = lok_league_mandate }
+			event_target:lok_dynamic_puppet_merge_survivor = { lok_is_in_southern_league = yes }
+		}
+		event_target:lok_dynamic_puppet_merge_survivor = { set_country_flag = lok_league_mandate }
 	}
 	if = {
 		limit = {

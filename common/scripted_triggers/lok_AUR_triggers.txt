@@ -1,0 +1,25 @@
+# Whom the AI of the Imperial Regency asks for help before it swallows the free south.
+# AUR_ai_seeks_nmi_pact is rolled in on_startup, one game in three.
+
+# COUNTRY: AUR. One of the two alliance focuses is done, whatever the answer was.
+AUR_has_sought_an_ally = {
+	OR = {
+		has_completed_focus = AUR_meolowtof_ribbawtrop
+		has_completed_focus = AUR_herzlands_compromise
+	}
+}
+
+# COUNTRY: AUR. It is eager, or would otherwise attack the south alone.
+AUR_ai_wants_nmi_pact = {
+	OR = {
+		has_country_flag = AUR_ai_seeks_nmi_pact
+		AND = {
+			date > "104.6.1"
+			NOT = { has_completed_focus = AUR_meolowtof_ribbawtrop }
+			NOT = { has_completed_focus = AUR_swallow_the_free_sun }
+			# Everything Swallow the Free Sun needs
+			has_completed_focus = AUR_eyes_on_the_south
+			has_completed_focus = AUR_last_preparations
+		}
+	}
+}

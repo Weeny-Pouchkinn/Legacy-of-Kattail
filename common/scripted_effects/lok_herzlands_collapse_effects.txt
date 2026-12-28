@@ -12,7 +12,12 @@ lok_start_herzlands_collapse = {
 		clear_array = lok_collapse_sides
 		log = "[GetDateText]: herzlands collapse: START [Root.GetName], [?num_owned_states] states"
 		lok_set_herzlands_starting_capitals = yes
+		lok_remember_noble_estates = yes
 		lok_stop_being_herzlands_uniter = yes
+		# Auralia can fall after it reunified the Herzlands. Its splinters need their claim wars again
+		clr_country_flag = lok_herzlands_reunified
+		clr_global_flag = lok_herzlandish_strife_ended
+		lok_lose_gained_cores = yes
 		add_ideas = herzlands_to_the_bitter_end
 
 		lok_strip_herzlands_claims = yes
@@ -25,19 +30,38 @@ lok_start_herzlands_collapse = {
 
 		lok_settle_occupied_states = yes
 		lok_return_land_outside_herzlands = yes
-		lok_list_collapse_nations = yes
-		# Fewest free cores first, since many nations share cores with a bigger one
-		while_loop_effect = {
-			limit = { check_variable = { lok_collapse_nations^num > 0 } }
-			lok_find_next_collapse_nation = yes
-			remove_from_array = { array = lok_collapse_nations value = lok_collapse_next }
-			var:lok_collapse_next = { lok_create_collapse_nation = yes }
+		# The Cat Kingdom falls apart into its noble houses (lok_noble_house_effects.txt), others into dead nations
+		lok_pick_breakaway_houses = yes
+		if = {
+			limit = { check_variable = { lok_breakaway_houses^num > 0 } }
+			lok_break_away_noble_houses = yes
 		}
-		lok_give_rebels_more_states = yes
+		else = {
+			lok_list_collapse_nations = yes
+			# Fewest free cores first, since many nations share cores with a bigger one
+			while_loop_effect = {
+				limit = { check_variable = { lok_collapse_nations^num > 0 } }
+				lok_find_next_collapse_nation = yes
+				remove_from_array = { array = lok_collapse_nations value = lok_collapse_next }
+				var:lok_collapse_next = { lok_create_collapse_nation = yes }
+			}
+			lok_give_rebels_more_states = yes
+		}
 		for_each_scope_loop = {
 			array = lok_collapse_sides
 			lok_make_splinter_regionalist = yes
 			set_temp_variable = { lok_collapse_garrisons = constant:lok_herzlands_collapse.garrisons_per_state }
+			if = {
+				limit = { has_country_flag = lok_noble_house_splinter }
+				# A house can hold a lot of land at once, so it spreads a fixed number over it
+				set_temp_variable = { lok_house_garrisons = constant:lok_herzlands_collapse.garrisons_per_house }
+				divide_temp_variable = { lok_house_garrisons = num_owned_states }
+				if = {
+					limit = { check_variable = { lok_house_garrisons < lok_collapse_garrisons } }
+					set_temp_variable = { lok_collapse_garrisons = lok_house_garrisons }
+				}
+				country_event = { id = lok_herzlands.24 hours = 1 }
+			}
 			lok_spawn_splinter_garrisons = yes
 			declare_war_on = {
 				target = ROOT

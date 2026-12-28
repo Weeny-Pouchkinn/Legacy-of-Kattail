@@ -60,8 +60,10 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
   comparing multisets of complete localisation lines and parsed definitions.
 
 ## Unit models
+
+Match transport proportions against vanilla motorized_frame_mesh before adjusting scale. Its idle vehicle bone scales to 0.7 with a 0.6 vehicle entity and a deliberately oversized 0.8 infantry entity. The mod uses 1.0 for the escort. The move clip hides infantry and restores full vehicle bone scale.
 For two-handed animations, derive both hand targets from one weapon transform. Reimport the exported clip and check both grip positions in weapon space every frame, including recoil and the loop boundary.
-Check shared infantry weapons on both rifle and MG idle bones. Their grip origins differ. Move muzzle and cartridge locators with the geometry.
+Check shared infantry weapons on both rifle and MG idle bones. Their grip origins differ. Move muzzle and cartridge locators with the geometry. For detachable rounds, put the muzzle at the tube opening and check the reimported projectile against its impact locator in each stance. Hide it before returning it to the weapon and verify the full loop.
 
 Overriding a vanilla .mesh or .anim path also affects every DLC mesh bound to it. Search
 the install's dlc/*/gfx/entities for the animation names and compare joint counts.
@@ -69,6 +71,10 @@ gfx/entities/BBA_meshes_tanks.gfx points the ETH and SWI tanks at the generic me
 reason. Texture filenames must be unique across all model folders, even for identical files.
 
 Run Blender in background mode with -P agent_tools/check_vehicle_models.py for registered vehicles. Check imported GLB material links through Mix nodes before flattening textures. Verify locomotive origin against the vanilla rear coupling and preserve wagon spacing.
+
+Label naval previews using the English replacement localisation. Keep class letters, frame dimensions, rig and wake points with the destination class when moving a hull. Check destroyer (FF frigate) and light_cruiser (DD destroyer) against interface/subuniticons.gfx and the actual two-frame DDS.
+
+For ship replacements, compare the bow with front_moving_water_effect in the installed mesh. In 1.17 generic_carrier has positive Z forward and generic_destroyer has negative Z forward. Check the painted waterline at Y=0, then reimport each class with its own animation files. Check both frames of the naval combat sprite separately from research and equipment icons.
 
 When aircraft models differ by tier, check both fighter_equipment and land/carrier
 airframes. Scope designer models by tier and keep shared icon pools intact.
@@ -81,7 +87,7 @@ normalize the cross product. Blender reimport alone does not detect this.
 Check sprite fallbacks, active designer model pools and scripted starting variants.
 Set model explicitly beside icon in create_equipment_variant for a required default.
 When a source mesh combines a gun with running gear, verify recoil by measuring exported vertex displacement on both parts. Check wheel hubs for daylight after reducing rims.
-For vehicle reductions, weld across material seams before simplifying connected parts. Preserve large panels and give wheel rims a separate budget. Compare the reimported DDS render with the approved preview.
+For vehicle reductions, weld across material seams before simplifying connected parts. Preserve large panels and give wheel rims a separate budget. Separate tracks, tyres and hubs before camouflage passes. Inspect the reduced side profile for round wheels and unpainted running gear at render and icon size. Compare the reimported DDS render with the approved preview.
 For closed armour meshes, test exported edge incidence after welding UV seams by position. Check for duplicate faces separately. A clean render alone cannot confirm closure. For floating details, check connectivity through shared positions and contacting surfaces on the reimported mesh during recoil and movement as well as at rest.
 Check the transition from any idle frame to attack start for mismatched turret poses.
 Generic entities can be shared across equipment classes. Keep third-party credits,
@@ -90,6 +96,18 @@ in background Blender to check bone weights, locator names, motion and texture p
 For single-clip Blender 4.3 GLB previews with multiple animated objects, use ACTIVE_ACTIONS and verify one clip on reimport. SCENE can split the attack by object.
 With Blender 4.3 and io_pdx_mesh, use join_materials=False on multi-material imports
 to avoid the obsolete object.join context override.
+
+For organic models, mirror a tilted sculpted head about its own fitted symmetry plane and move it rigidly. Bending it with the neck makes it lopsided.
+An effect that flies away from the unit (such as a fireball) must shrink to nothing and return to the body before its clip ends, or the game visibly drags it back when the state restarts. paluush_infantry.py asserts this.
+Vanilla infantry map attack to a charge, defend to a standing shot, support_attack to a crouched shot and training to drills such as pushups. Give custom infantry separate attack, defend and training clips.
+Check carried gear from behind and above, not only from the front. A shield can look strapped on while hanging clear of the arm.
+When a sculpted hand loses its weapon, curl the fingers closed around the old shaft axis. A filler shape in the palm reads as a ball.
+Two-sided effect ribbons need separate vertices for each side. Shared ones cancel their normals and fail the tangent check.
+Do not start several Blender processes with io_pdx_mesh at once. They race on its settings file.
+PdxMeshAdvanced reads glow from the blue channel of the normal map, and only at night. Keep blue at 0 except on glowing parts, or the whole model lights up. By day use additive particles and lights in entity state events, placed on exported locators.
+agent_tools/paluush_infantry.py is the template for rigged infantry with leg and arm IK and a waving scarf.
+The default human soldier is western_european_infantry.mesh, used by every country because all share western_european_gfx. Its textures come from agent_tools/generate_infantry_camo.py. Its entities use scale 1.0 like the species soldiers, whose meshes are the same height. Keep infantry, anti-tank, artillery crew and transport escort scales equal. Infantry normal maps store +X in red and green and up in alpha. The left third of that texture belongs to a vanilla gun.
+For infantry previews, inspect imported helper meshes such as western_european_infantry pCube1. Hide confirmed bounding boxes only in the render and check that the posed soldier remains visible from both sides.
 Check reimported recoil weights by spatial bounds. A single weight per vertex can still assign front hull parts to the gun if selection uses only distance along the vehicle.
 For imported skinned models, inspect evaluated pose bounds by bone before scaling. Distorted cable weights can extend far beyond the vehicle and skew its apparent size.
 Check the entire walker as one connected assembly after simplification. Checking only isolated small pieces misses detached limbs that are internally connected.
@@ -98,6 +116,26 @@ Country infantry models need `TAG_infantry_1_entity` to `_3_` and also `TAG_infa
 
 When replacing a generic unit mesh, compare mesh scale times entity scale on both the custom and fallback paths. Recheck the vanilla tanks.gfx override after game updates.
 
+Only number icons for multi-tier chassis. Reuse the gold I-IV artwork from mechanized_equipment_1.dds through _4.dds (144x56, crop x=109..143 and y=34..55). Preserve alpha and size, check clearance against the bare profile and compare research and production markers pixel for pixel. For towed weapons, measure the posed frame locators and both entity scales before positioning the gun, then verify the assembled gun and crew from both sides.
 Check equipment art at actual production size with all tier markers. Audit research, numbered chassis and archetype sprites separately from designer pools and explicit variant icons. Preserve original canvas, placement and alpha when recolouring bare chassis. Check tier-zero derived variant names separately from chassis names. Scale vehicle renders uniformly to fit the icon, then pad transparently. Never force both dimensions to meet a size target.
 
 The tank designer role icon has three sources: GFX_<role> (role_icons/), GFX_<role>_texticon and one frame of land_equipment_role_icons.dds (10 frames of 36x35). Replace all three. Mechs use the engine role "rocket", frame 4.
+
+Match the dark silhouette outline across finished vehicle and walker icons, including artillery, anti-air and landcruisers. Exclude tier numerals from the outline mask and compare at 144 x 56.
+For animated projectiles, key the hidden scale at impact before returning to the launcher. Inspect the exported clip at the transition to catch visible reverse travel.
+Both bridge_railway meshes share the same three DDS files. Preserve the vanilla shape names and longitudinal endpoints. Align the rails near Y=0.047 in PDX coordinates, measured at the centre of the track rather than the top of the original truss.
+For hangar_flight replacements, remove the aircraft shadows baked into the runway when moving the planes. The vanilla UVs extend past U=1, so wrap each island before packing an atlas. Preserve both seven-frame mapicon_building_airbase strips at 189x30 and 309x47.
+City models, ground tiles and map/cities.txt come from agent_tools/install_city_styles.py (mechanics/city_styles.md). City ground is atlas tiles 10, 13 and 14, tinted at 75% by colormap_rgb_cityemissivemask_a.dds. Preview any terrain tile through that overlay, since it shifts every colour. Add new city meshes under new names and point map/cities.txt to them: particle_entities.asset reuses vanilla french_city_4_02. Night glow uses the diffuse colour, so paint lit windows warm. Keep foundations shallow (about 0.06), since walls stretch one atlas cell and deep ones bury the windows.
+Pillow before 11.2 ignores pixel_format when saving DDS and writes uncompressed data. Use dxt5() from install_city_styles.py for real DXT5, and check the file size.
+
+New ground units need GFX_unit_<id>_icon_medium, _icon_medium_white and _icon_small. Support companies can omit _white. New air units need _icon_small, and combat aircraft also need GFX_navalcombat_air_icon_<equipment> and GFX_navalcombat_air_small_icon_<equipment>. Run python agent_tools/validate_unit_icons.py.
+
+Ship silhouettes use GFX_unit_<equipment>_icon_medium (two frames). Their file numerals run one behind the equipment ID, so destroyer_2 (Frigate I) uses destroyer_I.dds. Map counters use GFX_unit_<unit sprite>_icon_medium_white and _black. Keep hull codes matched to the displayed class name in silhouettes, counters, text icons and fleet icons.
+Rerun git status on the exact target files immediately before overwriting binary assets. Another agent may have changed them since the preview, and uncommitted binaries cannot be restored.
+For vehicle replacements target equipment unlocks and preserve standalone upgrade icons. Check the technology ID separately from its equipment ID and map sprite. For 3D research previews inspect DLC entity names in the installed archives, including country overrides.
+
+## Map building textures
+
+For PdxMeshAdvancedSnow put the night emission mask in normal-map blue.
+Keep it black on unlit ruins. The installed gfx/FX/pdxmesh.shader uses
+this channel to blend toward diffuse colour at night (lines 473-475, 555-560).

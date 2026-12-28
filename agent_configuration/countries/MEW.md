@@ -2,7 +2,9 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+- Its decisions are in lok_journal_entries.txt. The wars on STR, PTQ, WPR and IMF core every state the target owns when they start.
+- Names: MEW_form_eastern_communes once it owns Struken (121), hidden after the CSS. MEW_form_CSS sends LOK_MEW.2 to WAC: yes annexes and cores WAC, no (never the AI) changes nothing. The flag `formed_css` and the name come with either answer, and at once without WAC.
+- STR starts as a Regionalist with claims on the starting cores of MEW.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 

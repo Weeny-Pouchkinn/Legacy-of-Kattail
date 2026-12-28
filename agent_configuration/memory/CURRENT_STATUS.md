@@ -2,6 +2,121 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-28 - Vanilla railway trusses - Codex
+
+Reverted the viaduct. Both vanilla meshes use one concrete and steel diffuse override. Rendered both sizes together. Check the river approach in game.
+
+## 2026-12-28 - Concrete viaducts - Codex
+
+Both railway bridge sizes use the concrete viaduct. Checked rail endpoints and rendered three joined spans. Verify approach height and pier depth on the megabridges in game.
+
+## 2026-12-28 - Power plant models - Codex
+
+Solar and fusion use lok_power meshes. Check fusion night emission and destroyed state in game, plus solar visibility at the shared nuclear_reactor_spawn.
+
+## 2026-12-28 - Modern airbase - Codex
+
+Replaced hangar_flight and both airbase icon strips. Static mesh, tangent and DDS checks passed. Check the three F-15s and the seven icon states at both map zooms in game.
+
+## 2026-12-28 - Katzyusha previews - Codex
+
+Only the four Katzyusha equipment nodes use HIMARS profiles. Check the research popup for the closed-cab vehicle in game.
+
+## 2026-12-28 - Fleet paint and class swap - Codex
+
+Type 055 now uses the FF slot and Sovremenny the DD slot. Surface ships have grey decks and red lower hulls. Virginia stays dark grey. Updated equipment and research profiles and the two screen silhouettes. Check wake and combat effect alignment in game.
+
+## 2026-12-27 - Default soldier camouflage - Claude Code
+
+The default human soldier wears woodland camo, plate carrier, gloves, knee pads and tan boots. generate_infantry_camo.py writes the three western_europe_infantry textures over vanilla, with the mesh and rig unchanged. Preview in agent_tools/output/infantry_camo.png. Soldier, RPG team, artillery crew and transport escort scale raised from 0.8 to 1.0 to match Katzens and Roqualians. Check in game: readability at map zoom and vest shading, and escort size beside trucks.
+
+## 2026-12-27 - Ship hull codes - Claude Code
+
+Small ship icons now say FF, DD and CG, with new SSBN, CVN and BCV art (generate_naval_class_icons.py). Registered ballistic submarine, supercarrier and Battlecarrier sprites. Kaisertech silhouettes have no numeral and later tiers shift down one. The Kirov heavy_cruiser*.dds from Modern fleet were overwritten, then rebuilt from modern_fleet.png with CG letters at the user's choice. The other Modern fleet silhouettes had clipped letters and carrier diamonds, now fixed by reletter_modern_fleet.py with hulls kept. Sprite names for the new classes are inferred, check in game.
+
+## 2026-12-27 - Modern fleet - Codex
+
+Replaced generic destroyer, light/heavy cruiser, carrier and submarine meshes, tier I-IV profiles and combat silhouettes. Preview in agent_tools/output/modern_fleet.png. Hulls are rigid on the ship bone. Verify wakes, combat effect positions and production icons in game. Convoys unchanged.
+
+## 2026-12-27 - Unit icons - Claude Code
+
+Added missing small icons for Firemasters, Paluush specialists, Meowrines, attack helicopter and jet heavy fighter, naval combat icons for both aircraft and the large Cruiser Walker counter. All reuse existing art. validate_unit_icons.py checks every ground and air unit and skips space_infantry. The seven specialists still share placeholder Firemaster art. Check in game.
+
+## 2026-12-27 - Motorized and mechanized transports - Codex
+
+Ural 4320 and M113 use the existing motorized frame. Check soldier scale and move/retreat transitions in game. Preview both attachments with frame bone scales and child entity scales applied together. Restored vanilla 0.8 escort scale and added four numbered icons plus bare archetypes for each transport.
+
+## 2026-12-27 - City styles - Claude Code
+
+Modern, Paluush Renaissance and Katzen fortress cities are live with their own ground tiles, assigned by starting owner (mechanics/city_styles.md). Changed terrain.bmp, cities.bmp, cities.txt, 00_terrain.txt, both atlases and the colormap. Check in game: five distance tiers, the two new spawn_city terrain entries, night, snow, unit visibility and frame rate.
+
+## 2026-12-27 - Land-based CAS - Codex
+
+Land-based CAS uses lok_a10 with darker grey paint. Check designer selection, flight scale and nose fire in game. Carrier CAS is unchanged.
+
+## 2026-12-27 - HIMARS - Codex
+
+Added closed-cab woodland HIMARS, three validated clips and four equipment profiles. Check salvo particle timing and unit scale in game.
+
+## 2026-12-27 - RPG-7 firing cycle - Codex
+
+lok_rpg7_entity uses standing and crouched rocket clips, a timed explosion and a hidden return to the tube. Blender validation passed. Check particle timing and ground alignment in battle. Impact is relative to the launcher.
+
+## 2026-12-27 - AUR allies, league mandates, beaten warlords - Claude Code
+
+AUR claims ELO with its war focus and cores it at 20% after A Dark Night. Its AI rolls once whether it seeks the NMI, and waits for an alliance focus before Swallow the Free Sun until 105. Collaboration governments are off (is_available_to_collaboration_government), the operation stays. Nations released by the Southern Feline League become supervised states of PRL and always join its union. Felinean States keep democratic and authoritarian democratic leaders only. Warlords beaten in a peace deal, annexed or collapsing lose every core they did not start with. Not tested in game: all of it, most of all the supervised state set on a nation released in the same effect, and who leads a Felinean State after a leader is retired.
+
+## 2026-12-27 - West Flusion breakaway crash - Claude Code
+
+Crash hoi4_20261227_190707 (offset 26032608, 101.1.1.9) diagnosed, not fixed. LOK_WSF.5 created the National Rebirth Army and the AI of WSF read its uninitialised AI in the same hour. The CLE save of the same day passed the same schedule. All seven breakaways carry the risk. New tool agent_tools/crash_dump.py. A fix needs the decision of the user and a test in game.
+
+## 2026-12-27 - Heirs of Elwin, puppets of Uniters, MEC - Claude Code
+
+CLE, PAW, KKH, KVK and KTV claim all former lands of SIL when they break away, AKR and PMB their painted lists, BLM nothing. New Uniters annex their Herzlander puppets with 40% compliance (not PRL or AUR). Uniters demand the submission of MEC before a war and the AI leaves it for last. The shared IPF/KSK decisions no longer change ideologies, AUR keeps its suppression drift (user, 29 November). PAW is shelved behind lok_paw_content_is_enabled. Not tested in game: the claims after LOK_SIL.1 and the full collapse, compliance after the annexation, both answers of MEC, PAW on the generic tree.
+
+## 2026-12-27 - Freistaat demand and volunteers - Claude
+
+Roqualia can demand the Freistaat states from any owner it is not at war with, also during another war and after Delaparte was asked. The AI no longer justifies wargoals by hand, and DOM, FSR and RQA get no claims on KUS when they unite the Katzens. In the regional wars, minors send volunteers on their own continent only. Not tested in game: the demand to KUS after it annexed FSR, that no AI justifies while scripted wars of the AI still start, and the number of volunteers.
+
+## 2026-12-27 - Paluush spearman and firemaster - Claude
+
+- firemasters now use lok_paluush_firemaster: no spear or shield, orange scarf, alternating punches at 0.3 and 1.3 s that each launch a fireball with vanilla flame particles and flamethrower ignition sounds. Untested in game.
+- New rabbit model lok_paluush_spearman (spear, Paluush flag shield, waving scarf) used by thundermasters and electromaster_coordinators, at entity scale 1.2 like the firemaster. The old lok_thundermaster model stays registered but unused. Set sprite = "lok_thundermaster" on thundermasters to bring it back.
+- Clips follow the vanilla infantry states: attack charges and fires, defend and support_attack fire standing still, training does pushups with the weapons on the ground, plus idle, move and death. Attack states use no blend time, like vanilla. Edit and rebuild with agent_tools/paluush_infantry.py spearman|firemaster. Reimport matched the intended poses. Each discharge at 0.25 and 1.45 s fires glow particles, a blue light and a vanilla thunderclap (sound/lok_misc_sounds.asset). Scale, glow, sound and speed are untested in game.
+- Both sources are CC BY-NC 4.0 and credited.
+
+## 2026-12-27 - Herzlands settlement and alignment - Claude Code
+
+Reunification needs the capital in Katown and no other independent warlord. Both victories give every warlord the settlement for 180 days, then lok_herzlands_look_outwards joins it to a bloc (new: Flusionian Treaty Organization). Uniters can backstab allies. Countries can no longer create factions outside script. The Steel Steppes Union dissolves completely without Roqualia, and MCF invites DOM and FSR until they answer (MCF_event.3). Not tested in game: the alignment of each ideology, the refusal of ZETO, TAI reaching Katown, subjects following their overlord into a bloc.
+
+## 2026-12-27 - Felinean States release nations - Claude Code
+
+Felinean States can release their non-core land as further Felinean States under PRL. The confederal faction is the United States of Felinea, and PRL stays the Felinean Central Administration after reunification. Not tested in game: a release by a Felinean State, both of a dead nation and of one that lives.
+
+## 2026-12-27 - Noble house collapse - Claude Code
+
+A collapsing Cat Kingdom breaks into its 8 most influential houses (lok_noble_house_effects.md) with flags from generate_house_flags.py. Player warlords can release conquered Herzlands land, and nations without content can release nations. Not tested in game. Test first with "Debug: Annex the Northern Herzlands for the Noble Houses" as TAI, then "Debug: Collapse this Warlord": names and flags of the houses, their leaders, Mewry, and whether they see the Herzlands decisions.
+
+## 2026-12-27 - Herzlands coring rights - Claude Code
+
+Coring rights in the Herzlands come with the warlord type: Uniter 80% everywhere (not confederal PRL), Regionalist 40% on its claims, Ambivalent none. STR and PTQ start as Regionalists, AUR becomes a Uniter in AUR_chew_slowly or AUR_i_need_it_all, AI claim wars wait until 105. The eastern wars of MEW give cores and WAC is asked to join the CSS (LOK_MEW.2). Not tested in game: the start of STR and PTQ, the coring map mode after a proclamation, the answer of WAC. TAI becomes a Uniter at the coronation, but cores only through noble houses.
+
+## 2026-12-27 - Ground models - Codex
+
+Installed Shilka and Gepard SPAA, generic and Katzen Landcruisers, centered Msta-B and hand-mounted RPG-7. KTN starts with the Gepard model. Static reimport passed. In game check national Landcruiser selection, artillery movement and RPG hand placement and flash timing.
+
+## 2026-12-27 - Southern Feline League - Claude Code
+
+PRL content reworked, untested in game: one invitation per member, The South Ascendant (PRL_event.8), Felinean States (autonomy_felinean_state, 20% of the factories, leaders kept) or Growlzi's Gambit. All warlords now reach war targets through subjects and faction members (lok_herzlands_war_reach). Also flank wars on AUR and MEW from 106 and, for the confederation, PRL_relocate_to_katown. Test with "Debug: Southern League" (as PRL) and "Debug: Log War Reach". Test first: leaders a day after joining, releases as Felinean States, refusal wars, the homeland release.
+
+## 2026-12-27 - Heavy fighters - Codex
+
+Regular and jet heavy fighters use lok_f15c. Tactical bombers keep lok_b1. Check designer selection and map flight in game.
+
+## 2026-12-27 - Amphibian reconstruction - Claude Code
+
+One two-year mission now decides Amphibia (ACR_end_reconstruction): survival leads to the Socintern under the Kraksist Councils, collapse frees the zone as NKR. The final term and ACR_news.3 are gone. The dam takes 365 days. Not tested in game: both outcomes and the leader swap.
+
 ## 2026-12-27 - Smallest release first - Claude Code
 
 The AI only releases the candidate with the fewest core states (lok_pick_smallest_fate_candidate, see LOK_release_effects.md). Parents such as ROQ and ACR come last with the land left over. Not tested in game.

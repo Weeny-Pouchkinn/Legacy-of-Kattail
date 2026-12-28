@@ -1,3 +1,4 @@
+@FREISTAAT_ANSWER_DAYS = 30
 roq_count_votation_results = {
 	set_variable = { roq_num_federal_approval_2 = 0 }
 	set_variable = { roq_num_federal_approval_1 = 0 }
@@ -38,12 +39,17 @@ ROQ_become_threatening_power = {
 	hidden_effect = { save_global_event_target_as = threatening_solakean_power }
 }
 
-# Scope: Roqualia. Asks every holder of the four Freistaat states for them.
+# Scope: Roqualia. Asks every holder of the four Freistaat states that we are not at war with.
+# The flag stops the same holder being asked again before it has answered.
 ROQ_demand_freistaat = {
 	custom_effect_tooltip = ROQ_demand_freistaat_effect_tt
 	hidden_effect = {
 		every_other_country = {
-			limit = { ROQ_can_demand_freistaat_from = yes }
+			limit = {
+				ROQ_can_demand_freistaat_from = yes
+				NOT = { has_country_flag = ROQ_asked_for_freistaat }
+			}
+			set_country_flag = { flag = ROQ_asked_for_freistaat value = 1 days = @FREISTAAT_ANSWER_DAYS }
 			country_event = { id = ROQ_event.20 }
 		}
 	}

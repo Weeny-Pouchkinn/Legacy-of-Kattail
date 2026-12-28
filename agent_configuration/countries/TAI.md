@@ -22,6 +22,8 @@ TAI applies PURRSIA to FRA. Its names sort under P in national_attributes/LOK_co
   and eventual stockpile delta. Check NSB chassis variants, tech bonus uses,
   a majority lost during progress and save/load with an active order.
 
+When the crowned kingdom collapses as a Uniter, its 8 most influential houses become countries, see common/scripted_effects/lok_noble_house_effects.md. After changing the name or colour of a house run agent_tools/generate_house_flags.py.
+
 Mewry uses inline advisor callbacks scoped to TAI. Petition event names use plain house keys. Petition selection reads CKG_candidates and returns the temporary CKG_pick. Use parameterless calls only.
 
 Each grant at or above demand permanently increases that demand by one. The Estates Petition the Crown repeats every 30 days. Debug dispatch respects pending audiences and cooldowns. Only Mewry has an affiliation at coronation. His Army Chief appointment grants Pawlissier +10% relative weight and five opinion points. Dismissal costs five after a one-hour eligibility check.
@@ -69,7 +71,7 @@ cliques are competing for control of the countryside.
   See events/CKG_integration.txt for the 25 regional choices and fixed grants.
   Potkin is on the map. WAC, SOB, NMI and ZUS are yellow peripheral outlines only.
   Conquests use control of bordering states. MEC uses 283, 577, 90, 584 or 1447.
-  Coronation switches TAI from independentist to uniter, claims the global Herzlands
+  Coronation makes TAI a Uniter (lok_herzlands.22, without coring rights), claims the global Herzlands
   list and removes those entries from pending coring. Other coring projects survive.
 - Tailsbaden (84) starts as Crownland. Pawlissier receives 535, 536 and 1453. Chameownix receives 78, 1452 and 1454.
   Other local states remain unallocated. Founders start at 50% opinion and later recruits at 65%. Integration offers the other houses once. Debug events use
@@ -98,6 +100,7 @@ cliques are competing for control of the countryside.
 ## Generated overview
 
 - `CAT_KINGDOM_TREE` in `CAT_KINGDOM.txt` has selector tags TAI.
+  - Loaded at `common/scripted_effects/lok_noble_house_effects.txt:363`
   - Loaded at `common/national_focus/TAI.txt:468`
 - `generic_focus` in `generic.txt` has no literal selector tag.
   - Loaded at `events/TAI_opening_events.txt:159` inside create_dynamic_country
@@ -116,9 +119,9 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
 - `TAI_pledged_monarchists`: 3 focuses, x 8..12; set in events/TAI_opening_events.txt:43 (TAI_opening.2)
 - `TAI_declined_monarchists`: 3 focuses, x 12..14; set in events/TAI_opening_events.txt:57 (TAI_opening.2)
+- `TAI_declined_militarists`: 3 focuses, x 10..12; set in events/TAI_opening_events.txt:94 (TAI_opening.3)
 - `TAI_pledged_militarists`: 2 focuses, x 12..14; set in events/TAI_opening_events.txt:80 (TAI_opening.3)
 - `TAI_crackdown_busy`: 1 focuses, x 8..8; set in common/decisions/TAI_resistance.txt:36
 - `doing_cat_kingdom_path_local`: 1 focuses, x 9..9; set in events/CKG_events.txt:483 (CKG_pretree.2)
@@ -139,6 +142,6 @@ Standalone focuses (no prerequisite, nothing follows): 95, e.g. `CKG_military_re
 - History: `history/countries/TAI - Tailsbaden.txt`
 - Event namespaces: `CKG_air` (4 events, CKG_air.txt), `CKG_army` (5 events, CKG_army.txt), `CKG_event` (13 events, CKG_events.txt), `CKG_demands` (26 events, CKG_events.txt), `CKG_pretree` (11 events, CKG_events.txt), `CKG_integration` (25 events, CKG_integration.txt), `CKG_navy` (4 events, CKG_navy.txt), `CKG_nobles` (30 events, CKG_nobles_events.txt), `CKG_petition` (6 events, CKG_petitions.txt), `CKG_zuspri` (1 events, CKG_zuspri.txt), `TAI_opening` (9 events, TAI_opening_events.txt)
 - Decision categories (in lok_general_decision_categories.txt): `TAI_crackdown_cat`, `CKG_politics_cat`
-- Validators: `agent_tools/validate_ckg.py`
+- Validators: `agent_tools/validate_ckg.py`, `agent_tools/validate_herzlands.py`
 
 <!-- GENERATED END -->

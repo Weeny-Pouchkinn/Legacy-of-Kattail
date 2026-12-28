@@ -93,7 +93,7 @@ Test: with debug decisions shown, switch to a claimant with `tag` once all claim
 
 ### Stage 2: Amphibia
 
-**ACR wins.** NKR is recreated on the KKN core states as the reconstruction zone and ACR's puppet. The Reclamation Front dissolves. When reconstruction ends, ACR annexes NKR and only then joins or creates the Socintern. If ACR later breaks up, its successors leave the Socintern. KRO may align with Roqualia if fascist.
+**ACR wins.** NKR is recreated on the KKN core states as the reconstruction zone and ACR's puppet. The Reclamation Front dissolves. Reconstruction lasts two years. When it ends, ACR either survives, annexes NKR and only then joins or creates the Socintern, or collapses and NKR becomes independent (user, 2026-12-27). KRO may align with Roqualia if fascist.
 
 **FOD and KKN win.** FOD gets its cores. DAW, BAZ and EUL take no part in any of these wars (user, 2026-12-26), so their states are in no area. KKN then gets "Settle the Amphibian Question" (moved from FOD on user request): it claims all FOD core states and attacks FOD together with TEM. On victory FOD and KKN swap "Twilight of the Imperium" for "Stabilization of Amphibia" for a year. The decision and FOD_event.1 only come once it has ended, then the AI acts at once.
 
@@ -142,7 +142,7 @@ Test: run both outcomes, and watch both AIs through ten sway attempts for overla
 - NFS starts in ZETO and leaves in 101 with global news. KTN chooses to fight or let go, and the AI does either half of the time.
 - In 105 NFS creates the Holy Confederated Arikhanate and invites EUL, UST and PAN, one decision each. Nations already in a faction are skipped.
 - **Bondsmandaat.** A new autonomy that copies the supervised state, named like the Peripheries: "Bondsmandaat [country name]". When a ZETO member releases a nation, the result is always the ZETO leader's puppet. If that Bondsmandaat already exists, members get "return land" instead. It gives no industry and gains autonomy like the vanilla supervised state until it is free. No scripted timer.
-- **Federalize ZETO** in 107: KTN annexes and cores SMP, LTR, MUL, PRC and KAP, plus NFS if it is KTN's puppet. KTN takes the BDR tag. The faction stays, with all other members.
+- **Federalize ZETO** in 107: KTN annexes and cores SMP, LTR, MUL, PRC, KAP and NFS, as allies or puppets. KTN takes the BDR tag. The faction stays, with all other members.
 
 The cause of the old crash is unknown. To limit the risk, the target list is saved first and members are annexed one per event, a day apart. Cores come before annexation. The BDR tag is applied last. Nothing annexes a country inside a loop over faction members. A player-led member is asked first.
 
@@ -164,8 +164,8 @@ Implemented 2026-12-26. Differences from the list below: the faction becomes the
    - Plaveta: from KEP to PLR.
 6. A target that ZETO guaranteed joins ZETO just before the declaration, unless it is national mysticist or already in a faction. Democratic targets already at war with Roqualia can use a decision to join. PLR can petition once in a defensive war.
 7. The first war between ZETO and Roqualia fires the Third Great War news, once.
-8. Roqualia annexed or puppeted by anyone: the SSU breaks up. SLR joins or creates the Socintern. The Unionstaat (DOM, FSR or RQA under that name) joins or creates the KW. KHA stays. Every other member has a 50% chance to leave.
-9. Kusnurk: "Stand with the SSU Against Roqualia" needs KUS outside any faction and the SSU at war with Roqualia. The AI only takes it if KUS is also at war with Roqualia. When Roqualia is gone, KUS chooses to stay or leave.
+8. Roqualia annexed or puppeted by anyone: the SSU breaks up. SLR joins or creates the Socintern. The Unionstaat (DOM, FSR or RQA under that name) joins or creates the KW. Every other member is on its own again, the Union is dissolved.
+9. Kusnurk: "Stand with the SSU Against Roqualia" needs KUS outside any faction and the SSU at war with Roqualia. The AI only takes it if KUS is also at war with Roqualia.
 
 `ROQ_proclaim_solakean_federation` currently renames the faction again. That rename is removed, the rest of the decision stays.
 
@@ -227,7 +227,6 @@ Each event has a bland placeholder text. News events are global. Names use the g
 |---|---|---|---|
 | ACR_event.10 | Reconstruction Is Complete | The reconstruction zone has been reintegrated. We can now turn to the wider world. | Good. |
 | ACR_event.11 | [Nation] Offers an Alliance | Sent to Roqualia by a fascist Kronk. [Nation] wants to join our alliance. | Welcome them. / Refuse. |
-| ACR_news.3 | Amphibian States Leave the Socintern | Amphibia has collapsed. Its successor states have left the Socintern. | Noted. |
 | KKN_event.3 | The Amphibian Question | Amphibia is defeated. We want to restore the Imperium, but [Föderation] wants to leave it behind. | We will settle this. |
 | KKN_event.12 news | War Between the Katzen of Amphibia | [Nordkrabben] has declared war on [Föderation] over the future of Amphibia. | Noted. |
 | FOD_event.11 news | The Föderation Unites Amphibia | [Föderation] has defeated its former allies and annexed their lands. | Noted. |
@@ -284,9 +283,8 @@ Each event has a bland placeholder text. News events are global. Names use the g
 | ID | Title | Text | Options |
 |---|---|---|---|
 | MCF_event.1 | Kusnurk Wants to Join Us | [Kusnurk] asks to join the Steel Steppes Union against [Roqualia]. | Welcome them. / Refuse. |
-| MCF_event.2 news | The Steel Steppes Union Breaks Up | [Roqualia] is no longer a threat. Members of the Steel Steppes Union have left. | Noted. |
+| MCF_event.2 news | The Steel Steppes Union Is Dissolved | [Roqualia] is no longer a threat. The Steel Steppes Union has been dissolved. | Noted. |
 | KUS_event, next free ID | The Steel Steppes Union Answers | The Steel Steppes Union has answered our request. | Noted. |
-| KUS_event, next free ID | Leave the Steel Steppes Union? | [Roqualia] is no longer a threat. We can leave the Steel Steppes Union or remain in it. | Leave. / Remain. |
 
 ### Sudflusionien: `BSS_event`
 

@@ -363,7 +363,7 @@ New files: `common/script_constants/lok_wmd_constants.txt`, `lok_radiation_const
 | C-4 | **Open**: needs a screenshot of the top bar with alerts before moving the boxes. |
 | C-5, C-7, C-8, C-9 | Done (`lok_record_deaths`, `lok_refresh_global_death_display`, `lok_remove_state_population`; idempotent manpower save with `lok_manpower_restore_pending`). |
 | C-6 | Done: conventional strategic bombing deaths in the existing weekly controlled-state pass (`lok_apply_bombing_deaths`), only for countries at war. |
-| F-1 | **Open**: run debug decision `lok_log_mechanics_diagnostics_debug` and compare `resource_produced@food` with `resource_consumed@food`/`resource@food` in game.log before changing the production source. |
+| F-1 | **Resolved 2026-12-28**: saves show `resource_produced@food` is net of `country_resource_cost_food` (Intaria stays at 62 produced for 100 eaten in weeks 1 and 5), so adding back last week's consumption is correct. |
 | F-2 to F-7 | Done (food consumption and population summed in the bonus-resources pass). |
 | WD-1, WD-2, WD-4, WD-6, WD-7 | Done. WD-2 keeps `meta_effect` but only for non-zero slots. |
 | WD-3 | Kept weekly; cheap after WD-2. |

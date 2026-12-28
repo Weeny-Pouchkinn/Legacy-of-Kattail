@@ -1,9 +1,14 @@
 herzlands_unification_cat = {
 	icon = GFX_decision_herzlands
-	visible = {
-		NOT = { has_global_flag = lok_herzlandish_strife_ended }
-		is_herzlands_warlord = yes }
-	allowed = { is_herzlands_warlord = yes }
+	# Also after the strife: Disarray of the Collapse, the move to Katown and the alignment
+	visible = { is_herzlands_warlord = yes }
+	# Checked when a country appears, before a noble house (lok_noble_house_splinter) has its flag
+	allowed = {
+		OR = {
+			is_herzlands_warlord = yes
+			original_tag = TAI
+		}
+	}
 	visible_when_empty = yes
 
 	priority = 1000

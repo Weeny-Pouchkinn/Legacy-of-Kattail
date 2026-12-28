@@ -57,3 +57,4 @@ of agent_tools/generate_credits.py. Preserve any manual page adjustments
 there before rebuilding. All Credits failed to scroll with one tall child
 window. Keep rows directly inside the scrolling frame and test the wheel
 and slider down to Contact in game.
+- Starting food balance per country, species traits included: python agent_tools/food_audit.py [--all].

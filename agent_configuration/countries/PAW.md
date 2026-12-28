@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+SHELVED since 27 December 2026: PAW uses the generic focus tree. Its tree and its three starting spirits wait behind lok_paw_content_is_enabled (common/scripted_triggers/lok_PAW_triggers.txt). Set it to always = yes to bring them back.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 
@@ -30,5 +30,6 @@ Focus trees: `PAW_TREE`, 79 focuses. Coordinates are absolute (relative chains r
 - Localisation: `localisation/english/countries/PAW_l_english.yml`
 - History: `history/countries/PAW - Pawris.txt`
 - Event namespaces: `PAW_elwin` (1 events, PAW_events.txt)
+- Validators: `agent_tools/validate_herzlands.py`
 
 <!-- GENERATED END -->

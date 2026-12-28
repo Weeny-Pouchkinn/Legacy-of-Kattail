@@ -1,0 +1,496 @@
+# Noble houses that leave the Cat Kingdom when it collapses as a Uniter. Steps of lok_start_herzlands_collapse
+# (lok_herzlands_collapse_effects.txt). See lok_noble_house_effects.md.
+@HOUSE_STABILITY = 0.5
+@HOUSE_WAR_SUPPORT = 0.5
+@HOUSE_RESEARCH_SLOTS = 3
+@FIRST_HOUSE_ID = 101
+@KNIGHTS_ID = 112
+@TRADER_GUILDS_ID = 118
+@LOGISTICS_CLIQUE_ID = 121
+@HOUSE_ARRAY_SIZE = 133 # like the arrays of CKG_nobles_setup
+
+# ROOT and scope: the collapsing Uniter, before any land changes hands, because a transfer clears substate_id.
+# Remembers on each state which house holds it, and refreshes the influence of the houses.
+lok_remember_noble_estates = {
+	clear_array = lok_breakaway_houses
+	every_owned_state = {
+		clear_variable = lok_estate_of_house
+	}
+	if = {
+		limit = {
+			has_country_flag = forming_cat_kingdom
+			has_country_flag = CKG_nobles_initialized
+		}
+		CKG_refresh_houses = yes
+		every_owned_state = {
+			limit = {
+				has_state_flag = CKG_allocated
+				# Leaves out crownland
+				is_in_array = {
+					array = ROOT.CKG_accepted_houses_array
+					value = substate_id
+				}
+			}
+			set_variable = { lok_estate_of_house = substate_id }
+		}
+	}
+}
+
+# ROOT and scope: the Uniter, once living nations have their land back. Fills lok_breakaway_houses with the most
+# influential houses that still hold land, at most max_houses.
+lok_pick_breakaway_houses = {
+	clear_array = lok_estate_counts
+	resize_array = { array = lok_estate_counts size = @HOUSE_ARRAY_SIZE value = 0 }
+	every_owned_state = {
+		limit = { has_variable = lok_estate_of_house }
+		set_temp_variable = { lok_house = lok_estate_of_house }
+		ROOT = { add_to_variable = { lok_estate_counts^lok_house = 1 } }
+	}
+	set_temp_variable = { lok_max_houses = constant:lok_herzlands_collapse.max_houses }
+	for_loop_effect = {
+		end = lok_max_houses
+		set_temp_variable = { lok_best_house = 0 }
+		set_temp_variable = { lok_best_influence = -1 }
+		for_each_loop = {
+			array = CKG_accepted_houses_array
+			value = lok_house
+			if = {
+				limit = {
+					check_variable = { lok_estate_counts^lok_house > 0 }
+					check_variable = { CKG_influence^lok_house > lok_best_influence }
+					NOT = { is_in_array = { array = lok_breakaway_houses value = lok_house } }
+				}
+				set_temp_variable = { lok_best_house = lok_house }
+				set_temp_variable = { lok_best_influence = CKG_influence^lok_house }
+			}
+		}
+		if = {
+			limit = { check_variable = { lok_best_house > 0 } }
+			add_to_array = { array = lok_breakaway_houses value = lok_best_house }
+		}
+	}
+}
+
+# ROOT and scope: the Uniter. Every house of lok_breakaway_houses becomes a country and a side of the collapse.
+lok_break_away_noble_houses = {
+	set_variable = { lok_house_rank = 0 }
+	for_each_loop = {
+		array = lok_breakaway_houses
+		value = lok_house
+		set_variable = { lok_next_house = lok_house }
+		add_to_variable = { lok_house_rank = 1 }
+		lok_create_noble_house = yes
+	}
+	# They sit in the chamber no more. What is left of the kingdom goes on until it falls
+	for_each_loop = {
+		array = lok_breakaway_houses
+		value = lok_house
+		remove_from_array = { array = CKG_accepted_houses_array value = lok_house }
+		remove_from_array = { array = CKG_delegations value = lok_house }
+		remove_from_array = { array = TAI_unlocked_noble_house_array value = lok_house }
+	}
+	set_variable = { currently_managing_noble_house = 0 }
+	CKG_refresh_houses = yes
+	mark_focus_tree_layout_dirty = yes
+}
+
+# ROOT and scope: the Uniter. Input: lok_next_house, the ID of the house, and lok_house_rank, its place by influence.
+# Three of them are nations that exist already, and return with their own tag and leaders if they are dead.
+lok_create_noble_house = {
+	set_temp_variable = { lok_new_house = 0 }
+	if = {
+		limit = {
+			check_variable = { lok_next_house = @KNIGHTS_ID }
+			LIO = { exists = no }
+		}
+		LIO = {
+			lok_revive_as_noble_house = yes
+			lok_rule_as_neutral_house = yes
+			lok_receive_meorner = yes
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { lok_next_house = @TRADER_GUILDS_ID }
+			PRL = { exists = no }
+		}
+		# Keeps its government, because PRL has no neutral leader
+		PRL = { lok_revive_as_noble_house = yes }
+	}
+	else_if = {
+		limit = {
+			check_variable = { lok_next_house = @LOGISTICS_CLIQUE_ID }
+			OST = { exists = no }
+		}
+		OST = {
+			lok_revive_as_noble_house = yes
+			lok_rule_as_neutral_house = yes
+		}
+	}
+	else = {
+		# BPT is the blank template: a copy of the kingdom would bring its cores, spirits and flags along
+		create_dynamic_country = {
+			original_tag = TAI
+			copy_tag = BPT
+			set_temp_variable = { lok_new_house = THIS }
+			set_country_flag = nation_content_ended
+			set_research_slots = @HOUSE_RESEARCH_SLOTS
+			if = {
+				limit = { has_idea = var_species_0 }
+				remove_ideas = var_species_0
+			}
+			add_ideas = var_species_1
+			add_ideas = lok_corporatist_economy
+			set_variable = { country_species_1 = 1 }
+			load_focus_tree = generic_focus
+			lok_set_up_noble_house = yes
+			lok_rule_as_neutral_house = yes
+			if = {
+				limit = { check_variable = { lok_noble_house_id = @FIRST_HOUSE_ID } }
+				lok_receive_mewry = yes
+			}
+		}
+	}
+	# Dynamic tags are a shared pool. If it ran out the land stays with the kingdom
+	if = {
+		limit = { check_variable = { lok_new_house = 0 } }
+		log = "[GetDateText]: herzlands collapse: FAILED, no dynamic tag for house [?lok_next_house|0]"
+	}
+}
+
+# Scope: a dead nation, ROOT: the Uniter. It returns as the house lok_next_house, with its own leaders.
+lok_revive_as_noble_house = {
+	set_temp_variable = { lok_new_house = THIS }
+	lok_end_herzlands_content = yes
+	set_country_flag = lok_noble_house_has_head
+	lok_set_up_noble_house = yes
+}
+
+# Scope: the country of a house, ROOT: the Uniter. Input: temp lok_new_house, the same country.
+lok_set_up_noble_house = {
+	# First, so that the land is counted as that of a warlord
+	set_country_flag = lok_noble_house_splinter
+	# Never merges into another country of the same tag
+	set_country_flag = unique_puppet_country
+	set_variable = { lok_noble_house_id = ROOT.lok_next_house }
+	set_variable = { lok_noble_house_rank = ROOT.lok_house_rank }
+	inherit_technology = ROOT
+	ROOT = {
+		every_owned_state = {
+			limit = {
+				has_variable = lok_estate_of_house
+				check_variable = { lok_estate_of_house = ROOT.lok_next_house }
+			}
+			clear_variable = lok_estate_of_house
+			add_core_of = var:lok_new_house
+			transfer_state_to = var:lok_new_house
+		}
+	}
+	set_stability = @HOUSE_STABILITY
+	set_war_support = @HOUSE_WAR_SUPPORT
+	set_temp_variable = { lok_most_people = -1 }
+	every_owned_state = {
+		limit = { check_variable = { state_population_k > lok_most_people } }
+		set_temp_variable = { lok_most_people = state_population_k }
+		PREV = { set_variable = { lok_house_seat = PREV } }
+	}
+	var:lok_house_seat = {
+		PREV = { set_capital = { state = PREV remember_old_capital = no } }
+	}
+	# TAI_HOUSE_<ID>: name, colour and flag of each house, written by agent_tools/generate_house_flags.py
+	meta_effect = {
+		text = { set_cosmetic_tag = TAI_HOUSE_[HOUSE] }
+		HOUSE = "[?lok_noble_house_id|0]"
+	}
+	ROOT = { add_to_array = { array = lok_collapse_sides value = PREV } }
+	log = "[GetDateText]: herzlands collapse: house [?lok_noble_house_id|0] breaks away as [This.GetName] ([This.GetTag]) with [?num_owned_states] states"
+}
+
+# COUNTRY: a house.
+lok_rule_as_neutral_house = {
+	set_politics = { ruling_party = neutrality elections_allowed = no }
+	set_popularities = { neutrality = 100 }
+}
+
+# Scope: LIO as the Knights of the Feline Frontier, ROOT: the kingdom. Klatz von Meorner went to court when the
+# knights joined (CKG_receive_house_head) and lost his role as a leader. He comes back unless he is dead or rules the kingdom.
+lok_receive_meorner = {
+	if = {
+		limit = {
+			ROOT = {
+				has_character = LIO_Meorner
+				NOT = { has_country_leader = { character = LIO_Meorner ruling_only = yes } }
+				LIO_Meorner = {
+					NOT = { has_character_flag = leader_is_dead }
+				}
+			}
+		}
+		ROOT = {
+			if = {
+				limit = { has_country_flag = CKG_pm_meorner }
+				CKG_clear_pms = yes
+			}
+			LIO_Meorner = {
+				set_nationality = var:lok_new_house
+				lok_khc_record_current_member = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			has_character = LIO_Meorner
+			LIO_Meorner = {
+				NOT = { has_character_flag = leader_is_dead }
+			}
+		}
+		if = {
+			limit = {
+				LIO_Meorner = { has_ideology = reformed_kaiserism }
+			}
+			promote_character = {
+				character = LIO_Meorner
+				ideology = reformed_kaiserism
+			}
+		}
+		else = {
+			add_country_leader_role = {
+				character = LIO_Meorner
+				country_leader = { ideology = reformed_kaiserism expire = "1965.1.1" }
+				promote_leader = yes
+			}
+		}
+	}
+	# LIO has no other neutral leader, so lok_settle_new_noble_house gives it a new one
+	else = { clr_country_flag = lok_noble_house_has_head }
+}
+
+# Scope: House von Pawlissier, ROOT: the kingdom. Mewry von Pawlissier goes home, unless he is dead or rules the kingdom.
+lok_receive_mewry = {
+	if = {
+		limit = {
+			ROOT = {
+				has_character = TAI_Maximilian_von_Pawlissier
+				NOT = { has_country_leader = { character = TAI_Maximilian_von_Pawlissier ruling_only = yes } }
+				TAI_Maximilian_von_Pawlissier = {
+					NOT = { has_character_flag = leader_is_dead }
+				}
+			}
+		}
+		set_country_flag = lok_noble_house_has_head
+		ROOT = {
+			# Otherwise leaving the cabinet counts as a dismissal
+			set_country_flag = { flag = CKG_skip_dismissal value = 1 days = 1 }
+			TAI_Maximilian_von_Pawlissier = {
+				set_nationality = var:lok_new_house
+				lok_khc_record_current_member = yes
+			}
+		}
+		if = {
+			limit = {
+				TAI_Maximilian_von_Pawlissier = { has_ideology = absolutism }
+			}
+			promote_character = {
+				character = TAI_Maximilian_von_Pawlissier
+				ideology = absolutism
+			}
+		}
+		else = {
+			add_country_leader_role = {
+				character = TAI_Maximilian_von_Pawlissier
+				country_leader = { ideology = absolutism expire = "1965.1.1" }
+				promote_leader = yes
+			}
+		}
+	}
+}
+
+# ROOT and scope: a noble house, an hour after it broke away (lok_herzlands.24). After lok_make_splinter_regionalist,
+# which clears all claims.
+lok_settle_new_noble_house = {
+	every_state = {
+		limit = {
+			is_in_array = { array = CKG_claiming_houses value = ROOT.lok_noble_house_id }
+			NOT = { is_core_of = ROOT }
+		}
+		lok_claim_herzlands_state = yes
+	}
+	if = {
+		limit = { NOT = { has_country_flag = lok_noble_house_has_head } }
+		lok_generate_noble_house_head = yes
+	}
+	lok_count_herzlands_ambitions = yes
+	log = "[GetDateText]: herzlands collapse: [This.GetName] led by [This.GetLeader] has [?lok_herzlands_ambitions_held] of [?lok_herzlands_ambitions] states it wants"
+}
+
+# COUNTRY: a noble house. The rank picks the portrait, so that no two houses share one.
+# The names TAI_house_head_<ID> are in LOK_characters_l_english.yml.
+lok_generate_noble_house_head = {
+	set_temp_variable = { lok_house_portrait = lok_noble_house_rank }
+	# 4 to 6 are the female portraits in portraits/LOK_portraits.txt
+	if = {
+		limit = { check_variable = { lok_house_portrait > 3 } }
+		add_to_temp_variable = { lok_house_portrait = 3 }
+	}
+	meta_effect = {
+		text = {
+			generate_character = {
+				token_base = TAI_house_head_[HOUSE]
+				name = TAI_house_head_[HOUSE]
+				gender = male
+				portraits = { civilian = { large = GFX_portrait_species_1_civilian_[PORTRAIT] } }
+				country_leader = { ideology = absolutism expire = "1965.1.1" }
+			}
+		}
+		HOUSE = "[?lok_noble_house_id|0]"
+		PORTRAIT = "[?lok_house_portrait|0]"
+	}
+	every_character = {
+		limit = { has_ideology = absolutism }
+		promote_character = yes
+	}
+}
+
+# DEBUG, from lok_debug.34. ROOT and scope: TAI. Crowns it if needed, then annexes the northern Herzlands and lists
+# their states in lok_debug_northern_states.
+lok_debug_annex_northern_herzlands = {
+	if = {
+		limit = { NOT = { has_country_flag = forming_cat_kingdom } }
+		TAI_ensure_noble_house_arrays = yes
+		set_politics = { ruling_party = neutrality elections_allowed = no }
+		set_country_flag = forming_cat_kingdom
+		CKG_nobles_setup = yes
+		set_cosmetic_tag = CAT_KINGDOM_EARLY
+		load_focus_tree = CAT_KINGDOM_TREE
+		country_event = { id = lok_herzlands.22 }
+	}
+	every_other_country = {
+		limit = {
+			exists = yes
+			OR = {
+				tag = ELO
+				tag = CLE
+				tag = OST
+				tag = NKB
+				tag = FRA
+				tag = PAW
+				tag = SIL
+				tag = HYP
+				tag = NEU
+				tag = POT
+				tag = AKR
+				tag = BLM
+				tag = KKH
+				tag = KTV
+				tag = KTW
+				tag = KVK
+				tag = PMB
+			}
+		}
+		ROOT = { annex_country = { target = PREV transfer_troops = no } }
+	}
+	clear_array = lok_debug_northern_states
+	every_state = {
+		limit = {
+			OR = {
+				is_in_array = { array = ROOT.CKG_region_CLE value = THIS }
+				is_in_array = { array = ROOT.CKG_region_ELO value = THIS }
+				is_in_array = { array = ROOT.CKG_region_ESIL value = THIS }
+				is_in_array = { array = ROOT.CKG_region_FRA value = THIS }
+				is_in_array = { array = ROOT.CKG_region_HYP value = THIS }
+				is_in_array = { array = ROOT.CKG_region_KTW value = THIS }
+				is_in_array = { array = ROOT.CKG_region_NEU value = THIS }
+				is_in_array = { array = ROOT.CKG_region_NKB value = THIS }
+				is_in_array = { array = ROOT.CKG_region_OST value = THIS }
+				is_in_array = { array = ROOT.CKG_region_PAW value = THIS }
+				is_in_array = { array = ROOT.CKG_region_POT value = THIS }
+				is_in_array = { array = ROOT.CKG_region_TAI value = THIS }
+				is_in_array = { array = ROOT.CKG_region_WSIL value = THIS }
+			}
+		}
+		add_to_array = { array = ROOT.lok_debug_northern_states }
+		if = {
+			limit = { NOT = { is_owned_by = ROOT } }
+			transfer_state_to = ROOT
+		}
+	}
+	log = "[GetDateText]: noble houses: [Root.GetName] owns [?num_owned_states] states, [?lok_debug_northern_states^num] in the north"
+}
+
+# DEBUG, from lok_debug.35, a day later, because a transfer clears substate_id. ROOT and scope: TAI. Every house with
+# a historical claim in the north joins. Most states go to a house that claims them, some to any house or the Crown.
+lok_debug_share_out_northern_herzlands = {
+	for_each_scope_loop = {
+		array = lok_debug_northern_states
+		clr_state_flag = CKG_integration_pending
+		for_each_loop = {
+			array = CKG_claiming_houses
+			value = lok_house
+			set_temp_variable = { substate_id_temp = lok_house }
+			ROOT = { CKG_accept_house_silent = yes }
+		}
+	}
+	for_each_scope_loop = {
+		array = lok_debug_northern_states
+		if = {
+			limit = {
+				is_owned_by = ROOT
+				CKG_state_unassigned = yes
+			}
+			lok_debug_grant_to_random_house = yes
+		}
+	}
+	mark_focus_tree_layout_dirty = yes
+	CKG_refresh_houses = yes
+	for_each_loop = {
+		array = CKG_accepted_houses_array
+		value = lok_house
+		log = "[GetDateText]: noble houses: house [?lok_house|0] has [?noble_house_states_array^lok_house] states and influence [?CKG_influence^lok_house|3]"
+	}
+}
+
+# DEBUG. STATE, ROOT: TAI.
+lok_debug_grant_to_random_house = {
+	set_temp_variable = { substate_id_temp = 113 }
+	set_temp_variable = { lok_crown_share = constant:lok_herzlands_collapse.debug_crown_share }
+	set_temp_variable = { lok_stranger_share = constant:lok_herzlands_collapse.debug_stranger_share }
+	add_to_temp_variable = { lok_stranger_share = lok_crown_share }
+	set_temp_variable_to_random = lok_house_roll
+	if = {
+		limit = { check_variable = { lok_house_roll > lok_crown_share } }
+		clear_temp_array = lok_house_pool
+		if = {
+			limit = {
+				check_variable = { lok_house_roll > lok_stranger_share }
+				check_variable = { CKG_claiming_houses^num > 0 }
+			}
+			for_each_loop = {
+				array = CKG_claiming_houses
+				value = lok_house
+				add_to_temp_array = { lok_house_pool = lok_house }
+			}
+		}
+		else = {
+			for_each_loop = {
+				array = ROOT.CKG_accepted_houses_array
+				value = lok_house
+				add_to_temp_array = { lok_house_pool = lok_house }
+			}
+		}
+		# Counts down to the place that was drawn
+		set_temp_variable_to_random = lok_house_place
+		multiply_temp_variable = { lok_house_place = lok_house_pool^num }
+		for_each_loop = {
+			array = lok_house_pool
+			value = lok_house
+			if = {
+				limit = {
+					check_variable = { lok_house_place < 1 }
+					NOT = { check_variable = { lok_house_place < 0 } }
+				}
+				set_temp_variable = { substate_id_temp = lok_house }
+			}
+			subtract_from_temp_variable = { lok_house_place = 1 }
+		}
+	}
+	CKG_grant_state_to_house = yes
+}

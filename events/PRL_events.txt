@@ -11,9 +11,16 @@ country_event = {
 
 	option = {
 		name = PRL_event.1.a
-		PRL = {
-			add_to_faction = ROOT
-			country_event = { id = LOK_proposal.1 }
+		# The invitation can be days old
+		if = {
+			limit = {
+				lok_can_enter_faction = yes
+				PRL = { is_faction_leader = yes }
+			}
+			PRL = {
+				add_to_faction = ROOT
+				country_event = { id = LOK_proposal.1 }
+			}
 		}
 	}
 
@@ -36,25 +43,17 @@ country_event = {
 
 	option = {
 		name = PRL_event.2.a
-		PRL = {
-			set_autonomy = {
-				target = ROOT
-				autonomy_state = autonomy_puppet
-			}
-			if = {
-				limit = { OR = { tag = LIO tag = HIM tag = KPK } }
-				set_politics = { ruling_party = neutrality }
-			}
-			country_event = { id = LOK_proposal.1 }
+		if = {
+			limit = { lok_PRL_can_unite_the_south = yes }
+			PRL = { country_event = { id = LOK_proposal.1 } }
+			lok_PRL_join_confederation = yes
 		}
+		ai_chance = { base = 100 }
 	}
 
 	option = {
 		name = PRL_event.2.b
-		leave_faction = yes
-		PRL = {
-			country_event = { id = LOK_proposal.2 }
-		}
+		lok_PRL_refuse_union = yes
 		ai_chance = { base = 0 }
 	}
 }
@@ -69,96 +68,18 @@ country_event = {
 
 	option = {
 		name = PRL_event.3.a
-		every_unit_leader = {
-			set_nationality = ROOT
+		if = {
+			limit = { lok_PRL_can_unite_the_south = yes }
+			PRL = { country_event = { id = LOK_proposal.1 } }
+			lok_PRL_join_federation = yes
 		}
-		transfer_units_fraction = {
-			target = PRL
-			stockpile_ratio = 1
-			army_ratio = 1
-			navy_ratio = 1
-			air_ratio = 1
-		}
-		PRL = { annex_country = { target = ROOT } }
-		every_core_state = {
-			limit = {
-				is_in_array = {
-					array = global.herzlands_states_array
-					value = THIS
-				}
-			}
-			add_compliance = 70
-		}
+		ai_chance = { base = 100 }
 	}
 
 	option = {
 		name = PRL_event.3.b
-		leave_faction = yes
-		PRL = {
-			set_autonomy = {
-				target = ROOT
-				autonomy_state = autonomy_free
-			}
-			country_event = { id = LOK_proposal.2 }
-		}
+		lok_PRL_refuse_union = yes
 		ai_chance = { base = 0 }
-	}
-}
-
-country_event = {
-	id = PRL_event.4
-	immediate = { log = "[GetDateText]: [Root.GetName]: event PRL_event.4"}
-	title = PRL_event.4.t
-	desc = PRL_event.4.d
-	picture = GFX_report_event_kattail
-	is_triggered_only = yes
-
-	option = { #growlzi takes over
-		name = PRL_event.4.a
-		hidden_effect = {
-			set_country_flag = usf_formed
-		}
-		add_advisor_role = {
-			character = PRL_Kibbles
-			advisor = {
-				slot = political_advisor
-				idea_token = PRL_Kibbles_advisor
-				cost = 150
-				traits = { smooth_talking_charmer }
-			}
-		}
-		hidden_effect = {
-			MEO = {
-				MEO_Growlzi = {
-					remove_country_leader_role = {
-						character = MEO_Growlzi
-						ideology = market_democracy
-					}
-					set_nationality = PRL
-					add_country_leader_role = {
-						promote_leader = yes
-						country_leader = {
-							ideology = market_democracy
-							expire = "1965.1.1.1"
-						}
-					}
-				}
-			}
-		}
-		set_cosmetic_tag = USF
-		set_faction_name = "Felinean Treaty Organization"
-		every_other_country = {
-			limit = { is_in_faction_with = ROOT is_puppet_of = ROOT is_herzlands_warlord = yes }
-			country_event = { id = PRL_event.3 days = 1 }
-		}
-		news_event = { id = PRL_event.7 days = 2 }
-	}
-
-	option = { #nogrowlz
-		name = PRL_event.4.b
-		leave_faction = yes
-		set_faction_name = "United States of Felinea"
-		add_political_power = 100
 	}
 }
 
@@ -243,3 +164,116 @@ news_event = {
 	}
 }
 
+# The South Ascendant: how PRL unites the south
+country_event = {
+	id = PRL_event.8
+	immediate = {
+		hidden_effect = { log = "[GetDateText]: [Root.GetName]: event PRL_event.8" }
+	}
+	title = PRL_event.8.t
+	desc = PRL_event.8.d
+	picture = GFX_report_event_kattail
+	is_triggered_only = yes
+
+	option = {
+		name = PRL_event.8.a
+		lok_PRL_found_confederation = yes
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = PRL_event.8.b
+		trigger = { is_in_faction_with = MEO }
+		lok_PRL_start_growlzis_gambit = yes
+		ai_chance = { base = 50 }
+	}
+}
+
+# ROOT: a nation that became a Felinean State a day ago
+country_event = {
+	id = PRL_event.9
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			lok_PRL_keep_leader = yes
+			lok_PRL_retire_undemocratic_leader = yes
+		}
+	}
+}
+
+# ROOT: PRL, FROM: a member that refused to join its union
+country_event = {
+	id = PRL_event.10
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event PRL_event.10"
+			if = {
+				limit = {
+					is_subject = no
+					FROM = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				declare_war_on = {
+					target = FROM
+					type = annex_everything
+				}
+				# Otherwise an offensive war costs 20% war support until the next daily update
+				force_update_dynamic_modifier = yes
+			}
+		}
+	}
+}
+
+# ROOT: PRL. Hidden, keeps the state loops of PRL_relocate_to_katown out of its tooltip
+country_event = {
+	id = PRL_event.11
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = { lok_PRL_relocate_to_katown = yes }
+	}
+}
+
+# ROOT: PRL, FROM: a member of its league that released a nation (lok_PRL_become_league_mandate)
+country_event = {
+	id = PRL_event.12
+	immediate = {
+		hidden_effect = { log = "[GetDateText]: [Root.GetName]: event PRL_event.12" }
+	}
+	title = PRL_event.12.t
+	desc = PRL_event.12.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+
+	option = { name = PRL_event.12.a }
+}
+
+# ROOT: a nation the league released. It joins the federation without being asked
+country_event = {
+	id = PRL_event.13
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event PRL_event.13"
+			if = {
+				limit = {
+					exists = yes
+					lok_PRL_can_unite_the_south = yes
+				}
+				lok_PRL_join_federation = yes
+			}
+		}
+	}
+}

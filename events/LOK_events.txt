@@ -658,8 +658,21 @@ country_event = {
 			custom_effect_tooltip = KUS_federal_release_union_member_tt
 		}
 		else_if = {
+			limit = {
+				OR = {
+					lok_releases_felinean_states = yes
+					lok_is_felinean_state = yes
+				}
+			}
+			custom_effect_tooltip = PRL_release_felinean_state_tt
+		}
+		else_if = {
 			limit = { lok_releases_bondsmandaats = yes }
 			custom_effect_tooltip = lok_zeto_release_bondsmandaat_tt
+		}
+		else_if = {
+			limit = { lok_releases_league_mandates = yes }
+			custom_effect_tooltip = PRL_release_league_mandate_tt
 		}
 		else = {
 			custom_effect_tooltip = lok_peace_create_blank_puppet_tt
@@ -850,7 +863,7 @@ country_event = {
 
 	option = {
 		name = lok_herzlands.7.a
-		lok_accept_herzlandish_borders = yes
+		custom_effect_tooltip = lok_herzlands_settlement_tt
 	}
 }
 
@@ -871,6 +884,181 @@ country_event = {
 			set_technology = { armored_blimp_carrier1 = 1 }
 		}
 	}
+}
+
+#A warlord picks a bloc after the settlement (lok_herzlands_look_outwards). ZETO can refuse: lok_zeto.3
+country_event = {
+	id = lok_herzlands.25
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_herzlands.25"
+			set_country_flag = lok_herzlands_looked_outwards
+			if = {
+				limit = { is_faction_leader = yes }
+				dismantle_faction = yes
+			}
+			else_if = {
+				limit = { is_in_faction = yes }
+				leave_faction = yes
+			}
+			if = {
+				limit = { has_communist_gov_group = yes }
+				lok_socintern_join = yes
+			}
+			else_if = {
+				limit = {
+					has_democratic_gov_group = yes
+					any_other_country = { lok_is_zeto_leader = yes }
+				}
+				set_country_flag = lok_herzlands_asked_zeto
+				lok_zeto_join = yes
+			}
+			else_if = {
+				limit = {
+					has_fascist_gov_group = yes
+					has_country_flag = herzlands_warlord_uniter
+				}
+				lok_kw_join = yes
+			}
+			else_if = {
+				limit = { has_country_flag = herzlands_warlord_uniter }
+				lok_fto_join = yes
+			}
+		}
+	}
+}
+
+#A nation broke away from Elwin and claims his former lands (lok_break_away_from_elwin). CLE wants Tailsbaden only as a Regionalist
+country_event = {
+	id = lok_herzlands.31
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { tag = CLE }
+				lok_claim_former_silbershirt_lands = yes
+			}
+			else = { lok_grant_herzlands_regionalist_claims = yes }
+		}
+	}
+}
+
+#A new Uniter annexes its Herzlander puppets (lok_become_herzlands_uniter)
+country_event = {
+	id = lok_herzlands.26
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_herzlands.26"
+			every_subject_country = {
+				limit = { is_herzlands_warlord = yes }
+				every_owned_state = { set_state_flag = lok_annexed_puppet_state_@ROOT }
+			}
+		}
+	}
+	is_triggered_only = yes
+	title = lok_herzlands.26.t
+	desc = lok_herzlands.26.d
+	picture = GFX_report_event_kattail
+
+	option = {
+		name = lok_herzlands.26.a
+		lok_annex_herzlands_puppets = yes
+	}
+}
+
+#An hour after the annexation, when the states have changed hands. 40 is also in lok_annex_herzlands_puppets_tt
+country_event = {
+	id = lok_herzlands.27
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: [Root.GetName]: event lok_herzlands.27"
+			every_owned_state = {
+				limit = { has_state_flag = lok_annexed_puppet_state_@ROOT }
+				clr_state_flag = lok_annexed_puppet_state_@ROOT
+				if = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_compliance = 40
+				}
+			}
+			lok_find_herzlands_unification_targets = yes
+			lok_update_herzlands_blockers = yes
+		}
+	}
+}
+
+#A Uniter (FROM) demands that MEC submits. Refusing comes first: it is what happens without an answer
+country_event = {
+	id = lok_herzlands.28
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.28"}
+	is_triggered_only = yes
+	title = lok_herzlands.28.t
+	desc = lok_herzlands.28.d
+	picture = GFX_report_event_generic_crisis
+
+	option = {
+		name = lok_herzlands.16.a
+		custom_effect_tooltip = lok_herzlands.16.a_tt
+		hidden_effect = {
+			FROM = { country_event = { id = lok_herzlands.30 } }
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				FROM = { is_ai = yes }
+			}
+		}
+	}
+
+	option = {
+		name = lok_herzlands.28.b
+		trigger = {
+			FROM = {
+				exists = yes
+				is_subject = no
+			}
+		}
+		lok_submit_to_herzlands_uniter = yes
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				FROM = { is_ai = yes }
+			}
+		}
+	}
+}
+
+#MEC (FROM) submitted to ROOT and no longer exists
+country_event = {
+	id = lok_herzlands.29
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.29"}
+	is_triggered_only = yes
+	title = lok_herzlands.29.t
+	desc = lok_herzlands.29.d
+	picture = GFX_report_event_kattail
+
+	option = { name = lok_herzlands.17.a }
+}
+
+#MEC (FROM) refused to submit to ROOT. The war preparations go on
+country_event = {
+	id = lok_herzlands.30
+	immediate = {log = "[GetDateText]: [Root.GetName]: event lok_herzlands.30"}
+	is_triggered_only = yes
+	title = lok_herzlands.18.t
+	desc = lok_herzlands.30.d
+	picture = GFX_report_event_generic_crisis
+
+	option = { name = lok_herzlands.18.a }
 }
 
 #The capital has moved to Katown (move_capital_to_katown). Hidden, keeps the state loop out of the decision tooltip
@@ -1174,5 +1362,27 @@ country_event = {
 
 	immediate = {
 		hidden_effect = { lok_become_herzlands_uniter = yes }
+	}
+}
+
+#STR and PTQ start as Regionalists (on_startup). An event, because the effect needs them as ROOT
+country_event = {
+	id = lok_herzlands.23
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = { lok_become_herzlands_regionalist = yes }
+	}
+}
+
+#A noble house that left the Cat Kingdom gets its claims and its head (lok_noble_house_effects.txt)
+country_event = {
+	id = lok_herzlands.24
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = { lok_settle_new_noble_house = yes }
 	}
 }

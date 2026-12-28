@@ -16,11 +16,8 @@ herzlands_unification_cat = {
 		available = {
 			is_subject = no
 			has_war = no
-			custom_trigger_tooltip = {
-				tooltip = has_herzlands_unification_state_prereq
-				check_variable = { current_herzlands_state_count > global.herzlands_unification_state_prereq }
-			}
-			controls_state = 509
+			lok_is_last_independent_herzlands_warlord = yes
+			capital_scope = { state = 509 }
 		}
 
 		fire_only_once = yes
@@ -30,7 +27,8 @@ herzlands_unification_cat = {
 			custom_effect_tooltip = reduce_herzland_state_coring_threshold
 			# The state loop sits in the event: here it would run every frame while the tooltip is open
 			hidden_effect = { country_event = { id = lok_herzlands.8 } }
-			lok_remove_katzen_collapse = yes
+			lok_settle_herzlands_warlord = yes
+			custom_effect_tooltip = lok_herzlands_settlement_tt
 			if = {
 				limit = {
 					tag = TAI
@@ -58,9 +56,17 @@ herzlands_unification_cat = {
 	herzlands_realize_regional_identity = {
 		icon = GFX_decision_herzlands
 
-		allowed = { is_herzlands_warlord = yes }
+		allowed = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
+		}
 
-		visible = { lok_is_seeking_herzlands_identity = yes }
+		visible = {
+			NOT = { has_global_flag = lok_herzlandish_strife_ended }
+			lok_is_seeking_herzlands_identity = yes
+		}
 
 		available = {
 			is_subject = no
@@ -89,6 +95,7 @@ herzlands_unification_cat = {
 
 		target_root_trigger = {
 			lok_is_active_herzlands_uniter = yes
+			lok_has_own_herzlands_wars = no
 			NOT = { has_country_flag = nation_content_ended }
 		}
 
@@ -108,8 +115,15 @@ herzlands_unification_cat = {
 		}
 
 		complete_effect = {
-			custom_effect_tooltip = herzlands_unification_war_tt
-			hidden_effect = { lok_prepare_herzlands_unification_war = yes }
+			if = {
+				limit = { FROM = { tag = MEC } }
+				custom_effect_tooltip = herzlands_submission_demand_tt
+				hidden_effect = { lok_demand_herzlands_submission = yes }
+			}
+			else = {
+				custom_effect_tooltip = herzlands_unification_war_tt
+				hidden_effect = { lok_prepare_herzlands_unification_war = yes }
+			}
 		}
 
 		# Two months later the situation may have changed
@@ -147,6 +161,153 @@ herzlands_unification_cat = {
 				FROM = { is_ai = no }
 				lok_has_ai_herzlands_unification_target = yes
 			}
+			# MEC comes after everyone else outside the faction
+			modifier = {
+				factor = 0
+				FROM = { tag = MEC }
+				lok_has_other_herzlands_unification_target = yes
+			}
+		}
+	}
+
+	# The same against a member of its own faction. Also for TAI, but not for AUR
+	herzlands_backstab_ally = {
+		icon = GFX_decision_herzlands
+		days_remove = @UNIFICATION_WAR_PREPARATION_DAYS
+
+		allowed = {
+			is_herzlands_warlord = yes
+			NOT = { tag = AUR }
+		}
+		# Refilled weekly by lok_check_herzlands_type
+		target_array = lok_herzlands_unification_targets
+
+		target_root_trigger = {
+			lok_is_active_herzlands_uniter = yes
+			NOT = { has_country_flag = nation_content_ended }
+		}
+
+		visible = {
+			hidden_trigger = {
+				is_in_array = { array = lok_herzlands_unification_targets value = FROM }
+				lok_is_valid_herzlands_war_target = yes
+				is_in_faction_with = FROM
+			}
+		}
+
+		available = {
+			lok_can_prepare_herzlands_war = yes
+			lok_can_reach_herzlands_war_target = yes
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = herzlands_backstab_ally_tt
+			hidden_effect = { lok_prepare_herzlands_unification_war = yes }
+		}
+
+		# Two months later the situation may have changed
+		remove_effect = {
+			hidden_effect = {
+				lok_find_herzlands_unification_targets = yes
+				if = {
+					limit = {
+						is_subject = no
+						has_war = no
+						is_in_array = { array = lok_herzlands_unification_targets value = FROM }
+						lok_is_valid_herzlands_war_target = yes
+						is_in_faction_with = FROM
+					}
+					if = {
+						limit = { is_faction_leader = yes }
+						remove_from_faction = FROM
+					}
+					else = { leave_faction = yes }
+					declare_war_on = {
+						target = FROM
+						type = annex_everything
+					}
+					# Otherwise an offensive war costs 20% war support until the next daily update
+					force_update_dynamic_modifier = yes
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 100
+			modifier = {
+				factor = 0
+				lok_can_afford_herzlands_unification_war = no
+			}
+			# Allies come last
+			modifier = {
+				factor = 0
+				lok_has_herzlands_unification_war_target = yes
+			}
+		}
+	}
+
+	# A warlord picks a bloc once the settlement has run out
+	lok_herzlands_look_outwards = {
+		icon = GFX_decision_generic_speech
+
+		allowed = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
+		}
+
+		visible = {
+			has_global_flag = lok_herzlandish_strife_ended
+			is_subject = no
+			NOT = { has_country_flag = lok_herzlands_looked_outwards }
+			NOT = { has_idea = herzlands_post_strife_settlement }
+			lok_has_herzlands_alignment = yes
+		}
+
+		available = {
+			has_war = no
+			has_capitulated = no
+			if = {
+				# A Regionalist has nothing to fall back on
+				limit = {
+					has_democratic_gov_group = yes
+					NOT = { has_country_flag = herzlands_warlord_uniter }
+				}
+				custom_trigger_tooltip = {
+					tooltip = lok_zeto_has_leader_tt
+					any_other_country = { lok_is_zeto_leader = yes }
+				}
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { is_in_faction = yes }
+				custom_effect_tooltip = lok_herzlands_leave_alliance_tt
+			}
+			if = {
+				limit = { has_communist_gov_group = yes }
+				custom_effect_tooltip = lok_socintern_join_tt
+			}
+			else_if = {
+				limit = { has_democratic_gov_group = yes }
+				custom_effect_tooltip = lok_zeto_join_tt
+				if = {
+					limit = { has_country_flag = herzlands_warlord_uniter }
+					custom_effect_tooltip = lok_herzlands_zeto_refusal_tt
+				}
+			}
+			else_if = {
+				limit = { has_fascist_gov_group = yes }
+				custom_effect_tooltip = lok_kw_join_tt
+			}
+			else = { custom_effect_tooltip = lok_fto_join_tt }
+			hidden_effect = { country_event = { id = lok_herzlands.25 } }
+		}
+
+		ai_will_do = {
+			base = 1000
 		}
 	}
 
@@ -155,7 +316,12 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @WAR_PREPARATION_DAYS
 
-		allowed = { is_herzlands_warlord = yes }
+		allowed = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
+		}
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_claim_targets
 
@@ -221,6 +387,10 @@ herzlands_unification_cat = {
 				factor = 0
 				lok_has_enough_herzlands_ambitions = yes
 			}
+			modifier = {
+				factor = 0
+				lok_ai_regionalists_still_wait = yes
+			}
 		}
 	}
 
@@ -229,7 +399,12 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @WAR_PREPARATION_DAYS
 
-		allowed = { is_herzlands_warlord = yes }
+		allowed = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
+		}
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_claim_targets
 
@@ -302,6 +477,10 @@ herzlands_unification_cat = {
 			}
 			modifier = {
 				factor = 0
+				lok_ai_regionalists_still_wait = yes
+			}
+			modifier = {
+				factor = 0
 				lok_has_herzlands_claim_war_target = yes
 			}
 		}
@@ -311,7 +490,10 @@ herzlands_unification_cat = {
 		icon = GFX_decision_pyramid
 
 		allowed = {
-			is_herzlands_warlord = yes
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
 		}
 
 		available = {
@@ -320,9 +502,10 @@ herzlands_unification_cat = {
 
 		visible = {
 			is_herzlands_warlord = yes
-			NOT = { has_focus_tree = CAT_KINGDOM_TREE }
 			NOT = { capital_scope = { state = 509 } }
 			NOT = { has_country_flag = moved_capital_to_katown }
+			# Confederal Purrlin has PRL_relocate_to_katown
+			lok_releases_felinean_states = no
 		}
 
 		fire_only_once = yes
@@ -393,9 +576,11 @@ foreign_influence = {
 
 		target_root_trigger = {
 			is_non_playable_country = no
-			is_subject = no
+			OR = {
+				is_subject = no
+				lok_is_felinean_state = yes
+			}
 			NOT = { tag = AAA }
-			NOT = { has_country_flag = nation_content_ended }
 		}
 
 		target_trigger = {
@@ -474,10 +659,7 @@ foreign_influence = {
 		# that hold a claim to land of ours. Refilled weekly by lok_update_release_candidates
 		target_array = lok_return_candidates
 
-		target_root_trigger = {
-			is_non_playable_country = no
-			NOT = { has_country_flag = nation_content_ended }
-		}
+		target_root_trigger = { is_non_playable_country = no }
 
 		target_trigger = {
 			FROM = { lok_is_bound_released_nation = yes }
@@ -563,13 +745,9 @@ foreign_influence = {
 					set_variable = { minority = 1000 }
 					apply_state_species_modifier = yes
 					add_to_array = { global.herzlands_states_array = THIS }
-					add_to_variable = { ROOT.current_herzlands_state_count = 1 }
 					add_core_of = ROOT
 					every_country = {
-						limit = {
-							is_herzlands_warlord = yes
-							NOT = { has_country_flag = forming_cat_kingdom } # Cat Kingdom cores only through noble grants
-						}
+						limit = { lok_may_core_the_whole_herzlands = yes }
 						ROOT.FROM = {
 							add_to_array = { array = PREV.potential_cores_array }
 							set_state_flag = compliance_80_@PREV

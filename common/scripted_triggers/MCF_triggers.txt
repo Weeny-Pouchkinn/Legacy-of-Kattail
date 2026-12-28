@@ -15,3 +15,23 @@ MCF_ssu_outlived_roqualia = {
 	ROQ_is_gone = yes
 	any_country = { MCF_in_ssu = yes }
 }
+
+# Country scope: DOM or FSR. It has not answered the invitation of the Union yet.
+MCF_waits_for_ssu_answer = {
+	exists = yes
+	NOT = { has_country_flag = MCF_answered_ssu_invitation }
+}
+
+# Country scope: DOM or FSR. A war with Roqualia is no obstacle. Any other war is, also between the two.
+MCF_can_be_invited_to_ssu = {
+	MCF_waits_for_ssu_answer = yes
+	lok_can_enter_faction = yes
+	OR = {
+		has_war = no
+		has_war_with = ROQ
+	}
+	NOT = { has_war_with = MCF }
+	NOT = { has_war_with = DOM }
+	NOT = { has_war_with = FSR }
+	NOT = { any_enemy_country = { MCF_in_ssu = yes } }
+}

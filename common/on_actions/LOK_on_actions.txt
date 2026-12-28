@@ -4933,15 +4933,10 @@ on_actions = {
 				add_core_of = PGN
 			}
 
-			set_variable = { global.herzlands_unification_state_prereq = global.herzlands_states_array^num }
-			multiply_variable = { global.herzlands_unification_state_prereq = 0.75 } #Let's go with 75% for now.
-			round_variable = global.herzlands_unification_state_prereq
-			#See how many states every Herzlands country has, add to their own counter
+			# These two know their region from the start
+			STR = { country_event = { id = lok_herzlands.23 } }
+			PTQ = { country_event = { id = lok_herzlands.23 } }
 
-			every_country = {
-				limit = { is_herzlands_warlord = yes }
-				set_variable = { current_herzlands_state_count = num_owned_states }
-			}
 			#DEFINING WONDERS
 			#Katown Pyramid
 
@@ -5356,6 +5351,13 @@ on_actions = {
 			every_possible_country = {
 				every_core_state = {
 					add_to_array = { array = PREV.original_cores_array }
+				}
+			}
+			# Whether the AI of AUR looks for a pact with the NMI on its own (lok_AUR_triggers.txt)
+			AUR = {
+				random_list = {
+					33 = { set_country_flag = AUR_ai_seeks_nmi_pact }
+					66 = { }
 				}
 			}
 			#RESOURCES
@@ -8090,12 +8092,6 @@ on_actions = {
 						set_variable = { ipf_strength = 0 }
 					}
 					calculate_ipf_ksk_resistance = yes
-					for_each_scope_loop = {
-						array = global.herzlands_states_array
-						break = break
-						set_state_flag = compliance_80_@PREV
-						add_to_array = { array = PREV.potential_cores_array } #All the states that this nation can potentially core
-					}
 				}
 				#Where are Katlinin and Meowrius?
 
@@ -8991,7 +8987,12 @@ on_actions = {
 			if = {
 				limit = {
 					is_non_playable_country = no
-					NOT = { has_country_flag = nation_content_ended }
+					# Nations without content release land too, but of the subjects among them only Felinean States
+					OR = {
+						is_subject = no
+						lok_is_felinean_state = yes
+						NOT = { has_country_flag = nation_content_ended }
+					}
 				}
 				lok_update_release_candidates = yes
 			}
@@ -9221,18 +9222,19 @@ on_actions = {
 	}
 
 	on_peaceconference_ended = {
-		#If noncore state owned by an USSF puppet, give it to Purrlin
+		#A Felinean State gives land that is not its core to Purrlin
 		effect = {
 			if = { limit = { has_country_flag = CKG_nobles_initialized } set_country_flag = CKG_map_changed }
 			if = {
-				limit = { ROOT = { is_puppet_of = event_target:ussf_leader } }
+				limit = { ROOT = { has_autonomy_state = autonomy_felinean_state } }
 				ROOT = {
 					every_owned_state = {
 						limit = { NOT = { is_core_of = ROOT } }
-						transfer_state_to = event_target:ussf_leader
+						transfer_state_to = PRL
 					}
 				}
 			}
+			FROM = { lok_lose_gained_cores = yes }
 			lok_schedule_peace_remnant_check = yes
 			lok_herzlands_peace_signed = yes
 		}
@@ -9279,11 +9281,6 @@ on_actions = {
 				else = { lok_painter_control_substates = yes }
 			}
 			lok_herzlands_state_changed_hands = yes
-			if = { #Count how many Herzlands state a Herzlands nation owns, update when territory changes.
-				limit = { FROM.FROM = { is_in_array = { array = global.herzlands_states_array value = THIS } } }
-				ROOT = { if = { limit = { is_herzlands_warlord = yes } add_to_variable = { current_herzlands_state_count = 1 } } }
-				FROM = { if = { limit = { is_herzlands_warlord = yes } subtract_from_variable = { current_herzlands_state_count = 1 } } }
-			}
 			if = {
 				limit = {
 					AUR = { has_country_flag = AUR_herald_sanity_active }
@@ -10007,6 +10004,16 @@ on_actions = {
 		}
 	}
 
+	on_ruling_party_change = {
+		effect = {
+			if = {
+				limit = { has_autonomy_state = autonomy_felinean_state }
+				lok_PRL_keep_leader = yes
+				lok_PRL_retire_undemocratic_leader = yes
+			}
+		}
+	}
+
 	on_subject_free = {
 		effect = {
 			if = {
@@ -10437,6 +10444,11 @@ on_actions = {
 				}
 			}
 
+			if = {
+				# Not at the end of a civil war
+				limit = { FROM = { NOT = { original_tag = ROOT } } }
+				FROM = { lok_lose_gained_cores = yes }
+			}
 			FROM = {
 				if = {
 					limit = { check_variable = { katzen_high_command_member_count > 0 } }

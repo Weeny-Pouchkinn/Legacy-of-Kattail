@@ -1,0 +1,109 @@
+particle={
+	name="lok_firemaster_fireball_file"
+	subsystem={
+		name="glow"
+		max_amount=20
+		slave_particles=0
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=no
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/glow.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=130
+			z=20
+			alpha=170,fade
+		}
+		position={
+			x=0
+			y=0
+			z=0
+		}
+		start=0
+		duration=0.5
+		emitter_yaw={ 0 0 }
+		emitter_pitch={ 0 0 }
+		velocity_pitch={ 0 90 }
+		velocity_yaw={ 0 180 }
+		velocity={ 0 0 }
+		life={ 0.2 0.05 }
+		emission=30
+		size={ 5 1 }
+		rotation={ 0 180 }
+		rotation_speed={ 0 0 }
+	}
+	subsystem={
+		name="flames"
+		max_amount=60
+		slave_particles=0
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=no
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/flame.dds"
+			x=2
+			y=2
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=150
+			z=30
+			alpha=230,fade
+		}
+		position={
+			x=0
+			y=0
+			z=0
+		}
+		start=0
+		duration=0.5
+		emitter_yaw={ 0 0 }
+		emitter_pitch={ 0 0 }
+		velocity_pitch={ 0 90 }
+		velocity_yaw={ 0 180 }
+		velocity={ 0.6 0.4 }
+		life={ 0.35 0.15 }
+		emission=90
+		size={ 2.2,shrink 0.6 }
+		rotation={ 0 180 }
+		rotation_speed={ -40 40 }
+	}
+	animation={
+		name="fade"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0.6 0.15 1 0.6 0.7 1 0 
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="shrink"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 1 1 0.3 
+		}
+		op="MUL"
+		time="life"
+	}
+}

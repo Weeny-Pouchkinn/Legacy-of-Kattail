@@ -1,0 +1,67 @@
+light = {
+	name = "lok_firemaster_flash"
+	color = {
+		r = { 1.0 }
+		g = { 0.45 }
+		b = { 0.1 }
+	}
+	intensity = 3, fade
+	radius = 9
+	falloff = 2
+	position = { x = 0 y = 0 z = 0 }
+	animation = {
+		name = "fade"
+		start = 0
+		duration = 0.5
+		repeat = no
+		op = "MUL"
+		minValue = 0
+		maxValue = 1
+		curve = {
+			0	0
+			0.05	1
+			0.2	0.4
+			0.3	1
+			1	0
+		}
+	}
+}
+
+entity = {
+	name = "lok_paluush_firemaster_entity"
+	pdxmesh = "lok_paluush_firemaster_mesh"
+	scale = 1.2
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.15 }
+	state = { name = "training" animation = "training" animation_blend_time = 0.3 }
+	state = { name = "move" animation = "move" animation_blend_time = 0.15 }
+	state = { name = "retreat" animation = "move" animation_blend_time = 0.15 }
+	state = {
+		name = "attack"
+		animation = "attack"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "attack"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = {
+		name = "support_attack"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "support_attack"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = {
+		name = "defend"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "defend"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = { name = "death" animation = "death" animation_blend_time = 0.15 looping = no }
+}

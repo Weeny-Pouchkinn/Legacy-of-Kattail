@@ -1,12 +1,40 @@
 # Decisions
 
+## 2026-12-28 - Katzyusha previews - Codex
+
+Bind rocket_artillery, rocket_artillery3, rocket_artillery6 and rocket_artillery9 to HIMARS I through IV. Preserve all five standalone upgrade icons. Use the same animated entity for the brigade and DLC research previews.
+
+## 2026-12-27 - Naval model assignments - Codex
+
+Use Type 055 for FF frigates (destroyer), Sovremenny for DD destroyers (light_cruiser), Kirov for CG cruisers (heavy_cruiser), Gerald R. Ford for carriers and Virginia for submarines. Each class shares its model across the four regular equipment tiers.
+
+## 2026-12-27 - City styles - Claude
+
+City models and ground follow the starting owner: PLR, HAR and KAR Paluush, tags in is_herzlands_warlord fortress, everyone else modern (user). Conquest does not change them. The installer owns cities.txt and the lok_cities files.
+
+## 2026-12-27 - HIMARS - Codex
+
+Use lok_himars for motorized_rocket_brigade only. Keep the two-shot launcher rig independent of the closed cab.
+
+## 2026-12-27 - Freistaat demand - Claude
+
+Roqualia can demand the Freistaat states whenever a nation it is not at war with owns them, also during another war and after Delaparte was asked (user decision).
+
+## 2026-12-27 - No AI justification - Claude
+
+The AI never justifies wargoals by hand, it only goes to war through script (user decision). common/wargoals/00_invasion.txt overrides the vanilla file: the three types open to justification need is_ai = no. Uniting the Katzens of eastern Solakea gives no claims on KUS.
+
+## 2026-12-27 - Landcruiser art - Codex
+
+One unnumbered profile per finish for the single Landcruiser chassis. Match the blue and gold livery to the Katzen infantry assignments, including FKN cosmetic tags. Other tags use woodland camouflage. Keep tag-specific designer pools and map aliases aligned.
+
 ## 2026-12-27 - Volunteers - Claude
 
 In the regional wars, like-minded majors are very eager to send volunteers and minors only do so on their own continent (user decision). Lend-lease has no such limit. See lok_war_support.txt and WSF_rally_aid.
 
 ## 2026-12-27 - Herzlands regional identity and national paths - Claude
 
-A Regionalist wins by its own decision at 80% of its ambitions and at peace. The strife ends once all independent Regionalists have taken it. Splinters follow the same rules. CLE and NEU without success stay Ambivalent until conquered. The FRA content is shelved, not deleted: set lok_fra_content_is_enabled to always = yes to bring it back.
+A Regionalist wins by its own decision at 80% of its ambitions and at peace. The strife ends once all independent Regionalists have taken it. Splinters follow the same rules. CLE and NEU without success stay Ambivalent until conquered. The FRA content is shelved, not deleted: set lok_fra_content_is_enabled to always = yes to bring it back. PAW is shelved the same way with lok_paw_content_is_enabled.
 
 ## 2026-12-27 - Mech rework - Claude Code
 
@@ -26,7 +54,7 @@ Use tiered model renders for IFVs, medium and heavy tanks, and the three regular
 
 ## 2026-12-27 - Herzlands collapse without civil wars - Claude
 
-A collapse never creates dynamic tags. Living nations get their cores back, dead ones return with their original tag in a connected block of 1 to 4 cores around their capital. Land outside the Herzlands goes back to its original owner, a dead one is released there in peace. A collapsing Uniter that surrenders gets no peace conference, other Uniters get a normal one: in a collapse enemies own what they control, neighbouring splinters or victors get the rest. AUR only falls through its own two timers, into the same collapse (flag exempt_from_warlord_collapse_mechanics). Paired civil wars were built and removed: too complex and too many dynamic tags.
+A collapse never creates dynamic tags, except the up to 8 noble houses of the Cat Kingdom. Living nations get their cores back, dead ones return with their original tag in a connected block of 1 to 4 cores around their capital. Land outside the Herzlands goes back to its original owner, a dead one is released there in peace. A collapsing Uniter that surrenders gets no peace conference, other Uniters get a normal one: in a collapse enemies own what they control, neighbouring splinters or victors get the rest. AUR only falls through its own two timers, into the same collapse (flag exempt_from_warlord_collapse_mechanics). Paired civil wars were built and removed: too complex and too many dynamic tags.
 
 ## 2026-12-27 - End of the Herzlandish Strife - Claude
 

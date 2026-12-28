@@ -3,6 +3,7 @@
 - Never use parameterized scripted effect or scripted trigger calls anywhere in this mod. Use parameterless calls with `= yes` and explicit variables, or inline the native effects. Never pass named argument blocks or use `$PARAM$` substitution in scripts.
 - Tabs; CRLF line endings; UTF-8 (no BOM) for script. Preserve each file's
   existing encoding and line endings when editing.
+- Never use `sed -i` on mod files in Git Bash: it turns the whole file from CRLF to LF.
 - Editing from a script: use Python with `newline=''` (plus
   `encoding='utf-8-sig'` for loc) and write back the same way. Never write mod
   files with PowerShell `Set-Content`, `Out-File` or `>`; they change the

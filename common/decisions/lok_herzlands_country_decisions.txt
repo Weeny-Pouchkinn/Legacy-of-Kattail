@@ -72,6 +72,7 @@ herzlands_unification_cat = {
 
 		available = {
 			is_subject = no
+			has_war = no
 			# Both states of the city
 			controls_state = 62
 			controls_state = 1464
@@ -99,7 +100,10 @@ herzlands_unification_cat = {
 			NOT = { has_idea = KTW_repair_of_katown }
 		}
 
-		available = { is_subject = no }
+		available = {
+			is_subject = no
+			has_war = no
+		}
 
 		fire_only_once = yes
 
@@ -192,6 +196,7 @@ herzlands_unification_cat = {
 
 		available = {
 			is_subject = no
+			has_war = no
 			controls_state = 509
 		}
 
@@ -217,6 +222,7 @@ herzlands_unification_cat = {
 
 		available = {
 			is_subject = no
+			has_war = no
 			controls_state = 509
 		}
 
@@ -260,25 +266,42 @@ herzlands_unification_cat = {
 	}
 
 	#PURRLIN
-	# Growlzi leads the federation (PRL_event.4)
-	PRL_become_uniter = {
-		icon = GFX_decision_herzlands
+	# Only for the confederation of Felinean States. Replaces move_capital_to_katown for it
+	PRL_relocate_to_katown = {
+		icon = GFX_decision_pyramid
 
 		allowed = { tag = PRL }
 
-		visible = {
-			lok_can_still_become_herzlands_uniter = yes
-			has_country_flag = usf_formed
-		}
+		visible = { has_country_flag = PRL_confederal_path }
 
 		available = {
 			is_subject = no
 			has_war = no
+			custom_trigger_tooltip = {
+				tooltip = PRL_league_holds_greater_katown_tt
+				lok_PRL_league_holds_greater_katown = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = lok_no_open_release_choice_tt
+				NOT = { has_country_flag = deciding_nation_fate }
+			}
 		}
 
 		fire_only_once = yes
 
-		complete_effect = { lok_proclaim_herzlands_uniter = yes }
+		complete_effect = {
+			custom_effect_tooltip = PRL_relocate_to_katown_tt
+			if = {
+				limit = { NOT = { has_country_flag = moved_capital_to_katown } }
+				add_stability = 0.1
+				add_war_support = 0.1
+				custom_effect_tooltip = reduce_herzland_state_coring_10_tt
+				hidden_effect = { country_event = { id = lok_herzlands.9 } }
+			}
+			# The state loops sit in the event: here they would run every frame while the tooltip is open
+			hidden_effect = { country_event = { id = PRL_event.11 } }
+			news_event = { id = LOK_news.13 hours = 6 }
+		}
 
 		ai_will_do = {
 			base = 1000

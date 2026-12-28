@@ -1,3 +1,6 @@
+@ACR_SURVIVAL_STABILITY = 0.70 # also written out in ACR_complete_reconstruction_tt
+@ACR_SURVIVAL_POLITICAL_POWER = 150
+
 # Any scope. Amphibia beats the Ost-Katzpakt.
 ACR_win_amphibian_war = {
 	KKN = { retire_all_characters = yes }
@@ -77,6 +80,56 @@ ACR_create_reconstruction_zone = {
 		autonomy_state = autonomy_puppet
 	}
 	NKR = { set_cosmetic_tag = ACR_RECONSTRUCTION_ZONE }
+}
+
+# Scope: ACR. Runs when Kolikov's mandate ends. The AI flips a coin, a player needs the stability.
+ACR_end_reconstruction = {
+	if = {
+		limit = { is_ai = yes }
+		random_list = {
+			50 = { ACR_survive_reconstruction = yes }
+			50 = { ACR_dissolve_nation = yes }
+		}
+	}
+	else_if = {
+		limit = { has_stability < @ACR_SURVIVAL_STABILITY }
+		ACR_dissolve_nation = yes
+	}
+	else = { ACR_survive_reconstruction = yes }
+}
+
+# Scope: ACR. Annexes the zone, retires Kolikov and leads to the Socintern (ACR_event.10).
+ACR_survive_reconstruction = {
+	ACR_reintegrate_reconstruction_zone = yes
+	set_country_flag = ACR_reconstruction_complete
+	add_political_power = @ACR_SURVIVAL_POLITICAL_POWER
+	if = {
+		limit = { has_character = ACR_Kolikov }
+		ACR_Kolikov = { retire = yes }
+	}
+	create_country_leader = {
+		name = ACR_Kraksist_Councils
+		picture = "GFX_portrait_BDR_KPE_Congress"
+		expire = "1965.1.1"
+		ideology = kraksism
+		traits = { }
+	}
+	country_event = { id = ACR_event.10 days = 1 }
+}
+
+# Scope: ACR. Amphibia falls apart: the zone stays with NKR, which keeps the lent cores.
+ACR_abandon_reconstruction_zone = {
+	NKR = { drop_cosmetic_tag = yes }
+	every_state = {
+		limit = {
+			OR = {
+				has_state_flag = ACR_zone_state
+				has_state_flag = ACR_former_nordkrabben
+			}
+		}
+		clr_state_flag = ACR_zone_state
+		clr_state_flag = ACR_former_nordkrabben
+	}
 }
 
 # Scope: ACR. Ends the zone and removes the cores it was lent.

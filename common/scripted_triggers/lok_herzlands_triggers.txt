@@ -55,6 +55,45 @@ lok_is_seeking_herzlands_identity = {
 	NOT = { has_country_flag = lok_herzlands_identity_realized }
 }
 
+# COUNTRY: a Uniter. It can core every state of the Herzlands. Confederal Purrlin releases them as Felinean
+# States instead, and the Cat Kingdom gets cores only through noble grants.
+lok_may_core_the_whole_herzlands = {
+	has_country_flag = herzlands_warlord_uniter
+	lok_releases_felinean_states = no
+	NOT = { has_country_flag = forming_cat_kingdom }
+}
+
+# STATE, ROOT: a country that can core it at 40% compliance or less.
+lok_has_better_coring_threshold_than_40 = {
+	OR = {
+		has_state_flag = compliance_0_@ROOT
+		has_state_flag = compliance_10_@ROOT
+		has_state_flag = compliance_20_@ROOT
+		has_state_flag = compliance_30_@ROOT
+		has_state_flag = compliance_40_@ROOT
+	}
+}
+
+# STATE, ROOT: a country that can core it at 80% compliance or less.
+lok_has_better_coring_threshold_than_80 = {
+	OR = {
+		has_state_flag = compliance_0_@ROOT
+		has_state_flag = compliance_10_@ROOT
+		has_state_flag = compliance_20_@ROOT
+		has_state_flag = compliance_30_@ROOT
+		has_state_flag = compliance_40_@ROOT
+		has_state_flag = compliance_50_@ROOT
+		has_state_flag = compliance_60_@ROOT
+		has_state_flag = compliance_70_@ROOT
+		has_state_flag = compliance_80_@ROOT
+	}
+}
+
+# Any scope. AI Regionalists fight for their claims from 105 on, also those committed earlier.
+lok_ai_regionalists_still_wait = {
+	date < 105.1.1
+}
+
 # Two weeks after lok_herzlands.1, so it only concerns warlords that appear later.
 lok_herzlands_commitment_due = {
 	date > 105.1.14
@@ -156,23 +195,10 @@ lok_can_reach_herzlands_war_target = {
 	}
 }
 
-# Scope: the target, ROOT: the attacker. It or one of its subjects borders ROOT. The two sea powers can
-# also be attacked from the coasts facing them.
+# Scope: the target, ROOT: the attacker. It or one of its subjects borders ROOT, a subject of ROOT or a member
+# of its faction. Reads the list of lok_find_herzlands_war_reach, because this runs every frame.
 lok_is_within_herzlands_war_reach = {
-	OR = {
-		is_neighbor_of = ROOT
-		ROOT = {
-			any_neighbor_country = { is_subject_of = PREV.PREV }
-		}
-		AND = {
-			tag = MEC
-			ROOT = { lok_controls_coast_facing_MEC = yes }
-		}
-		AND = {
-			tag = NAV
-			ROOT = { lok_controls_coast_facing_NAV = yes }
-		}
-	}
+	is_in_array = { array = ROOT.lok_herzlands_war_reach value = THIS }
 }
 
 # COUNTRY. The coastal states ELO, CLE and AUR start with. Also named in lok_herzlands_reach_MEC_tt.
@@ -241,16 +267,37 @@ lok_can_afford_herzlands_unification_war = {
 	has_war_support > @MIN_WAR_SUPPORT_TO_ATTACK
 }
 
-# ROOT: a Uniter, scope: the same. Somebody it could attack instead of a player.
+# ROOT: a Uniter, scope: the same. Somebody it could attack instead of a player. MEC comes after the players,
+# so counting it here would make both wait for each other.
 lok_has_ai_herzlands_unification_target = {
 	any_of_scopes = {
 		array = lok_herzlands_unification_targets
+		NOT = { tag = MEC }
 		is_ai = yes
 		exists = yes
 		is_subject = no
 		NOT = { is_in_faction_with = ROOT }
 		lok_is_within_herzlands_war_reach = yes
 	}
+}
+
+# ROOT: a Uniter, scope: the same. Somebody it could attack instead of MEC, allies not included.
+lok_has_other_herzlands_unification_target = {
+	any_of_scopes = {
+		array = lok_herzlands_unification_targets
+		NOT = { tag = MEC }
+		exists = yes
+		is_subject = no
+		NOT = { is_in_faction_with = ROOT }
+		lok_is_within_herzlands_war_reach = yes
+	}
+}
+
+# COUNTRY: a warlord that becomes a Uniter. PRL and AUR keep their puppets for now.
+lok_can_annex_herzlands_puppets = {
+	NOT = { tag = PRL }
+	NOT = { tag = AUR }
+	any_subject_country = { is_herzlands_warlord = yes }
 }
 
 # ROOT: a Regionalist, FROM: its target. It does not claim every state of the target, so it asks first.
@@ -307,4 +354,57 @@ lok_is_foreign_land_of_collapsing_uniter = {
 	NOT = { is_in_array = { array = global.herzlands_states_array value = THIS } }
 	has_variable = lok_starting_owner
 	var:lok_starting_owner = { is_herzlands_warlord = no }
+}
+
+# COUNTRY: a Uniter. Puppets do not count, whoever holds them. Reads the list of lok_update_herzlands_blockers.
+lok_is_last_independent_herzlands_warlord = {
+	custom_trigger_tooltip = {
+		tooltip = lok_herzlands_rivals_left_tt
+		has_country_flag = lok_herzlands_rivals_counted
+		NOT = {
+			any_of_scopes = {
+				array = lok_herzlands_rivals
+				exists = yes
+				is_subject = no
+			}
+		}
+	}
+}
+
+# COUNTRY: a Uniter. Somebody to attack outside its own faction.
+lok_has_herzlands_unification_war_target = {
+	any_of_scopes = {
+		array = lok_herzlands_unification_targets
+		exists = yes
+		is_subject = no
+		NOT = { is_in_faction_with = ROOT }
+		lok_is_within_herzlands_war_reach = yes
+	}
+}
+
+# COUNTRY: a warlord after the strife. Its ideology points to an alliance it is not in yet. Fascist, neutral and
+# rejected democratic Regionalists stay on their own.
+lok_has_herzlands_alignment = {
+	OR = {
+		AND = {
+			has_communist_gov_group = yes
+			NOT = { has_faction_template = faction_template_socintern }
+		}
+		AND = {
+			has_democratic_gov_group = yes
+			NOT = { has_faction_template = faction_template_zeto }
+		}
+		AND = {
+			has_fascist_gov_group = yes
+			has_country_flag = herzlands_warlord_uniter
+			# Not decided yet
+			NOT = { tag = AUR }
+			NOT = { has_faction_template = faction_template_kw }
+		}
+		AND = {
+			has_neutrality_gov_group = yes
+			has_country_flag = herzlands_warlord_uniter
+			NOT = { has_faction_template = faction_template_fto }
+		}
+	}
 }

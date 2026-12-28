@@ -51,3 +51,34 @@ news_event = {
 	major = yes
 	option = { name = MCF_event.2.a }
 }
+
+# ROOT: MCF, from MCF_form_SSU. Invites DOM and FSR (LOK_MCF.1) as soon as they can join, until both answered.
+country_event = {
+	id = MCF_event.3
+	is_triggered_only = yes
+	hidden = yes
+
+	trigger = { MCF_leads_ssu = yes }
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { DOM = { MCF_can_be_invited_to_ssu = yes } }
+				DOM = { country_event = { id = LOK_MCF.1 days = 1 } }
+			}
+			if = {
+				limit = { FSR = { MCF_can_be_invited_to_ssu = yes } }
+				FSR = { country_event = { id = LOK_MCF.1 days = 1 } }
+			}
+			if = {
+				limit = {
+					OR = {
+						DOM = { MCF_waits_for_ssu_answer = yes }
+						FSR = { MCF_waits_for_ssu_answer = yes }
+					}
+				}
+				country_event = { id = MCF_event.3 days = 30 }
+			}
+		}
+	}
+}

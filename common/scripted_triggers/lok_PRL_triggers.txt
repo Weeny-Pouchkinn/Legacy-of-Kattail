@@ -1,0 +1,129 @@
+# The Southern Feline League and the Felinean States. See common/scripted_effects/PRL_effects.md
+
+# COUNTRY: AUR or MEW, existing or not. No danger to the league any more.
+lok_PRL_is_neutralized = {
+	OR = {
+		exists = no
+		has_democratic_gov_group = yes
+		is_in_faction_with = PRL
+		is_subject_of = PRL
+	}
+}
+
+# STATE. Controlled by PRL, a subject of it or a member of its faction.
+lok_PRL_league_holds_state = {
+	controller = {
+		OR = {
+			tag = PRL
+			is_subject_of = PRL
+			is_in_faction_with = PRL
+		}
+	}
+}
+
+# COUNTRY: PRL. Neither it, its faction members nor its subjects are at war.
+lok_PRL_league_is_at_peace = {
+	has_war = no
+	NOT = {
+		any_of_scopes = {
+			array = faction_members
+			has_war = yes
+		}
+	}
+	NOT = {
+		any_of_scopes = {
+			array = subjects
+			has_war = yes
+		}
+	}
+}
+
+# Any scope. The questions of PRL_event.2 and .3 stay open for days.
+lok_PRL_can_unite_the_south = {
+	PRL = {
+		exists = yes
+		is_subject = no
+		has_country_flag = PRL_south_ascended
+	}
+}
+
+# COUNTRY: a releaser. What it releases becomes a Felinean State.
+lok_releases_felinean_states = {
+	tag = PRL
+	is_subject = no
+	has_country_flag = PRL_confederal_path
+}
+
+# COUNTRY. PRL or a member of its league, before The South Ascendant.
+lok_is_in_southern_league = {
+	OR = {
+		tag = PRL
+		is_in_faction_with = PRL
+	}
+	PRL = {
+		exists = yes
+		is_subject = no
+		is_faction_leader = yes
+		has_country_flag = sfl_formed
+		NOT = { has_country_flag = PRL_south_ascended }
+	}
+}
+
+# COUNTRY: a releaser. What it releases becomes a supervised state of PRL.
+lok_releases_league_mandates = {
+	is_subject = no
+	lok_is_in_southern_league = yes
+}
+
+# COUNTRY, PREV: PRL. A nation the league released, a subject or free by now. It is not asked whether it joins the union.
+lok_is_bound_to_union_of_prev = {
+	has_country_flag = lok_league_mandate
+	OR = {
+		is_subject = no
+		is_subject_of = PREV
+	}
+	OR = {
+		is_in_faction = no
+		is_in_faction_with = PREV
+	}
+	NOT = { has_war_with = PREV }
+}
+
+# CHARACTER. Can also lead a party that is neither democratic nor authoritarian democratic.
+lok_has_undemocratic_leader_role = {
+	OR = {
+		has_ideology_group = communism
+		has_ideology_group = socialism
+		has_ideology_group = neutrality
+		has_ideology_group = fascism
+		has_ideology_group = gestalt
+	}
+}
+
+# COUNTRY. A member of the confederation of PRL. What it releases becomes another one, directly under PRL.
+lok_is_felinean_state = {
+	has_autonomy_state = autonomy_felinean_state
+}
+
+# COUNTRY: PRL. The strategic region Greater Katown, with Inner Katown (509).
+lok_PRL_league_holds_greater_katown = {
+	27 = { lok_PRL_league_holds_state = yes }
+	29 = { lok_PRL_league_holds_state = yes }
+	30 = { lok_PRL_league_holds_state = yes }
+	34 = { lok_PRL_league_holds_state = yes }
+	36 = { lok_PRL_league_holds_state = yes }
+	39 = { lok_PRL_league_holds_state = yes }
+	42 = { lok_PRL_league_holds_state = yes }
+	44 = { lok_PRL_league_holds_state = yes }
+	45 = { lok_PRL_league_holds_state = yes }
+	50 = { lok_PRL_league_holds_state = yes }
+	509 = { lok_PRL_league_holds_state = yes }
+}
+
+# COUNTRY: PRL. The flag comes from the debug event lok_debug.25.
+lok_PRL_flank_wars_are_due = {
+	if = {
+		limit = { NOT = { has_country_flag = PRL_debug_flank_wars } }
+		date > "106.1.1"
+	}
+}

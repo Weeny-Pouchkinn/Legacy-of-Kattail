@@ -12,6 +12,10 @@
 - Crash without a script error: compare `exception.txt` offsets with older folders in `../../crashes` first.
   The same offsets before your change mean the cause is older. The class names on the stack in
   `minidump.dmp` show the subsystem.
+  `python agent_tools/crash_dump.py [FOLDER]` lists them with the countries involved.
+- A country from `create_dynamic_country` has no initialised AI in the hour it appears. A neighbour's AI that
+  updates its fronts in that same hour reads it and crashes the game (WSF, 2026-12-27). AI update hours vary per
+  run, so the crash is occasional and a clean run proves nothing.
 - Save compatibility does not matter (development branch).
 - Game logs: `../../logs/error.log` (the user's HOI4 documents folder).
   `errors.txt` and `loc_analysis_results.txt` are old snapshots, not current
@@ -43,6 +47,8 @@
   (1 Katzen, 12 Loxian, 14 Solakatzen).
 - **Population = state manpower.** `add_manpower` in state scope moves
   population (and so productivity); read it with `state_population_k`.
+- **Factions**: only script creates them. The ideologies forbid it, every template has
+  `visible = { always = no }`, and nothing may set `can_create_factions = yes`.
 - **Productivity**: `increase_state_productivity` with
   temp `state_prod_change` (e.g. 0.10 = +10%), feeding the
   `lok_state_productivity_modifier` state dynamic modifier.

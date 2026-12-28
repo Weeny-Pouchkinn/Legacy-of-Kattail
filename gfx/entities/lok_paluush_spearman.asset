@@ -1,0 +1,79 @@
+light = {
+	name = "lok_spearman_thunder_flash"
+	color = {
+		r = { 0.45 }
+		g = { 0.75 }
+		b = { 1.0 }
+	}
+	intensity = 4, fade
+	radius = 9
+	falloff = 2
+	position = { x = 0 y = 0 z = 0 }
+	animation = {
+		name = "fade"
+		start = 0
+		duration = 0.5
+		repeat = no
+		op = "MUL"
+		minValue = 0
+		maxValue = 1
+		curve = {
+			0	0
+			0.05	1
+			0.2	0.4
+			0.3	1
+			1	0
+		}
+	}
+}
+
+entity = {
+	name = "lok_paluush_spearman_entity"
+	pdxmesh = "lok_paluush_spearman_mesh"
+	scale = 1.2
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.15 }
+	state = { name = "training" animation = "training" animation_blend_time = 0.3 }
+	state = { name = "move" animation = "move" animation_blend_time = 0.15 }
+	state = { name = "retreat" animation = "move" animation_blend_time = 0.15 }
+	state = {
+		name = "attack"
+		animation = "attack"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "attack"
+		event = { time = 0.25 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 0.25 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 0.25 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 1.45 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+	}
+	state = {
+		name = "support_attack"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "support_attack"
+		event = { time = 0.25 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 0.25 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 0.25 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 1.45 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+	}
+	state = {
+		name = "defend"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "defend"
+		event = { time = 0.25 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 0.25 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 0.25 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_tip" particle = "lok_spearman_thunder_particle" light = "lok_spearman_thunder_flash" sound = { soundeffect = "lok_spearman_thunder" } }
+		event = { time = 1.45 node = "thunder_mid" particle = "lok_spearman_thunder_particle" }
+		event = { time = 1.45 node = "thunder_end" particle = "lok_spearman_thunder_particle" }
+	}
+	state = { name = "death" animation = "death" animation_blend_time = 0.15 looping = no }
+}

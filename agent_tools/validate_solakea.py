@@ -22,6 +22,12 @@ def main():
     effects = source('common/scripted_effects/ROQ_scripted_effects.txt')
     assert set(re.findall(r'state = (\d+)', block(triggers, 'ROQ_freistaat_state'))) == FREISTAAT
     assert set(re.findall(r'(\d+) = \{ ROQ_controls_state', block(triggers, 'ROQ_holds_freistaat'))) == FREISTAAT
+    decision = block(source('common/decisions/ROQ_decisions.txt'), 'ROQ_demand_the_freistaat')
+    assert decision.count('ROQ_freistaat_can_be_demanded = yes') == 2 and 'has_war = no' not in decision, 'the demand returns for a new holder, even during another war'
+    assert set(re.findall(r'(\d+) = \{ ROQ_state_can_be_demanded', block(triggers, 'ROQ_freistaat_can_be_demanded'))) == FREISTAAT
+    wargoals = source('common/wargoals/00_invasion.txt')
+    for name in ('take_state', 'take_claimed_state', 'take_core_state'):
+        assert 'is_ai = no' in block(wargoals, name), (name, 'the AI could justify it by hand')
     owners, seen = set(starting_owners().values()), set()
     for name in ('natural_border', 'southeast_solakea', 'plaveta'):
         tags = set(re.findall(r'tag = (\w+)', block(triggers, f'ROQ_is_{name}_target')))
@@ -43,6 +49,9 @@ def main():
     actions = source('common/on_actions/LOK_on_actions.txt')
     assert 'ROQ_advance_delaparte = yes' in block(actions, 'on_weekly_ROQ')
     assert 'MCF_dissolve_ssu = yes' in block(actions, 'on_weekly_ZZZ')
+    journal_ssu = block(source('common/decisions/lok_journal_entries.txt'), 'MCF_form_SSU')
+    assert all(f'{tag} = {{ MCF_can_be_invited_to_ssu = yes }}' in source('events/MCF_events.txt') for tag in ('DOM', 'FSR')) and 'id = MCF_event.3' in journal_ssu
+    assert 'dismantle_faction = yes' in block(source('common/scripted_effects/MCF_effects.txt'), 'MCF_dissolve_ssu')
     journal = source('common/decisions/lok_journal_entries.txt')
     assert 'MCF_found_ssu = yes' in journal and 'won_against_reclamation' not in journal
     assert 'faction_template_ssu' in source('common/factions/templates/lok_ssu.txt')

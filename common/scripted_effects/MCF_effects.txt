@@ -11,75 +11,22 @@ MCF_found_ssu = {
 	}
 }
 
-# Scope: a member. The leader hands the Union to another member first, the Goaghan if it can.
-MCF_leave_ssu = {
-	if = {
-		limit = { is_faction_leader = yes }
-		if = {
-			limit = {
-				KHA = {
-					MCF_in_ssu = yes
-					is_subject = no
-					NOT = { tag = PREV }
-				}
-			}
-			KHA = { set_faction_leader = yes }
-		}
-		else_if = {
-			limit = {
-				any_other_country = {
-					MCF_in_ssu = yes
-					is_subject = no
-				}
-			}
-			random_other_country = {
-				limit = {
-					MCF_in_ssu = yes
-					is_subject = no
-				}
-				set_faction_leader = yes
-			}
-		}
-	}
-	if = {
-		limit = { is_faction_leader = yes }
-		dismantle_faction = yes
-	}
-	else = {
-		leave_faction = yes
-	}
-}
-
-# Any scope, called from on_weekly_ZZZ. Roqualia is gone and the Union loses its purpose.
-# Kusnurk decides for itself, Goatlandia stays, Solaria and the Unionstaat always leave.
+# Any scope, called from on_weekly_ZZZ. Roqualia is gone and the Union ends for every member. Solaria goes on to
+# the Socintern, the Unionstaat to the KW.
 MCF_dissolve_ssu = {
 	clr_global_flag = ssu_faces_roqualia
+	set_temp_variable = { ssu_had_solaria = 0 }
 	if = {
-		limit = { KUS = { MCF_in_ssu = yes is_subject = no } }
-		KUS = { country_event = { id = KUS_event.112 days = 1 } }
+		limit = { SLR = { MCF_in_ssu = yes is_subject = no } }
+		set_temp_variable = { ssu_had_solaria = 1 }
 	}
-	every_country = {
-		limit = {
-			MCF_in_ssu = yes
-			is_subject = no
-			NOT = { tag = KHA }
-			NOT = { tag = KUS }
-		}
-		if = {
-			limit = { tag = SLR }
-			MCF_leave_ssu = yes
-			lok_socintern_join = yes
-		}
-		else_if = {
-			limit = { has_country_flag = united_east_solakea_katzens }
-			MCF_leave_ssu = yes
-		}
-		else = {
-			random = {
-				chance = 50
-				MCF_leave_ssu = yes
-			}
-		}
+	random_country = {
+		limit = { MCF_leads_ssu = yes }
+		dismantle_faction = yes
+	}
+	if = {
+		limit = { check_variable = { ssu_had_solaria = 1 } }
+		SLR = { lok_socintern_join = yes }
 	}
 	# The Unionstaat, in the Union or not
 	every_country = {

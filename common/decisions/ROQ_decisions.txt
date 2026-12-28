@@ -121,15 +121,17 @@
 # 	}
 # }
 
-@DEMAND_COOLDOWN_DAYS = 365
-
 lok_journal_entries_cat = {
 	ROQ_demand_the_freistaat = {
 		icon = GFX_decision_generic_speech
 		allowed = { tag = ROQ }
 		visible = {
 			NOT = { has_country_flag = nation_content_ended }
-			NOT = { has_country_flag = ROQ_delaparte_asked }
+			# Comes back when another nation takes the Freistaat from us or from its last holder
+			OR = {
+				NOT = { has_country_flag = ROQ_delaparte_asked }
+				ROQ_freistaat_can_be_demanded = yes
+			}
 		}
 		available = {
 			custom_trigger_tooltip = {
@@ -138,20 +140,14 @@ lok_journal_entries_cat = {
 			}
 			custom_trigger_tooltip = {
 				tooltip = ROQ_freistaat_is_held_tt
-				any_other_country = { ROQ_can_demand_freistaat_from = yes }
+				ROQ_freistaat_can_be_demanded = yes
 			}
-			custom_trigger_tooltip = {
-				tooltip = ROQ_demand_cooldown_tt
-				NOT = { has_country_flag = ROQ_demanded_recently }
-			}
-			has_war = no
 			is_subject = no
 		}
 		highlight_states = {
 			highlight_states_trigger = { ROQ_freistaat_state = yes }
 		}
 		complete_effect = {
-			hidden_effect = { set_country_flag = { flag = ROQ_demanded_recently value = 1 days = @DEMAND_COOLDOWN_DAYS } }
 			ROQ_demand_freistaat = yes
 		}
 		ai_will_do = { base = 1000 }

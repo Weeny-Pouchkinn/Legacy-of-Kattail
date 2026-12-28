@@ -1,3 +1,6 @@
+@PRL_FLANK_WAR_PREPARATION_DAYS = 30 # Same as WAR_PREPARATION_DAYS in lok_herzlands_effects.txt
+@ACR_RECONSTRUCTION_DAYS = 730
+
 herzlands_unification_cat = {
 
 }
@@ -703,6 +706,9 @@ lok_journal_entries_cat = {
 		}
 
 		remove_effect = {
+			STR = {
+				every_owned_state = { add_core_of = MEW }
+			}
 			if = {
 				limit = { NOT = { has_war_with = STR } }
 				declare_war_on = {
@@ -753,6 +759,32 @@ lok_journal_entries_cat = {
 			base = 1000
 		}
 	}
+	MEW_form_eastern_communes = {
+		icon = generic_form_nation
+		allowed = {
+			tag = MEW
+		}
+
+		# The Confederated Socialist States are the greater name
+		visible = {
+			NOT = { has_country_flag = formed_css }
+			NOT = { has_cosmetic_tag = MEW_eastern_communes }
+		}
+
+		available = {
+			owns_state = 121
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			set_cosmetic_tag = MEW_eastern_communes
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
 	MEW_trigger_quarries_civil_war = {
 		icon = generic_form_nation
 		allowed = {
@@ -776,8 +808,8 @@ lok_journal_entries_cat = {
 				type = annex_everything
 			}
 			PTQ = {
+				every_owned_state = { add_core_of = MEW }
 				every_controlled_state = {
-					add_core_of = MEW
 					random = {
 						chance = 50
 						transfer_state_to = MEW
@@ -809,23 +841,23 @@ lok_journal_entries_cat = {
 
 		available = {
 			date > "103.1.1"
-			WAC = { is_ai = yes }
 			NOT = { country_exists = STR }
 		}
 
 		fire_only_once = yes
 
 		remove_effect = {
-			annex_country = {
-				target = WAC
-				transfer_troops = yes
+			# The name comes with the answer, whatever it is
+			if = {
+				limit = { country_exists = WAC }
+				custom_effect_tooltip = MEW_form_CSS_tt
+				hidden_effect = {
+					WAC = { country_event = { id = LOK_MEW.2 } }
+				}
 			}
-			WAC = {
-				every_core_state = { add_core_of = MEW }
-			}
-			set_cosmetic_tag = MEW_CSS
-			hidden_effect = {
-				set_country_flag = formed_css
+			else = {
+				set_cosmetic_tag = MEW_CSS
+				hidden_effect = { set_country_flag = formed_css }
 			}
 		}
 
@@ -860,6 +892,9 @@ lok_journal_entries_cat = {
 		}
 
 		remove_effect = {
+			WPR = {
+				every_owned_state = { add_core_of = MEW }
+			}
 			declare_war_on = {
 				target = WPR
 				type = annex_everything
@@ -967,6 +1002,9 @@ lok_journal_entries_cat = {
 		}
 
 		remove_effect = {
+			IMF = {
+				every_owned_state = { add_core_of = MEW }
+			}
 			create_faction = "Front for Herzlandish Communism"
 			declare_war_on = {
 				target = IMF
@@ -997,7 +1035,7 @@ lok_journal_entries_cat = {
 			tag = ACR
 		}
 
-		days_remove = 720
+		days_remove = 365
 		
 		available = {
 			has_war = no
@@ -1033,49 +1071,11 @@ lok_journal_entries_cat = {
 		allowed = {
 			tag = ACR
 		}
-		days_mission_timeout = 720
+		days_mission_timeout = @ACR_RECONSTRUCTION_DAYS
 		selectable_mission = no
 		timeout_effect = {
-			ACR_reintegrate_reconstruction_zone = yes
-			set_country_flag = ACR_reconstruction_complete
-			country_event = { id = ACR_event.10 days = 1 }
-			activate_mission = ACR_kolikov_retirement
-			if = {
-				limit = { is_ai = yes }
-				random = {
-					chance = 50
-					add_stability = -0.50 #amphibia will explode lol.
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 1000
-		}
-	}
-	ACR_kolikov_retirement = {
-		activation  = {
-			always = no
-		} # activated by effect
-		icon = GFX_decision_generic_military
-		is_good = no
-
-		available = {
-			always = no
-		}
-		allowed = {
-			tag = ACR
-		}
-		days_mission_timeout = 720
-		selectable_mission = no
-		timeout_effect = {
-			if = {
-				limit = { has_stability < 0.70 }
-				ACR_dissolve_nation = yes
-			}
-			else = {
-				add_political_power = 150
-			}
-			set_country_flag = ACR_reconstruction_complete
+			custom_effect_tooltip = ACR_complete_reconstruction_tt
+			hidden_effect = { ACR_end_reconstruction = yes }
 		}
 		ai_will_do = {
 			factor = 1000
@@ -1365,7 +1365,6 @@ lok_journal_entries_cat = {
 			}
 			create_faction = "Southern Feline League"
 			CAT = { country_event = { id = PRL_event.1 } }
-			MEO = { country_event = { id = PRL_event.1 } }
 			news_event = { id = PRL_event.5 days = 2 }
 		}
 
@@ -1384,15 +1383,53 @@ lok_journal_entries_cat = {
 			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
+			LIO = { lok_can_enter_faction = yes }
 			date > "101.1.6"
 		}
 
-		visible = { NOT = { has_country_flag = ussf_formed } }
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = LIO
+			NOT = { is_in_faction_with = LIO }
+			NOT = { LIO = { is_subject_of = PRL } }
+		}
 
 		fire_only_once = yes
 
 		remove_effect = {
 			LIO = { country_event = { id = PRL_event.1 days = 1 } }
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	PRL_expand_southern_feline_league_to_meon = {
+		icon = generic_form_nation
+		allowed = {
+			tag = PRL
+		}
+
+		available = {
+			has_country_flag = sfl_formed
+			has_democratic_gov_group = yes
+			is_subject = no
+			MEO = { lok_can_enter_faction = yes }
+			date > "101.1.6"
+		}
+
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = MEO
+			NOT = { is_in_faction_with = MEO }
+			NOT = { MEO = { is_subject_of = PRL } }
+		}
+
+		fire_only_once = yes
+
+		remove_effect = {
+			MEO = { country_event = { id = PRL_event.1 } }
 		}
 
 		ai_will_do = {
@@ -1410,10 +1447,16 @@ lok_journal_entries_cat = {
 			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
+			HIM = { lok_can_enter_faction = yes }
 			date > "102.1.1"
 		}
 
-		visible = { NOT = { has_country_flag = ussf_formed } }
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = HIM
+			NOT = { is_in_faction_with = HIM }
+			NOT = { HIM = { is_subject_of = PRL } }
+		}
 
 		fire_only_once = yes
 
@@ -1436,10 +1479,16 @@ lok_journal_entries_cat = {
 			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
+			KPK = { lok_can_enter_faction = yes }
 			date > "102.1.5"
 		}
-	
-		visible = { NOT = { has_country_flag = ussf_formed } }
+
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = KPK
+			NOT = { is_in_faction_with = KPK }
+			NOT = { KPK = { is_subject_of = PRL } }
+		}
 
 		fire_only_once = yes
 
@@ -1462,14 +1511,20 @@ lok_journal_entries_cat = {
 			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
+			STR = { lok_can_enter_faction = yes }
 			STR = { has_war = no }
-			OR = {
-				NOT = { country_exists = MEW }
-				MEW = { is_subject_of = STR }
+			custom_trigger_tooltip = {
+				tooltip = PRL_MEW_is_neutralized_tt
+				MEW = { lok_PRL_is_neutralized = yes }
 			}
 		}
-	
-		visible = { NOT = { has_country_flag = ussf_formed } }
+
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = STR
+			NOT = { is_in_faction_with = STR }
+			NOT = { STR = { is_subject_of = PRL } }
+		}
 
 		fire_only_once = yes
 
@@ -1492,15 +1547,20 @@ lok_journal_entries_cat = {
 			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
 			is_subject = no
+			ELO = { lok_can_enter_faction = yes }
 			ELO = { has_war = no }
-			OR = {
-				NOT = { country_exists = AUR }
-				AUR = { is_subject_of = ELO }
-				AUR = { NOT = { has_fascist_gov_group = yes } }
+			custom_trigger_tooltip = {
+				tooltip = PRL_AUR_is_neutralized_tt
+				AUR = { lok_PRL_is_neutralized = yes }
 			}
 		}
 
-		visible = { NOT = { has_country_flag = ussf_formed } }
+		visible = {
+			NOT = { has_country_flag = PRL_south_ascended }
+			country_exists = ELO
+			NOT = { is_in_faction_with = ELO }
+			NOT = { ELO = { is_subject_of = PRL } }
+		}
 
 		fire_only_once = yes
 
@@ -1513,73 +1573,142 @@ lok_journal_entries_cat = {
 		}
 	}
 
-	PRL_form_ussf = {
-		icon = generic_form_nation
-		allowed = {
-			tag = PRL
+	# Wars for the two capitals of The South Ascendant. As a Uniter it has the unification wars instead
+	PRL_safeguard_northern_flank = {
+		icon = GFX_decision_generic_military
+		days_remove = @PRL_FLANK_WAR_PREPARATION_DAYS
+
+		allowed = { tag = PRL }
+
+		visible = {
+			NOT = { has_country_flag = herzlands_warlord_uniter }
+			country_exists = AUR
+			AUR = { is_subject = no }
+			NOT = { has_war_with = AUR }
+			NOT = { is_in_faction_with = AUR }
 		}
 
 		available = {
-			has_country_flag = sfl_formed
-			has_democratic_gov_group = yes
-			is_subject = no
-			OR = {
-				AND = {
-					date > "103.1.1"
-					has_war = yes
-				}
-				date > "105.1.1"
-			}
+			lok_PRL_flank_wars_are_due = yes
+			lok_can_prepare_herzlands_war = yes
 		}
 
-		fire_only_once = yes
+		complete_effect = {
+			custom_effect_tooltip = PRL_safeguard_northern_flank_tt
+			hidden_effect = {
+				set_country_flag = { flag = lok_herzlands_war_prepared value = 1 days = @PRL_FLANK_WAR_PREPARATION_DAYS }
+				AUR = { country_event = { id = LOK_generic.1 } }
+			}
+		}
 
 		remove_effect = {
-			clr_country_flag = sfl_formed
-			set_country_flag = ussf_formed
-			every_other_country = {
-				limit = {
-					is_in_faction_with = root
-				}
-				add_to_array = {
-					array = global.sfl_members_array
-					value = THIS
-				}
-				country_event = { id = PRL_event.2 }
-			}
-			set_faction_name = "United States of Southern Felinea"
 			hidden_effect = {
-				save_global_event_target_as = ussf_leader
+				if = {
+					limit = {
+						is_subject = no
+						has_war = no
+						country_exists = AUR
+						AUR = { is_subject = no }
+						NOT = { is_in_faction_with = AUR }
+					}
+					declare_war_on = {
+						target = AUR
+						type = annex_everything
+					}
+					# Otherwise an offensive war costs 20% war support until the next daily update
+					force_update_dynamic_modifier = yes
+				}
 			}
-			news_event = { id = PRL_event.6 days = 2 }
 		}
-
-		days_remove = 120
 
 		ai_will_do = {
 			base = 1000
 		}
 	}
 
-	PRL_growlzi_gambit = {
+	PRL_safeguard_eastern_flank = {
+		icon = GFX_decision_generic_military
+		days_remove = @PRL_FLANK_WAR_PREPARATION_DAYS
+
+		allowed = { tag = PRL }
+
+		visible = {
+			NOT = { has_country_flag = herzlands_warlord_uniter }
+			country_exists = MEW
+			MEW = { is_subject = no }
+			NOT = { has_war_with = MEW }
+			NOT = { is_in_faction_with = MEW }
+		}
+
+		available = {
+			lok_PRL_flank_wars_are_due = yes
+			lok_can_prepare_herzlands_war = yes
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = PRL_safeguard_eastern_flank_tt
+			hidden_effect = {
+				set_country_flag = { flag = lok_herzlands_war_prepared value = 1 days = @PRL_FLANK_WAR_PREPARATION_DAYS }
+				MEW = { country_event = { id = LOK_generic.1 } }
+			}
+		}
+
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						is_subject = no
+						has_war = no
+						country_exists = MEW
+						MEW = { is_subject = no }
+						NOT = { is_in_faction_with = MEW }
+					}
+					declare_war_on = {
+						target = MEW
+						type = annex_everything
+					}
+					# Otherwise an offensive war costs 20% war support until the next daily update
+					force_update_dynamic_modifier = yes
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	# The league holds both rivals of the south. PRL_event.8 asks for the path
+	PRL_the_south_ascendant = {
 		icon = generic_form_nation
 		allowed = {
 			tag = PRL
 		}
 
+		visible = { NOT = { has_country_flag = PRL_south_ascended } }
+
 		available = {
+			has_country_flag = sfl_formed
 			has_democratic_gov_group = yes
-			has_country_flag = ussf_formed
-			has_war = no
 			is_subject = no
-			date > "108.1.1"
+			is_faction_leader = yes
+			custom_trigger_tooltip = {
+				tooltip = PRL_league_holds_AUR_capital_tt
+				1408 = { lok_PRL_league_holds_state = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = PRL_league_holds_MEW_capital_tt
+				110 = { lok_PRL_league_holds_state = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = PRL_league_is_at_peace_tt
+				lok_PRL_league_is_at_peace = yes
+			}
 		}
 
 		fire_only_once = yes
 
-		remove_effect = {
-			country_event = { id = PRL_event.4 }
-		}
+		complete_effect = { country_event = { id = PRL_event.8 } }
 
 		ai_will_do = {
 			base = 1000
@@ -1589,10 +1718,8 @@ lok_journal_entries_cat = {
 
 	PRL_destroy_itch = {
 		icon = generic_form_nation
-		
-		allowed = {
-			tag = PRL
-		}
+
+		allowed = { always = no } # Shelved: a Uniter has the wars of herzlands_unification_cat
 
 		available = {
 			has_democratic_gov_group = yes
@@ -1632,10 +1759,8 @@ lok_journal_entries_cat = {
 
 	PRL_great_northern_war = {
 		icon = generic_form_nation
-		
-		allowed = {
-			tag = PRL
-		}
+
+		allowed = { always = no } # Shelved: a Uniter has the wars of herzlands_unification_cat
 
 		available = {
 			has_democratic_gov_group = yes
@@ -1677,7 +1802,7 @@ lok_journal_entries_cat = {
 
 	PRL_safeguard_WPR = {
 		icon = generic_form_nation
-		
+
 		allowed = {
 			tag = PRL
 		}
@@ -1732,89 +1857,6 @@ lok_journal_entries_cat = {
 			hidden_effect = {
 				country_event = { id = LOK_WSF.1 }
 			}
-		}
-	}
-
-	#HERZLANDS
-	KTZ_unite_east_felinea = {
-		icon = GFX_decision_generic_nationalism
-		allowed = {
-			OR = {
-				tag = STR
-				tag = MEW
-			}
-		}
-
-		available = {
-			has_war = no
-			custom_trigger_tooltip = {
-				tooltip = KTZ_unite_east_felinea_tooltip
-				hidden_trigger = {
-					OR = {
-						AND = {
-							any_owned_state = { is_core_of = MEW }
-							NOT = { country_exists = MEW }
-						}
-						AND = {
-							any_owned_state = { is_core_of = PTQ }
-							NOT = { country_exists = PTQ }
-						}
-						AND = {
-							any_owned_state = { is_core_of = STR }
-							NOT = { country_exists = STR }
-						}
-					}
-				}
-			}
-		}
-
-		fire_only_once = yes
-
-		remove_effect = {
-			set_cosmetic_tag = EAST_FELINEA
-			STR = {
-				every_core_state = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-					}
-					add_to_array = { array = ROOT.potential_cores_array }
-					add_claim_by = ROOT
-				}
-			}
-			MEW = {
-				every_core_state = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-					}
-					add_to_array = { array = ROOT.potential_cores_array }
-					add_claim_by = ROOT
-				}
-			}
-			PTQ = {
-				every_core_state = {
-					custom_effect_tooltip = state_core_threshold_lower_40
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes					reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes					reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-					}
-					add_to_array = { array = ROOT.potential_cores_array }
-					add_claim_by = ROOT
-				}
-			}
-		}
-
-		ai_will_do = {
-			base = 1000
 		}
 	}
 
@@ -1948,12 +1990,10 @@ lok_journal_entries_cat = {
 					clear_compliance_coring_threshold = yes
 					set_state_flag = compliance_40_@ROOT
 					add_to_array = { array = ROOT.potential_cores_array }
-					add_claim_by = ROOT
 				}
 				every_core_state = {
 					limit = { check_variable = { species = 1 } }
 					add_core_of = ROOT
-					add_claim_by = ROOT
 				}
 			}
 			LMB = {
@@ -3177,20 +3217,12 @@ lok_journal_entries_cat = {
 				}
 				SLR = { country_event = { id = LOK_MCF.1 days = 1 } }
 			}
-			if = {
-				limit = {
-					country_exists = DOM
-					DOM = { is_subject = no has_war = no }
-				}
+			# Asked again every month while a war keeps them away
+			effect_tooltip = {
 				DOM = { country_event = { id = LOK_MCF.1 days = 1 } }
-			}
-			if = {
-				limit = {
-					country_exists = FSR
-					FSR = { is_subject = no has_war = no }
-				}
 				FSR = { country_event = { id = LOK_MCF.1 days = 1 } }
 			}
+			hidden_effect = { country_event = { id = MCF_event.3 } }
 			news_event = { id = LOK_MCF.2 days = 3 }
 		}
 

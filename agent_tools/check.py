@@ -302,6 +302,8 @@ def pick_validators(files, everything):
             picks.setdefault(f, "changed")
         if rel.startswith(('localisation/english/', 'common/characters/', 'interface/')) or rel.endswith(('file_layout.py', 'file_layout.json')):
             picks.setdefault(ROOT / 'agent_tools/validate_file_layout.py', 'content layout')
+        if rel.startswith("common/units/") and rel.endswith(".txt") or rel.startswith("interface/") and rel.endswith(".gfx"):
+            picks.setdefault(ROOT / "agent_tools/validate_unit_icons.py", "unit icons")
         if rel.startswith("map/"):
             picks.setdefault(ROOT / "agent_tools/validate_map.py", "map change")
         for v, src in sources.items():

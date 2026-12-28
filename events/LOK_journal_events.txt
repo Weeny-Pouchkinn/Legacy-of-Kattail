@@ -136,6 +136,8 @@ country_event = {
 			}
 			CLE = { lok_free_from_elwins_grasp = yes }
 			PAW = { lok_free_from_elwins_grasp = yes }
+			KKH = { lok_break_away_from_elwin = yes }
+			KVK = { lok_break_away_from_elwin = yes }
 
 			KKH = { declare_war_on = { target = SIL type = annex_everything } }
 			KVK = { declare_war_on = { target = SIL type = annex_everything } }
@@ -754,6 +756,7 @@ country_event = {
 	#Ok
 	option = {
 		name = "LOK_MCF.1.a"
+		hidden_effect = { set_country_flag = MCF_answered_ssu_invitation }
 		MCF = {
 			country_event = LOK_proposal.1
 			add_to_faction = ROOT
@@ -767,6 +770,9 @@ country_event = {
 			modifier = {
 				factor = 0
 				is_in_faction = yes
+				# These two always accept
+				NOT = { tag = DOM }
+				NOT = { tag = FSR }
 			}
 		}
 	}
@@ -774,6 +780,7 @@ country_event = {
 	#How about no
 	option = {
 		name = "LOK_MCF.1.b"
+		hidden_effect = { set_country_flag = MCF_answered_ssu_invitation }
 		MCF = { country_event = LOK_proposal.2 }
 		ai_chance = {
 			base = 0
@@ -898,6 +905,43 @@ country_event = {
 		ai_chance = {
 			base = 1
 		}
+	}
+}
+
+# ROOT: WAC, from MEW_form_CSS. Meownich takes the name of the Confederated Socialist States either way
+country_event = {
+	id = LOK_MEW.2
+	immediate = { log = "[GetDateText]: [Root.GetName]: event LOK_MEW.2" }
+	title = LOK_MEW.2.t
+	desc = LOK_MEW.2.d
+	is_triggered_only = yes
+	picture = GFX_report_event_valewria
+
+	option = {
+		name = LOK_MEW.2.a
+		MEW = {
+			set_cosmetic_tag = MEW_CSS
+			hidden_effect = { set_country_flag = formed_css }
+			country_event = { id = LOK_proposal.1 }
+		}
+		every_core_state = { add_core_of = MEW }
+		MEW = {
+			annex_country = {
+				target = WAC
+				transfer_troops = yes
+			}
+		}
+		ai_chance = { base = 1 }
+	}
+
+	option = {
+		name = LOK_MEW.2.b
+		MEW = {
+			set_cosmetic_tag = MEW_CSS
+			hidden_effect = { set_country_flag = formed_css }
+			country_event = { id = LOK_proposal.2 }
+		}
+		ai_chance = { base = 0 }
 	}
 }
 

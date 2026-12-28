@@ -1006,3 +1006,391 @@ country_event = {
 		name = "Done"
 	}
 }
+
+# Every step of the PRL content, see PRL_effects.md. ROOT: PRL, from lok_debug_southern_league
+country_event = {
+	id = lok_debug.25
+	title = "Southern League Debug"
+	desc = "Results are also written to game.log as southern league lines."
+	is_triggered_only = yes
+
+	option = {
+		name = "Everyone joins the league"
+		trigger = {
+			NOT = { has_country_flag = PRL_south_ascended }
+		}
+		hidden_effect = { country_event = { id = lok_debug.26 } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Flank wars ignore the date"
+		trigger = {
+			NOT = { has_country_flag = PRL_debug_flank_wars }
+			NOT = { has_country_flag = PRL_south_ascended }
+		}
+		set_country_flag = PRL_debug_flank_wars
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Take the capitals of Auralia and Meownich"
+		trigger = {
+			NOT = { has_country_flag = PRL_south_ascended }
+		}
+		hidden_effect = {
+			1408 = { transfer_state_to = ROOT }
+			110 = { transfer_state_to = ROOT }
+		}
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "End all wars of the league"
+		hidden_effect = { country_event = { id = lok_debug.27 } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Open The South Ascendant now"
+		trigger = {
+			has_country_flag = sfl_formed
+			is_faction_leader = yes
+			NOT = { has_country_flag = PRL_south_ascended }
+		}
+		country_event = { id = PRL_event.8 }
+	}
+
+	option = {
+		name = "Lionita refuses the union"
+		trigger = {
+			has_country_flag = PRL_south_ascended
+			LIO = {
+				exists = yes
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		hidden_effect = { LIO = { country_event = { id = lok_debug.28 } } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Change the government of Catburg, its leader must stay"
+		trigger = {
+			CAT = { has_autonomy_state = autonomy_felinean_state }
+		}
+		hidden_effect = { CAT = { country_event = { id = lok_debug.29 } } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Annex the White Peak Rangers, then decide their fate"
+		trigger = {
+			has_country_flag = PRL_confederal_path
+			country_exists = WPR
+		}
+		hidden_effect = { country_event = { id = lok_debug.30 } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Take Greater Katown"
+		trigger = {
+			has_country_flag = PRL_confederal_path
+		}
+		hidden_effect = {
+			27 = { transfer_state_to = ROOT }
+			29 = { transfer_state_to = ROOT }
+			30 = { transfer_state_to = ROOT }
+			34 = { transfer_state_to = ROOT }
+			36 = { transfer_state_to = ROOT }
+			39 = { transfer_state_to = ROOT }
+			42 = { transfer_state_to = ROOT }
+			44 = { transfer_state_to = ROOT }
+			45 = { transfer_state_to = ROOT }
+			50 = { transfer_state_to = ROOT }
+			509 = { transfer_state_to = ROOT }
+		}
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Take the whole Herzlands"
+		trigger = {
+			has_country_flag = PRL_south_ascended
+		}
+		hidden_effect = { country_event = { id = lok_debug.31 } }
+		country_event = { id = lok_debug.25 hours = 1 }
+	}
+
+	option = {
+		name = "Done"
+	}
+}
+
+# ROOT: PRL. The whole league at once, with the faction if it is missing
+country_event = {
+	id = lok_debug.26
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = sfl_formed
+			if = {
+				limit = { is_in_faction = no }
+				create_faction = "Southern Feline League"
+			}
+			CAT = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			LIO = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			MEO = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			HIM = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			KPK = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			STR = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			ELO = {
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						NOT = { is_in_faction_with = ROOT }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			log = "[GetDateText]: southern league: [?num_faction_members] members"
+		}
+	}
+}
+
+# ROOT: PRL
+country_event = {
+	id = lok_debug.27
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			lok_end_all_wars = yes
+			every_other_country = {
+				limit = {
+					OR = {
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+				lok_end_all_wars = yes
+			}
+		}
+	}
+}
+
+# ROOT: a member of the league
+country_event = {
+	id = lok_debug.28
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			lok_PRL_refuse_union = yes
+		}
+	}
+}
+
+# ROOT: a Felinean State. Its party changes twice, the second line of the log comes a day later
+country_event = {
+	id = lok_debug.29
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: southern league: [Root.GetName] led by [Root.GetLeader] before the change"
+			if = {
+				limit = { has_government = neutrality }
+				set_politics = { ruling_party = democratic }
+			}
+			else = {
+				set_politics = { ruling_party = neutrality }
+			}
+			country_event = { id = lok_debug.33 days = 1 }
+		}
+	}
+}
+
+# ROOT: PRL as a confederation. Fills the release decisions at once instead of next week
+country_event = {
+	id = lok_debug.30
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			annex_country = { target = WPR }
+			lok_update_release_candidates = yes
+			log = "[GetDateText]: southern league: [?lok_fate_candidates^num] nations to release"
+		}
+	}
+}
+
+# ROOT: PRL. Everything its subjects do not hold already
+country_event = {
+	id = lok_debug.31
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			for_each_scope_loop = {
+				array = global.herzlands_states_array
+				if = {
+					limit = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } }
+					transfer_state_to = ROOT
+				}
+			}
+			lok_update_herzlands_blockers = yes
+			log = "[GetDateText]: southern league: [?lok_herzlands_rivals^num] independent warlords left"
+		}
+	}
+}
+
+# ROOT: any warlord. Writes the countries its war decisions can reach to game.log
+country_event = {
+	id = lok_debug.32
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			lok_find_herzlands_war_reach = yes
+			log = "[GetDateText]: herzlands war reach: [Root.GetName], [?lok_herzlands_war_reach^num] countries"
+			for_each_scope_loop = {
+				array = lok_herzlands_war_reach
+				log = "[GetDateText]: herzlands war reach: [This.GetName]"
+			}
+		}
+	}
+}
+
+# ROOT: the same, from lok_debug.29
+country_event = {
+	id = lok_debug.33
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			log = "[GetDateText]: southern league: [Root.GetName] led by [Root.GetLeader] after the change"
+		}
+	}
+}
+
+# ROOT: TAI. Crowned if it is not, it takes the northern Herzlands and hands them to noble houses the day after
+country_event = {
+	id = lok_debug.34
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			lok_debug_annex_northern_herzlands = yes
+			country_event = { id = lok_debug.35 days = 1 }
+		}
+	}
+}
+
+# ROOT: TAI
+country_event = {
+	id = lok_debug.35
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = { lok_debug_share_out_northern_herzlands = yes }
+	}
+}

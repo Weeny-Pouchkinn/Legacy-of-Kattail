@@ -662,6 +662,7 @@ regenerate_state_productivity_modifier = {
 }
 
 ACR_dissolve_nation = {
+	ACR_abandon_reconstruction_zone = yes
 	every_owned_state = {
 		limit = { is_core_of = NKR }
 		transfer_state_to = NKR
@@ -733,15 +734,6 @@ ACR_dissolve_nation = {
 	}
 	release_on_controlled = MSN
 	release_on_controlled = ENO
-	# Only Amphibia and its successors leave the Socintern
-	if = {
-		limit = {
-			ACR = {
-				has_faction_template = faction_template_socintern
-			}
-		}
-		hidden_effect = { KRO = { news_event = { id = ACR_news.3 days = 5 } } }
-	}
 	every_country = {
 		limit = {
 			is_in_faction = yes
@@ -979,6 +971,13 @@ SIL_collapse_elwin = {
 			}
 		}
 		clear_global_event_target = elwin_state_grabber
+		CLE = { lok_break_away_from_elwin = yes }
+		PAW = { lok_break_away_from_elwin = yes }
+		KKH = { lok_break_away_from_elwin = yes }
+		KVK = { lok_break_away_from_elwin = yes }
+		KTV = { lok_break_away_from_elwin = yes }
+		AKR = { lok_break_away_from_elwin = yes }
+		PMB = { lok_break_away_from_elwin = yes }
 	}
 }
 
@@ -2086,6 +2085,16 @@ reduce_compliance_coring_threshold_by_10 = {
 	else_if = { limit = { has_state_flag = compliance_30_@ROOT } clr_state_flag = compliance_30_@ROOT set_state_flag = compliance_20_@ROOT }
 	else_if = { limit = { has_state_flag = compliance_20_@ROOT } clr_state_flag = compliance_20_@ROOT set_state_flag = compliance_10_@ROOT }
 	else_if = { limit = { has_state_flag = compliance_10_@ROOT } clr_state_flag = compliance_10_@ROOT set_state_flag = compliance_0_@ROOT }
+	# A Herzlands warlord may only get the right to core this state later: lok_apply_saved_coring_reductions
+	else_if = {
+		limit = {
+			NOT = { has_state_flag = compliance_0_@ROOT }
+			NOT = { is_core_of = ROOT }
+			ROOT = { is_herzlands_warlord = yes }
+			is_in_array = { array = global.herzlands_states_array value = THIS }
+		}
+		hidden_effect = { add_to_variable = { lok_saved_coring_reductions_@ROOT = 1 } }
+	}
 }
 
 increase_compliance_coring_threshold_by_10 = {

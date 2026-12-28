@@ -13,6 +13,9 @@ countries of the same nation. Triggers live in
    is still held by us. Stores `lok_pending_release_country` and the state array
    `lok_pending_occupation_puppet_states`, then fires `lok_peace.1`, for the AI too.
    Sets `decided_fate_of_@FROM` for good: each occupier decides once per nation. Targets come from `lok_fate_candidates`, refilled weekly.
+   Nations without content (`nation_content_ended`) can release too. A player warlord can release any
+   conquered non-core state of the Herzlands, also a claimed one. An AI Uniter never does, an AI Regionalist
+   keeps its claims.
 2. `lok_peace.1`: release, or keep the occupation. `ai_chance` makes the AI release. The flag `deciding_nation_fate` keeps the
    other choices closed for at most 14 days and has a visible tooltip. Land released by a
    ZETO member becomes a Bondsmandaat of the leader, see lok_zeto.md.
@@ -58,7 +61,8 @@ stores those states in `lok_release_own_cores` first and gives the cores back at
 ### lok_apply_release_style
 - Scope: the new nation. ROOT: the releaser.
 - Federal Kusnurk (`lok_releases_union_members`): independent union member;
-  ROQ: `autonomy_roqualian_puppet` ("Periphery of ..."); otherwise `autonomy_puppet`.
+  ROQ: `autonomy_roqualian_puppet` ("Periphery of ..."); confederal PRL: `autonomy_felinean_state`
+  (PRL_effects.md, it may also release land it only claims); otherwise `autonomy_puppet`.
 - Add a special release as one more `else_if` branch on ROOT.
 
 ### lok_prune_released_nations

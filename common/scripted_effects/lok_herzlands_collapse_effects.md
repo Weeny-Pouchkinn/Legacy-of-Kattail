@@ -24,4 +24,4 @@ array `lok_collapse_sides`. Numbers are in common/script_constants/lok_herzlands
 
 Example, in an event of the Uniter: `lok_start_herzlands_collapse = yes`
 
-No civil wars and no dynamic tags, by decision of the user.
+No civil wars and no dynamic tags, by decision of the user. The only exception is the Cat Kingdom, which falls apart into up to 8 noble houses, see lok_noble_house_effects.md.

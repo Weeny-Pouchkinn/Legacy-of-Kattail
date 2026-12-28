@@ -29,12 +29,36 @@ ROQ_controls_state = {
 	}
 }
 
-# Country scope: owns part of the four states and is not one of ours.
-ROQ_can_demand_freistaat_from = {
+# Country scope: not one of ours, and we are not already fighting it.
+ROQ_is_foreign_and_at_peace_with_us = {
 	NOT = { tag = ROQ }
 	NOT = { is_subject_of = ROQ }
 	NOT = { is_in_faction_with = ROQ }
+	NOT = { has_war_with = ROQ }
+}
+
+# Country scope: owns part of the four states, is not one of ours and not at war with us.
+ROQ_can_demand_freistaat_from = {
+	ROQ_is_foreign_and_at_peace_with_us = yes
 	any_owned_state = { ROQ_freistaat_state = yes }
+}
+
+# State scope: its owner can be asked for it. ROQ_asked_for_freistaat is on the owner while it answers.
+ROQ_state_can_be_demanded = {
+	owner = {
+		ROQ_is_foreign_and_at_peace_with_us = yes
+		NOT = { has_country_flag = ROQ_asked_for_freistaat }
+	}
+}
+
+# Any scope: the demand has someone to go to. Runs every frame in the decision view, so no loops.
+ROQ_freistaat_can_be_demanded = {
+	OR = {
+		236 = { ROQ_state_can_be_demanded = yes }
+		254 = { ROQ_state_can_be_demanded = yes }
+		255 = { ROQ_state_can_be_demanded = yes }
+		730 = { ROQ_state_can_be_demanded = yes }
+	}
 }
 
 # Any scope

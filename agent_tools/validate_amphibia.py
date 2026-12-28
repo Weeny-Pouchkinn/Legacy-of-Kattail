@@ -53,6 +53,15 @@ def main():
             assert f'remove_core_of = {tag}' in text, (path, 'leaves cores of a beaten nation', tag)
     start = source('history/countries/ACR - Amphibious Confederal Republic.txt')
     assert not re.search(r'\b(NKR|DAW|BAZ|EUL)\b', start)
+    # One mission decides Amphibia: it survives or the zone becomes NKR
+    acr = source('common/scripted_effects/ACR_effects.txt')
+    ending = acr.split('\nACR_end_reconstruction = {')[1].split('\n}')[0]
+    assert ending.count('ACR_survive_reconstruction = yes') == ending.count('ACR_dissolve_nation = yes') == 2
+    journal = source('common/decisions/lok_journal_entries.txt')
+    assert journal.count('ACR_end_reconstruction = yes') == 1 and 'ACR_kolikov_retirement' not in journal
+    percent = round(float(re.search(r'@ACR_SURVIVAL_STABILITY = ([\d.]+)', acr)[1]) * 100)
+    loc = (ROOT / 'localisation/english/countries/ACR_l_english.yml').read_text(encoding='utf-8-sig')
+    assert f'{percent}%' in re.search(r'ACR_complete_reconstruction_tt:0 (.*)', loc)[1]
     # A colony copied from KKN inherits its cores, and removing them also hit KKN
     assert kkn.count('copy_tag = BPT') == 3 and all('remove_core_of' not in kkn.split(name + ' = {')[1].split('\n}')[0]
         for name in ('KKN_set_up_colony', 'KKN_found_sudkronk', 'KKN_found_bundengrad', 'KKN_found_sudgrad'))

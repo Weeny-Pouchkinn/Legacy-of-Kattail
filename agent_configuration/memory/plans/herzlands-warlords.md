@@ -20,6 +20,9 @@
 - **Warlord spirits**: Herzlands Warlord State, Regionalist Herzlands Warlord or Uniter Herzlands Warlord, same modifiers. They cancel war support loss from offensive wars, casualties, bombing and convoys. Expectations of Victory still applies.
 - **Collapse** (user, 27 December): the Uniter is wiped out. Every Herzlands nation with cores in its land returns as two rival sides of a civil war, both at war with the Uniter. See stage 4.
 
+- **After the strife** (user, 27 December): either victory ends it for everyone. Every warlord swaps its spirit for herzlands_post_strife_settlement (180 days), then takes lok_herzlands_look_outwards: communists the Socintern, democrats ZETO, fascist Uniters except AUR the KW, neutral or rejected Uniters the Flusionian Treaty Organization (lok_fto.md). Others stay alone. The category stays open and Disarray of the Collapse is no longer removed for free.
+- **Allies**: Uniters except AUR can turn on independent allies (herzlands_backstab_ally).
+
 ## What the code check changed
 
 1. **Collapse can be literal.** lok_defines.lua sets MIN_WAR_SUPPORT = -1.0, so war support really goes below zero. Collapse triggers below 0%, not at 0%.
@@ -41,15 +44,18 @@ Each list is a fixed list of state IDs in script, granted on commitment. Own cor
 
 | Country | Claims | Ambitions | Needed (80%) |
 |---|---|---|---|
-| CLE | TAI: 69 78 84 535 536 537 538 1452 1453 1454 1455 1456 1457. PAW: 42 43 50 62 474 479 645 646 647 648 655 656 1464 | 41, owns 11 | 33 |
-| PAW | SIL's starting cores: 13 19 21 23 27 29 30 31 38 39 42 43 47 50 57 282 375 653 654 655 656 657 658 659 660 661 662 663 664 665 | 38, owns 8 | 31 |
+| CLE . Former lands of SIL | 66, owns 11 | 53 |
+| PAW, KKH, KVK, KTV | Former lands of SIL, the 34 states it starts with: 13 19 21 23 27 29 30 31 34 36 38 39 42 43 44 45 47 50 57 282 375 and 653 to 665 | PAW 42, owns 8. The others 34 | 34 and 28 |
+| AKR | 19 23 41 375 663 664 665 1458 | 9 | 8 |
+| PMB | 15 25 600 601 663 1458 1465 1503 | 10 | 8 |
+| BLM | None (user) | 3 | 3 |
 | To specify | ELO HYP NEU FRA NKB OST WPR STR LIO CAT MEO HIM IMF PLI NAV MEC PTQ KPK KTW POT, late spawns, and the Regionalist paths of TAI, AUR, SIL, MEW and PRL | | |
 
 The user paints the claims on the maps in agent_tools/output/herzlands_claim_maps (27 December, not for AUR and MEW, two versions for TAI). Read them with python agent_tools/herzlands_claim_maps.py read. export never overwrites a map.
 
-- PAW's list uses all 13 of its cores, 5 of them held by SIL at start.
-- CLE and PAW share 17 ambition states. Together they need 64 of the 62 states involved, so they cannot both win unless one is the other's subject.
-- SIL also owns 34, 36, 44 and 45, which are not its cores, so PAW does not claim them.
+- PAW's list includes 5 of its cores, held by SIL at start.
+- Everyone who claims the former lands of SIL needs 80% of an overlapping list, so only one of them can win.
+- These nations get their claims when they break away from SIL (lok_herzlands.31), CLE without the TAI part. The right to core at 40% still comes with the Regionalist type.
 
 ## War decisions
 
@@ -62,6 +68,10 @@ All in the existing herzlands_unification_cat, targeted, only at peace. One at a
 | Break Alliance | Same | A faction member holding one of its ambition states | Take claimed states | Below 80%, and no claim war target exists |
 
 Campaigns of Uniters take 60 days and warn the target at the start (lok_herzlands.15). AI Uniters only attack a player when no AI target is in reach. A Regionalist whose claims do not cover the whole target first demands the claimed states (lok_herzlands.16). AI targets refuse, or accept half of the time when their army is less than a quarter as strong. Without an agreement the war comes after the usual 30 days.
+
+MEC (user, 27 December): a Uniter first demands that it submits (lok_herzlands.28). An AI MEC accepts an AI and refuses a player, and is annexed if it accepts. AI Uniters only turn to MEC when nobody else outside their faction is in reach.
+
+A new Uniter annexes its Herzlander puppets by event (lok_herzlands.26) and gets 40% compliance in their states, except PRL and AUR for now.
 
 - **Reach** (user, 27 December): all three only against a country that borders us, itself or through a subject. Unreachable targets stay visible but greyed out for Regionalists and are hidden for Uniters. MEC can also be attacked by whoever controls a starting coastal state of ELO, CLE or AUR, NAV by whoever controls one of FRA or PTQ (lok_controls_coast_facing_MEC and _NAV).
 - If the holder is a puppet, the decision targets its overlord. The country's own subjects are never targets, their land already counts.
@@ -87,7 +97,7 @@ Each stage passes check.py and can be played before the next.
 - Fulfilment is counted from native cores and claims within global.herzlands_states_array, refreshed weekly and when land changes hands, and stored in one variable for display and AI.
 - Claim lists for the other countries, one branch each in lok_grant_herzlands_regionalist_claims.
 - Weekly check lok_check_herzlandish_strife with the trigger lok_herzlandish_strife_is_over.
-- Uniter victory reuses the existing reunite_herzlands decision (user), no second one. It requires an independent Uniter at peace. State 509 and the 75% threshold stay. A Uniter that has reunified is immune to collapse and stops blocking the others.
+- Uniter victory reuses the existing reunite_herzlands decision (user), no second one. It requires an independent Uniter at peace. Since 27 December it needs the capital in state 509 and no other independent warlord, not a number of states. A Uniter that has reunified is immune to collapse and stops blocking the others.
 - Category text: type, progress, and the names of the countries still blocking.
 
 **3. War support and war decisions. DONE.** A Uniter below 0% collapses (stage 4). Debug decisions "Become a Uniter" and "Become a Regionalist" allow testing before stage 5.
@@ -132,6 +142,15 @@ Each stage passes check.py and can be played before the next.
 - 4b to 4e. BUILT (27 December), untested: ships only for sides with a port, the events for enemies, other Uniters, living warlords and the Uniter, cores and claims at the fall, all sides as Regionalists, the trigger below 0% war support. The prototype is removed.
 - The Uniter keeps only its starting cores in the lost land, so its nation can return in a later collapse (default).
 - An occupied state that is a core of another living warlord goes to that one, unless it is also a core of the occupier (default).
+
+**Coring rights and the east** (user, 27 December, DONE, untested in game)
+- Coring array of the whole Herzlands only for Uniters, at 80%, AUR included. Never for confederal PRL. Regionalists get their claims at 40%.
+- STR and PTQ start as Regionalists. STR claims the starting cores of MEW, PTQ the 21 states of its painted map.
+- AI Regionalists take no claim war or Break Alliance before 105.
+- The wars of MEW against STR, PTQ, WPR and IMF core every state the target owns. MEW_form_eastern_communes needs Struken (121). MEW_form_CSS asks WAC (LOK_MEW.2), the name comes either way. KTZ_unite_east_felinea is gone.
+- Every Uniter proclamation needs peace.
+
+**4b. Noble houses of the Cat Kingdom. DONE, untested in game** (user, 27 December). When a crowned TAI collapses, its 8 most influential houses that hold land become dynamic countries with all their states instead of the dead nations. Crownland and the land of smaller houses stay with TAI until it falls. Houses are neutral, absolutist Regionalists with cores on their land and claims on their historical states. Mewry leads House von Pawlissier, the other named heads do not move yet (user), except Meorner, since the Knights reuse LIO. The Logistics Clique reuses OST and the Trader Guilds PRL when those are dead. All other heads have fixed names (user). See common/scripted_effects/lok_noble_house_effects.md. Test with "Debug: Annex the Northern Herzlands for the Noble Houses", wait two days, then "Debug: Collapse this Warlord".
 
 **5. Countries.** Requested by the user on 27 December. 5a to 5e are DONE and untested in game, with SIL and PRL of 5f. Open: AUR, TAI, the claim lists and the AUR focus weights. Lines marked (default) are Claude's proposals. CLE, HYP, NEU, MEW (while communist) and PRL (while democratic) are never assigned Regionalist on day 1825: holding their own cores they would realize their identity at once and lose the Uniter path.
 
@@ -190,14 +209,16 @@ Each stage passes check.py and can be played before the next.
 - FRA keeps the shared spirits: warlord spirit, collapse spirit, conscription and economy.
 - FRA is not marked nation_content_ended, that would hide the Herzlands decisions. Its charter focus is out of reach, so it becomes a Regionalist on day 1825.
 
+**5e2. Shelve Pawris** (user, 27 December), like Frankfurr: lok_paw_content_is_enabled gates PAW_TREE and its three starting spirits. Its only event is fired by the tree and its decisions were already commented out.
+
 **5f. Other countries, unchanged from before**
 
 | Country | Becomes Uniter |
 |---|---|
 | AUR | Automatically, on AUR_chew_slowly or AUR_i_need_it_all |
-| PRL | Decision at peace, after usf_formed with Growlzi |
+| PRL | PRL_event.8 from PRL_the_south_ascendant: confederation of Felinean States, or annexation with Growlzi (see countries/PRL.md) |
 | SIL | Automatically, on LOK_SIL.2 |
-| TAI | Cat Kingdom at the size threshold. CKG_nobles_setup no longer assigns it at coronation |
+| TAI | At the coronation (user, 27 December, DONE), without coring rights: it cores through noble houses |
 
 **Order:** 5a, 5b with 5c, 5d and 5e, then 5f with the claim lists from the painted maps and the AUR focus weights.
 
@@ -237,13 +258,12 @@ Cause: the ordered list in common/ai_strategy_plans/AUR.txt ends at AUR_swallow_
 
 ## Known weak points
 
-- AUR and TAI cannot become Uniters outside debug yet. AUR still wins through its focuses.
+- A TAI that takes no coronation never becomes a Uniter and has no coring rights in the Herzlands. AUR becomes one with AUR_chew_slowly or AUR_i_need_it_all (27 December).
 - An AUR or TAI that never reaches its goal stays Ambivalent and blocks every Regionalist while independent.
 - A large collapse creates dozens of countries at once.
-- A Uniter can delay proclaiming (MEW and PRL by decision) and conquer first without pressure. Accepted for now, content can force it later.
+- A Uniter can delay proclaiming (MEW by decision, PRL through The South Ascendant) and conquer first without pressure. Accepted for now, content can force it later.
 - At 80%, overlapping claims rarely force a fight. Paths that need a specific region must list it as an extra objective.
 - The strife can last forever if a Regionalist cannot reach 80%, or CLE, HYP or NEU survive without proclaiming, and nobody finishes them off.
-- herzlands_unification_cat also holds move_capital_to_katown, which disappears with it when the strife ends.
 - A peace deal that puppets instead of annexing gives only the capture reward.
 - Nobody can commit to a type any more once the strife has ended.
 
@@ -259,7 +279,7 @@ They ignore types, peace and the one war at a time rule. The CLE and PAW ones ar
 | NEU_seize_the_north | NEU against KVK KKH KTV SIL KTW | 107.1.1 |
 | MEW_invade_struken, MEW_attack_WPR, MEW_liberation_of_zuspri, MEW_strike_at_the_south | MEW against STR, WPR, IMF, LIO and MEO | 101.1.1 to 106.1.1 |
 | PTQ_invade_struken | PTQ against STR | |
-| PRL_destroy_itch, PRL_great_northern_war, PRL_safeguard_WPR | PRL against CLE, NEU and PAW, WPR | 103.6.1 to 108.1.1 |
+| PRL_safeguard_WPR (the wars against CLE, NEU and PAW are shelved) | PRL against WPR | 103.6.1 |
 | alice_destroy_silbershirts | KVK against SIL | 106.1.1 |
 
 ## Settled by the user
@@ -267,7 +287,7 @@ They ignore types, peace and the one war at a time rule. The CLE and PAW ones ar
 - The collapsing Uniter is always wiped out (27 December, replaces "the player is not removed"). Its player loses the game.
 - Regionalist claims are specified country by country, as native claims from fixed state lists.
 - FRA's charter gives Regionalist.
-- TAI proclaims at 35 owned states, checked only at peace.
+- TAI becomes a Uniter at the coronation, whatever its size (replaces the 35 states).
 - Claude drafts all texts as bland placeholder sentences saying what happens, without the ! mark.
 
 - AUR and TAI never get the day-1825 event.

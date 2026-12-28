@@ -1,0 +1,654 @@
+# The Southern Feline League of PRL, its two ways to unite the south and the Felinean States. See PRL_effects.md
+
+@LEADERS_TO_RETIRE = 3 # The next in line can be unfit too
+
+# ROOT and scope: PRL, in PRL_event.8. The members are asked to become Felinean States.
+lok_PRL_found_confederation = {
+	custom_effect_tooltip = lok_become_herzlands_uniter_tt
+	set_faction_name = "United States of Felinea"
+	custom_effect_tooltip = PRL_ask_for_confederation_tt
+	hidden_effect = {
+		set_country_flag = PRL_south_ascended
+		# Before the proclamation: a confederation claims the Herzlands without the right to core them
+		set_country_flag = PRL_confederal_path
+		country_event = { id = lok_herzlands.22 }
+		save_global_event_target_as = ussf_leader
+		lok_PRL_list_league = yes
+		for_each_scope_loop = {
+			array = lok_PRL_league
+			# The subjects of a member follow its answer
+			if = {
+				limit = {
+					OR = {
+						is_subject_of = ROOT
+						has_country_flag = lok_league_mandate
+					}
+				}
+				lok_PRL_join_confederation = yes
+			}
+			else_if = {
+				limit = { is_subject = no }
+				country_event = { id = PRL_event.2 }
+			}
+		}
+		news_event = { id = PRL_event.6 days = 2 }
+	}
+}
+
+# ROOT and scope: PRL, in PRL_event.8. Growlzi takes over and the members are asked to be annexed.
+lok_PRL_start_growlzis_gambit = {
+	add_advisor_role = {
+		character = PRL_Kibbles
+		advisor = {
+			slot = political_advisor
+			idea_token = PRL_Kibbles_advisor
+			cost = 150
+			traits = { smooth_talking_charmer }
+		}
+	}
+	lok_proclaim_herzlands_uniter = yes
+	set_cosmetic_tag = USF
+	set_faction_name = "Felinean Treaty Organization"
+	custom_effect_tooltip = PRL_ask_for_federation_tt
+	hidden_effect = {
+		set_country_flag = PRL_south_ascended
+		set_country_flag = PRL_federal_path
+		lok_PRL_promote_growlzi = yes
+		lok_PRL_list_league = yes
+		for_each_scope_loop = {
+			array = lok_PRL_league
+			if = {
+				limit = { has_country_flag = lok_league_mandate }
+				country_event = { id = PRL_event.13 days = 1 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						is_subject = no
+						is_subject_of = ROOT
+					}
+				}
+				country_event = { id = PRL_event.3 days = 1 }
+			}
+		}
+		news_event = { id = PRL_event.7 days = 2 }
+	}
+}
+
+# COUNTRY: PRL. Fills lok_PRL_league with its faction members and subjects, except the Felinean States, and with
+# every nation the league released, also if it is free by now.
+lok_PRL_list_league = {
+	clear_array = lok_PRL_league
+	every_other_country = {
+		limit = {
+			OR = {
+				is_in_faction_with = PREV
+				is_subject_of = PREV
+				lok_is_bound_to_union_of_prev = yes
+			}
+		}
+		add_to_array = { array = PREV.lok_PRL_league value = THIS }
+		add_to_array = { array = global.sfl_members_array value = THIS }
+	}
+}
+
+# COUNTRY: PRL. Growlzi leads the party that rules PRL. The character changes nation in the country that has it.
+lok_PRL_promote_growlzi = {
+	MEO = {
+		if = {
+			limit = { has_character = MEO_Growlzi }
+			set_nationality = { target_country = PRL character = MEO_Growlzi }
+		}
+	}
+	if = {
+		limit = { has_character = MEO_Growlzi }
+		if = {
+			limit = { has_government = democratic }
+			promote_character = { character = MEO_Growlzi ideology = ultraliberalism }
+		}
+		else_if = {
+			limit = { has_government = social_conservative }
+			promote_character = { character = MEO_Growlzi ideology = conservatism }
+		}
+		else_if = {
+			limit = { has_government = social_democratic }
+			add_country_leader_role = {
+				character = MEO_Growlzi
+				promote_leader = yes
+				country_leader = {
+					ideology = social_democracy
+					expire = "1965.1.1.1"
+				}
+			}
+		}
+		else = {
+			promote_character = { character = MEO_Growlzi ideology = liberalism }
+		}
+	}
+}
+
+# COUNTRY: a member or subject of PRL. It and its own subjects become Felinean States.
+lok_PRL_join_confederation = {
+	custom_effect_tooltip = PRL_join_confederation_tt
+	hidden_effect = {
+		clear_array = lok_PRL_followers
+		add_to_array = { array = lok_PRL_followers value = THIS }
+		every_subject_country = {
+			add_to_array = { array = PREV.lok_PRL_followers value = THIS }
+		}
+		for_each_scope_loop = {
+			array = lok_PRL_followers
+			lok_PRL_become_felinean_state = yes
+			# PRL hands conquered cores back to it, like to a nation it released
+			set_country_flag = lok_released_nation
+			if = {
+				limit = { NOT = { is_in_array = { array = PRL.lok_released_nations value = THIS } } }
+				add_to_array = { array = PRL.lok_released_nations value = THIS }
+			}
+		}
+	}
+}
+
+# Scope: a nation just released, ROOT: the releaser, PRL or a member of its league (lok_apply_release_style).
+# It becomes a supervised state of PRL, which gains autonomy until it is free. See also lok_become_bondsmandaat.
+lok_PRL_become_league_mandate = {
+	save_event_target_as = lok_new_league_mandate
+	set_country_flag = lok_league_mandate
+	# The autonomy level only takes nations that are free
+	if = {
+		limit = { is_subject = yes }
+		var:overlord = { end_puppet = event_target:lok_new_league_mandate }
+	}
+	PRL = {
+		if = {
+			limit = { has_dlc = "Man the Guns" }
+			set_autonomy = {
+				target = event_target:lok_new_league_mandate
+				autonomy_state = autonomy_supervised_state
+			}
+		}
+		else = {
+			set_autonomy = {
+				target = event_target:lok_new_league_mandate
+				autonomy_state = autonomy_puppet
+			}
+		}
+		if = {
+			limit = { NOT = { is_in_faction_with = event_target:lok_new_league_mandate } }
+			add_to_faction = event_target:lok_new_league_mandate
+		}
+		if = {
+			limit = { NOT = { tag = ROOT } }
+			country_event = { id = PRL_event.12 }
+		}
+	}
+	# Every member returns land to it instead of releasing the nation again
+	every_other_country = {
+		limit = {
+			is_in_faction_with = ROOT
+			NOT = { tag = ROOT }
+		}
+		add_to_array = { array = lok_released_nations value = PREV }
+	}
+}
+
+# COUNTRY: any nation but PRL. Also used for the nations PRL releases (lok_apply_release_style).
+lok_PRL_become_felinean_state = {
+	save_event_target_as = lok_new_felinean_state
+	clr_country_flag = lok_league_mandate
+	every_character = {
+		limit = { has_character_flag = lok_PRL_leader_to_keep }
+		clr_character_flag = lok_PRL_leader_to_keep
+	}
+	# Only the leader of a democratic or authoritarian democratic government stays. A released nation has no
+	# government of its own yet, so there the other roles of the leader decide
+	if = {
+		limit = {
+			OR = {
+				has_democratic_gov_group = yes
+				has_government = authoritarian_democratic
+			}
+		}
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				OR = {
+					lok_has_undemocratic_leader_role = no
+					PREV = { NOT = { has_country_flag = lok_released_nation } }
+				}
+			}
+			set_character_flag = lok_PRL_leader_to_keep
+		}
+	}
+	if = {
+		limit = {
+			is_subject = yes
+			NOT = { is_subject_of = PRL }
+		}
+		var:overlord = { end_puppet = event_target:lok_new_felinean_state }
+	}
+	PRL = {
+		set_autonomy = {
+			target = event_target:lok_new_felinean_state
+			autonomy_state = autonomy_felinean_state
+			end_wars = no
+		}
+		if = {
+			limit = { NOT = { is_in_faction_with = event_target:lok_new_felinean_state } }
+			add_to_faction = event_target:lok_new_felinean_state
+		}
+	}
+	# A day later the overlord has settled its government
+	country_event = { id = PRL_event.9 days = 1 }
+}
+
+# COUNTRY: a Felinean State, after lok_PRL_keep_leader. Nobody who led it for another ideology returns to power
+# through a democratic role of theirs.
+lok_PRL_retire_undemocratic_leader = {
+	for_loop_effect = {
+		end = @LEADERS_TO_RETIRE
+		if = {
+			limit = {
+				any_character = {
+					is_country_leader = yes
+					NOT = { has_character_flag = lok_PRL_leader_to_keep }
+					lok_has_undemocratic_leader_role = yes
+				}
+			}
+			retire_country_leader = yes
+		}
+	}
+}
+
+# COUNTRY: a Felinean State. The leader it had when it joined leads whatever party rules now. From
+# PRL_event.9 and on_ruling_party_change.
+lok_PRL_keep_leader = {
+	if = {
+		limit = { has_government = communism }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = communism }
+				}
+			}
+			if = {
+				limit = { has_ideology = councilism }
+				promote_character = councilism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = councilism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = socialism }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = socialism }
+				}
+			}
+			if = {
+				limit = { has_ideology = reformist_socialism }
+				promote_character = reformist_socialism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = reformist_socialism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = social_democratic }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = social_democratic }
+				}
+			}
+			if = {
+				limit = { has_ideology = social_democracy }
+				promote_character = social_democracy
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = social_democracy
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = social_liberal }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = social_liberal }
+				}
+			}
+			if = {
+				limit = { has_ideology = liberalism }
+				promote_character = liberalism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = liberalism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = democratic }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = democratic }
+				}
+			}
+			if = {
+				limit = { has_ideology = market_democracy }
+				promote_character = market_democracy
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = market_democracy
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = social_conservative }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = social_conservative }
+				}
+			}
+			if = {
+				limit = { has_ideology = conservatism }
+				promote_character = conservatism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = conservatism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = authoritarian_democratic }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = authoritarian_democratic }
+				}
+			}
+			if = {
+				limit = { has_ideology = authoritarian_democracy }
+				promote_character = authoritarian_democracy
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = authoritarian_democracy
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = neutrality }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = neutrality }
+				}
+			}
+			if = {
+				limit = { has_ideology = despotism }
+				promote_character = despotism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = despotism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = fascism }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = fascism }
+				}
+			}
+			if = {
+				limit = { has_ideology = nationalism }
+				promote_character = nationalism
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = nationalism
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_government = gestalt }
+		random_character = {
+			limit = {
+				has_character_flag = lok_PRL_leader_to_keep
+				OR = {
+					is_country_leader = no
+					NOT = { has_ideology_group = gestalt }
+				}
+			}
+			if = {
+				limit = { has_ideology = unitary_gestalt }
+				promote_character = unitary_gestalt
+			}
+			else = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = unitary_gestalt
+						expire = "1965.1.1.1"
+					}
+				}
+			}
+		}
+	}
+}
+
+# ROOT and scope: a member of the federation of PRL, in PRL_event.3. All its land becomes a core of PRL.
+lok_PRL_join_federation = {
+	custom_effect_tooltip = PRL_join_federation_tt
+	hidden_effect = {
+		every_unit_leader = { set_nationality = PRL }
+		clear_array = lok_PRL_followers
+		every_subject_country = {
+			add_to_array = { array = PREV.lok_PRL_followers value = THIS }
+		}
+		for_each_scope_loop = {
+			array = lok_PRL_followers
+			every_owned_state = { add_core_of = PRL }
+			PRL = {
+				annex_country = {
+					target = PREV
+					transfer_troops = yes
+				}
+			}
+		}
+		every_owned_state = { add_core_of = PRL }
+		transfer_units_fraction = {
+			target = PRL
+			stockpile_ratio = 1
+			army_ratio = 1
+			navy_ratio = 1
+			air_ratio = 1
+		}
+		PRL = { annex_country = { target = ROOT } }
+	}
+}
+
+# ROOT and scope: a member that refuses either form of union. PRL attacks it a few hours later (PRL_event.10).
+lok_PRL_refuse_union = {
+	if = {
+		limit = { is_subject_of = PRL }
+		PRL = { end_puppet = ROOT }
+	}
+	if = {
+		limit = { is_in_faction = yes }
+		leave_faction = yes
+	}
+	custom_effect_tooltip = PRL_refuse_union_tt
+	hidden_effect = {
+		PRL = {
+			country_event = { id = LOK_proposal.2 }
+			country_event = { id = PRL_event.10 hours = 6 }
+		}
+	}
+}
+
+# ROOT and scope: PRL as a confederation, from PRL_event.11. It governs from Katown and gives up its homeland
+# except Lionsburg (173), Purrlin (192), Ataropolis (512) and Solkatzia (514).
+lok_PRL_relocate_to_katown = {
+	27 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	29 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	30 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	34 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	36 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	39 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	42 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	44 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	45 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	50 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	509 = {
+		transfer_state_to = PRL
+		add_core_of = PRL
+	}
+	set_country_flag = moved_capital_to_katown
+	set_capital = { state = 509 }
+	lok_PRL_release_homeland = yes
+	set_cosmetic_tag = PRL_CENTRAL
+}
+
+# ROOT and scope: PRL. Its starting core states become a dynamic nation of its own, a Felinean State.
+lok_PRL_release_homeland = {
+	clear_array = lok_pending_occupation_puppet_states
+	every_owned_state = {
+		limit = {
+			is_core_of = ROOT
+			is_controlled_by = ROOT
+			has_variable = lok_starting_owner
+			var:lok_starting_owner = { tag = ROOT }
+			NOT = { state = 173 }
+			NOT = { state = 192 }
+			NOT = { state = 512 }
+			NOT = { state = 514 }
+		}
+		add_to_array = { array = ROOT.lok_pending_occupation_puppet_states value = THIS }
+	}
+	if = {
+		limit = { check_variable = { lok_pending_occupation_puppet_states^num > 0 } }
+		set_variable = { lok_pending_release_country = THIS }
+		lok_release_dynamic_occupation_puppet = yes
+		if = {
+			limit = { NOT = { check_variable = { lok_new_occupation_puppet = 0 } } }
+			# Otherwise the monthly merge would return it to PRL, its own nation
+			var:lok_new_occupation_puppet = { set_country_flag = unique_puppet_country }
+			for_each_scope_loop = {
+				array = lok_pending_occupation_puppet_states
+				remove_core_of = ROOT
+			}
+			log = "[GetDateText]: southern league: homeland released, [?lok_pending_occupation_puppet_states^num] states"
+		}
+		clear_variable = lok_pending_release_country
+	}
+	clear_array = lok_pending_occupation_puppet_states
+}

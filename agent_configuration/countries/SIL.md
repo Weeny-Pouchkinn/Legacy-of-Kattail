@@ -18,5 +18,6 @@ No local focus definitions found. Check explicit loads above.
 - Localisation: `localisation/english/countries/SIL_l_english.yml`
 - History: `history/countries/SIL - Katsilbershirts.txt`
 - Decision categories (in lok_general_decision_categories.txt): `SIL_politics_cat`
+- Validators: `agent_tools/validate_herzlands.py`
 
 <!-- GENERATED END -->

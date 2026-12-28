@@ -692,7 +692,7 @@ class FocusWorkspace(ttk.Frame):
                 def pick():
                     app=self.app
                     def picked(ids=None):
-                        app.workspace.select(self)
+                        app.workspace.select(app.focus_tabs)
                         if ids:
                             first,*rest=sorted(ids)
                             state.set(str(first))

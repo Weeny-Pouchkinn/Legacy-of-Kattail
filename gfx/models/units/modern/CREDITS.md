@@ -54,3 +54,38 @@ Jungle Jim (jungle_jim) - Quadruped Mech walker, used for the heavy walker.
     Legacy of Kattail simplified and mirrored the legs, rebuilt the cannons
     and exhausts, applied woodland camouflage, rigged and animated the walker
     and converted it for HOI4.
+
+Lowpoly Zsu-23-4 by SIpriv (https://sketchfab.com/S1Priv)
+    https://sketchfab.com/3d-models/lowpoly-zsu-23-4-53bea8003bfc4a80b429d4f1f5d9206c
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail: simplified geometry and converted textures for HOI4,
+    woodland camouflage, separate running gear materials, recoil and four tier icons.
+
+Low poly Flakpanzer gepard by SIpriv (https://sketchfab.com/S1Priv)
+    https://sketchfab.com/3d-models/low-poly-flakpanzer-gepard-43d276c929184ad6822d9b868e1dbd26
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail: simplified geometry and converted textures for HOI4,
+    woodland camouflage, separate running gear materials, recoil and four tier icons.
+
+Sci-fi Tank by JackofSpades261 (https://sketchfab.com/JackofSpades261)
+    https://sketchfab.com/3d-models/sci-fi-tank-443b74bddcf342b5af731de5921d151d
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail: simplified geometry and converted textures for HOI4,
+    original Katzen livery and woodland alternative, recoil and unnumbered icons.
+
+howitzer 2a65 msta by fabertibler (https://sketchfab.com/fabertibler)
+    https://sketchfab.com/3d-models/howitzer-2a65-msta-6bd63aac4fc241d0bdacc5e4639ffd0d
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail: simplified geometry and converted textures for HOI4,
+    woodland camouflage, crew-relative scale and recoil.
+
+RPG-7 by Tactical_Gamer (https://sketchfab.com/Tactical_Beard)
+    https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd
+    Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
+    Legacy of Kattail: simplified geometry and converted textures for HOI4,
+    rear grip, infantry hand fitting and animated rocket flight and reload.

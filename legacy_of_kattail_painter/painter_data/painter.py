@@ -259,8 +259,14 @@ class Painter(ttk.Frame):
         self.characters_panel = CharacterWorkspace(self.character_workspace, self)
         self.countries_panel = CountryWorkspace(self.country_workspace,self)
         from focus_tree_ui import FocusWorkspace
-        self.focus_panel = FocusWorkspace(self.workspace,self)
-        self.workspace.add(self.focus_panel,text='Focus Trees')
+        from focus_prototype_ui import PrototypeWorkspace
+        self.focus_tabs = ttk.Notebook(self.workspace)
+        self.workspace.add(self.focus_tabs,text='Focus Trees')
+        self.focus_panel = FocusWorkspace(self.focus_tabs,self)
+        self.focus_tabs.add(self.focus_panel,text='Focus Tree Editing')
+        self.prototype_panel = PrototypeWorkspace(self.focus_tabs,self)
+        self.focus_tabs.add(self.prototype_panel,text='Prototyping Trees')
+        self.prototype_panel.bind('<Map>',lambda e:self.prototype_panel.refresh())
         self.focus_panel.bind('<Map>',lambda e:self.focus_panel.refresh())
         self.gfx_panel = GfxWorkspace(self.gfx_workspace, self)
         self.workspace.bind('<<NotebookTabChanged>>', lambda e: (self.characters_panel.refresh(),self.countries_panel.refresh(),self.gfx_panel.refresh()))
@@ -1591,6 +1597,8 @@ class Painter(ttk.Frame):
         self.countries_panel.refresh()
         if self.focus_panel.winfo_ismapped():
             self.focus_panel.refresh()
+        if self.prototype_panel.winfo_ismapped():
+            self.prototype_panel.refresh()
         self.owner_box.configure(values=self.character_store.choices('countries'))
         self.flag_target_box.configure(values=[Choice('Unassigned draft','Unassigned draft')]+list(self.character_store.choices('countries')))
 
@@ -1637,6 +1645,8 @@ class Painter(ttk.Frame):
             messagebox.showerror('Save failed', str(exc), parent=self.root)
 
     def close(self):
+        if not self.prototype_panel.confirm_leave():
+            return
         if self.world.docs.changed or self.flag_drafts:
             if not messagebox.askyesno('Discard drafts and close?', 'Discard unsaved source changes and session flags, then close?', parent=self.root):
                 return

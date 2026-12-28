@@ -1359,6 +1359,7 @@ focus_tree = {
 		y = 2
 		cost = 5
 		available = {
+			has_war = no
 			custom_trigger_tooltip = {
 				tooltip = rival_must_exist
 				hidden_trigger = {
@@ -1394,6 +1395,7 @@ focus_tree = {
 				WAC = { add_opinion_modifier = { target = AUR modifier = AUR_uneasy_compromise } }
 			}
 		}
+		ai_will_do = { factor = 1000 }
 	}
 	focus = {
 		id = AUR_turn_to_the_nmi
@@ -1402,6 +1404,7 @@ focus_tree = {
 		y = 2
 		cost = 5
 		available = {
+			has_war = no
 			country_exists = NMI
 			custom_trigger_tooltip = {
 				tooltip = ussf_must_exist
@@ -1433,6 +1436,13 @@ focus_tree = {
 				}
 			}
 		}
+		ai_will_do = {
+			factor = 1000
+			modifier = {
+				factor = 0
+				AUR_ai_wants_nmi_pact = no
+			}
+		}
 	}
 	focus = {
 		id = AUR_herzlands_compromise
@@ -1441,6 +1451,7 @@ focus_tree = {
 		y = 2
 		cost = 5
 		available = {
+			has_war = no
 			country_exists = NMI
 		}
 		prerequisite = { focus = AUR_turn_to_the_nmi }
@@ -1455,6 +1466,13 @@ focus_tree = {
 				NMI = { country_event = { id = AUR_event.36 days = 1 } }
 			}
 		}
+		ai_will_do = {
+			factor = 1000
+			modifier = {
+				factor = 0
+				AUR_ai_wants_nmi_pact = no
+			}
+		}
 	}
 	focus = {
 		id = AUR_meolowtof_ribbawtrop
@@ -1462,6 +1480,7 @@ focus_tree = {
 		x = 0
 		y = 2
 		cost = 10
+		available = { has_war = no }
 		prerequisite = { focus = AUR_appease_felinean_rival }
 		relative_position_id = AUR_appease_felinean_rival
 		completion_reward = {
@@ -1474,6 +1493,7 @@ focus_tree = {
 				event_target:regency_partner = { country_event = { id = AUR_event.6 days = 2 } }
 			}
 		}
+		ai_will_do = { factor = 1000 }
 	}
 	focus = {
 		id = AUR_remake_work_ethic
@@ -1557,6 +1577,7 @@ focus_tree = {
 		}
 		relative_position_id = AUR_mobilize_greater
 		completion_reward = {
+			ELO = { every_core_state = { add_claim_by = AUR } }
 			declare_war_on = {
 				target = ELO
 				type = annex_everything
@@ -1587,15 +1608,8 @@ focus_tree = {
 						add_resistance = 20
 						add_compliance = 10
 					}
-					custom_effect_tooltip = state_core_threshold_lower_60
-					hidden_effect = {
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes
-						reduce_compliance_coring_threshold_by_10 = yes	
-					}
+					custom_effect_tooltip = state_core_threshold_set_20
+					hidden_effect = { AUR_open_state_to_coring_at_20 = yes }
 				}
 			}
 		}
@@ -1731,6 +1745,12 @@ focus_tree = {
 			modifier = {
 				factor = 0
 				date < "104.1.1"
+			}
+			# Not alone, unless nobody joined by 105
+			modifier = {
+				factor = 0
+				date < "105.1.1"
+				AUR_has_sought_an_ally = no
 			}
 		}
 	}
@@ -2125,6 +2145,7 @@ focus_tree = {
 			has_country_flag = AUR_did_not_kill_roqualians
 		}
 		completion_reward = {
+			lok_proclaim_herzlands_uniter = yes
 			custom_effect_tooltip = AUR_chew_slowly_tt
 			hidden_effect = {
 				set_country_flag = AUR_herald_sanity_active
@@ -2878,6 +2899,7 @@ focus_tree = {
 		prerequisite = { focus = AUR_victory_parades }
 		relative_position_id = AUR_victory_parades
 		completion_reward = {
+			lok_proclaim_herzlands_uniter = yes
 			activate_mission = AUR_katown_conquest
 			custom_effect_tooltip = AUR_i_need_it_all_effect
 		}

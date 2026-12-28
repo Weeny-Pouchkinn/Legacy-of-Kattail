@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+The starting KTN Medium SPAA variant explicitly selects lok_gepard_entity and GFX_LOK_medium_spaa_1_medium. Keep those aligned with the medium AA designer pool.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 

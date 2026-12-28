@@ -5,11 +5,49 @@ lok_is_releasable_conquest = {
 	is_controlled_by = ROOT
 	is_capital = no
 	NOT = { is_core_of = ROOT }
-	NOT = { is_claimed_by = ROOT }
+	OR = {
+		AND = {
+			# Confederal Purrlin claims the Herzlands as a Uniter, but releases them as Felinean States
+			OR = {
+				NOT = { is_claimed_by = ROOT }
+				ROOT = { lok_releases_felinean_states = yes }
+			}
+			NOT = {
+				is_in_array = {
+					array = ROOT.potential_cores_array
+					value = THIS
+				}
+			}
+		}
+		# So may a player that is a Felinean State, everywhere
+		ROOT = {
+			is_ai = no
+			lok_is_felinean_state = yes
+		}
+		# A player may release any conquest in the Herzlands, also what it claims or could core
+		AND = {
+			ROOT = {
+				is_ai = no
+				is_herzlands_warlord = yes
+			}
+			is_in_array = {
+				array = global.herzlands_states_array
+				value = THIS
+			}
+		}
+	}
+	# An AI Uniter keeps the Herzlands. An AI Regionalist only keeps what it claims, see above
 	NOT = {
-		is_in_array = {
-			array = ROOT.potential_cores_array
-			value = THIS
+		AND = {
+			ROOT = {
+				is_ai = yes
+				has_country_flag = herzlands_warlord_uniter
+				lok_releases_felinean_states = no
+			}
+			is_in_array = {
+				array = global.herzlands_states_array
+				value = THIS
+			}
 		}
 	}
 }
@@ -25,6 +63,13 @@ lok_can_be_fate_target = {
 	NOT = { tag = SLC }
 	# A surviving nation may be released from our land too, unless we hold it already
 	NOT = { is_subject_of = ROOT }
+	# A Felinean State does not release its overlord
+	NOT = {
+		AND = {
+			tag = PRL
+			ROOT = { lok_is_felinean_state = yes }
+		}
+	}
 	# Our own nation's land is ours, not something to release
 	ROOT = { NOT = { original_tag = PREV } }
 }
@@ -75,11 +120,22 @@ lok_is_bound_released_nation = {
 			is_in_faction_with = ROOT
 			ROOT = { lok_releases_union_members = yes }
 		}
+		# Felinean States release nations into the confederation, never under themselves
+		AND = {
+			lok_is_felinean_state = yes
+			ROOT = { lok_is_felinean_state = yes }
+		}
 		# Members of ZETO share their Bondsmandaats, also once they are free
 		AND = {
 			has_country_flag = lok_bondsmandaat
 			is_in_faction_with = ROOT
 			ROOT = { has_faction_template = faction_template_zeto }
+		}
+		# So do the members of the Southern Feline League with their supervised states
+		AND = {
+			has_country_flag = lok_league_mandate
+			is_in_faction_with = ROOT
+			ROOT = { lok_is_in_southern_league = yes }
 		}
 	}
 }
