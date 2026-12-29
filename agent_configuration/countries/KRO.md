@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+Uses the eight-legged Kronk soldier via `SPECIES` in `agent_tools/install_camo.py`. Forest is the default uniform with desert and snow acclimatisation variants.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 

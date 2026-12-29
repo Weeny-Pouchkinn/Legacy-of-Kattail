@@ -30,7 +30,7 @@ SOLDIERS = {"katzen": "infantry_katzen", "katzen_grey": "infantry_katzen", "katz
             "sobaki": "infantry_sobaki", "roqualian": "infantry_roqualian", "solakean": "infantry_human", "generic": "infantry_human"}
 FOLDERS = """aerocar amphibious_mechanized anti_air armored_blimp_carrier armored_car armored_car_at artillery assault_mech atomic_mech atomic_spg atomic_tank
 atomic_thermobaric attack_helicopter ballistic_submarine battlecarrier battleship carrier close_air_support destroyer em_howitzer em_spg exoskeleton fighter heavy_cruiser heavy_fighter
-heavy_mech heavy_spg heavy_tank heavy_thermobaric infantry_axolin infantry_human infantry_katzen infantry_loutrien infantry_loxian infantry_nekeox infantry_procione infantry_puffian infantry_roqualian infantry_sobaki infantry_solakatzen infantry_vasmar landcruiser light_cruiser light_mech
+heavy_mech heavy_spg heavy_tank heavy_thermobaric infantry_axolin infantry_human infantry_katzen infantry_kronk infantry_loutrien infantry_loxian infantry_nekeox infantry_procione infantry_puffian infantry_roqualian infantry_sobaki infantry_solakatzen infantry_vasmar landcruiser light_cruiser light_mech
 light_spaa light_spg light_tank light_thermobaric mechanized medium_spaa medium_spg medium_tank medium_thermobaric motorized naval_bomber paluush_firemaster paluush_spearman
 power_armor riesigerkatzenpanzer rocket_artillery strategic_bomber submarine super_heavy_battleship super_heavy_mech supercarrier tactical_bomber thundermaster train
 transport_helicopter weapons""".split()

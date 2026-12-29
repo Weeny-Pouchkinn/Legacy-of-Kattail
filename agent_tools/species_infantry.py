@@ -454,9 +454,9 @@ def soles(root):
     return np.vstack([a for a, _ in out]), np.vstack([b for _, b in out])
 
 
-def clip_file(tracks, count):
+def clip_file(tracks, count, fps=FPS):
     """An .anim file. tracks: (bone, places, quaternions, size) in the space of the parent, one row for each frame."""
-    info, samples = ["info", {"fps": np.array([FPS], "f4"), "sa": np.array([count], "i4"), "j": np.array([len(tracks)], "i4")}, []], ["samples", {}, []]
+    info, samples = ["info", {"fps": np.array([fps], "f4"), "sa": np.array([count], "i4"), "j": np.array([len(tracks)], "i4")}, []], ["samples", {}, []]
     moving = {"t": [], "q": []}
     for bone, t, r, size in tracks:
         flags = ("t" if np.ptp(t, 0).max() > 1e-5 else "") + ("q" if np.ptp(r, 0).max() > 1e-6 else "")
@@ -530,13 +530,13 @@ def check():
     faults = []
     human = next(skeleton(s) for s, _ in surfaces(read((UNITS / "infantry_human/lok_generic_infantry.mesh").read_bytes())))
     effects = set(re.findall(r"(?m)^Effect (\w+)", (ROOT / "gfx/FX/pdxmesh.shader").read_text("utf-8")))
-    for species in FITTED + GIANTS + ("puffian",):  # The Puffian is built by puffian_infantry.py.
+    for species in FITTED + GIANTS + ("puffian", "kronk"):  # Independently built rigs.
         rig_bones = BONES
         for path in sorted((UNITS / f"infantry_{species}").glob("*.mesh")):
             for shape, mesh in surfaces(read(path.read_bytes())):
                 name, bones, skin = f"{path.name} {shape[0]}", list(skeleton(shape).items()), sub(mesh, "skin")[0][1]
                 material, ix, w = sub(mesh, "material")[0][1], skin["ix"].reshape(-1, 4), skin["w"].reshape(-1, 4)
-                if species == "puffian":
+                if species in ("puffian", "kronk"):
                     rig_bones = [bone for bone, _ in bones]
                 if material["shader"][0] + "Skinned" not in effects:
                     faults.append(f"{name}: no effect {material['shader'][0]}Skinned")

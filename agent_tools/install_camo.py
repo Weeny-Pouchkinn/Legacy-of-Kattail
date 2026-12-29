@@ -123,13 +123,14 @@ SPECIES = {
     "VAS": "vasmar", "LAU": "vasmar", "MER": "vasmar",
     "NKC": "nekeox", "NMI": "nekeox", "FRU": "nekeox",
     "NEK": "solakatzen", "NAE": "solakatzen", "AXO": "axolin", "PRC": "procione", "LTR": "loutrien",
+    "ACR": "kronk", "EUL": "kronk", "KRO": "kronk", "NKR": "kronk",
     # Puffiland, its puppets, Puffy Megacorp Transport and Vivilad
     "PUF": "puffian", "PMA": "puffian", "PMW": "puffian", "PMD": "puffian", "PMM": "puffian", "PMC": "puffian", "PMT": "puffian", "VIV": "puffian",
 }
 # Too big or too wide for the human places beside vehicles. They also have no exoskeleton.
-GIANTS = {"vasmar", "nekeox", "puffian"}
-# Four arms and four legs do not fit the power armor either, so its levels show the plain soldier with the coilgun.
-NO_ARMOR = {"puffian"}
+GIANTS = {"vasmar", "nekeox", "puffian", "kronk"}
+# Non-humanoid soldiers retain their own body and upgrade to the coilgun.
+NO_ARMOR = {"puffian", "kronk"}
 
 
 def fitted_soldier(tag, role=""):

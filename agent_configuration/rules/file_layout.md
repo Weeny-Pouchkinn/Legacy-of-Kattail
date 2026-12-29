@@ -117,6 +117,7 @@ Check the transition from any idle frame to attack start for mismatched turret p
 Generic entities can be shared across equipment classes. Keep third-party credits,
 licences and changes with the distributed models. Reimport meshes and animations
 in background Blender to check bone weights, locator names, motion and texture paths.
+When turning a static grip into an animated assembly, include the small claw hinge meshes with the moving weapon. Check their relative transforms during recoil. For a walking preview with root travel, check planted foot positions in world space before converting to in-place game motion.
 For single-clip Blender 4.3 GLB previews with multiple animated objects, use ACTIVE_ACTIONS and verify one clip on reimport. SCENE can split the attack by object.
 With Blender 4.3 and io_pdx_mesh, use join_materials=False on multi-material imports
 to avoid the obsolete object.join context override.
@@ -128,10 +129,14 @@ Check carried gear from behind and above, not only from the front. A shield can 
 Render every soldier from about 48 degrees above as well, close to the game camera. Hats and helmets that look fine from the front can hide the whole face.
 In Blender, import a second skinned PDX model before creating another skeleton, or io_pdx_mesh fails with a missing vertex group. Hide its collision box.
 Before modelling a species from its portraits, enlarge them 4 times without smoothing. Tell skin from uniform (on Puffians the grey part is a natural collar of skin over the white stalk, the gold band belongs to the coat) before shaping either.
-When a portrait cuts off the limbs, use full-body references to trace each limb to its attachment before rigging. For Kronks the lateral limbs carry the large claws, the central pair supports the body and the four pale tentacles handle fine work.
+When a portrait cuts off the limbs, use full-body references to trace each limb to its attachment before rigging. Keep alternative limb layouts selectable until the user chooses one. For a claw grip, position both jaws relative to the weapon and check contact at the grip and handguard in close-up and from above.
 Preview soldiers only beside what the game shows them with: motorized, mechanized, artillery and anti-air (`motorized_frame_mesh`, `frame_artillery_mesh`), at the frame's own places and sizes and with the attached weapons. Anti-tank is the soldier alone with the RPG-7, or the railgun at level 4. Tanks and cars show no soldier.
+When joining game meshes for a new atlas, reset UV layers and select every face before Smart UV Project. Check UV coverage before baking. Keep source maps in a separate directory from previews because case-only filename differences collide on Windows.
+
+For attachment previews, sample the actual frame clip and child idle clip. Apply the full locator matrix including scale before the child entity scale (motorized idle 0.7 times 0.6). Show unmodified placement separately from any proposed soldier offset. Check visually even when triangles clear, since a vehicle can sit between the legs. See kronk_attachments.py.
 When a sculpted hand loses its weapon, curl the fingers closed around the old shaft axis. A filler shape in the palm reads as a ball.
 Two-sided effect ribbons need separate vertices for each side. Shared ones cancel their normals and fail the tangent check.
+For a patterned shell with a different lining material, check face winding before applying Solidify. An inverted outer surface shows the lining instead of the pattern. Inspect the rim and top in the render.
 For portable Blender previews, pack required textures explicitly even when Image.has_data is false. Reopen the saved file and check packed_file on each required image. Blender 4.3 skipped the M16 diffuse when filtered by has_data in the Kronk study.
 Do not start several Blender processes with io_pdx_mesh at once. They race on its settings file.
 Particle position offsets are turned a quarter round from velocity: z moves an effect sideways, not ahead. Put effects on a locator at the right place instead. Flat ground effects inside a unit mesh enlarge its hitbox.

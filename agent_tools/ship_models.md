@@ -17,6 +17,16 @@ Limit build, paint and render with `--only NAME`. render also redraws the fleet.
 - `ICONS` lists every ship class. All icons, old classes included, come from one function so their borders match (user preference: a solid dark border of about two pixels).
 - Capital ships keep the base game's blue mark beside the numeral (user decision). The mark is cut from its carrier icon.
 
+# ship_camo.py
+
+Paints the installed ships in the dazzle pattern of vehicle_camo.py for the nations with dazzle vehicles (Puffians only, no other camouflage on ships, user decision). Hulls are black below the water, not red (user decision). Without arguments it only draws the preview. `install` writes meshes, textures, icons and text, `scripts` only the text, and `check` follows the names. Run it again after changing a ship in install_ships.py or the dazzle nations in install_camo.py.
+
+- A painted ship has a mesh of its own, because the carrier and the smaller ships share and mirror parts of their texture. `check` compares its bones, gun places and shape with the grey ship.
+- `BANDS` sets how fine the pattern is on the map. Icons use the wider `ICON_BANDS`, or the pattern turns to noise.
+- The mod has no ship pools in graphic_db, so TAG_<sprite>_entity picks the model and GFX_TAG_<technology>_medium the icon. visual_level adds its number: PUF_carrier_2_entity.
+- Designer pictures and combat silhouettes are line drawings and stay the same for everyone.
+- To rename a material's texture, match text fields only. A mesh also calls its point normals "n".
+
 # install_ships.py
 
 Installs the ships: exports each hull, gives it a base game ship's skeleton, and writes textures, entities, icons and combat silhouettes. `icons`, `scripts` and `check` run one part.

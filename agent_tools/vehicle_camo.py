@@ -530,8 +530,10 @@ def save_texture(pixels, path, scheme):
     image.save(path, compress_level=1)
 
 
-def dazzle(points, seed, ground, grey, dark, legs):
-    """Colours of a dazzle pattern. Points start at 0 and are x across, y up and z along."""
+def dazzle(points, seed, ground, grey, dark, legs, bands=DAZZLE_BANDS, panels=DAZZLE_PANELS, lean=.7):
+    """Colours of a dazzle pattern. Points start at 0 and are x across, y up and z along.
+
+    lean carries the bands over flat tops. Make it negative where the sides slope inwards, or the bands swell there."""
     rng, size = np.random.default_rng(seed), points.max(0)
     span = size.max()
     x, y, z = points[:, 0] - size[0] / 2, points[:, 1], points[:, 2]
@@ -539,7 +541,7 @@ def dazzle(points, seed, ground, grey, dark, legs):
     along = x + z * .6 if legs else z + np.sign(x) * span * .035
     along = along - along.min()
     length = along.max()
-    widths = rng.uniform(.6, 1.5, max(4, round(length / span * DAZZLE_PANELS)))
+    widths = rng.uniform(.6, 1.5, max(4, round(length / span * panels)))
     ends = np.concatenate([[0], np.cumsum(widths) / widths.sum() * length])
     panel = np.clip(np.searchsorted(ends, along, "right") - 1, 0, len(widths) - 1)
     # The slope flips at every joint, gently in one panel and steeply in the next, so the bands zigzag without a gap.
@@ -547,8 +549,8 @@ def dazzle(points, seed, ground, grey, dark, legs):
     start = np.concatenate([[0], np.cumsum(slope * np.diff(ends))])
     # Some panels start half a band later, which cuts the bands.
     cut = np.cumsum([0, *(rng.random(len(widths) - 1) < .3)]) * .5
-    period = span / DAZZLE_BANDS * (.7 if legs else 1)
-    phase = (y + np.abs(x) * .7 + start[panel] + slope[panel] * (along - ends[panel])) / period + cut[panel]
+    period = span / bands * (.7 if legs else 1)
+    phase = (y + np.abs(x) * lean + start[panel] + slope[panel] * (along - ends[panel])) / period + cut[panel]
     edge = period / (span / SMALL * 1.5)  # Hard edges, only as soft as one pixel.
     band = np.clip((np.abs(phase % 1 - .5) - .25) * edge + .5, 0, 1)[:, None]
     light = np.where((panel % 2 == 0)[:, None], np.array(grey, np.float32), np.array(ground, np.float32))
@@ -687,7 +689,7 @@ def paint(vehicle, schemes):
             colour += (np.array(tone, np.float32) - colour) * blend
         if "dazzle" in extra:
             grey, dark, seed = extra["dazzle"]
-            colour = dazzle(sample.clip(0), seed + shift, ground, grey, dark, legs)
+            colour = dazzle(sample.clip(0), seed + shift, ground, grey, dark, legs, **VEHICLES[vehicle].get("dazzle", {}))
         image = base.astype(np.float32)
         image[green] = np.array(ground, np.float32) * .78 * level
         image[where] = colour * store["detail"][where][:, None]

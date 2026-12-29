@@ -20,6 +20,7 @@ have explicit exceptions. Promote reusable work before committing.
 - species_infantry.py {build,check}: repairs the fitted species soldiers, rigs and animates the Vasmar and Nekeox giants
 - puffian_infantry.py [--install, --clips, --quick or --camo]: the Puffian soldier with four arms and four legs, his clips and previews. --install writes his game files
 - ship_models.py: warship models and previews, see ship_models.md
+- ship_camo.py [install]: warships in dazzle camouflage for the Puffian nations, see ship_models.md
 - install_ships.py: installs the warships, ship icons and combat silhouettes, see ship_models.md
 - blimp_carrier/: rigs, animates and installs the armored blimp carrier and its planes, see its README.md
 - riesigerkatzenpanzer/: builds, animates and installs the Riesigerkatzenpanzer, see its README.md

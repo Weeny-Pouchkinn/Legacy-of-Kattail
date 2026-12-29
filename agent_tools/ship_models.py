@@ -319,7 +319,9 @@ def place(name):
     else:
         from power_armor import importer
         before = set(scene.objects)
-        importer().import_meshfile(str(ROOT / f"gfx/models/units/{name}/lok_{name}.mesh"), join_materials=False)
+        unit, _, colour = name.partition("@")  # battleship@dazzle is the battleship in the colours of ship_camo.py.
+        file = ROOT / f"gfx/models/units/{unit}/lok_{unit}"
+        importer().import_meshfile(f"{file}{'_' + colour if colour else ''}.mesh", join_materials=False)
         new = [o for o in scene.objects if o not in before]
         bpy.context.view_layer.update()
         ship = next(o for o in new if o.type == "MESH")
@@ -332,17 +334,13 @@ def place(name):
             if o is not ship:
                 bpy.data.objects.remove(o)
         ship.data.materials.clear()
-        ship.data.materials.append(painted(ROOT / f"gfx/models/units/{name}/lok_{name}_diffuse.dds"))
-        bow, length = INSTALLED_BOW[name], LENGTHS[name]
+        ship.data.materials.append(painted(CACHE / f"{name}_paint.png" if colour else f"{file}_diffuse.dds"))
+        bow, length = -1, LENGTHS.get(unit, 18)
     p = np.array([v.co for v in ship.data.vertices])
     lo, hi = p.min(0), p.max(0)
     middle = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
     ship.data.transform(Matrix.Rotation(-bow * math.pi / 2, 4, "Z") @ Matrix.Scale(length / (hi[1] - lo[1]), 4) @ Matrix.Translation(-middle))
     return ship, length
-
-
-# Which way each installed hull points along Blender's Y after import.
-INSTALLED_BOW = {"submarine": -1, "destroyer": -1, "light_cruiser": -1, "heavy_cruiser": -1, "carrier": -1}
 
 
 def shoot(scene, path, target, direction, width, size):

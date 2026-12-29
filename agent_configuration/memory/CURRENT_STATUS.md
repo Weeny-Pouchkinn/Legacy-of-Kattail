@@ -2,6 +2,30 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-29 - Dazzle ships - Claude
+
+Installed dazzle versions of all ten warships and their 31 research icons for the Puffian nations, with black hulls below the water (user decisions). ship_camo.py makes everything, see ship_models.md. Other nations keep the grey ships. Turrets and icons are untested in game.
+
+## 2026-12-29 - Kronk game units - Codex
+
+Installed eight-legged Kronk infantry for ACR, EUL, KRO and NKR. Rebuild from Kronk_Motion.blend with kronk_bake.py then install_kronk.py. Verified exported poses and uniforms with kronk_verify.py and idle frame clearance with kronk_attachments.py -- installed quick. Game playback and climate swaps remain untested.
+
+## 2026-12-29 - Kronk motion study - Codex
+
+Use the lighter refined eight-legged model. Run kronk_motion.py on Kronk_Claws_Eight_Refined.blend in Blender, then python agent_tools/kronk_video.py. Walk, advancing fire and planted fire occupy 72 frames each. Preview uses real travel, not in-place game clips. Checked limb lengths and foot contact. No game installation.
+
+## 2026-12-29 - Kronk attachment previews - Codex
+
+Use the refined Stellaris-style eight-legged head. Blender kronk_attachments.py samples idle frames with the existing M16 grip. In the preview a +3.85 local X shift of the soldier cleared all four equipment meshes. Still unrigged. Test movement and firing separately before installation.
+
+## 2026-12-29 - Kronk patterned head - Codex
+
+Use Blender kronk_infantry.py -- claws crown for the new eight-legged study in output/kronk_claws_eight_crown. Only iterate the eight-legged body. The shell uses dense geometry for pigment bands and needs baking before game export.
+
+## 2026-12-29 - Kronk claw grip variants - Codex
+
+Blender kronk_infantry.py -- claws renders eight legs, -- claws biped renders two. Both omit the tentacles and grip the M16 with smaller claws. Checked grip, side and map previews. Both are static studies pending selection.
+
 ## 2026-12-29 - SPG and AA designer icons - Claude
 
 Added graphic_db rows for the light, medium and heavy SPG and light and medium SPAA chassis _0 to _4, which only had `_equipment_N` rows, so tiers showed I or the plain tank model. install_camo.py writes and checks them. Its run also dropped leftover super-heavy entities from three copied tank asset files. Checked statically, no game run.
@@ -96,7 +120,7 @@ One folder per unit in gfx/models/units and one z_lok_<unit>.gfx and .asset in g
 
 ## 2026-12-28 - Division icons and NATO symbols - Claude Code
 
-Installed with agent_tools/division_icons.py: division, map and text icons for the atomic units, mechs, blimp carrier, anti-tank, anti-air, artillery and motorized rocket artillery, new pictures for seven Paluush masters, and NATO symbols for these, power armor, Meowrines, Paluush units and the Riesigerkatzenpanzer. Several files replace base game ones by name. Meowrines still share the power armor fist. The towed rocket_artillery support unit is unchanged. Second round (2026-12-29, 180 files in all): light, medium and heavy tanks with their variants and flame tanks, motorized, mechanized, amtrac, armored car, land cruiser, recon, helicopter and Remote ... Systems icons, plain smooth shapes for walkers and guns, tanks and variants on one hull (PLACES). All map icons are centred on one point, light_motorized included. 62 unit pictures can be chosen in the division icon selector (GFX_div_templ_122 to 183, interface/LOK_division_template_icons.gfx). Large pictures are at most 25 pixels high so that they fit the division list, whose unit_icon moved from x 21 to 23 in unitview.gui. Still base game art: super-heavy howitzers and tanks, amphibious tanks, railway gun, motorized military police, support rocket artillery. Not seen in game.
+Installed with agent_tools/division_icons.py: division, map and text icons for the atomic units, mechs, blimp carrier, anti-tank, anti-air, artillery and motorized rocket artillery, new pictures for seven Paluush masters, and NATO symbols for these, power armor, Meowrines, Paluush units and the Riesigerkatzenpanzer. Several files replace base game ones by name. Meowrines still share the power armor fist. The towed rocket_artillery support unit is unchanged. Second round (2026-12-29, 186 files in all): light, medium and heavy tanks with their variants and flame tanks, motorized, mechanized, amtrac, armored car, land cruiser, recon, helicopter and Remote ... Systems icons, plain smooth shapes for walkers and guns, tanks and variants on one hull (PLACES). All map icons are centred on one point, light_motorized included. 64 unit pictures can be chosen in the division icon selector (GFX_div_templ_122 to 185, interface/LOK_division_template_icons.gfx). Large pictures are at most 25 pixels high so that they fit the division list, whose unit_icon moved from x 21 to 23 in unitview.gui. Both super-heavy howitzers have icons from their new models (em_howitzer, em_spg). Still base game art: super-heavy tanks, amphibious tanks, railway gun, motorized military police, support rocket artillery. Not seen in game.
 
 ## 2026-12-28 - Atomic Tank and Atomic Mech - Claude Code
 

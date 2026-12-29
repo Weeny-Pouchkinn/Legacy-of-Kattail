@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-29 - Kronk infantry
+
+ACR, EUL, KRO and NKR use the refined blue eight-legged Kronk with claw-held weapons. Use forest by default, desert and snow for acclimatisation. Keep `lok_infantry_kronk_grey_entity` unassigned for later. Follow the existing non-humanoid coilgun fallback for power armor.
+
 ## 2026-12-29 - Tank designer role defaults - Codex
 
 Until dedicated artwork exists, use the parent tank icon by size, tier and camouflage for every tank destroyer and for heavy and atomic SPAA. Retain the dedicated light and medium SPAA art.
