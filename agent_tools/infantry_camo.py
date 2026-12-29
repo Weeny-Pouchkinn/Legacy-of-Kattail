@@ -48,16 +48,16 @@ UNITS = {
     "katzen_pickelhaube": dict(label="Katzen, pickelhaube", mesh=CACHE / "katzen_pickelhaube.mesh", texture=CACHE / "katzen_atlas.png",
                                cloth=KATZEN, leather=lambda r, g, b: r > g + 6, stretch=(.42, 2.3, .42), patch=.12,
                                seed="katzen", helmet=True, schemes=["imperial", *CLIMATES]),
-    "loxian": dict(label="Loxian (fine blotches)", mesh=V.UNITS / "loxian/loxian_infantry.mesh", cloth=SHARED,
+    "loxian": dict(label="Loxian (fine blotches)", mesh=V.SOURCES / "loxian/loxian_infantry.mesh", cloth=SHARED,
                    leather=lambda r, g, b: r > b + 22, stretch=(1, 1, 1), patch=.085, smooth=True),
-    "sobaki": dict(label="Sobaki (broad patches)", mesh=V.UNITS / "sobaki/sobaki_infantry.mesh", cloth=SHARED,
+    "sobaki": dict(label="Sobaki (broad patches)", mesh=V.SOURCES / "sobaki/sobaki_infantry.mesh", cloth=SHARED,
                    leather=lambda r, g, b: r > b + 22, stretch=(1, 1, 1), patch=.155, contrast=.65),
     # The generic soldier already wears a pattern under modern gear, so its tones are recoloured instead.
     "solakean": dict(label="Solakean (human, no mask)", mesh=V.GAME / "gfx/models/units/western_european_infantry.mesh",
-                     texture=V.UNITS / "western_europe_infantry_diffuse.dds", recolour=True,
+                     texture=V.SOURCES / "western_europe_infantry_diffuse.dds", recolour=True,
                      cloth=dict(SHARED, trousers=[(484, 0), (850, 0), (850, 365), (815, 484), (500, 484), (484, 362)])),
     "generic": dict(label="Generic (masked)", mesh=CACHE / "generic.mesh",
-                    texture=V.UNITS / "western_europe_infantry_diffuse.dds", recolour=True, masked=True,
+                    texture=V.SOURCES / "western_europe_infantry_diffuse.dds", recolour=True, masked=True,
                     cloth=dict(SHARED, trousers=[(484, 0), (850, 0), (850, 365), (815, 484), (500, 484), (484, 362)])),
 }
 # Tan, green, brown and black of the generic pattern, and the same four for each scheme. Never black.
@@ -89,7 +89,7 @@ def box(image, area, colour):
 
 def atlas():
     """The current Katzen texture, with an unused corner cleared for the crown of the field cap."""
-    image = Image.open(V.UNITS / "katzen/katzen_infantry_diffuse.dds").convert("RGB").resize((SIZE, SIZE), Image.BICUBIC)
+    image = Image.open(V.SOURCES / "katzen/katzen_infantry_diffuse.dds").convert("RGB").resize((SIZE, SIZE), Image.BICUBIC)
     old = np.asarray(image).copy()
     box(old, (.745, 0, 1, .24), (110, 110, 110))
     Image.fromarray(old).save(CACHE / "katzen_atlas.png")
@@ -293,7 +293,7 @@ LOOKS = {
     "katzen": ("Woodland, field cap", "woodland", "AKR BLM BSS CAT DOM ELO FKN FOD FRA FSR HIM HYP IMF KKH KKN KPK KTV KVK LIO MEC MEO MEW NAV NKB OST PMB PRL PTQ RQA STR TAI WPR"),
     "loxian": ("Loxian", "woodland", "Existing Loxian nations"),
     "sobaki": ("Sobaki", "woodland", "Existing Sobaki nations"),
-    "solakean": ("Solakean", "woodland", "ALK CRE FST HAR IZW KAR KEP KHA MAC MCF NEK PLA PLR RSA RST SLR SOF TEN VAS"),
+    "solakean": ("Solakean", "woodland", "ALK CRE FST HAR IZW KAR KEP KHA MAC MCF PLA PLR RSA RST SLR SOF TEN"),
     "generic": ("Generic, ski mask", "woodland", "Everyone else"),
 }
 

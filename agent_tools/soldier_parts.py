@@ -217,7 +217,7 @@ def build(name, folder):
     if name == "generic":
         data, a = V.read_mesh(V.GAME / "gfx/models/units/western_european_infantry.mesh")
     else:
-        data, a = V.read_mesh(V.UNITS / "katzen/katzen_infantry.mesh")
+        data, a = V.read_mesh(V.SOURCES / "katzen/katzen_infantry.mesh")
     way, rule = winding(a), np.sign((mirrored(a) * a["ta"][a["tri"][:, 0], 3]).sum())
     extra = None
     if name == "generic":

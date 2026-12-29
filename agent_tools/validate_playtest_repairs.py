@@ -118,13 +118,12 @@ def main():
         raw = (ROOT/'gfx/event_pictures'/filename).read_bytes()
         assert raw[:4] == b'DDS ' and struct.unpack_from('<I', raw, 28)[0] <= 1
         assert Image.open(ROOT/'gfx/event_pictures'/filename).size == (210, 176)
-    mesh = (ROOT/'gfx/models/units/loxian/loxian_infantry.mesh').read_bytes()
-    for stem in ['loxian_infantry_diffuse', 'loxian_grenade']:
-        path = 'gfx/models/units/loxian/'+stem+'.dds'
-        # The engine finds textures by name next to the mesh, as every other unit does, or by full path
-        assert (stem+'.dds').encode()+b'\0' in mesh, path
-        assert (ROOT/path).is_file(), path
-        assert Image.open(ROOT/path).convert('RGBA').tobytes() == Image.open(ROOT/Path(path).with_suffix('.png')).convert('RGBA').tobytes()
+    sources = ROOT/'agent_tools/model_sources/loxian'
+    installed = ROOT/'gfx/models/units/infantry_loxian'
+    # The engine finds textures by file name in any model folder.
+    assert b'loxian_grenade.dds\0' in (installed/'lok_loxian_infantry.mesh').read_bytes()
+    for path in [sources/'loxian_infantry_diffuse.dds', installed/'loxian_grenade.dds']:
+        assert Image.open(path).convert('RGBA').tobytes() == Image.open(sources/(path.stem+'.png')).convert('RGBA').tobytes()
     with wave.open(str(ROOT/'sound/LOK_roqualian_infantry_attack_sound.wav'), 'rb') as wav:
         assert wav.getframerate() == 44100 and wav.getnchannels() == 2
     icons = (ROOT/'interface/LOK_unit_icons.gfx').read_text(encoding='utf-8-sig')

@@ -34,7 +34,7 @@ if '--simplify-m16' in sys.argv:
     sys.exit(0)
 
 from PIL import Image
-out = Path(__file__).resolve().parents[1] / 'gfx/models/units/lok_m16'
+out = Path(__file__).resolve().parents[1] / 'gfx/models/units/weapons'
 out.mkdir(exist_ok=True)
 source = Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'Downloads/low_poly_m16.glb'
 d=source.read_bytes()
@@ -62,7 +62,7 @@ for i,mat in enumerate(j['materials'][:9]):
     atlas.paste(Image.fromarray(tile),(340*(i%3),340*(i//3)))
 atlas.putalpha(0)
 atlas.save(out/'lok_m16_diff.dds')
-Image.new('RGBA',(16,16),(128,128,255,128)).save(out/'lok_m16_n.dds')
+Image.new('RGBA',(16,16),(128,128,255,128)).save(out.parent/'shared_textures/lok_flat_normal.dds')
 Image.new('RGBA',(16,16),(40,42,42,100)).save(out/'lok_m16_spec.dds')
 
 points, normals, tangents, uv, triangles = [], [], [], [], []
@@ -112,7 +112,7 @@ data += prop('min','f',np.min(points,0))+prop('max','f',np.max(points,0))
 data += b'[[[[material\0'+prop('shader','s','PdxMeshAdvanced')
 
 for key in ('diff','n','spec'):
-    data += prop(key,'s','lok_m16_'+key+'.dds')
+    data += prop(key,'s','lok_flat_normal.dds' if key == 'n' else 'lok_m16_'+key+'.dds')
 data += b'[locator\0'
 for name,pos in [('muzzle',[0,.269,-3.48]),('cartridge',[.10,.23,-.56])]:
     data += b'[['+name.encode()+b'\0'+prop('p','f',pos)+prop('q','f',[0,0,0,-1])

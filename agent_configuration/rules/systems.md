@@ -69,6 +69,10 @@
   `add_to_variable`; tooltip "Modify §Y$NAME$§! by:\n...". See
   `agent_configuration/how_to_add_a_dynamic_modifier.md`; valid modifier
   names in `modifiers_list.txt`.
+- **Bonuses that follow a unit** (`LOK_unit_presence_effects.txt`): add building
+  levels once with `instant_build = yes`, store the number added on the state and
+  remove exactly that number. Never remove and re-add them every day: without
+  `instant_build` the levels are only queued, while the removal is immediate.
 - **Script constants** live in `common/script_constants/` (per subsystem).
 - Economy laws use vanilla IDs (`tot_economic_mobilisation`...) defined in
   `common/ideas/_economic.txt`.

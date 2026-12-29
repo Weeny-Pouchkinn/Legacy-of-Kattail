@@ -1,0 +1,152 @@
+particle={
+	name="lok_riesiger_track_dust_file"
+	subsystem={
+		name="dust"
+		max_amount=46
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/cloud_7.dds"
+			x=1
+			y=1
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=214.000
+			y=188.000
+			z=148.000
+			alpha=180.000,puff
+		}
+		position={
+			x=0.000
+			y=0.394
+			z=0.000
+		}
+		start=0.000
+		duration=-1.000
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 10.000 9.000 }
+		velocity_yaw={ 180.000 24.000 }
+		velocity={ 2.992 1.260 }
+		life={ 2.600 0.600 }
+		emission=14.000
+		size={ 2.677,grow 0.709 }
+		rotation={ 0.000 180.000 }
+		force=rise
+	}
+	subsystem={
+		name="clods"
+		max_amount=10
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/shards.dds"
+			x=2
+			y=2
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=120.000
+			y=100.000
+			z=78.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=-1.000
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 40.000 16.000 }
+		velocity_yaw={ 180.000 20.000 }
+		velocity={ 4.724 1.968 }
+		life={ 0.800 0.150 }
+		emission=7.000
+		size={ 0.205,grow 0.094 }
+		rotation={ 0.000 180.000 }
+		force=fall
+	}
+	animation={
+		name="fade"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 1.000 0.550 0.800 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="grow"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.350 0.250 0.650 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="puff"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.080 1.000 0.450 0.700 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	force={
+		type="planar"
+		name="fall"
+		position={
+			0.000 0.000 0.000
+		}
+		direction={
+			0.000 -1.000 0.000
+		}
+		local_force=yes
+		yaw=0.000
+		division=16
+		amount=11.022
+	}
+	force={
+		type="planar"
+		name="rise"
+		position={
+			0.000 0.000 0.000
+		}
+		direction={
+			0.000 1.000 0.000
+		}
+		local_force=yes
+		yaw=0.000
+		division=16
+		amount=0.630
+	}
+}

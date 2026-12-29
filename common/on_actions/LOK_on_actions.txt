@@ -4843,7 +4843,7 @@ on_actions = {
 			FOD = {
 				create_entity = {
 					entity = building_generic_dam
-					id = 9999998
+					id = 900002
 					var = katlantropa_dam
 					x = 0
 					y = 0
@@ -4853,6 +4853,7 @@ on_actions = {
 					scale = 4.9
 					rotation = 0.6
 					min_zoom = 30000.0
+					visible = katlantropa_dam_model_visible
 				}
 			}
 			#Nuclear Winter
@@ -9356,18 +9357,9 @@ on_actions = {
 					set_temp_variable = { state_prod_change = 0.5 }
 					increase_state_productivity = yes
 				}
-				#Remove ABC effects
-				if = {
-					limit = {
-						has_state_flag = has_armored_blimp_carrier_state
-					}
-					clr_state_flag = has_armored_blimp_carrier_state
-
-					set_temp_variable = { building_type = token:air_base }
-					set_temp_variable = { level_diff = 2 }
-					smart_remove_buildings = yes
-					remove_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
-				}
+				#Remove unit presence effects
+				lok_remove_armored_blimp_carrier_presence = yes
+				lok_remove_riesigerkatzenpanzer_presence = yes
 				#Clear and apply species match modifiers
 				update_matching_species_modifiers = yes
 			}
@@ -9947,34 +9939,8 @@ on_actions = {
 
 	on_daily = {
 		effect = {
-			if = {
-				limit = { has_country_flag = has_armored_blimp_carrier }
-				every_controlled_state = {
-					limit = { has_state_flag = has_armored_blimp_carrier_state }
-					clr_state_flag = has_armored_blimp_carrier_state
-					set_temp_variable = { building_type = token:air_base }
-					set_temp_variable = { level_diff = 2 }
-					smart_remove_buildings = yes
-					remove_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
-				}
-				every_controlled_state = {
-					limit = {
-						ROOT = {
-							divisions_in_state = {
-								unit = armored_blimp_carrier
-								size > 0
-								state = PREV
-							}
-						}
-					}
-					add_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
-					set_state_flag = has_armored_blimp_carrier_state
-					if = {
-						limit = { check_variable = { building_level@air_base > 0 } }
-						add_building_construction = { type = air_base level = 2 }
-					}
-				}
-			}
+			lok_update_armored_blimp_carrier_presence = yes
+			lok_update_riesigerkatzenpanzer_presence = yes
 			if = { #DEBUG NUCLEAR WAR MODE - NATIONS WILL RANDOMLY FIRE NUKES AT THE STATES OF THEIR ENEMIES!
 				limit = { has_global_flag = lok_nuclear_war_mode_on }
 				random_state = {

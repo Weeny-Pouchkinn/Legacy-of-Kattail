@@ -85,6 +85,12 @@ PixelShader =
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
 			float4 vColor = tex2D( DiffuseTexture, v.vUV );
+			// LOK flood water: no crossing marks in these lakes.
+			if (v.vPos.x > 1722.5f && v.vPos.x < 1800.8f && v.vPos.z > 342.2f && v.vPos.z < 403.0f)
+			{
+				vColor.a = 0.0f;
+			}
+			// End of LOK flood water
 			// Moon wrap graphics are parked inside the metal divider.
 			if (v.vPos.x > 1996.0f && v.vPos.x < 2008.0f && v.vPos.z > 2246.0f && v.vPos.z < 2254.0f)
 			{

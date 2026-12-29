@@ -25,6 +25,7 @@ DATA = ROOT / "agent_tools/data"
 SOLDIERS = ROOT / "agent_tools/cache/infantry_camo"
 RIFLES = ROOT / "agent_tools/cache/vehicle_camo"
 UNITS = ROOT / "gfx/models/units"
+SOURCES = ROOT / "agent_tools/model_sources"
 FRAME = "vehicles/motorized_frame.mesh"
 CLIPS = Path("C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV/gfx/models/units")
 KINDS = ("exoskeleton", "heavy_soldier")
@@ -497,7 +498,7 @@ def proof(*names):
             shader = nodes["Principled BSDF"]
             shader.inputs["Roughness"].default_value = .6
             image = nodes.new("ShaderNodeTexImage")
-            image.image = bpy.data.images.load(str(path.parent / texture))
+            image.image = bpy.data.images.load(str(next(UNITS.rglob(texture))))
             links.new(image.outputs[0], shader.inputs["Base Color"])
             clear, mix, side = nodes.new("ShaderNodeBsdfTransparent"), nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeNewGeometry")
             links.new(side.outputs["Backfacing"], mix.inputs[0])
@@ -534,10 +535,10 @@ def proof(*names):
 # --- Render -----------------------------------------------------------------------------
 
 LOOKS = {"generic": ("generic.mesh", "generic_{}.png"), "katzen": ("katzen.mesh", "katzen_{}.png"), "pickelhaube": ("katzen_pickelhaube.mesh", "katzen_pickelhaube_{}.png"),
-         "loxian": (UNITS / "loxian/loxian_infantry.mesh", "loxian_{}.png"), "sobaki": (UNITS / "sobaki/sobaki_infantry.mesh", "sobaki_{}.png"),
+         "loxian": (SOURCES / "loxian/loxian_infantry.mesh", "loxian_{}.png"), "sobaki": (SOURCES / "sobaki/sobaki_infantry.mesh", "sobaki_{}.png"),
          "solakean": (CLIPS / "western_european_infantry.mesh", "solakean_{}.png"),
-         "roqualian": (UNITS / "roqualian/roqualian_infantry.mesh", None)}
-M16, COIL = (UNITS / "lok_m16/lok_m16.mesh", None), (RIFLES / "coilgun_source.mesh", RIFLES / "coilgun_atlas.png")
+         "roqualian": (UNITS / "infantry_roqualian/lok_roqualian_infantry.mesh", None)}
+M16, COIL = (UNITS / "weapons/lok_m16.mesh", None), (RIFLES / "coilgun_source.mesh", RIFLES / "coilgun_atlas.png")
 IDLE, MARCH = "GER_infantry_idle_mg.anim", "GER_infantry_moving_mg.anim"
 TITLES, PICTURES = {}, {}
 
@@ -640,7 +641,7 @@ def render_one(name):
     if job["body"]:
         for k, obj in enumerate(bodies):
             if scheme is None:
-                paint = material(UNITS / "roqualian/roqualian_infantry_diffuse.dds")
+                paint = material(UNITS / "infantry_roqualian/roqualian_infantry_diffuse.dds")
             elif k and look == "pickelhaube":
                 paint = material(SOLDIERS / f"katzen_helmet_{scheme}.png")
             else:

@@ -1,7 +1,7 @@
 """Rebuild the Akatsiya's tracks, which simplification had pinched to a point at both ends.
 
 Each new track is a closed belt round the sprocket, road wheels and idler, as wide as the old one.
-Edits gfx/models/units/modern/akatsiya.mesh in place and does nothing when that is already done.
+Edits agent_tools/model_sources/modern/akatsiya.mesh in place and does nothing when that is already done.
 
     python agent_tools/fix_akatsiya_tracks.py
 """
@@ -46,7 +46,7 @@ def belt(side):
 
 
 def main():
-    path = V.UNITS / "modern/akatsiya.mesh"
+    path = V.SOURCES / "modern/akatsiya.mesh"
     data, a = V.read_mesh(path)
     part = V.parts(a["p"], a["tri"])
     old = []

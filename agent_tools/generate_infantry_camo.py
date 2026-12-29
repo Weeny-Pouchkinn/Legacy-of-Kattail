@@ -220,7 +220,9 @@ def main(out):
 
     for kind, pixels, original in zip(('diffuse', 'normal', 'spec'), (diffuse, normal, spec), vanilla):
         pixels = np.clip(pixels, 0, 255) * (1 - weapon) + original * weapon
-        save(out / f'western_europe_infantry_{kind}.dds', pixels, SIZE // 2 if kind == 'spec' else SIZE)
+        # The diffuse is only a source for infantry_camo.py.
+        folder = out if len(sys.argv) > 1 else ROOT / ('agent_tools/model_sources' if kind == 'diffuse' else UNITS + '/infantry_human')
+        save(folder / f'western_europe_infantry_{kind}.dds', pixels, SIZE // 2 if kind == 'spec' else SIZE)
 
 
 def save(path, pixels, size):

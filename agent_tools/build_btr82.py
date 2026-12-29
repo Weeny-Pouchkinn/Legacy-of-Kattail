@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "agent_tools/data/btr82/btr-82a.glb"
 CACHE = ROOT / "agent_tools/cache/vehicle_camo"
-MODERN = ROOT / "gfx/models/units/modern"
+FOLDER = ROOT / "gfx/models/units/amphibious_mechanized"
 CLIPS = {"idle": 121, "move": 25, "attack": 25, "swim": 41, "swim_attack": 41}
 WHEEL_RADIUS, WATERLINE = .605, 1.02
 WHEELS = [(side * 1.235, WHEEL_RADIUS, z) for z in (2.245, .875, -.875, -2.245) for side in (-1, 1)]
@@ -243,12 +243,12 @@ def install():
     import soldier_parts
 
     data = (CACHE / "amphibious_mechanized.mesh").read_bytes()
-    (MODERN / "btr82.mesh").write_bytes(soldier_parts.rename_diffuse(data, "btr82_diffuse.dds"))
+    (FOLDER / "lok_amphibious_mechanized.mesh").write_bytes(soldier_parts.rename_diffuse(data, "lok_amphibious_mechanized_woodland.dds"))
     for clip in CLIPS:
-        (MODERN / f"btr82_{clip}.anim").write_bytes((CACHE / f"btr82_{clip}.anim").read_bytes())
-    for scheme, suffix in (("woodland", ""),):
+        (FOLDER / f"lok_amphibious_mechanized_{clip}.anim").write_bytes((CACHE / f"btr82_{clip}.anim").read_bytes())
+    for scheme in ("woodland",):  # install_camo.py installs the other colours.
         subprocess.run(["magick", str(CACHE / f"amphibious_mechanized_{scheme}.png"), "-alpha", "off", "-resize", "1024x1024", "-define", "dds:compression=dxt1",
-                        "-define", "dds:mipmaps=10", str(MODERN / f"btr82_diffuse{suffix}.dds")], check=True)
+                        "-define", "dds:mipmaps=10", str(FOLDER / f"lok_amphibious_mechanized_{scheme}.dds")], check=True)
     import vehicle_camo
     for tier, image in vehicle_camo.icon("amphibious_mechanized", "woodland").items():
         image.save(ROOT / f"gfx/interface/technologies/lok_amphibious_mechanized_{tier}.dds")

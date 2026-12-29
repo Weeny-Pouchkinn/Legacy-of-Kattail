@@ -1,0 +1,168 @@
+# Presence bonuses: a country's controlled states get a dynamic modifier and air base levels
+# while one of its armored blimp carriers or Riesigerkatzenpanzers (ultra_heavy_armor) is there.
+# State flags has_armored_blimp_carrier_state and has_riesigerkatzenpanzer_state mark those states.
+# State variables lok_<unit>_airbase_levels hold the number of air base levels added, so that
+# exactly those are removed.
+
+# Country scope, ROOT = the same country. Called from on_daily.
+lok_update_armored_blimp_carrier_presence = {
+	if = {
+		limit = { has_country_flag = has_armored_blimp_carrier }
+		every_controlled_state = {
+			limit = {
+				has_state_flag = has_armored_blimp_carrier_state
+				ROOT = {
+					NOT = {
+						divisions_in_state = {
+							unit = armored_blimp_carrier
+							size > 0
+							state = PREV
+						}
+					}
+				}
+			}
+			lok_remove_armored_blimp_carrier_presence = yes
+		}
+		every_controlled_state = {
+			limit = {
+				ROOT = {
+					divisions_in_state = {
+						unit = armored_blimp_carrier
+						size > 0
+						state = PREV
+					}
+				}
+			}
+			lok_add_armored_blimp_carrier_presence = yes
+		}
+	}
+}
+
+# State scope. Safe to call every day.
+lok_add_armored_blimp_carrier_presence = {
+	if = {
+		limit = { NOT = { has_state_flag = has_armored_blimp_carrier_state } }
+		add_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
+		set_state_flag = has_armored_blimp_carrier_state
+	}
+	if = {
+		limit = { NOT = { check_variable = { lok_armored_blimp_carrier_airbase_levels > 0 } } }
+		lok_add_presence_airbase_levels = yes
+		set_variable = { lok_armored_blimp_carrier_airbase_levels = presence_airbase_levels }
+	}
+}
+
+# State scope. Does nothing if the state does not have the bonus.
+lok_remove_armored_blimp_carrier_presence = {
+	if = {
+		limit = { has_state_flag = has_armored_blimp_carrier_state }
+		clr_state_flag = has_armored_blimp_carrier_state
+		remove_dynamic_modifier = { modifier = lok_armored_blimp_carrier_modifier }
+		set_temp_variable = { presence_airbase_levels = lok_armored_blimp_carrier_airbase_levels }
+		lok_remove_presence_airbase_levels = yes
+		clear_variable = lok_armored_blimp_carrier_airbase_levels
+	}
+}
+
+# Country scope, ROOT = the same country. Called from on_daily.
+lok_update_riesigerkatzenpanzer_presence = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = has_riesigerkatzenpanzer_presence
+				check_variable = { num_battalions_with_type@ultra_heavy_armor > 0 }
+			}
+		}
+		clr_country_flag = has_riesigerkatzenpanzer_presence
+		every_controlled_state = {
+			limit = {
+				has_state_flag = has_riesigerkatzenpanzer_state
+				ROOT = {
+					NOT = {
+						divisions_in_state = {
+							unit = ultra_heavy_armor
+							size > 0
+							state = PREV
+						}
+					}
+				}
+			}
+			lok_remove_riesigerkatzenpanzer_presence = yes
+		}
+		every_controlled_state = {
+			limit = {
+				ROOT = {
+					divisions_in_state = {
+						unit = ultra_heavy_armor
+						size > 0
+						state = PREV
+					}
+				}
+			}
+			lok_add_riesigerkatzenpanzer_presence = yes
+			ROOT = { set_country_flag = has_riesigerkatzenpanzer_presence }
+		}
+	}
+}
+
+# State scope. Safe to call every day.
+lok_add_riesigerkatzenpanzer_presence = {
+	if = {
+		limit = { NOT = { has_state_flag = has_riesigerkatzenpanzer_state } }
+		add_dynamic_modifier = { modifier = lok_riesigerkatzenpanzer_modifier }
+		set_state_flag = has_riesigerkatzenpanzer_state
+	}
+	if = {
+		limit = { NOT = { check_variable = { lok_riesigerkatzenpanzer_airbase_levels > 0 } } }
+		lok_add_presence_airbase_levels = yes
+		set_variable = { lok_riesigerkatzenpanzer_airbase_levels = presence_airbase_levels }
+	}
+}
+
+# State scope. Does nothing if the state does not have the bonus.
+lok_remove_riesigerkatzenpanzer_presence = {
+	if = {
+		limit = { has_state_flag = has_riesigerkatzenpanzer_state }
+		clr_state_flag = has_riesigerkatzenpanzer_state
+		remove_dynamic_modifier = { modifier = lok_riesigerkatzenpanzer_modifier }
+		set_temp_variable = { presence_airbase_levels = lok_riesigerkatzenpanzer_airbase_levels }
+		lok_remove_presence_airbase_levels = yes
+		clear_variable = lok_riesigerkatzenpanzer_airbase_levels
+	}
+}
+
+# State scope. Builds air base levels if the state already has an air base, never above the
+# building's maximum level. Sets temp presence_airbase_levels to the number built.
+lok_add_presence_airbase_levels = {
+	set_temp_variable = { presence_airbase_levels = 0 }
+	if = {
+		limit = { check_variable = { building_level@air_base > 0 } }
+		set_temp_variable = { presence_airbase_levels = constant:lok_unit_presence.airbase_levels }
+		set_temp_variable = { presence_airbase_room = constant:lok_unit_presence.airbase_max_level }
+		subtract_from_temp_variable = { presence_airbase_room = building_level@air_base }
+		if = {
+			limit = { check_variable = { presence_airbase_levels > presence_airbase_room } }
+			set_temp_variable = { presence_airbase_levels = presence_airbase_room }
+		}
+		if = {
+			limit = { check_variable = { presence_airbase_levels > 0 } }
+			add_building_construction = {
+				type = air_base
+				level = presence_airbase_levels
+				instant_build = yes
+			}
+		}
+	}
+}
+
+# State scope. Removes temp presence_airbase_levels air base levels, or all that are left.
+lok_remove_presence_airbase_levels = {
+	if = {
+		limit = { check_variable = { presence_airbase_levels > building_level@air_base } }
+		set_temp_variable = { presence_airbase_levels = building_level@air_base }
+	}
+	if = {
+		limit = { check_variable = { presence_airbase_levels > 0 } }
+		remove_building = { type = air_base level = presence_airbase_levels }
+	}
+}

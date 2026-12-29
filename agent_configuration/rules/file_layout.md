@@ -61,14 +61,16 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
 
 ## Unit models
 
+Each unit has one folder in gfx/models/units and one z_lok_<unit>.gfx and .asset in gfx/entities. Colours are texture settings on one mesh, never extra mesh files. Read agent_tools/unit_layout.md before adding, moving or renaming a model, and compare agent_tools/entity_snapshot.py before and after. Keep unpainted originals in agent_tools/model_sources.
+
 Match transport proportions against vanilla motorized_frame_mesh before adjusting scale. Its idle vehicle bone scales to 0.7 with a 0.6 vehicle entity and a deliberately oversized 0.8 infantry entity. The mod uses 1.0 for the escort. The move clip hides infantry and restores full vehicle bone scale.
 For two-handed animations, derive both hand targets from one weapon transform. Reimport the exported clip and check both grip positions in weapon space every frame, including recoil and the loop boundary.
 Check shared infantry weapons on both rifle and MG idle bones. Their grip origins differ. Move muzzle and cartridge locators with the geometry. For detachable rounds, put the muzzle at the tube opening and check the reimported projectile against its impact locator in each stance. Hide it before returning it to the weapon and verify the full loop.
 
 Overriding a vanilla .mesh or .anim path also affects every DLC mesh bound to it. Search
 the install's dlc/*/gfx/entities for the animation names and compare joint counts.
-gfx/entities/BBA_meshes_tanks.gfx points the ETH and SWI tanks at the generic meshes for this
-reason. Texture filenames must be unique across all model folders, even for identical files.
+So keep our models under their own names in the unit folders, and point a copy of the base game .gfx at them (unit_layout.py redirect).
+Texture filenames must be unique across all model folders, even for identical files.
 
 Run Blender in background mode with -P agent_tools/check_vehicle_models.py for registered vehicles. Check imported GLB material links through Mix nodes before flattening textures. Verify locomotive origin against the vanilla rear coupling and preserve wagon spacing.
 
@@ -115,16 +117,31 @@ For organic models, mirror a tilted sculpted head about its own fitted symmetry 
 An effect that flies away from the unit (such as a fireball) must shrink to nothing and return to the body before its clip ends, or the game visibly drags it back when the state restarts. paluush_infantry.py asserts this.
 Vanilla infantry map attack to a charge, defend to a standing shot, support_attack to a crouched shot and training to drills such as pushups. Give custom infantry separate attack, defend and training clips.
 Check carried gear from behind and above, not only from the front. A shield can look strapped on while hanging clear of the arm.
+Render every soldier from about 48 degrees above as well, close to the game camera. Hats and helmets that look fine from the front can hide the whole face.
+In Blender, import a second skinned PDX model before creating another skeleton, or io_pdx_mesh fails with a missing vertex group. Hide its collision box.
+Before modelling a species from its portraits, enlarge them 4 times without smoothing. Tell skin from uniform (on Puffians the grey part is a natural collar of skin over the white stalk, the gold band belongs to the coat) before shaping either.
+Preview soldiers only beside what the game shows them with: motorized, mechanized, artillery and anti-air (`motorized_frame_mesh`, `frame_artillery_mesh`), at the frame's own places and sizes and with the attached weapons. Anti-tank is the soldier alone with the RPG-7, or the railgun at level 4. Tanks and cars show no soldier.
 When a sculpted hand loses its weapon, curl the fingers closed around the old shaft axis. A filler shape in the palm reads as a ball.
 Two-sided effect ribbons need separate vertices for each side. Shared ones cancel their normals and fail the tangent check.
 Do not start several Blender processes with io_pdx_mesh at once. They race on its settings file.
+Particle position offsets are turned a quarter round from velocity: z moves an effect sideways, not ahead. Put effects on a locator at the right place instead. Flat ground effects inside a unit mesh enlarge its hitbox.
+
 PdxMeshAdvanced reads glow from the blue channel of the normal map, and only at night. Keep blue at 0 except on glowing parts, or the whole model lights up. By day use additive particles and lights in entity state events, placed on exported locators.
 agent_tools/paluush_infantry.py is the template for rigged infantry with leg and arm IK and a waving scarf.
-The default human soldier is western_european_infantry.mesh, used by every country because all share western_european_gfx. The mod's copy of that mesh wears a mask and uses lok_generic_infantry_diffuse, installed by agent_tools/install_camo.py. Solakean nations use the unmasked lok_solakean_infantry. Its entities use scale 1.0 like the species soldiers, whose meshes are the same height. Keep infantry, anti-tank, artillery crew and transport escort scales equal. Infantry normal maps store +X in red and green and up in alpha. The left third of that texture belongs to a vanilla gun.
+The default human soldier is western_european_infantry.mesh, used by every country because all share western_european_gfx. gfx/entities/infantry.gfx points it at infantry_human/lok_generic_infantry.mesh, which wears a mask and uses lok_generic_infantry_diffuse, installed by agent_tools/install_camo.py. Solakean nations use the unmasked lok_solakean_infantry. Its entities use scale 1.0 like the species soldiers, whose meshes are the same height. Keep infantry, anti-tank, artillery crew and transport escort scales equal. Infantry normal maps store +X in red and green and up in alpha. The left third of that texture belongs to a vanilla gun.
 For infantry previews, inspect imported helper meshes such as western_european_infantry pCube1. Hide confirmed bounding boxes only in the render and check that the posed soldier remains visible from both sides.
 Check reimported recoil weights by spatial bounds. A single weight per vertex can still assign front hull parts to the gun if selection uses only distance along the vehicle.
 For imported skinned models, inspect evaluated pose bounds by bone before scaling. Distorted cable weights can extend far beyond the vehicle and skew its apparent size.
 Check the entire walker as one connected assembly after simplification. Checking only isolated small pieces misses detached limbs that are internally connected.
+
+A soldier's `attack` state is an advance while firing and `defend` is firing while standing still. `training` needs its own exercise clip. Judge a soldier from the game's camera, 35 to 50 degrees above, turned both ways: a wide hat or helmet hides the face unless the head and hat lean back. A soldier with its own skeleton cannot wear the power armor: list it in `NO_ARMOR` in install_camo.py, and those levels show the plain soldier with the coilgun.
+
+For fitted infantry, set the tag in `SPECIES` in agent_tools/install_camo.py and remove it from any earlier soldier list. Rebuild camouflage entities, then run `python agent_tools/install_power_armor.py entities` and `python agent_tools/install_camo.py check`. Keep the transport-specific poses for giants on both regular and early power transports. Their feet can intersect vehicles in a normal idle pose. Test the exported poses with the animated frame's socket scale, position and rotation.
+agent_tools/species_infantry.py repairs the fitted species soldiers and makes the weights and clips of the giants (Vasmar, Nekeox). Run it with `build` after changing their meshes and with `check` before finishing.
+A rig exported while its objects stood aside (a render sheet) keeps that offset in its bind pose, and the model flies apart in game. Compare the bind matrices with a working soldier on the same clips, and skin the exported mesh with the exported clip: a render of the rest pose hides it.
+The game adds Skinned and Shadow to a mesh's shader name, so never end the name in the mesh with them. PdxMeshAdvancedSkinnedAlphaTest cannot be used. Leaves use PdxMeshLokFoliage and glass uses PdxMeshLokGlass, both from agent_tools/build_flood_water.py. The game's PdxMeshAlphaBlend is opaque: its blend state has BlendEnable = no. Put see-through parts last in the mesh.
+Use fleet_normal.dds as the flat normal map. lok_flat_normal.dds has full blue, which glows at night.
+In .anim files keep the sign of each quaternion the same from frame to frame, or limbs can snap. A bone has one size for all axes, so a limb stretched along its length in Blender comes out wrong. Vanilla retreat clips face forward like the others.
 
 Country infantry models need `TAG_infantry_1_entity` to `_3_` and also `TAG_infantry_entity`, which infantry_equipment_0 (visual_level 0) uses. Without them the human model appears. Katzen tags are in gfx/entities/z_lok_units_infantry.asset.
 
@@ -134,6 +151,12 @@ Only number icons for multi-tier chassis. Reuse the gold I-IV artwork from mecha
 Check equipment art at actual production size with all tier markers. Audit research, numbered chassis and archetype sprites separately from designer pools and explicit variant icons. Preserve original canvas, placement and alpha when recolouring bare chassis. Check tier-zero derived variant names separately from chassis names. Scale vehicle renders uniformly to fit the icon, then pad transparently. Never force both dimensions to meet a size target.
 
 The tank designer role icon has three sources: GFX_<role> (role_icons/), GFX_<role>_texticon and one frame of land_equipment_role_icons.dds (10 frames of 36x35). Replace all three. Mechs use the engine role "rocket", frame 4.
+
+Size of tank designer component icons (user rule, measured on the game's 115 icons). Copy the canvas of the game's icon for the same slot, never a larger one:
+- 56x42 by default: turrets, guns, suspensions, armor, engines, specials. Drawing centred at (28, 21), up to 54 wide, 32 to 36 tall, never above 40. Tall narrow things such as legs stay within 36 tall and leave the sides empty.
+- 76x42 only for variants with a gold numeral or badge at the left. Drawing centred near x=41, up to 64x40.
+- 70x43 only for landcruiser parts (lc_*) and the two projectors (tank_module_flamethrower, _2), up to 66x41 with the badge and numeral.
+The outline counts towards the size, the soft shadow does not. Run module_icons.py --check after adding one.
 
 Match the dark silhouette outline across finished vehicle and walker icons, including artillery, anti-air and landcruisers. Exclude tier numerals from the outline mask and compare at 144 x 56.
 For animated projectiles, key the hidden scale at impact before returning to the launcher. Inspect the exported clip at the transition to catch visible reverse travel.

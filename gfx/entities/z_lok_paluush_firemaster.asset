@@ -1,0 +1,38 @@
+entity = {
+	name = "lok_paluush_firemaster_entity"
+	pdxmesh = "lok_paluush_firemaster_mesh"
+	scale = 1.2
+	default_state = "idle"
+	state = { name = "idle" animation = "idle" animation_blend_time = 0.15 }
+	state = { name = "training" animation = "training" animation_blend_time = 0.3 }
+	state = { name = "move" animation = "move" animation_blend_time = 0.15 }
+	state = { name = "retreat" animation = "move" animation_blend_time = 0.15 }
+	state = {
+		name = "attack"
+		animation = "attack"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "attack"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = {
+		name = "support_attack"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "support_attack"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = {
+		name = "defend"
+		animation = "defend"
+		animation_blend_time = 0.0
+		looping = no
+		next_state = "defend"
+		event = { time = 0.3 node = "fire_right" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+		event = { time = 1.3 node = "fire_left" particle = "lok_firemaster_fireball_particle" light = "lok_firemaster_flash" sound = { soundeffect = "lok_firemaster_fireball" } }
+	}
+	state = { name = "death" animation = "death" animation_blend_time = 0.15 looping = no }
+}

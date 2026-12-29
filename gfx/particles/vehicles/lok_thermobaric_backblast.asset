@@ -1,0 +1,155 @@
+particle={
+	name="lok_thermobaric_backblast_file"
+	subsystem={
+		name="flame"
+		max_amount=5
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/fire04.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=190.000
+			z=110.000
+			alpha=230.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.060
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 10.000 }
+		velocity_yaw={ 180.000 10.000 }
+		velocity={ 7.000 3.000 }
+		life={ 0.200 0.050 }
+		emission=85.000
+		size={ 1.200,burst 0.300 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="smoke"
+		max_amount=10
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/cloud_2.dds"
+			x=1
+			y=1
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=206.000
+			y=201.000
+			z=194.000
+			alpha=135.000,puff
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.140
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ -4.000 12.000 }
+		velocity_yaw={ 180.000 16.000 }
+		velocity={ 6.000 2.500 }
+		life={ 1.700 0.400 }
+		emission=72.000
+		size={ 1.700,grow 0.500 }
+		rotation={ 0.000 180.000 }
+		force=heavydrag,rise
+	}
+	animation={
+		name="burst"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.300 0.200 0.800 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="fade"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 1.000 0.550 0.800 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="grow"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.350 0.250 0.650 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="puff"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.080 1.000 0.450 0.700 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	force={
+		type="friction"
+		name="heavydrag"
+		amount=2.600
+	}
+	force={
+		type="planar"
+		name="rise"
+		position={
+			0.000 0.000 0.000
+		}
+		direction={
+			0.000 1.000 0.000
+		}
+		local_force=yes
+		yaw=0.000
+		division=16
+		amount=0.800
+	}
+}

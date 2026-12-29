@@ -1,0 +1,237 @@
+particle={
+	name="lok_blimp_gun_file"
+	subsystem={
+		name="glow"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/glow.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=196.000
+			z=110.000
+			alpha=235.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.050
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 0.000 }
+		velocity_yaw={ 0.000 0.000 }
+		velocity={ 0.700 0.000 }
+		life={ 0.200 0.030 }
+		emission=40.000
+		size={ 2.940,burst 0.280 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="flash"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=no
+		hide=no
+		texture={
+			file="gfx/particles/muzzle_flash.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=205.000
+			z=125.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.050
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 0.000 }
+		velocity_yaw={ 0.000 0.000 }
+		velocity={ 12.600 0.000 }
+		life={ 0.170 0.000 }
+		emission=40.000
+		size={ 3.220,burst 0.280 }
+		particle_yaw=-90.000
+		particle_pitch={ 90.000 180.000 }
+		rotation=0.000
+	}
+	subsystem={
+		name="fire"
+		max_amount=7
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/fire04.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=170.000
+			z=80.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.060
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 10.000 }
+		velocity_yaw={ 0.000 10.000 }
+		velocity={ 6.300 3.500 }
+		life={ 0.240 0.060 }
+		emission=110.000
+		size={ 1.190,burst 0.280 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="smoke"
+		max_amount=8
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/cloud_2.dds"
+			x=1
+			y=1
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=150.000
+			y=142.000
+			z=134.000
+			alpha=120.000,puff
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.100
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 4.000 9.000 }
+		velocity_yaw={ 0.000 9.000 }
+		velocity={ 3.500 2.100 }
+		life={ 1.700 0.500 }
+		emission=80.000
+		size={ 1.470,grow 0.350 }
+		rotation={ 0.000 180.000 }
+		force=heavydrag,rise
+	}
+	animation={
+		name="burst"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.300 0.200 0.800 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="fade"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 1.000 0.550 0.800 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="grow"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.350 0.250 0.650 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="puff"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.080 1.000 0.450 0.700 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	force={
+		type="friction"
+		name="heavydrag"
+		amount=2.600
+	}
+	force={
+		type="planar"
+		name="rise"
+		position={
+			0.000 0.000 0.000
+		}
+		direction={
+			0.000 1.000 0.000
+		}
+		local_force=yes
+		yaw=0.000
+		division=16
+		amount=0.800
+	}
+}

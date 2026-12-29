@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = Path(os.environ.get("HOI4_ROOT", "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV"))
 BLENDER = Path(os.environ.get("BLENDER", "C:/Program Files/Blender Foundation/Blender 4.3/blender.exe"))
 UNITS = ROOT / "gfx/models/units"
+SOURCES = ROOT / "agent_tools/model_sources"  # Unpainted meshes and textures of the table below.
 CACHE = ROOT / "agent_tools/cache/vehicle_camo"
 OUTPUT = ROOT / "agent_tools/output/vehicle_camo"
 PROFILES = "gfx/interface/equipmentdesigner/tanks/lok_profiles/"
@@ -49,7 +50,7 @@ SEAM_WIDTH = .0045
 METAL, TRACK, LAMP, GLASS = (57, 58, 59), (42, 39, 36), (226, 210, 92), (50, 62, 70)
 
 # paint says which parts take camouflage: "chroma" (coloured, not grey, per solid part),
-# "texel" (same, per pixel), "all", or a limit on the old UVs such as ("v", .875).
+# "texel" (same, per pixel), "all", "mask" (an image), or a limit on the old UVs such as ("v", .875).
 # camo_parts overrides paint: only these solid parts are painted, the rest is bare metal.
 # Part numbers come from vehicle_parts.py. lamps are light parts and seams is the width of
 # the dark line on hard edges, in model units (by default a share of the vehicle's length).
@@ -58,19 +59,19 @@ METAL, TRACK, LAMP, GLASS = (57, 58, 59), (42, 39, 36), (226, 210, 92), (50, 62,
 SIDE = (-1, 0, .05)
 VEHICLES = {
     "light_tank": dict(label="Light tank (Bradley)", mesh="tanks/generic_tank_light", texture="tanks/bradley_diffuse",
-                       idle="tanks/generic_tank_light_idle", icon=PROFILES + "lok_light_tank_{}.dds", unwrap=False),
+                       idle="light_tank/lok_light_tank_idle", icon=PROFILES + "lok_light_tank_{}.dds", unwrap=False),
     "light_spg": dict(label="Light SPG (PLL-05)", mesh="modern/pll05", texture="modern/pll05_diffuse",
-                      idle="modern/pll05_idle", icon=PROFILES + "lok_light_spg_{}.dds", paint=("v", .5)),
+                      idle="light_spg/lok_light_spg_idle", icon=PROFILES + "lok_light_spg_{}.dds", paint=("v", .5)),
     "light_spaa": dict(label="Light SPAA (Shilka)", mesh="modern/shilka", texture="modern/shilka_diffuse",
-                       idle="modern/shilka_idle", icon=PROFILES + "lok_light_spaa_{}.dds", unwrap=False),
+                       idle="light_spaa/lok_light_spaa_idle", icon=PROFILES + "lok_light_spaa_{}.dds", unwrap=False),
     "medium_tank": dict(label="Medium tank (Leopard 2)", mesh="tanks/generic_tank_medium", texture="tanks/leopard_woodland",
-                        idle="tanks/generic_tank_medium_idle", icon=PROFILES + "lok_medium_tank_{}.dds"),
+                        idle="medium_tank/lok_medium_tank_idle", icon=PROFILES + "lok_medium_tank_{}.dds"),
     "medium_spg": dict(label="Medium SPG (Akatsiya)", mesh="modern/akatsiya", texture="modern/akatsiya_diffuse",
-                       idle="modern/akatsiya_idle", icon=PROFILES + "lok_medium_spg_{}.dds", strays=26),
+                       idle="medium_spg/lok_medium_spg_idle", icon=PROFILES + "lok_medium_spg_{}.dds", strays=26),
     "medium_spaa": dict(label="Medium SPAA (Gepard)", mesh="modern/gepard", texture="modern/gepard_diffuse",
-                        idle="modern/gepard_idle", icon=PROFILES + "lok_medium_spaa_{}.dds", unwrap=False),
+                        idle="medium_spaa/lok_medium_spaa_idle", icon=PROFILES + "lok_medium_spaa_{}.dds", unwrap=False),
     "heavy_tank": dict(label="Heavy tank (Siegebreaker)", mesh="tanks/generic_tank_heavy", texture="tanks/siegebreaker_diffuse",
-                       idle="tanks/generic_tank_heavy_idle", icon=PROFILES + "lok_heavy_tank_{}.dds", paint="texel", fill=9),
+                       idle="heavy_tank/lok_heavy_tank_idle", icon=PROFILES + "lok_heavy_tank_{}.dds", paint="texel", fill=9),
     "mechanized": dict(label="Mechanized (M113)", mesh="modern/lok_m113", texture="modern/lok_m113_diffuse",
                        icon=TECH + "mechanized_equipment_{}.dds"),
     "amphibious_mechanized": dict(label="Amphibious mechanized (BTR-82A)", mesh=CACHE / "btr82_source", texture=CACHE / "btr82_palette",
@@ -80,24 +81,24 @@ VEHICLES = {
     "motorized": dict(label="Motorized (Ural)", mesh="modern/lok_ural", texture="modern/lok_ural_diffuse",
                       icon=TECH + "motorized_equipment_{}.dds", tiers=[1, 2, 3], icons={2: TECH + "tech_trucks2.dds", 3: TECH + "tech_trucks3.dds"}, paint="texel", detail=1),
     "himars": dict(label="Rocket artillery (HIMARS)", mesh="modern/himars", texture="modern/himars_diffuse",
-                   idle="modern/himars_idle", icon=PROFILES + "lok_himars_{}.dds", paint=("v", .875)),
-    "artillery": dict(label="Towed artillery (2A65 Msta)", mesh="modern/msta", texture="modern/msta_diffuse", idle="modern/msta_idle", tiers=[None],
+                   idle="rocket_artillery/lok_rocket_artillery_idle", icon=PROFILES + "lok_himars_{}.dds", paint=("v", .875)),
+    "artillery": dict(label="Towed artillery (2A65 Msta)", mesh="modern/msta", texture="modern/msta_diffuse", idle="artillery/lok_artillery_idle", tiers=[None],
                       view=(-1, -.8, .15), camo_parts=[1, 2, 3, 4, 5, 8, 9, 13, 14]),
     "landcruiser": dict(label="Landcruiser", mesh="modern/landcruiser", texture="modern/landcruiser_diffuse",
-                        idle="modern/landcruiser_idle", icon=PROFILES + "lok_landcruiser.dds", tiers=[None], unwrap=False,
+                        idle="landcruiser/lok_landcruiser_idle", icon=PROFILES + "lok_landcruiser.dds", tiers=[None], unwrap=False,
                         camo_parts=[0, 1, 2, 6, 7, 8, 9, 10, 12, 13, 14, 15], seams=.05),
     "light_mech": dict(label="Light mech", mesh="mech_walker/mech_walker", texture="tanks/ENG_tank_light_diffuse",
-                       idle="mech_walker/mech_walker_idle_anim_01", icon=PROFILES + "lok_infantry_walker_{}.dds",
+                       idle="light_mech/lok_light_mech_idle", icon=PROFILES + "lok_infantry_walker_{}.dds",
                        camo_parts=[0, 1, 2, 3, 4, 7, 8, 16, 17, 18, 19], lamps=[60, 61], seams=.07,
                        view=(-1, -.8, .15)),
     "assault_mech": dict(label="Assault mech", mesh="modern/assault_mech", texture="modern/assault_mech_diffuse",
-                         idle="modern/assault_mech_idle", icon=PROFILES + "lok_battle_walker_{}.dds",
+                         idle="assault_mech/lok_assault_mech_idle", icon=PROFILES + "lok_battle_walker_{}.dds",
                          paint="texel", view=(-1, -.8, .15)),
     "heavy_mech": dict(label="Heavy mech (Quadruped)", mesh="modern/quadruped", texture="modern/quadruped_diffuse",
-                       idle="modern/quadruped_idle", icon=PROFILES + "lok_siegebreaker_walker_{}.dds",
+                       idle="heavy_mech/lok_heavy_mech_idle", icon=PROFILES + "lok_siegebreaker_walker_{}.dds",
                        paint=("v", .943), view=(-1, -.8, .15)),
     "super_heavy_mech": dict(label="Super-heavy mech", mesh="mech_walker/super_heavy_mech_walker", texture="mech_walker/Hobart",
-                             idle="mech_walker/super_heavy_mech_walker_idle_animation", camo_parts=[0, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18],
+                             idle="super_heavy_mech/lok_super_heavy_mech_idle", camo_parts=[0, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18],
                              lamps=[52, 53], detail=.6,
                              view=(-1, -.8, .15)),
 }
@@ -116,6 +117,19 @@ for _name, _label, _more in (("atomic_tank", "Atomic Tank", dict(frame=(8, 136, 
                              ("atomic_mech", "Atomic Mech", dict(view=(-1, -.8, .15), keep_red=False, detail=.2))):
     VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_name}_atlas", paint=("v", .5),
                            tiers=[None], **_more)
+
+
+# build_spg.py makes these from the hulls and guns above.
+for _name, _label in (("heavy_spg", "Heavy SPG (Siegebreaker, after the 2S7 Pion)"), ("atomic_spg", "Atomic SPG (twin howitzers)")):
+    VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_name}_atlas", idle=CACHE / f"{_name}_idle",
+                           paint="mask", detail=.6 if _name.startswith("atomic") else 0,
+                           **(dict(icon=PROFILES + "lok_heavy_tank_{}.dds", frame=(8, 106, 2, 50)) if _name == "heavy_spg" else dict(frame=(6, 138, 2, 50), tiers=[None])))
+# build_thermobaric.py makes these. The first three share the numbered icons of their tanks.
+for _name, _label, _icon in (("light_thermobaric", "Light thermobaric vehicle", "lok_light_tank_{}.dds"), ("medium_thermobaric", "Medium thermobaric vehicle", "lok_medium_tank_{}.dds"),
+                             ("heavy_thermobaric", "Heavy thermobaric vehicle (Siegebreaker)", "lok_heavy_tank_{}.dds"), ("atomic_thermobaric", "Atomic thermobaric vehicle", None),
+                             ("em_howitzer", "Heavy Electromagnetic Howitzer", None), ("em_spg", "Mobile Electromagnetic Siege Artillery", None)):
+    VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_name}_atlas", idle=CACHE / f"{_name}_idle",
+                           paint="mask", detail=.6 if _name.startswith("atomic") else 0, **(dict(icon=PROFILES + _icon, frame=(8, 106, 1, 55)) if _icon else dict(frame=(6, 138, 2, 53), tiers=[None])))
 
 
 # --- PDX mesh files -------------------------------------------------------------------
@@ -319,7 +333,7 @@ def tangents(p, n, uv, faces, old):
 # --- Stages ---------------------------------------------------------------------------
 
 def texture_path(vehicle):
-    for base in (UNITS, GAME / "gfx/models/units"):
+    for base in (SOURCES, GAME / "gfx/models/units"):
         path = base / f"{VEHICLES[vehicle]['texture']}.dds"
         if path.exists():
             return path
@@ -340,7 +354,7 @@ def blender(task, vehicles, **extra):
 
 def split(vehicle):
     """Welded geometry for unwrapping."""
-    _, a = read_mesh(UNITS / f"{VEHICLES[vehicle]['mesh']}.mesh")
+    _, a = read_mesh(SOURCES / f"{VEHICLES[vehicle]['mesh']}.mesh")
     np.savez(CACHE / f"{vehicle}_geometry.npz", p=a["p"], tri=a["tri"], uv=a["u0"][a["tri"]],
              weld=weld(a["p"])[a["tri"]], unwrap=VEHICLES[vehicle].get("unwrap", True))
 
@@ -348,7 +362,7 @@ def split(vehicle):
 def bake(vehicle):
     """Transfer the old texture to the new UVs, with paint mask and 3D position per pixel."""
     spec = VEHICLES[vehicle]
-    data, a = read_mesh(UNITS / f"{spec['mesh']}.mesh")
+    data, a = read_mesh(SOURCES / f"{spec['mesh']}.mesh")
     p, tri, old_uv = a["p"], a["tri"], a["u0"][a["tri"]]
     uv = np.load(CACHE / f"{vehicle}_uv.npy")
     source = np.asarray(Image.open(texture_path(vehicle)).convert("RGB")).astype(np.float32)
@@ -359,6 +373,7 @@ def bake(vehicle):
     rule = spec.get("paint", "chroma")
     painted = np.zeros((SIZE, SIZE), bool)
     line = np.ones((SIZE, SIZE), np.float32)
+    mask = np.asarray(Image.open(texture_path(vehicle).with_suffix(".mask.png")).convert("L")) > 127 if rule == "mask" else None
     hard = hard_edges(p, tri)
     seams = spec.get("seams", np.ptp(p, axis=0).max() * SEAM_WIDTH)
     for index, q in enumerate(uv * SIZE):
@@ -390,7 +405,9 @@ def bake(vehicle):
             tall = twice / np.maximum(sides, 1e-9)
             gap = (bary * tall)[:, hard[index]] / np.minimum(seams, tall[hard[index]] * .18)
             line[rows, cols] = np.where(gap.min(1) < 1, .58, 1)
-        if isinstance(rule, tuple):
+        if mask is not None:  # A ready mask beside the texture, made by build_spg.py.
+            painted[rows, cols] = mask[(old[:, 1] % 1 * h).astype(int) % h, (old[:, 0] % 1 * w).astype(int) % w]
+        elif isinstance(rule, tuple):
             painted[rows, cols] = old[:, "uv".index(rule[0])] < rule[1]
     used = face >= 0
     chroma = base.max(-1) - base.min(-1)
@@ -500,7 +517,11 @@ def icon(vehicle, scheme):
     results = {}
     for tier in spec.get("tiers", [1, 2, 3, 4]) if "icon" in spec else [None]:
         if "icon" in spec:
-            old = np.asarray(Image.open(ROOT / spec.get("icons", {}).get(tier, spec["icon"]).format(tier)).convert("RGBA"))
+            old = np.asarray(Image.open(ROOT / spec.get("icons", {}).get(tier, spec["icon"]).format(tier)).convert("RGBA")).copy()
+            if "frame" in spec:  # Another shape than the vehicle of that icon, so it gets its own area beside the numeral.
+                left, right, top, bottom = spec["frame"]
+                old[..., 3] = 0
+                old[top:bottom, left:right, 3] = 255
         else:
             # frame is the left, right, top and bottom of the area to fill.
             left, right, top, bottom = spec.get("frame", (40, 104, 2, 54))

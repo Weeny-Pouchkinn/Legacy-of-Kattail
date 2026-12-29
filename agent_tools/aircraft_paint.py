@@ -103,7 +103,7 @@ def build(name):
     store = dict(np.load(f"{target}.npz"))
     if pitch is not None:
         straighten(store, pitch)
-    data, old = V.read_mesh(V.UNITS / "modern/apache.mesh")
+    data, old = V.read_mesh(V.SOURCES / "modern/apache.mesh")
     p, n, tri = store["p"], store["n"], store["tri"]
     scale, middle = length / np.ptp(p[:, 2]), (p.min(0) + p.max(0)) / 2
     p = (p - middle) * scale
@@ -124,7 +124,7 @@ def build(name):
 
 
 def geometry(name):
-    _, a = V.read_mesh(V.UNITS / f"{V.VEHICLES[name]['mesh']}.mesh")
+    _, a = V.read_mesh(V.SOURCES / f"{V.VEHICLES[name]['mesh']}.mesh")
     p, tri = a["p"], a["tri"]
     e = p[tri]
     normal = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0])
@@ -235,7 +235,7 @@ def prepare(name):
 def paint(name):
     store = dict(np.load(V.CACHE / f"{name}_raw.npz"))
     p, tri, flat, part = geometry(name)
-    _, a = V.read_mesh(V.UNITS / f"{V.VEHICLES[name]['mesh']}.mesh")
+    _, a = V.read_mesh(V.SOURCES / f"{V.VEHICLES[name]['mesh']}.mesh")
     face = store["face"]
     shape = face.shape
     face, points = face.ravel(), store["points"].reshape(-1, 3).astype(np.float32)
@@ -392,7 +392,7 @@ def main():
         if len(planes) < len(args.only):
             helicopter_sheet([n for n in args.only if n not in planes])
     if "blimp" in args.stages:
-        run_blender("blimp", V.UNITS / "blimp_carrier/blimp_carrier.mesh", V.CACHE / "blimp_plain_icon.png")
+        run_blender("blimp", V.UNITS / "armored_blimp_carrier/lok_armored_blimp_carrier.mesh", V.CACHE / "blimp_plain_icon.png")
         OUTPUT.mkdir(parents=True, exist_ok=True)
         V.icon("blimp", "plain")[None].save(OUTPUT / "blimp_icon.png")
 

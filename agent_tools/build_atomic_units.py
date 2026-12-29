@@ -511,7 +511,7 @@ def install():
     import shutil
     for name, clips in CLIPS.items():
         for clip in clips:
-            shutil.copyfile(CACHE / f"{name}_{clip}.anim", ROOT / f"gfx/models/units/modern/{name}_{clip}.anim")
+            shutil.copyfile(CACHE / f"{name}_{clip}.anim", ROOT / f"gfx/models/units/{name}/lok_{name}_{clip}.anim")
     print("Installed clips")
 
 

@@ -6,7 +6,7 @@ Reads paluush_<variant>_rig.npz (reduced mesh, skin weights and rest joints), po
 clip with numpy, exports the PDX mesh and animations through Blender, then reimports them
 and compares every checked frame with the intended pose. Edit the clip functions listed in
 CLIPS and rerun to change a clip. Units are those of the source sculpt, front is -Y.
-The event times in gfx/entities/lok_paluush_<variant>.asset must match the strike frames.
+The event times in gfx/entities/z_lok_paluush_<variant>.asset must match the strike frames.
 """
 import os
 from pathlib import Path
@@ -19,7 +19,8 @@ if not VARIANT:
     sys.exit(__doc__)
 SRC = ROOT / f'agent_tools/output/paluush_{VARIANT}'
 NAME = f'lok_paluush_{VARIANT}'
-OUT = ROOT / 'gfx/models/units' / NAME
+OUT = ROOT / f'gfx/models/units/paluush_{VARIANT}'
+FLAT = OUT.parent / 'shared_textures/lok_paluush_normal.dds'
 MESH = OUT / (NAME + '.mesh')
 RIG = ROOT / f'agent_tools/paluush_{VARIANT}_rig.npz'
 BOLT_FRAMES = 8  # at 20 frames per second. Discharges start at .25 s and 1.45 s, as in the .asset
@@ -90,7 +91,7 @@ def blender_side():
     tree = mat.node_tree
     for channel, slot in [('diff', 'Base Color'), ('n', 'Normal'), ('spec', 'Roughness')]:
         node = tree.nodes.new('ShaderNodeTexImage')
-        node.image = bpy.data.images.load(str(OUT / f'paluush_{VARIANT}_{channel}.dds'))
+        node.image = bpy.data.images.load(str(FLAT if channel == 'n' else OUT / f'paluush_{VARIANT}_{channel}.dds'))
         tree.links.new(node.outputs[0], tree.nodes['Principled BSDF'].inputs[slot])
     mesh.materials.append(mat)
     if 'bolt_normal' in c:

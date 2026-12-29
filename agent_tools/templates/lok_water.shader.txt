@@ -1,0 +1,245 @@
+#@ VERTEX
+	# LOK: a flat water surface at sea level. The tangent holds its map position, so the entity's own place, height and scale do not matter.
+	MainCode VertexPdxMeshLokWater
+	[[
+		VS_OUTPUT_PDXMESHSTANDARD main( const VS_INPUT_PDXMESHSTANDARD v )
+		{
+			VS_OUTPUT_PDXMESHSTANDARD Out;
+
+			// Slightly above the real water, which it covers.
+			float3 vPos = float3( v.vPosition.x + v.vTangent.x, WATER_HEIGHT + 0.05f, v.vPosition.z + v.vTangent.z );
+			Out.vPosition = mul( ViewProjectionMatrix, float4( vPos, 1.0f ) );
+
+			// Depth only: nudge towards the camera, more from far away, so it does not flicker against the ground.
+			float vNudge = 0.35f + 0.004f * length( vCamPos - vPos );
+			float4 vDepthPos = float4( vPos - vCamLookAtDir * vNudge, 1.0f );
+			float4 vNudged = mul( ViewProjectionMatrix, vDepthPos );
+			Out.vPosition.z = vNudged.z / vNudged.w * Out.vPosition.w;
+
+			Out.vNormal = float3( 0.0f, 1.0f, 0.0f );
+			Out.vTangent = float3( 1.0f, 0.0f, 0.0f );
+			Out.vBitangent = float3( 0.0f, 0.0f, 1.0f );
+			Out.vUV0 = v.vUV0;
+			Out.vUV1 = v.vUV0;
+			Out.vPos_Height = float4( vPos, 0.0f );
+			return Out;
+		}
+	]]
+
+#@ PIXEL
+	# LOK: pdxwater.shader for a mesh. DiffuseMap: see surface() in build_flood_water.py. NormalMap and SpecularMap: the sea's lean1 and lean2.
+	MainCode PixelPdxMeshLokWater
+	[[
+		// Tuning. Raise or lower these after a look in game.
+		static const float LOK_WATER_SPEED = 1.0f;			// Wave speed compared to the sea
+		static const float LOK_WATER_BRIGHTNESS = 1.0f;		// Overall brightness compared to the sea
+		static const float LOK_WATER_SPEC_MAP = 0.1843f;	// Alpha of fow_rgb_waterspec_a.dds here
+		static const float LOK_WATER_SEABED_BLEND = 0.4675f;	// PixelShaderUnderwater at the depth of the sea
+
+		// Lines, measured against the real ones in a screenshot. Widths in map pixels.
+		static const float LOK_WATER_LINE_OPACITY = 0.45f;	// Provinces, like border_sea_0.dds
+		static const float LOK_WATER_LINE_WIDTH = 0.25f;
+		static const float LOK_WATER_REGION_OPACITY = 0.86f;	// Strategic regions, like border_sea_region_0.dds
+		static const float LOK_WATER_REGION_WIDTH = 0.44f;
+		static const float LOK_WATER_LINE_BLUR = 1.3f;		// Screen pixels over which a line spreads
+
+		// A line under one screen pixel wide gets fainter instead of thinner, like the game's own.
+		float LokWaterLine( float vNearness, float vOpacity, float vWidth, float vPixel )
+		{
+			float vDistance = max( ( 1.0f - vNearness ) * 4.0f - 0.1f, 0.0f );
+			float vSpread = sqrt( vWidth * vWidth + vPixel * vPixel );
+			vDistance /= vSpread;
+			return exp( -vDistance * vDistance ) * vOpacity * vWidth / vSpread;
+		}
+
+		float4 main( VS_OUTPUT_PDXMESHSTANDARD In ) : PDX_COLOR
+		{
+			float4 vTint = tex2D( DiffuseMap, In.vUV0 );
+			clip( vTint.a - 0.01f );
+
+			float3 vPos = In.vPos_Height.xyz;
+			float2 vMapUV = float2( ( vPos.x + 0.5f ) / MAP_SIZE_X, ( vPos.z + 0.5f - MAP_SIZE_Y ) / -MAP_SIZE_Y );
+			vMapUV *= float2( MAP_POW2_X, MAP_POW2_Y );
+
+			// Waves
+			float2 B;
+			float3 M;
+			float3 vNormal;
+			SampleWater( vMapUV, vGlobalTime * LOK_WATER_SPEED, B, M, vNormal, NormalMap, SpecularMap );
+			vNormal.y += 1.0f - LOK_WATER_SPEC_MAP;
+			vNormal.xz *= LOK_WATER_SPEC_MAP;
+			vNormal = normalize( vNormal );
+			B *= LOK_WATER_SPEC_MAP;
+			M *= LOK_WATER_SPEC_MAP * LOK_WATER_SPEC_MAP;
+
+			// Sun glint
+			float3 vSunDir = CalculateSunDirectionWater( vPos );
+			float3 H = normalize( normalize( vCamPos - vPos ).xzy + -vSunDir.xzy );
+			float2 vWave = H.xy / H.z - B;
+			float3 vSigma = M - float3( B * B, B.x * B.y );
+			float vDet = vSigma.x * vSigma.y - vSigma.z * vSigma.z;
+			float vExp = vWave.x * vWave.x * vSigma.y + vWave.y * vWave.y * vSigma.x - 2.0f * vWave.x * vWave.y * vSigma.z;
+			float vSpec = 0.0f;
+			if ( vDet > 0.0f )
+			{
+				vSpec = exp( -0.5f * vExp / vDet ) / sqrt( vDet );
+			}
+			float vGloss = ( vSpec / 9.0f ) * ( 1.0f - LOK_WATER_SPEC_MAP );
+
+			// Seabed, lit like the real one. Its colour is the swatch in the corner of the left half.
+			LightingProperties seabed;
+			seabed._WorldSpacePos = vPos;
+			seabed._ToCameraDir = normalize( vCamPos - vPos );
+			seabed._Normal = float3( 0.0f, 1.0f, 0.0f );
+			seabed._Diffuse = tex2Dlod0( DiffuseMap, float2( 0.484375f, 0.96875f ) ).rgb;
+			seabed._Glossiness = MAP_SPECULAR_WIDTH;
+			seabed._SpecularColor = SunDiffuseIntensity.rgb * 0.1f;
+			seabed._NonLinearGlossiness = GetNonLinearGlossiness( MAP_SPECULAR_WIDTH );
+			float3 vDiffuseLight = vec3( 0.0f );
+			float3 vSpecularLight = vec3( 0.0f );
+			CalculateSunLight( seabed, 1.0f, vDiffuseLight, vSpecularLight );
+			float3 vSeabed = ComposeLight( seabed, vDiffuseLight, vSpecularLight );
+			float3 vColor = lerp( vTint.rgb * WATER_COLOR_LIGHTNESS, vSeabed, LOK_WATER_SEABED_BLEND );
+
+			// Sky
+			float3 vEyeDir = normalize( vPos - vCamPos );
+			float3 vReflection = reflect( vEyeDir, vNormal );
+			float2 vSkyUV = vReflection.xz / ( 1.0f + max( vReflection.y, 0.0f ) ) * 0.48f + 0.5f;
+			float3 vSky = tex2D( DiffuseMap, float2( 0.5f + vSkyUV.x * 0.25f, vSkyUV.y * 0.5f ) ).rgb;
+			float vFresnel = saturate( dot( -vEyeDir, vNormal ) ) * 0.5f;
+			vFresnel = saturate( 0.5f + 0.5f * pow( 1.0f - vFresnel, 10.0f ) );
+			vColor = lerp( vColor, vSky, vFresnel );
+			vColor *= 0.8f; // The sea's darkness offset
+
+			LightingProperties water;
+			water._WorldSpacePos = vPos;
+			water._ToCameraDir = normalize( vCamPos - vPos );
+			water._Normal = vNormal;
+			water._Diffuse = vColor;
+			water._Glossiness = vGloss;
+			water._SpecularColor = vec3( 0.010f );
+			water._NonLinearGlossiness = GetNonLinearGlossiness( vGloss );
+			vDiffuseLight = vec3( 0.0f );
+			vSpecularLight = vec3( 0.0f );
+			CalculateSunLight( water, 1.0f, vSunDir, vDiffuseLight, vSpecularLight );
+			CalculatePointLights( water, LightDataMap, LightIndexMap, vDiffuseLight, vSpecularLight );
+			float3 vOut = ComposeLight( water, vDiffuseLight, vSpecularLight ) * LOK_WATER_BRIGHTNESS;
+
+			// Lines. The texture is 1 on a line and 0 four map pixels away.
+			float2 vPixelSize = fwidth( vPos.xz );
+			float vPixel = 0.5f * ( vPixelSize.x + vPixelSize.y ) * LOK_WATER_LINE_BLUR;
+			float vThin = tex2D( DiffuseMap, In.vUV0 + float2( 0.5f, 0.0f ) ).a;
+			float vThick = tex2D( DiffuseMap, float2( 0.5f + In.vUV0.x * 0.5f, 0.5f + In.vUV0.y * 0.5f ) ).r;
+			vOut *= 1.0f - LokWaterLine( vThin, LOK_WATER_LINE_OPACITY, LOK_WATER_LINE_WIDTH, vPixel );
+			vOut *= 1.0f - LokWaterLine( vThick, LOK_WATER_REGION_OPACITY, LOK_WATER_REGION_WIDTH, vPixel );
+
+			float vFogColor = 0.0f;
+			float vFogAlpha = 0.0f;
+			GetFogFactors( vFogColor, vFogAlpha, vPos, 0.0f, FOWNoise, FOWHeight, IntelMap );
+			vOut = ApplyFOW( vOut, vFogColor, vFogAlpha );
+			vOut = ApplyDistanceFog( vOut, vPos );
+			vOut = DayNightWithBlend( vOut, CalcGlobeNormal( vPos.xz ), BORDER_NIGHT_DESATURATION_MAX );
+
+			return float4( vOut, vTint.a );
+		}
+	]]
+
+#@ EFFECT
+BlendState BlendStateLokWater
+{
+	BlendEnable = yes
+	AlphaTest = no
+	SourceBlend = "SRC_ALPHA"
+	DestBlend = "INV_SRC_ALPHA"
+	WriteMask = "RED|GREEN|BLUE"
+}
+
+# Writes depth, so the water covers crossing marks drawn after it.
+DepthStencilState DepthStencilStateLokWater
+{
+	DepthEnable = yes
+	DepthWriteMask = "depth_write_all"
+	DepthFunction = "comparison_less_equal"
+	StencilEnable = no
+}
+
+Effect PdxMeshLokWater
+{
+	VertexShader = "VertexPdxMeshLokWater"
+	PixelShader = "PixelPdxMeshLokWater"
+	BlendState = "BlendStateLokWater"
+	DepthStencilState = "DepthStencilStateLokWater"
+}
+
+Effect PdxMeshLokWaterShadow
+{
+	VertexShader = "VertexPdxMeshStandardShadow"
+	PixelShader = "PixelPdxMeshNoShadow"
+}
+
+# LOK: leaves of the Vasmar infantry. The engine appends Skinned and Shadow to a material name by itself.
+Effect PdxMeshLokFoliage
+{
+	VertexShader = "VertexPdxMeshStandard"
+	PixelShader = "PixelPdxMeshStandard"
+	Defines = { "ALPHA_TEST" "LOK_FOLIAGE" "EMISSIVE" "PDX_IMPROVED_BLINN_PHONG" "RIM_LIGHT" }
+}
+
+Effect PdxMeshLokFoliageSkinned
+{
+	VertexShader = "VertexPdxMeshStandardSkinned"
+	PixelShader = "PixelPdxMeshStandard"
+	Defines = { "ALPHA_TEST" "LOK_FOLIAGE" "EMISSIVE" "PDX_IMPROVED_BLINN_PHONG" "RIM_LIGHT" }
+}
+
+Effect PdxMeshLokFoliageShadow
+{
+	VertexShader = "VertexPdxMeshStandardShadow"
+	PixelShader = "PixelPdxMeshAlphaBlendShadow"
+}
+
+Effect PdxMeshLokFoliageSkinnedShadow
+{
+	VertexShader = "VertexPdxMeshStandardSkinnedShadow"
+	PixelShader = "PixelPdxMeshAlphaBlendShadow"
+}
+
+# LOK: helmets of the Puffian infantry. The game's PdxMeshAlphaBlend is opaque, whatever its name says.
+# Writes no depth, so the cap inside shows even if it is drawn later.
+DepthStencilState DepthStencilStateLokGlass
+{
+	DepthEnable = yes
+	DepthWriteMask = "depth_write_zero"
+	DepthFunction = "comparison_less_equal"
+	StencilEnable = no
+}
+
+Effect PdxMeshLokGlass
+{
+	VertexShader = "VertexPdxMeshStandard"
+	PixelShader = "PixelPdxMeshStandard"
+	BlendState = "BlendStateLokWater"
+	DepthStencilState = "DepthStencilStateLokGlass"
+	Defines = { "LOK_GLASS" "PDX_IMPROVED_BLINN_PHONG" }
+}
+
+Effect PdxMeshLokGlassSkinned
+{
+	VertexShader = "VertexPdxMeshStandardSkinned"
+	PixelShader = "PixelPdxMeshStandard"
+	BlendState = "BlendStateLokWater"
+	DepthStencilState = "DepthStencilStateLokGlass"
+	Defines = { "LOK_GLASS" "PDX_IMPROVED_BLINN_PHONG" }
+}
+
+Effect PdxMeshLokGlassShadow
+{
+	VertexShader = "VertexPdxMeshStandardShadow"
+	PixelShader = "PixelPdxMeshNoShadow"
+}
+
+Effect PdxMeshLokGlassSkinnedShadow
+{
+	VertexShader = "VertexPdxMeshStandardSkinnedShadow"
+	PixelShader = "PixelPdxMeshNoShadow"
+}

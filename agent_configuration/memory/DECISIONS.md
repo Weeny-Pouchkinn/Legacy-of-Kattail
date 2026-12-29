@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-12-29 - Heavy and atomic SPGs - Claude Code
+
+User decisions. Heavy SPG: open gun after the 2S7 Pion with a short, thick barrel and no travel lock. The turreted version was dropped. Atomic SPG: twin naval guns with the copper coils behind them and the tank's vents, without its purple lamps. Barrels and bolts wear the vehicle's camouflage. No parts from DLC guns.
+
+## 2026-12-29 - Species infantry assignments - Codex
+
+VAS LAU MER use Vasmar, NKC NMI FRU use Nekeox, NEK NAE use Solakatzen, AXO uses Axolin, PRC uses Procione and LTR uses Loutrien. These are explicit visual choices, independent of Painter demographics. Keep the standard transport sockets and use the giants' dedicated transport clips. The four humanoid models have fitted exoskeletons. Keep enclosed power armour shared.
+
+## 2026-12-28 - Riesigerkatzenpanzer - Claude Code
+
+User decisions. The Sturmer uses the nuclear bomb's sound but not its explosion, cracks and dirt spread from the middle of the tank, and the vehicle never bobs. More in plans/riesigerkatzenpanzer-model.md.
+
+## 2026-12-28 - Unit model layout - Claude Code
+
+User decision. Every unit model has its own folder named after its role in game, with credits.txt, and its own entity files. A colour is a texture on a shared mesh, never another mesh. Entity and mesh names stay, because scripts use them.
+
 ## 2026-12-28 - Atomic Tank, Atomic Mech and reactors - Claude Code
 
 User decisions. IFVs and MBTs mount no reactors, and tier 4 tanks are conventional "Next-Generation" ones that need no Atomic Engines. Every Siegebreaker chassis takes the Repurposed Naval Reactor, not the modular one. modern_tank_chassis returns as the "Atomic Tank" with a walker, the "Atomic Mech": an expensive, specialised sidegrade that mounts any turret and gun but only atomic engines. A land special project unlocks both. It needs any tier 3 tank, armor_tech_3, engine_tech_3 and Atomic Engines. Never use models or art tagged NoAI.

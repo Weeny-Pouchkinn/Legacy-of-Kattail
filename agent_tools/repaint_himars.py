@@ -21,7 +21,7 @@ from scipy.sparse.csgraph import connected_components
 from check_mesh_tangents import check
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "gfx/models/units/modern"
+MODEL = ROOT / "agent_tools/model_sources/modern"
 SIZE, PIXELS, PAD, PALETTE_V = 2048, 124, 12, .875
 PATCH = 2.3  # Typical patch spacing in model units. The truck is 11.3 long.
 # Avoid black patches: they stand out too much on the map (user preference).

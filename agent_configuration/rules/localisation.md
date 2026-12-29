@@ -19,6 +19,10 @@ Read [file layout](file_layout.md) before choosing a destination. Cosmetic names
   With two or more the raw ID shows in game, so add `tech` and `tech_desc` keys that reference the main equipment
   (seen in game 2026-12-28).
 - Never overwrite human-written loc.
+- Tank variant names (user scheme): [Tier] IFV/MBT/Siegebreaker/Atomic + Artillery (short SPG), Anti-Air (AA),
+  Anti-Tank (AT) or Thermobaric Projector, and [Tier] Amphibious IFV/MBT/Siegebreaker. Tiers 0-4: Prototype, Kaisertech,
+  Improved, Advanced, Next-Generation. Atomic has no tier. Name both the chassis_N and equipment_N keys, since vanilla stops at tier 3.
+  Battalions and support companies use the same names without a tier.
 - Check mapmode tooltip FROM separately from the colour scope. Food showed a
   state name (Aurlean, state 743) despite country colouring. Resolve the name
   and country variable through the same country scope. HOI4 logged invalid

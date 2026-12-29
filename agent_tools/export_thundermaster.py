@@ -9,8 +9,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'agent_tools/output/thundermaster'
-OUT = ROOT / 'gfx/models/units/lok_thundermaster'
+OUT = ROOT / 'gfx/models/units/thundermaster'
 OUT.mkdir(exist_ok=True)
+FLAT = OUT.parent / 'shared_textures/lok_flat_normal.dds'
 NAME = 'lok_thundermaster'
 MESH = OUT / (NAME+'.mesh')
 raw = (SRC/'Thundermaster.glb').read_bytes()
@@ -40,7 +41,7 @@ def textures():
         spec.paste(Image.new('RGBA',tile.size,(40,42,42,gloss)),pos)
     atlas.save(OUT/'thunder_diff.dds',pixel_format='DXT5')
     spec.save(OUT/'thunder_spec.dds',pixel_format='DXT5')
-    Image.new('RGBA',(16,16),(128,128,255,128)).save(OUT/'thunder_n.dds')
+    Image.new('RGBA',(16,16),(128,128,255,128)).save(FLAT)
 
 
 if 'bpy' not in sys.modules:
@@ -181,7 +182,7 @@ mat[pdx.PDX_SHADER] = 'PdxMeshAdvanced'
 tree = mat.node_tree
 for channel,slot in [('diff','Base Color'),('n','Normal'),('spec','Roughness')]:
     node = tree.nodes.new('ShaderNodeTexImage')
-    node.image = bpy.data.images.load(str(OUT/('thunder_'+channel+'.dds')))
+    node.image = bpy.data.images.load(str(FLAT if channel == 'n' else OUT/('thunder_'+channel+'.dds')))
     tree.links.new(node.outputs[0],tree.nodes['Principled BSDF'].inputs[slot])
 mesh.materials.append(mat)
 model = bpy.data.objects.new(NAME,mesh)

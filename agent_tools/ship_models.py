@@ -319,7 +319,7 @@ def place(name):
     else:
         from power_armor import importer
         before = set(scene.objects)
-        importer().import_meshfile(str(ROOT / f"gfx/models/units/ships/generic_{name}.mesh"), join_materials=False)
+        importer().import_meshfile(str(ROOT / f"gfx/models/units/{name}/lok_{name}.mesh"), join_materials=False)
         new = [o for o in scene.objects if o not in before]
         bpy.context.view_layer.update()
         ship = next(o for o in new if o.type == "MESH")
@@ -332,7 +332,7 @@ def place(name):
             if o is not ship:
                 bpy.data.objects.remove(o)
         ship.data.materials.clear()
-        ship.data.materials.append(painted(ROOT / f"gfx/models/units/ships/lok_{name}_diff.dds"))
+        ship.data.materials.append(painted(ROOT / f"gfx/models/units/{name}/lok_{name}_diffuse.dds"))
         bow, length = INSTALLED_BOW[name], LENGTHS[name]
     p = np.array([v.co for v in ship.data.vertices])
     lo, hi = p.min(0), p.max(0)

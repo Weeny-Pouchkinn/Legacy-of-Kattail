@@ -1275,18 +1275,11 @@ smart_remove_buildings = {
 					limit = { check_variable = { building_level@[BUILDING_TYPE] > 0 } }
 					if = { # level_diff mode
 						limit = { check_variable = { level_diff > 0 } }
-						if = {
-							limit = { # If the building level is greater/equal to the removed levels, just fire the effect
-								check_variable = {
-									var = building_level@[BUILDING_TYPE]
-									value = level_diff
-									compare = greater_than_or_equals
-								}
-							}
-							remove_building = { type = [BUILDING_TYPE] level = level_diff }
-						}
 						# If building level is less than removed levels, set level_diff to the building level
-						else = { set_temp_variable = { level_diff = building_level@[BUILDING_TYPE] } }
+						if = {
+							limit = { check_variable = { level_diff > building_level@[BUILDING_TYPE] } }
+							set_temp_variable = { level_diff = building_level@[BUILDING_TYPE] }
+						}
 						remove_building = { type = [BUILDING_TYPE] level = level_diff }
 					}
 					else_if = { # Level Set Mode
@@ -1298,7 +1291,7 @@ smart_remove_buildings = {
 							}
 						}
 						set_temp_variable = { levels_to_remove = building_level@[BUILDING_TYPE] }
-						subtract_from_variable = { levels_to_remove = level_set }
+						subtract_from_temp_variable = { levels_to_remove = level_set }
 						remove_building = { type = [BUILDING_TYPE] level = levels_to_remove }
 					}
 				}
@@ -3066,19 +3059,119 @@ clear_character_status_flags = {
 	}
 }
 
+#Water surface over the flooded Lower Crabspian Sea. Its shader sets the exact place and height.
+LOK_spawn_lower_crabspian_sea = {
+	create_entity = {
+		entity = lok_lower_crabspian_sea_entity
+		id = 900001
+		state = 1324
+		province = 10165
+		x = 0
+		y = 0
+		z = 0
+		scale = 1
+		rotation = 0
+		min_zoom = 30000.0
+	}
+}
+
+#Water surface over the refilled Great Lake, like the one above.
+LOK_spawn_great_lake = {
+	create_entity = {
+		entity = lok_great_lake_entity
+		id = 900003
+		state = 1022
+		province = 3463
+		x = 0
+		y = 0
+		z = 0
+		scale = 1
+		rotation = 0
+		min_zoom = 30000.0
+	}
+}
+
+#State scope. Gives a state to the water and clears what would stick out of it.
+flood_state_with_sea = {
+	transfer_state_to = WWW
+	set_building_level = { type = arms_factory level = 0 }
+	set_building_level = { type = dockyard level = 0 }
+	set_building_level = { type = industrial_complex level = 0 }
+	set_building_level = {
+		type = rail_way
+		level = 0
+		instant_build = yes
+		province = {
+			all_provinces = yes
+		}
+	}
+}
+
+#No province of the flooded area keeps a victory point.
+clear_lower_crabspian_victory_points = {
+	set_victory_points = { province = 10165 value = 0 }
+	set_victory_points = { province = 3709 value = 0 }
+	set_victory_points = { province = 4390 value = 0 }
+	set_victory_points = { province = 7882 value = 0 }
+	set_victory_points = { province = 11806 value = 0 }
+	set_victory_points = { province = 13012 value = 0 }
+	set_victory_points = { province = 21087 value = 0 }
+	set_victory_points = { province = 21088 value = 0 }
+	set_victory_points = { province = 21089 value = 0 }
+	set_victory_points = { province = 21046 value = 0 }
+	set_victory_points = { province = 1693 value = 0 }
+	set_victory_points = { province = 4207 value = 0 }
+	set_victory_points = { province = 11910 value = 0 }
+	set_victory_points = { province = 18073 value = 0 }
+	set_victory_points = { province = 17871 value = 0 }
+	set_victory_points = { province = 17855 value = 0 }
+	set_victory_points = { province = 17822 value = 0 }
+	set_victory_points = { province = 8155 value = 0 }
+	set_victory_points = { province = 8728 value = 0 }
+	set_victory_points = { province = 13174 value = 0 }
+	set_victory_points = { province = 13584 value = 0 }
+	set_victory_points = { province = 17523 value = 0 }
+	set_victory_points = { province = 17467 value = 0 }
+	set_victory_points = { province = 17321 value = 0 }
+	set_victory_points = { province = 3952 value = 0 }
+	set_victory_points = { province = 7605 value = 0 }
+	set_victory_points = { province = 11361 value = 0 }
+	set_victory_points = { province = 12534 value = 0 }
+	set_victory_points = { province = 14037 value = 0 }
+	set_victory_points = { province = 14252 value = 0 }
+	set_victory_points = { province = 16312 value = 0 }
+	set_victory_points = { province = 21085 value = 0 }
+	set_victory_points = { province = 21086 value = 0 }
+	set_victory_points = { province = 1296 value = 0 }
+	set_victory_points = { province = 4953 value = 0 }
+	set_victory_points = { province = 12790 value = 0 }
+	set_victory_points = { province = 13262 value = 0 }
+	set_victory_points = { province = 13456 value = 0 }
+	set_victory_points = { province = 20296 value = 0 }
+	set_victory_points = { province = 18285 value = 0 }
+	set_victory_points = { province = 18089 value = 0 }
+	set_victory_points = { province = 6319 value = 0 }
+	set_victory_points = { province = 15929 value = 0 }
+	set_victory_points = { province = 19180 value = 0 }
+	set_victory_points = { province = 20277 value = 0 }
+	set_victory_points = { province = 21081 value = 0 }
+	set_victory_points = { province = 21082 value = 0 }
+	set_victory_points = { province = 21083 value = 0 }
+	set_victory_points = { province = 2224 value = 0 }
+	set_victory_points = { province = 19212 value = 0 }
+	set_victory_points = { province = 20278 value = 0 }
+	set_victory_points = { province = 21084 value = 0 }
+}
+
 dismantle_katlantropa_dam = {
 	custom_effect_tooltip = dismantle_katlantropa_dam_tooltip
 	hidden_effect = {
-		FOD = {
-			destroy_entity = 9999998
-		}
+		set_global_flag = katlantropa_dam_dismantled #Also hides the model, see katlantropa_dam_model_visible
+		destroy_entity = 900002
+		LOK_spawn_lower_crabspian_sea = yes
 		1324 = {
 			remove_wonder = yes
-			transfer_state_to = WWW
-			set_victory_points = {
-				province = 10165
-				value = 0
-			}
+			flood_state_with_sea = yes
 			set_building_level = {
 				type = bunker
 				level = 0
@@ -3124,52 +3217,56 @@ dismantle_katlantropa_dam = {
 					all_provinces = yes
 				}
 			}
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
 		}
-		1320 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
+		1320 = { flood_state_with_sea = yes }
+		1322 = { flood_state_with_sea = yes }
+		1323 = { flood_state_with_sea = yes }
+		1319 = { flood_state_with_sea = yes }
+		1321 = { flood_state_with_sea = yes }
+		183 = { flood_state_with_sea = yes }
+		201 = { flood_state_with_sea = yes }
+		clear_lower_crabspian_victory_points = yes
+	}
+}
+
+#Removes the Great Lake Dam and refills the lake.
+flood_great_lake = {
+	hidden_effect = {
+		set_global_flag = great_lake_dam_destroyed
+		1018 = {
+			if = {
+				limit = { check_variable = { building_level@dam > 0 } }
+				remove_building = {
+					type = dam
+					level = 1
+				}
+			}
 		}
-		1322 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
+		LOK_spawn_great_lake = yes
+		1022 = {
+			flood_state_with_sea = yes
+			set_building_level = {
+				type = supply_node
+				level = 0
+				province = {
+					all_provinces = yes
+				}
+			}
 		}
-		1323 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
-		}
-		1319 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
-		}
-		1321 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
-		}
-		183 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
-		}
-		201 = {
-			transfer_state_to = WWW
-			set_building_level = { type = arms_factory level = 0 }
-			set_building_level = { type = dockyard level = 0 }
-			set_building_level = { type = industrial_complex level = 0 }
-		}
+		1023 = { flood_state_with_sea = yes }
+		1024 = { flood_state_with_sea = yes }
+		1025 = { flood_state_with_sea = yes }
+		set_victory_points = { province = 8802 value = 0 }
+		set_victory_points = { province = 5478 value = 0 }
+		set_victory_points = { province = 9900 value = 0 }
+		set_victory_points = { province = 13054 value = 0 }
+		set_victory_points = { province = 13135 value = 0 }
+		set_victory_points = { province = 7346 value = 0 }
+		set_victory_points = { province = 13216 value = 0 }
+		set_victory_points = { province = 13248 value = 0 }
+		set_victory_points = { province = 12951 value = 0 }
+		set_victory_points = { province = 13037 value = 0 }
+		set_victory_points = { province = 13154 value = 0 }
 	}
 }
 

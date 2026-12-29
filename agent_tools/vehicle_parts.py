@@ -7,7 +7,7 @@ import vehicle_camo as V
 from PIL import Image,ImageDraw
 S=V.OUTPUT;S.mkdir(parents=True,exist_ok=True)
 def views(v,W=900):
-    _,a=V.read_mesh(V.UNITS/f"{V.VEHICLES[v]['mesh']}.mesh");p,t=a['p'],a['tri']
+    _,a=V.read_mesh(V.SOURCES/f"{V.VEHICLES[v]['mesh']}.mesh");p,t=a['p'],a['tri']
     part=V.parts(p,t);order=np.arange(part.max()+1)
     P=p[t];N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);A=np.linalg.norm(N,axis=1)/2;bone=a['ix'][t[:,0],0]
     print(v,len(order),'parts')

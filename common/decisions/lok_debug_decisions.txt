@@ -422,10 +422,12 @@ debug_decisions = {
 		cost = 0
 
 		complete_effect = {
+			destroy_entity = 900001
+			clr_global_flag = katlantropa_dam_dismantled
 			FOD = {
 				create_entity = {
 					entity = building_generic_dam
-					id = 9999998
+					id = 900002
 					var = katlantropa_dam
 					x = 0
 					y = 0
@@ -435,8 +437,13 @@ debug_decisions = {
 					scale = 4.9
 					rotation = 0.6
 					min_zoom = 30000.0
+					visible = katlantropa_dam_model_visible
 				}
 			}
+			1324 = {
+				transfer_state_to = FOD
+			}
+			set_victory_points = { province = 10165 value = 25 }
 			1320 = {
 				transfer_state_to = FOD
 			}
@@ -481,51 +488,7 @@ debug_decisions = {
 		cost = 0
 
 		complete_effect = {
-			FOD = {
-				destroy_entity = 9999998
-			}
-			1320 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1322 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1323 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1319 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1321 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			183 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			201 = {
-				transfer_state_to = WWW
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
+			dismantle_katlantropa_dam = yes
 		}
 	}
 	lok_refill_great_lake = {
@@ -548,86 +511,7 @@ debug_decisions = {
 		cost = 0
 
 		complete_effect = {
-			1018 = {
-				if = {
-					limit = { check_variable = { building_level@dam > 0 }  }
-					remove_building = {
-						type = dam
-						level = 1
-					}
-				}
-			}
-			set_global_flag = great_lake_dam_destroyed
-			#Test water
-			create_entity = {
-				entity = great_lake_filled_entity
-				id = 9999999
-				var = great_lake_filled
-				x = -1
-				y = 0.5
-				z = 0
-				state = 1022
-				province = 3463
-				scale = 11.5
-				rotation = 0
-				min_zoom = 3000.0
-			}
-			1022 = {
-				transfer_state_to = WWW
-				set_building_level = {
-					type = rail_way
-					level = 0
-					instant_build = yes
-					province = {
-						all_provinces = yes
-					}
-				}
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1023 = {
-				transfer_state_to = WWW
-				set_building_level = {
-					type = rail_way
-					level = 0
-					instant_build = yes
-					province = {
-						all_provinces = yes
-					}
-				}
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1024 = {
-				transfer_state_to = WWW
-				set_building_level = {
-					type = rail_way
-					level = 0
-					instant_build = yes
-					province = {
-						all_provinces = yes
-					}
-				}
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
-			1025 = {
-				transfer_state_to = WWW
-				set_building_level = {
-					type = rail_way
-					level = 0
-					instant_build = yes
-					province = {
-						all_provinces = yes
-					}
-				}
-				set_building_level = { type = arms_factory level = 0 }
-				set_building_level = { type = dockyard level = 0 }
-				set_building_level = { type = industrial_complex level = 0 }
-			}
+			flood_great_lake = yes
 		}
 	}
 	lok_drain_great_lake = {
@@ -651,7 +535,8 @@ debug_decisions = {
 
 		complete_effect = {
 			clr_global_flag = great_lake_dam_destroyed
-			destroy_entity = 9999999
+			destroy_entity = 900003
+			set_victory_points = { province = 8802 value = 30 }
 			1022 = { transfer_state_to = CAN }
 			1023 = { transfer_state_to = CAN }
 			1024 = { transfer_state_to = CAN }

@@ -12,5 +12,18 @@ The former root scripts in `legacy/` are archived. Review them before running th
 Use `scratch/` for one-offs, `output/` for reports and `cache/` for disposable indexes.
 New files in these three directories are ignored. Existing tracked scripts and reports
 have explicit exceptions. Promote reusable work before committing.
+- unit_layout.py: folders and entity files of all unit models, see unit_layout.md
+- entity_snapshot.py: compares what every map entity shows before and after a change
+- presence_icons.py [--install]: state modifier icons of the Riesigerkatzenpanzer and blimp carrier, rendered from the installed models
+- project_icons.py {pose,draw,install}: blueprint line icons of the special projects, drawn from models and own shapes (blueprint_lines.py)
+- module_icons.py [--install or --check]: tank designer component icons. --check finds icons of the wrong size, see file_layout.md
+- species_infantry.py {build,check}: repairs the fitted species soldiers, rigs and animates the Vasmar and Nekeox giants
+- puffian_infantry.py [--install, --clips, --quick or --camo]: the Puffian soldier with four arms and four legs, his clips and previews. --install writes his game files
 - ship_models.py: warship models and previews, see ship_models.md
 - install_ships.py: installs the warships, ship icons and combat silhouettes, see ship_models.md
+- blimp_carrier/: rigs, animates and installs the armored blimp carrier and its planes, see its README.md
+- riesigerkatzenpanzer/: builds, animates and installs the Riesigerkatzenpanzer, see its README.md
+- build_flood_water.py: builds the water surface of the flooded Crabspian Sea and test-compiles its shader, see agent_configuration/mechanics/flooded_sea.md
+- build_spg.py: the heavy and atomic self-propelled guns, see vehicle_camo.md
+- build_thermobaric.py: thermobaric vehicles and electromagnetic howitzers, see vehicle_camo.md
+- component_icons.py [NAME]: prototype icons for every tank designer component with review sheets beside the icons in use. Installs nothing

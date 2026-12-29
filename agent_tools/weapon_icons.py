@@ -21,7 +21,7 @@ CACHE = ROOT / "agent_tools/cache/weapon_icons"
 OUTPUT = ROOT / "agent_tools/output/weapon_icons"
 GAME = "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV"
 WEAPONS = ["rifle_0", "rifle_1", "rifle_2", "rifle_3", "rifle_coilgun", "rifle_roqualian", "at_1", "at_2", "at_3", "at_4"]
-M16, RPG = "gfx/models/units/lok_m16/lok_m16.mesh", "gfx/models/units/modern/rpg7.mesh"
+M16, RPG = "gfx/models/units/weapons/lok_m16.mesh", "gfx/models/units/weapons/lok_rpg7.mesh"
 # base colour, metallic, roughness, glow
 LOOK = {"steel": ((.10, .105, .115), .8, .38, 0), "black": ((.028, .03, .034), .3, .5, 0), "polymer": ((.17, .165, .12), 0, .6, 0), "tan": ((.36, .28, .17), 0, .6, 0),
         "olive": ((.13, .15, .075), .1, .55, 0), "copper": ((.55, .22, .08), .9, .3, 0), "blue": ((.04, .32, .85), 0, .3, 1.1), "red": ((.9, .05, .02), 0, .3, 1),
@@ -155,7 +155,7 @@ def draw(names):
         if kind == "0":
             model(Path(GAME) / "gfx/models/units/GER_infantry_weapon_k98_rifle.mesh", (1.15, 1.0, .85))
         if kind == "roqualian":
-            model(ROOT / "gfx/models/units/roqualian/roqualian_gun.mesh")
+            model(ROOT / "gfx/models/units/weapons/lok_roqualian_gun.mesh")
         if kind == "1":
             model(ROOT / M16)
         if kind == "2":
@@ -346,12 +346,12 @@ def posed(vehicle, name, view, idle, pose):
 
 def howitzer():
     """The towed gun with its barrel raised, which fills an icon better than the level pose."""
-    posed("artillery", "howitzer", (-1, -.8, .2), "modern/msta_idle.anim", ("Gun", (0, 3.2, 1.43), -24, (.27, 1.11)))
+    posed("artillery", "howitzer", (-1, -.8, .2), "artillery/lok_artillery_idle.anim", ("Gun", (0, 3.2, 1.43), -24, (.27, 1.11)))
 
 
 def launcher():
     """The HIMARS with its launcher raised, for the division icon."""
-    posed("himars", "himars_raised", (-1, 0, .05), "modern/himars_idle.anim", ("Pod", (0, 4.6, 1.9), -35, (0, 99)))
+    posed("himars", "himars_raised", (-1, 0, .05), "rocket_artillery/lok_rocket_artillery_idle.anim", ("Pod", (0, 4.6, 1.9), -35, (0, 99)))
 
 
 if __name__ == "__main__":

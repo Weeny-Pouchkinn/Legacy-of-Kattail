@@ -26,10 +26,10 @@ It only reads the installed models. Sheets go to agent_tools/output/aircraft_pai
 
 ## Installing
 
-`python agent_tools/install_aircraft.py` writes lok_air_* meshes, textures and icons, zzz_lok_aircraft.gfx and .asset, LOK_aircraft_icons.gfx and the Chinook clips. It repoints existing sprites and mesh entries in place.
+`python agent_tools/install_aircraft.py` writes the meshes and textures of the aircraft folders, their part of the entity files (unit_layout.md), LOK_aircraft_icons.gfx and the Chinook clips. It repoints existing sprites in place.
 
 - `ICON`, `HELICOPTER_ICON` and `NUCLEAR` say which technology, colour and tier uses which model.
 - `icons` redraws only the icons. The arrows of a production line cover everything beyond 67 pixels left of the centre, and `ICON_FRAME` stays inside that.
 - `scripts` rewrites only text, `check` follows sprites to meshes, textures and icons. After a change to `NATIONS` in install_camo.py run `install_aircraft.py scripts` too.
-- The old meshes and textures (f16.mesh, f16_diffuse.dds and so on) are the painter's sources. Keep them.
+- The old meshes and textures (f16.mesh, f16_diffuse.dds and so on) are the painter's sources, in agent_tools/model_sources/modern. Keep them.
 - An equipment `sprite` is inherited by its later tiers. A tier 0 that flies another model needs its own `sprite`, and tier I needs the shared one again. The model pools in 00_plane_icons.txt follow the same split.

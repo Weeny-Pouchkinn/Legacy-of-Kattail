@@ -555,12 +555,13 @@ def install():
     """Clips of the vehicles, and the rifles with their texture."""
     sys.path.insert(0, str(ROOT / "agent_tools"))
     import numpy as np
+    import unit_layout as L
     import vehicle_camo as V
 
-    folder = ROOT / "gfx/models/units/modern"
+    folder = ROOT / "gfx/models/units/weapons"
     for name, clips in CLIPS.items():
         for clip in clips:
-            (folder / f"{name}_{clip}.anim").write_bytes((CACHE / f"{name}_{clip}.anim").read_bytes())
+            L.model(name, f"_{clip}.anim").write_bytes((CACHE / f"{name}_{clip}.anim").read_bytes())
     for gun in ("coilgun", "railgun"):
         data, arrays = V.read_mesh(CACHE / f"{gun}_source.mesh")
         assert b"muzzle" in data and b"cartridge" in data, f"{gun} was built before its locators. Run build_ground_units.py {gun}."
@@ -570,10 +571,9 @@ def install():
         side = np.where(abs(normal[bad][:, 1:2]) < .9, [[0., 1., 0.]], [[1., 0., 0.]])
         side = side - normal[bad] * (side * normal[bad]).sum(1, keepdims=True)
         tangent[bad, :3] = side / np.linalg.norm(side, axis=1, keepdims=True)
-        # lok_camo in the name marks a texture without climate versions.
-        V.write_mesh(folder / f"lok_camo_{gun}.mesh", data, {"ta": tangent}, f"lok_camo_{gun}.dds")
+        V.write_mesh(folder / f"lok_{gun}.mesh", data, {"ta": tangent}, f"lok_{gun}_diffuse.dds")
         subprocess.run(["magick", str(CACHE / f"{gun}_atlas.png"), "-resize", "1024x256!" if gun == "coilgun" else "64x1024!", "-alpha", "off", "-define", "dds:compression=dxt1",
-                        "-define", "dds:mipmaps=" + ("8" if gun == "coilgun" else "3"), str(folder / f"lok_camo_{gun}.dds")], check=True)
+                        "-define", "dds:mipmaps=" + ("8" if gun == "coilgun" else "3"), str(folder / f"lok_{gun}_diffuse.dds")], check=True)
     print("Installed clips and rifles")
 
 
@@ -630,9 +630,9 @@ def beside(only=""):
     from bl_ext.user_default.io_pdx_mesh.pdx_blender import blender_import_export as io
 
     soldiers = CACHE.parent / "infantry_camo"
-    units = ROOT / "gfx/models/units"
+    units, sources = ROOT / "gfx/models/units", ROOT / "agent_tools/model_sources"
     generic, katzen = soldiers / "generic.mesh", soldiers / "katzen.mesh"
-    loxian, sobaki = units / "loxian/loxian_infantry.mesh", units / "sobaki/sobaki_infantry.mesh"
+    loxian, sobaki = sources / "loxian/loxian_infantry.mesh", sources / "sobaki/sobaki_infantry.mesh"
     coil, rail = CACHE / "coilgun_source.mesh", CACHE / "railgun_source.mesh"
     # Picture, towed weapon, colour, soldier, the soldier's mesh, rifle.
     for picture, gun, scheme, soldier, mesh, rifle in (
@@ -685,7 +685,7 @@ def beside(only=""):
         stand = Matrix.Translation((.99, .81, 0))
         hand = add(mesh, stand, soldiers / f"{soldier}_{scheme}.png", GAME + "/gfx/models/units/GER_infantry_idle_mg.anim", True)
         if hand:
-            add(rifle or units / "lok_m16/lok_m16.mesh", stand @ hand, CACHE / rifle.name.replace("_source.mesh", "_atlas.png") if rifle else None)
+            add(rifle or units / "weapons/lok_m16.mesh", stand @ hand, CACHE / rifle.name.replace("_source.mesh", "_atlas.png") if rifle else None)
         if gun == "artillery":
             add(CACHE / "artillery.mesh", Matrix.Translation((-.86, -1.5, 0)), CACHE / f"{gun}_{scheme}.png")
         elif gun:

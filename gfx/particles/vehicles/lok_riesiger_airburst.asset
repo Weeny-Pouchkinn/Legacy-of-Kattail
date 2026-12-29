@@ -1,0 +1,241 @@
+particle={
+	name="lok_riesiger_airburst_file"
+	subsystem={
+		name="flash"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/glow.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=216.000
+			z=150.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.050
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 0.000 }
+		velocity_yaw={ 0.000 0.000 }
+		velocity={ 0.000 0.000 }
+		life={ 0.260 0.040 }
+		emission=40.000
+		size={ 7.086,burst 0.787 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="fire"
+		max_amount=16
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/fire04.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=186.000
+			z=100.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.080
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 90.000 }
+		velocity_yaw={ 0.000 180.000 }
+		velocity={ 7.086 3.149 }
+		life={ 0.420 0.100 }
+		emission=200.000
+		size={ 2.362,burst 0.630 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="sparks"
+		max_amount=46
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/glow.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255.000
+			y=190.000
+			z=96.000
+			alpha=255.000,fade
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.000
+		duration=0.060
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ -8.000 60.000 }
+		velocity_yaw={ 0.000 180.000 }
+		velocity={ 13.384 4.724 }
+		life={ 0.900 0.250 }
+		emission=770.000
+		size={ 0.283,burst 0.079 }
+		rotation={ 0.000 180.000 }
+		force=drag,fall
+	}
+	subsystem={
+		name="smoke"
+		max_amount=16
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/cloud_2.dds"
+			x=1
+			y=1
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=92.000
+			y=86.000
+			z=82.000
+			alpha=200.000,puff
+		}
+		position={
+			x=0.000
+			y=0.000
+			z=0.000
+		}
+		start=0.050
+		duration=0.100
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ 0.000 90.000 }
+		velocity_yaw={ 0.000 180.000 }
+		velocity={ 3.937 1.968 }
+		life={ 2.100 0.500 }
+		emission=160.000
+		size={ 2.677,grow 0.787 }
+		rotation={ 0.000 180.000 }
+		force=heavydrag
+	}
+	animation={
+		name="burst"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.300 0.200 0.800 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="fade"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 1.000 0.550 0.800 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="grow"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.350 0.250 0.650 1.000 1.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="puff"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.080 1.000 0.450 0.700 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	force={
+		type="friction"
+		name="drag"
+		amount=1.600
+	}
+	force={
+		type="planar"
+		name="fall"
+		position={
+			0.000 0.000 0.000
+		}
+		direction={
+			0.000 -1.000 0.000
+		}
+		local_force=yes
+		yaw=0.000
+		division=16
+		amount=11.022
+	}
+	force={
+		type="friction"
+		name="heavydrag"
+		amount=2.600
+	}
+}

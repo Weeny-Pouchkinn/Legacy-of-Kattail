@@ -4,7 +4,7 @@ Lines are the outlines, overlaps and hard edges of each model seen from the side
 match it. Every drawing comes with the overlays that light up when hovering a part: flat shapes for
 the gun, turret and suspension, and pointer lines for the armour and engine.
 
-    python agent_tools/tank_blueprints.py pose     needs vehicle_camo.py prepare first
+    python agent_tools/tank_blueprints.py pose [--only NAME]     needs vehicle_camo.py prepare first
     python agent_tools/tank_blueprints.py draw [--only NAME] [--ruler]
     python agent_tools/tank_blueprints.py export --dest FOLDER
     python agent_tools/tank_blueprints.py project  special project icons, straight into the mod
@@ -30,6 +30,8 @@ FILL = (150, 160, 240, 150)
 # Areas are in picture pixels: a box (left, top, right, bottom) or a list of polygon points, cut to the
 # vehicle's own shape. Use draw --ruler to read them off. armor and engine are the points that the
 # pointer lines touch. Land cruisers and the super-heavy mech have their own set of part slots.
+# Earlier parts cover later ones. top lowers the highest point of a drawing whose gun would cross the corner sketch.
+SETTINGS = ("solid", "top")
 W, H = SIZE
 DRAWINGS = {
     "light_tank": dict(gun=[(285, 100, W, 137)], turret=[(160, 60, 285, 137)], suspension=[(0, 181, W, H)], armor=(362, 152), engine=(150, 139)),
@@ -41,6 +43,17 @@ DRAWINGS = {
     "medium_spg": dict(gun=[(256, 66, W, 101)], turret=[(70, 55, 256, 121)], suspension=[(0, 149, W, H)], armor=(386, 141), engine=(82, 128)),
     "heavy_tank": dict(gun=[(282, 130, W, 155)], turret=[(100, 110, 282, 156)], suspension=[(0, 190, W, H)], armor=(338, 176), engine=(62, 160)),
     "atomic_tank": dict(gun=[(264, 95, W, 126)], turret=[(30, 40, 264, 137)], suspension=[(0, 180, W, H)], armor=(338, 152), engine=(98, 148)),
+    # The rocket box is the weapon and the mount below it the turret.
+    "light_thermobaric": dict(gun=[[(164, 63), (303, 33), (312, 72), (240, 92), (192, 107), (178, 100)]], turret=[(120, 60, 320, 127)], suspension=[(0, 180, W, H)],
+                              armor=(345, 150), engine=(136, 145)),
+    "medium_thermobaric": dict(gun=[[(160, 64), (314, 33), (321, 75), (240, 95), (190, 111), (172, 104)]], turret=[(120, 60, 330, 139)], suspension=[(0, 172, W, H)],
+                               armor=(345, 151), engine=(124, 150)),
+    "heavy_thermobaric": dict(gun=[[(116, 52), (343, 32), (351, 82), (232, 98), (126, 104)]], turret=[(60, 60, 360, 141)], suspension=[(0, 180, W, H)],
+                              armor=(345, 151), engine=(100, 150)),
+    "heavy_spg": dict(top=56, turret=[[(113, 118), (160, 114), (167, 101), (180, 81), (202, 80), (245, 141), (254, 146), (254, 149), (116, 149)]],
+                      gun=[(100, 40, W, 122)], suspension=[(90, 188, W, H)], armor=(395, 163), engine=(92, 152)),
+    "atomic_spg": dict(turret=[[(80, 40), (225, 40), (232, 82), (242, 131), (80, 131)]], gun=[(225, 60, W, 116)], suspension=[(0, 180, W, H)],
+                       armor=(338, 145), engine=(64, 140)),
     "atomic_mech": dict(solid=False, gun=[(292, 74, 360, 106)], turret=[(150, 20, 330, 104)], suspension=[(0, 104, W, H)], armor=(278, 64), engine=(212, 72)),
     "landcruiser": dict(main_armament=[(105, 20, 430, 85)], secondary_armament=[(320, 94, 418, 119)],
                         additional_armament=[(222, 122, 334, 138), (44, 84, 112, 104)], structural_features=[(0, 139, W, 197)],
@@ -53,14 +66,16 @@ DRAWINGS = {
     "super_heavy_mech": dict(solid=False, main_armament=[(272, 58, 304, 158)], secondary_armament=[(206, 58, 238, 162)], additional_armament=[(238, 30, 274, 63)],
                              structural_features=[(238, 63, 272, 124)], suspension=[(0, 124, 206, H), (238, 124, 272, H), (0, 162, W, H)]),
 }
+# These are drawn on the move: their guns stand high when idle and would cross the armour sketch in the corner.
+LOWERED = ("heavy_spg", "atomic_spg")
 # Special project icons drawn from a model.
 PROJECTS = {"atomic_tank": "gfx/interface/special_project/project_icons/lok_sp_atomic_tank.dds"}
 
 
-def pose():
+def pose(names):
     jobs = []
-    for name in DRAWINGS:
-        idle = V.VEHICLES[name].get("idle")
+    for name in names:
+        idle = V.VEHICLES[name].get("idle") if name not in LOWERED else V.CACHE / f"{name}_move"
         jobs.append(dict(name=name, mesh=str(V.CACHE / f"{name}.mesh"), idle=str(V.UNITS / f"{idle}.anim") if idle else None,
                          out=str(V.CACHE / f"{name}_posed.npz")))
     listing = V.CACHE / "posed.json"
@@ -156,7 +171,7 @@ def draw(name):
             for y in np.linspace(low[1], high[1], 120)]
     first = np.nonzero(np.array(wide) > (high[0] - low[0]) * .08)[0][0]
     top = np.linspace(low[1], high[1], 120)[first]
-    size = min((RIGHT - LEFT) / (high[0] - low[0]), (GROUND - TOP) / (high[1] - top))
+    size = min((RIGHT - LEFT) / (high[0] - low[0]), (GROUND - spec.get("top", TOP)) / (high[1] - top))
     middle = (LEFT + RIGHT) / 2 - size * (low[0] + high[0]) / 2
     q = q.copy()
     q[..., 0] = (q[..., 0] * size + middle) * SCALE
@@ -167,7 +182,7 @@ def draw(name):
     drawn = dict(blueprint=picture(alpha))
     shape, taken = binary_fill_holes(solid) if spec.get("solid", True) else solid, np.zeros(solid.shape, bool)
     for part, areas in spec.items():
-        if part == "solid":
+        if part in SETTINGS:
             continue
         if part in ("armor", "engine"):
             # The base game's pointers start at the small armour and engine sketches in the corners.
@@ -219,7 +234,7 @@ def sheet(names, ruler):
     for k, name in enumerate(names):
         for c in range(2):
             tile = back.copy()
-            for part in ["blueprint"] + ([p for p in DRAWINGS[name] if p != "solid"] if c else []):
+            for part in ["blueprint"] + ([p for p in DRAWINGS[name] if p not in SETTINGS] if c else []):
                 tile.alpha_composite(Image.open(V.CACHE / "blueprints" / f"{name}_{part}.png"))
             if c and "armor" in DRAWINGS[name]:
                 for extra in shared:
@@ -252,7 +267,7 @@ def main():
     parser.add_argument("--ruler", action="store_true", help="show tenths, for setting DRAWINGS")
     args = parser.parse_args()
     if args.stage == "pose":
-        pose()
+        pose(args.only)
     elif args.stage == "project":
         for name, file in PROJECTS.items():
             project_icon(name, file)
