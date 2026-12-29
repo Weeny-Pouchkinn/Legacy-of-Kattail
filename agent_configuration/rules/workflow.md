@@ -34,6 +34,11 @@ after the other.
 
 ## Generated or tool-owned content (do not hand-edit)
 
+- In CREDITS.txt, leave a blank line after the 3D introduction. Use one
+  unindented Creator - work entry per creator in the category. Indent each
+  source URL, additional work and link, licence exception and final LoK
+  adaptation note. Check aliases against embedded source metadata and model
+  links. Run python agent_tools/generate_credits.py after edits.
 - `common/scripted_effects/LOK_rename_state_effects.txt` (painter, from
   `localisation/english/geography/<folder>/` and
   `legacy_of_kattail_painter/painter_data/state_name_lists.json`).

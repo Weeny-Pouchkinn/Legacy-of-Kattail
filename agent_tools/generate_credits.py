@@ -150,6 +150,10 @@ def build(source):
     nav_height = TAB_Y + (len(nav)-1)*TAB_STEP + TAB_H
     body.append(pane("lok_credits_index", *INDEX, nav, nav_height > INDEX[3]))
     for i, (_, title, paragraph, rows) in enumerate(sections, 1):
+        models = title == "3D Models & Animations"
+        authors = set()
+        if models and (not rows or " - " in " ".join(paragraph)):
+            raise ValueError("Leave a blank line before the first model credit")
         lines = []
         for part in wrap(title, HEADING_WRAP):
             lines.append((f"lok_credits_s{i:03}_heading_{len(lines)}", "§H"+part+"§!", True, HEADING_H))
@@ -159,6 +163,13 @@ def build(source):
             lines.append((f"lok_credits_s{i:03}_intro{k}", part, False, LINE_H + gap))
         for j, row in enumerate(rows, 1):
             author, sep, desc = row.partition(" - ")
+            if models:
+                if not sep or not author or "http" in author or not re.search(
+                        r"^.+? https?://\S+ .*?\bLoK .+", desc):
+                    raise ValueError(f"Expected Creator - work, link and LoK changes: {row}")
+                if author.casefold() in authors:
+                    raise ValueError(f"Group model credits for {author} in one entry")
+                authors.add(author.casefold())
             # Wrap visible text first, then apply colour to each line's spans.
             # This keeps the name and contribution together wherever space allows.
             plain = author + sep + desc if sep else row
@@ -167,7 +178,9 @@ def build(source):
                          for m in re.finditer(r"https?://\S+", plain)
                          if not sep or m.start() >= len(author) + len(sep))
             offset = 0
-            entry_lines = list(wrap(plain, BODY_WRAP))
+            # Keep each model link separate from the next title and adaptation.
+            parts = re.split(r" (https?://\S+)(?: |$)", plain) if models else [plain]
+            entry_lines = [line for part in parts for line in wrap(part, BODY_WRAP)]
             for k, part in enumerate(entry_lines):
                 start = plain.index(part, offset)
                 end = start + len(part)

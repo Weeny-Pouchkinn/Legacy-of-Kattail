@@ -447,7 +447,9 @@ def sheet():
     old, new = (.62 + .38 * np.asarray(Image.open(CACHE / f"{n}_ao.png").convert("L").resize((V.SIZE, V.SIZE)).filter(ImageFilter.GaussianBlur(b)), float) / 255
                 for n, b in ((tank, 0), (hull, 2)))
     for scheme in schemes:
-        image = np.asarray(Image.open(CACHE / f"{tank}_{scheme}.png").convert("RGB"), float) * (new / old)[..., None]
+        image = np.asarray(Image.open(CACHE / f"{tank}_{scheme}.png").convert("RGB"), float)
+        step = V.SIZE // len(image)  # Later colours are half size.
+        image = image * (new / old)[::step, ::step, None]
         Image.fromarray(image.clip(0, 255).round().astype(np.uint8)).save(CACHE / f"{hull}_{scheme}.png", compress_level=1)
     V.blender("render", {hull: dict(mesh=str(CACHE / f"{hull}.mesh"), view=V.SIDE, idle=None)}, schemes=schemes)
     # The hull keeps the scale it has in the designed tank's icon.

@@ -2,8 +2,8 @@
 
     python agent_tools/generate_infantry_camo.py [output folder]
 
-Reads the installed western_europe_infantry textures and writes same-named
-overrides, so western_european_infantry.mesh, its rig and animations stay vanilla.
+Reads the installed western_europe_infantry textures. The diffuse stays a paint
+source. The installed normal and specular maps have unique names for the mod.
 The pattern is seeded numpy noise. Set HOI4_ROOT for other Steam paths.
 Coordinates below are pixels on a 1024 canvas over the vanilla UV layout.
 """
@@ -222,7 +222,8 @@ def main(out):
         pixels = np.clip(pixels, 0, 255) * (1 - weapon) + original * weapon
         # The diffuse is only a source for infantry_camo.py.
         folder = out if len(sys.argv) > 1 else ROOT / ('agent_tools/model_sources' if kind == 'diffuse' else UNITS + '/infantry_human')
-        save(folder / f'western_europe_infantry_{kind}.dds', pixels, SIZE // 2 if kind == 'spec' else SIZE)
+        stem = 'western_europe_infantry' if kind == 'diffuse' else 'lok_human_gear_infantry'
+        save(folder / f'{stem}_{kind}.dds', pixels, SIZE // 2 if kind == 'spec' else SIZE)
 
 
 def save(path, pixels, size):

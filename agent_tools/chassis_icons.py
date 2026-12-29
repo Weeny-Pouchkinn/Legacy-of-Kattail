@@ -54,12 +54,12 @@ def undesigned(name, share, scheme):
     return image
 
 
-def export(dest):
+def export(dest, schemes=None):
     """Save the icons from the last render, for install_camo.py."""
     dest.mkdir(parents=True, exist_ok=True)
     for name in TURRET:
         share = build(name)
-        for scheme in V.SCHEMES:
+        for scheme in schemes or V.SCHEMES:
             undesigned(name, share, scheme).save(dest / f"lok_{name}_undesigned_{scheme}.dds")
 
 

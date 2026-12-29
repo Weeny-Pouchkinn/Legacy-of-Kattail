@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+Meorwin retains the heavy tank speed and breakthrough bonuses. They do not extend to landcruisers.
+
 **Story** (drafted by Claude from focus/event text 2026-12-06; correct freely).
 The Imperial Regency (capital 1408) holds half of the Auralian megalopolis and
 its shipyards in the northern Herzlands. Ruled by the Herald of the Kaiser

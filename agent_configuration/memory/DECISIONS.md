@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-29 - Tank designer role defaults - Codex
+
+Until dedicated artwork exists, use the parent tank icon by size, tier and camouflage for every tank destroyer and for heavy and atomic SPAA. Retain the dedicated light and medium SPAA art.
+
+## 2026-12-29 - Retire super-heavy tanks - Codex
+
+Remove the inaccessible super-heavy tank, tank destroyer, SP artillery and SP anti-air family. Keep landcruisers separate and retain the shared 155 mm ETC gun and turrets. No bonus transfers.
+
 ## 2026-12-29 - Heavy and atomic SPGs - Claude Code
 
 User decisions. Heavy SPG: open gun after the 2S7 Pion with a short, thick barrel and no travel lock. The turreted version was dropped. Atomic SPG: twin naval guns with the copper coils behind them and the tank's vents, without its purple lamps. Barrels and bolts wear the vehicle's camouflage. No parts from DLC guns.

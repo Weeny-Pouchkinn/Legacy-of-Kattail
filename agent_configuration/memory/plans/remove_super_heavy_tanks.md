@@ -1,5 +1,7 @@
 # Remove super-heavy tanks and retain landcruisers
 
+Implemented 2026-12-29. One counter sprite remains for the inherited division designer. The checks below describe the original scope.
+
 Proposed 2026-12-29. Paths below are relative to the repository. Line numbers refer to the working tree at review time.
 
 ## Scope

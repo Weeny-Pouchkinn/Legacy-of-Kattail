@@ -298,11 +298,11 @@ def schemes(name):
     return {k: v["label"] for k, v in LIVERIES.items()}
 
 
-def render(names):
+def render(names, only=None):
     for group in ([n for n in names if AIRCRAFT[n].get("camo")], [n for n in names if not AIRCRAFT[n].get("camo")]):
         if group:
             jobs = {n: dict(mesh=str(V.CACHE / f"{n}.mesh"), view=SIDE, idle=None, below=not AIRCRAFT[n].get("camo")) for n in group}
-            V.blender("render", jobs, schemes=list(schemes(group[0])))
+            V.blender("render", jobs, schemes=only or list(schemes(group[0])))
 
 
 def icon(name, key):
@@ -363,7 +363,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("stages", nargs="+", choices=["all", "prepare", "parts", "paint", "render", "sheet", "blimp"])
     parser.add_argument("--only", nargs="+", choices=list(AIRCRAFT), default=list(AIRCRAFT))
+    parser.add_argument("--schemes", nargs="+", choices=list(V.SCHEMES), help="only paint and render helicopters in these colours, from the last prepare")
     args = parser.parse_args()
+    if args.schemes:
+        args.only = [n for n in args.only if AIRCRAFT[n].get("camo")]
+        for name in args.only:
+            V.paint(name, args.schemes)
+        render(args.only, args.schemes)
+        return
     stages = {"prepare", "paint", "render", "sheet"} if "all" in args.stages else set(args.stages)
     V.CACHE.mkdir(parents=True, exist_ok=True)
     if "prepare" in stages:

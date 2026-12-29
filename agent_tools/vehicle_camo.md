@@ -13,10 +13,20 @@ It only reads the installed models and icons. Results go to agent_tools/output/v
 
 Limit any stage with `--only NAME`, and paint and render with `--schemes NAME`. Add a scheme by adding a line to `SCHEMES`, and a vehicle by adding one to `VEHICLES`.
 
+Looks in `PROPOSALS` are only painted when named, such as `paint render sheet --only light_tank --schemes zebra zebra_muted`, and get their own sheet. export and the installers skip them. To approve one, move it to `SCHEMES`, then paint and render it, give it nations in `NATIONS` in install_camo.py and follow "Adding a colour" below.
+
+- `stripes` paints zebra stripes: along the hull on vehicles, as finer rings around the limbs on mechs.
+- `dazzle` paints ship dazzle: straight dark bands that kink at every panel. `DAZZLE_BANDS` sets how fine they are.
+- `lamps` turns bare grey metal into an evenly glowing light without streaks (user decision). Brightness and the glow on the paint beside it are measured on the model, so texture seams do not show.
+- Tyres, wheels and tracks never glow (user decision). `running_gear` finds them by shape, so look at every new vehicle.
+- Missiles keep their metal and get at most two thin rings (user decision). List a new vehicle's missiles in `MISSILES`.
+- The mask is saved as NAME_SCHEME_glow.png. export writes it into the blue channel of a flat normal map, which the game lights up at night. The sheet adds a night view.
+
 - Use `camo_parts` when a vehicle needs bare metal. Run vehicle_parts.py NAME for a numbered drawing of its parts. A function in `FINISH` can add finer rules, such as the landcruiser's bare lower skirts and panel joints.
 - `seams` draws dark lines on hard edges. Plain schemes depend on it to stay readable.
 - Export does not register anything. install_camo.py installs and registers every approved look.
 - Use new file names when installing, because the current models are the source.
+- Patterns outside `FULL_SIZE` are saved at 1024 instead of 2048, a quarter of the file (user decision).
 - Needs Blender 4.3 with io_pdx_mesh, ImageMagick and the game files (HOI4_ROOT, BLENDER). Run one copy at a time.
 - The cache in agent_tools/cache/vehicle_camo takes over 1 GB and can be deleted. prepare rebuilds it.
 
@@ -25,7 +35,7 @@ Limit any stage with `--only NAME`, and paint and render with `--schemes NAME`. 
 Installs the approved vehicles, soldiers, icons and designer drawings. Run it after painting anything new. `scripts check` only rewrites the text files, for example after moving a nation in `NATIONS`.
 
 - `assets` writes models, textures, icons and drawings. `scripts` writes the generated files and the marked parts of the unit entity files (unit_layout.md). Each vehicle has one mesh, and its colours are texture settings. `check` follows every name from icon or entity to its file.
-- Every nation can pick all four colours for icons and models in the tank designer. `NATIONS` only sets which one comes first. Unlisted nations get woodland.
+- Every nation can pick every colour for icons and models in the tank designer. `NATIONS` only sets which one comes first. Unlisted nations get woodland.
 - Vehicles keep their nation's colour in every climate, so each nation has its own look (user decision). Only soldiers switch. Never put a `_desert` or `_snow` texture beside a vehicle's texture, because the game would swap it in.
 - The game prefers TAG_ entities over a plain model name. Designer lists therefore use NAME_woodland_entity, or picking woodland would give the nation's own colour.
 - `scripts` also rewrites the vehicle and gun attachments in z_lok_units_infantry.asset and zz_WSF_units.asset. The soldiers there stay hand-written.
@@ -34,10 +44,14 @@ Installs the approved vehicles, soldiers, icons and designer drawings. Run it af
 - The Early Truck keeps its plain icon without a numeral in every nation (user decision). The later trucks are I, II and III. Each truck has an equipment sprite and a technology sprite.
 - The technology window's 3D view shows a unit by its own name, such as amphibious_mechanized_entity, and ignores the sprite in common/units. `PREVIEWS` lists those names.
 - Two entities with one name are an error in the game's log. `scripts` copies each game file that clashes with ours and renames its entities to vanilla_NAME. Run it again after a game update.
-- Mechanized, motorized, amphibious and rocket artillery icons cannot be picked in game, so nations get GFX_TAG_ versions instead. The howitzer keeps its icon (user decision).
+- Mechanized, motorized, amphibious and rocket artillery icons cannot be picked in game, so nations get GFX_TAG_ versions instead. The towed howitzer and the SAM launcher follow the nation too (user decision). Their upgrade technologies in between keep one symbol for everyone.
 - Katzen nations keep their navy landcruiser livery first, AUR included. Only SIL, CLE, PAW and NEU have a grey one.
 - Never name a model NAME_entity_desert or NAME_entity_snow by accident. The game loads those as climate versions.
+- The designer looks up icons and models by the duplicated chassis (light_tank_aa_chassis_4), not by its `_equipment_4` alias. A chassis tier without its own row in graphic_db falls back to the wrong numeral or model. `check` tests every tier.
 - Starting tanks in LOK_starting_tank_variants.txt branch on LOK_vehicle_camo_triggers.txt. Scripted variants elsewhere need the right icon by hand.
+- Adding a colour: paint and render it with vehicle_camo.py and aircraft_paint.py paint --schemes NAME, run weapon_icons.py howitzer, chassis_icons.py and build_atomic_units.py sheet, then install_camo.py assets --colours NAME, install_aircraft.py colours NAME, install_camo.py scripts, install_aircraft.py scripts and install_power_armor.py entities. Add its branches to LOK_starting_tank_variants.txt.
+- `--colours` leaves soldiers, meshes and the other colours alone. A nation's vehicle colour never changes its soldiers.
+- Nations with Puffian infantry use dazzle (it replaced zebra), and those with Roqualian infantry use party, except TAK in plain grey (user decision). neon is stored in `PROPOSALS`, removed from the game because the user found it ugly. Keep the lists in `NATIONS` in step with their soldiers.
 - Modern tank windows are copies of the base game's with the medium drawings. Copy them again after a game update.
 
 ## infantry_camo.py

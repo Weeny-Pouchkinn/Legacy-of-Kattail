@@ -23,6 +23,9 @@ Read [file layout](file_layout.md) before choosing a destination. Cosmetic names
   Anti-Tank (AT) or Thermobaric Projector, and [Tier] Amphibious IFV/MBT/Siegebreaker. Tiers 0-4: Prototype, Kaisertech,
   Improved, Advanced, Next-Generation. Atomic has no tier. Name both the chassis_N and equipment_N keys, since vanilla stops at tier 3.
   Battalions and support companies use the same names without a tier.
+- Tank and ship component names (user rule): two or three words, shorter than what they replace, no calibre and no long acronym.
+  Turrets are "N-Crew Turret" and "Fixed Superstructure" in every size. A new name also goes into the component's
+  modifier_module_X_design_cost_factor key and any tooltip that names it.
 - Check mapmode tooltip FROM separately from the colour scope. Food showed a
   state name (Aurlean, state 743) despite country colouring. Resolve the name
   and country variable through the same country scope. HOI4 logged invalid

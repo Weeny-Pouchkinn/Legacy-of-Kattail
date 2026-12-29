@@ -2,6 +2,7 @@
 
     python agent_tools/install_aircraft.py          install everything
     python agent_tools/install_aircraft.py scripts  only rewrite the generated text files
+    python agent_tools/install_aircraft.py colours NAME  only install helicopters in these colours
     python agent_tools/install_aircraft.py check    follow every installed name to its files
 
 Run aircraft_paint.py paint and render first. See aircraft_paint.md.
@@ -219,7 +220,10 @@ def looks():
 
 def texture(job):
     name, key = job
-    subprocess.run(["magick", str(V.CACHE / f"{name}_{key}.png"), "-alpha", "off", "-define", "dds:compression=dxt1", "-define", "dds:mipmaps=11",
+    if key in I.SCHEMES and V.lamps(key):
+        V.glow_normal(name, key, L.model(name).with_name(L.texture(name, f"{key}_normal")))
+    small = key in I.SCHEMES and key not in V.FULL_SIZE
+    subprocess.run(["magick", str(V.CACHE / f"{name}_{key}.png"), "-alpha", "off", "-define", "dds:compression=dxt1", "-define", f"dds:mipmaps={10 if small else 11}",
                     str(L.model(name).with_name(L.texture(name, key)))], check=True)
 
 
@@ -238,9 +242,12 @@ def assets():
     draw_icons()
 
 
-def draw_icons():
+def draw_icons(schemes=None):
+    """The icons, or only the helicopters in some colours."""
     (ROOT / ICONS).mkdir(parents=True, exist_ok=True)
     jobs = set(ICON.values()) | set(LIST_ICON.values()) | {(name, scheme, tier) for name, tier in HELICOPTER_ICON.values() for scheme in I.SCHEMES}
+    if schemes:
+        jobs = {j for j in jobs if j[1] in schemes}
     for name, key in sorted({j[:2] for j in jobs}):
         plain = A.icon(name, key)
         for tier in sorted((j[2] for j in jobs if j[:2] == (name, key)), key=lambda t: t or 0):
@@ -255,7 +262,7 @@ def draw_icons():
 
 def mesh_entry(name, plane, key, clips):
     plain = L.texture(plane, "woodland" if key in I.SCHEMES else "normal")
-    colour = "" if key in PLAIN else L.colours(L.model(plane), {plain: L.texture(plane, key)}).lstrip("\n") + "\n"
+    colour = "" if key in PLAIN else L.colours(L.model(plane), I.repaint(plane, key) if key in I.SCHEMES else {plain: L.texture(plane, key)}).lstrip("\n") + "\n"
     lines = "".join(f'\t\tanimation = {{ id = "{i}" type = "{t}" }}\n' for i, t in clips.items())
     return f'\tpdxmesh = {{\n\t\tname = "{name}"\n\t\tfile = "{L.path(L.unit(plane), L.model(plane).name)}"\n{lines}{colour}\t}}\n'
 
@@ -381,6 +388,11 @@ if __name__ == "__main__":
         assets()
     if task == "icons":
         draw_icons()
+    if task == "colours":  # Only the helicopters in the named colours: colours zebra neon
+        for name in ("apache", "chinook"):
+            for key in sys.argv[2:]:
+                texture((name, key))
+        draw_icons(sys.argv[2:])
     if task in ("all", "scripts"):
         scripts()
     raise SystemExit(0 if check() else 1)

@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import binary_dilation, binary_opening, distance_transform_edt, gaussian_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = Path(os.environ.get("HOI4_ROOT", "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV"))
@@ -32,6 +33,8 @@ OUTPUT = ROOT / "agent_tools/output/vehicle_camo"
 PROFILES = "gfx/interface/equipmentdesigner/tanks/lok_profiles/"
 TECH = "gfx/interface/technologies/"
 SIZE = 2048
+SMALL, GLOW = 1024, 512  # Texture size of every pattern outside FULL_SIZE, a quarter of the file (user decision).
+FULL_SIZE = ("woodland", "desert", "tundra", "grey")
 WORKERS = min(8, max(1, (os.cpu_count() or 4) // 2))  # Each needs about 1 GB.
 
 # Base colour, then patches painted over it as (colour, share of the surface, seed).
@@ -44,8 +47,33 @@ SCHEMES = {
     "tundra": ((160, 165, 158), [((201, 204, 199), .30, 14), ((118, 126, 107), .27, 8),
                                  ((113, 99, 80), .17, 3), ((88, 92, 86), .06, 30)]),
     "grey": ((92, 95, 96), []),
+    # "stripes" holds the stripe colour, the share it covers and a seed, painted over the base colour.
+    "zebra_muted": ((178, 164, 132), dict(stripes=((108, 91, 70), .47, 5))),
+    # Ship dazzle: straight dark bands that kink from one panel to the next. "dazzle" holds the grey of every other panel, the dark colour and a seed.
+    "dazzle": ((208, 208, 202), dict(dazzle=((128, 131, 134), (36, 38, 44), 7))),
+    # "patches" are blotches as above. Six muted colours of 7.7% each overlap a little and cover about 40% of the blotchy grey (user decision).
+    "party": ((124, 128, 131), dict(patches=[((92, 96, 100), .36, 14), ((66, 69, 74), .24, 8),
+                                             ((196, 78, 84), .077, 101), ((212, 140, 70), .077, 202), ((216, 192, 88), .077, 303),
+                                             ((92, 164, 102), .077, 404), ((74, 134, 188), .077, 505), ((184, 94, 166), .077, 606)])),
+}
+# Looks that are only previewed or stored. Name them with --schemes: export and the installers skip them.
+# "lamps" is the colour that replaces bare grey metal. The mask is saved as _glow.png and exported in the blue channel of a normal map, which the
+# game's shader lights up at night. Tyres, wheels and tracks stay as they are (user decision).
+PROPOSALS = {
+    # Was installed for a day and removed (user decision). Kept here so that it can be painted again.
+    "neon": ((124, 128, 131), dict(patches=[((92, 96, 100), .36, 14), ((66, 69, 74), .24, 8)], lamps=(0, 205, 235))),
+    # Replaced by dazzle (user decision).
+    "zebra": ((205, 201, 188), dict(stripes=((46, 43, 41), .50, 5))),
 }
 PATCHES_PER_LENGTH = 4.9
+STRIPES_PER_LENGTH = 11
+DAZZLE_PANELS, DAZZLE_BANDS = 6, 17
+FINER_STRIPES = {"artillery": 1.9}  # Its barrel makes it long, so the usual stripes would be wide. Mechs get 1.7.
+# Missiles keep their own metal in lamp colours (user decision): numbers of the solid parts that are bodies, which get thin lit rings, and fins.
+# None finds the rockets and launch tubes by shape.
+MISSILES = {"anti_air": ((1, 2), (*range(10, 18), *range(32, 36), *range(38, 46))), "armored_car_missile": ((22, 23), ()), "apache": (tuple(range(15, 23)), ()),
+            **{f"{size}_thermobaric": (None, ()) for size in ("light", "medium", "heavy", "atomic")}}
+MISSILE_RINGS = ((.31, .345), (.955, 1.01))  # Along the body, from the nose.
 SEAM_WIDTH = .0045
 METAL, TRACK, LAMP, GLASS = (57, 58, 59), (42, 39, 36), (226, 210, 92), (50, 62, 70)
 
@@ -474,6 +502,165 @@ def field(points, seed, wavelength):
     return total
 
 
+def stripes(points, seed, wavelength, legs=False):
+    """Zebra stripes across the longest axis, or rings around a mech's limbs. Waves of slightly different direction and
+    length make them fork."""
+    rng = np.random.default_rng(seed)
+    size = np.ptp(points, axis=0)
+    along = 1 if legs else int(size.argmax())
+    side = 0 if along else 2
+    across = np.abs(points[:, side] - (points[:, side].min() + size[side] / 2))
+    place = points[:, along] + .55 * across  # Slants them towards the middle, so the front and rear get stripes too.
+    if legs:  # Limbs spread outwards and down, so count both.
+        middle = points.min(0) + size / 2
+        place = points[:, 1] - np.hypot(points[:, 0] - middle[0], points[:, 2] - middle[2])
+    others = [axis for axis in range(3) if axis != along]
+    total = np.zeros(len(points), np.float32)
+    for _ in range(28):
+        k = 2 * np.pi / wavelength * rng.normal(1, .13)
+        lean = k * rng.normal(0, .24, 2)
+        total += np.cos(place * k + points[:, others] @ lean.astype(np.float32) + rng.uniform(0, 2 * np.pi))
+    return total / np.sqrt(14)
+
+
+def save_texture(pixels, path, scheme):
+    image = Image.fromarray(pixels.clip(0, 255).round().astype(np.uint8))
+    if scheme not in FULL_SIZE:
+        image = image.resize((SMALL, SMALL), Image.BOX)
+    image.save(path, compress_level=1)
+
+
+def dazzle(points, seed, ground, grey, dark, legs):
+    """Colours of a dazzle pattern. Points start at 0 and are x across, y up and z along."""
+    rng, size = np.random.default_rng(seed), points.max(0)
+    span = size.max()
+    x, y, z = points[:, 0] - size[0] / 2, points[:, 1], points[:, 2]
+    # The two sides get their joints at other places. Mechs are tall, so theirs run across the body.
+    along = x + z * .6 if legs else z + np.sign(x) * span * .035
+    along = along - along.min()
+    length = along.max()
+    widths = rng.uniform(.6, 1.5, max(4, round(length / span * DAZZLE_PANELS)))
+    ends = np.concatenate([[0], np.cumsum(widths) / widths.sum() * length])
+    panel = np.clip(np.searchsorted(ends, along, "right") - 1, 0, len(widths) - 1)
+    # The slope flips at every joint, gently in one panel and steeply in the next, so the bands zigzag without a gap.
+    slope = np.array([(-1) ** (k // 2 + k) * (rng.uniform(.05, .22) if k % 2 else rng.uniform(.45, .8)) for k in range(len(widths))])
+    start = np.concatenate([[0], np.cumsum(slope * np.diff(ends))])
+    # Some panels start half a band later, which cuts the bands.
+    cut = np.cumsum([0, *(rng.random(len(widths) - 1) < .3)]) * .5
+    period = span / DAZZLE_BANDS * (.7 if legs else 1)
+    phase = (y + np.abs(x) * .7 + start[panel] + slope[panel] * (along - ends[panel])) / period + cut[panel]
+    edge = period / (span / SMALL * 1.5)  # Hard edges, only as soft as one pixel.
+    band = np.clip((np.abs(phase % 1 - .5) - .25) * edge + .5, 0, 1)[:, None]
+    light = np.where((panel % 2 == 0)[:, None], np.array(grey, np.float32), np.array(ground, np.float32))
+    return light + (np.array(dark, np.float32) - light) * band
+
+
+def lamps(scheme):
+    """The lamp colour of a scheme, or None."""
+    extra = (SCHEMES | PROPOSALS)[scheme][1]
+    return extra.get("lamps") if isinstance(extra, dict) else None
+
+
+def running_gear(vehicle):
+    """Texture areas of tyres, wheels and tracks, found by the shape and place of the solid parts."""
+    _, a = read_mesh(CACHE / f"{vehicle}.mesh")
+    p, tri = a["p"], a["tri"]
+    part, area = parts(p, tri), Image.new("1", (SIZE, SIZE))
+    if vehicle.endswith("_mech"):
+        return np.asarray(area)
+    low, size = p.min(0), np.ptp(p, axis=0)
+    boxes = [(q.min(0), q.max(0)) for q in (p[tri[part == k]].reshape(-1, 3) for k in range(part.max() + 1))]
+    gear, wheels = [], {-1: [], 1: []}
+    for k, (lo, hi) in enumerate(boxes):
+        wide, tall, long = hi - lo
+        beside = abs((lo[0] + hi[0]) / 2 - low[0] - size[0] / 2) > size[0] * .25
+        track = beside and long > size[2] * .4 and lo[1] < low[1] + size[1] * .06 and wide < size[0] * .3 and tall < size[1] * .6
+        # A wheel is a thick upright disc. Hatches lie flat, headlights are small and smoke launchers sit high.
+        wheel, height = False, (lo[1] - low[1]) / size[1]
+        seated = tall > size[2] * .04 and (height < .15 or height < .45 and tall > size[1] * .12)
+        for across, thick in ((long, wide), (wide, long)):
+            if seated and .85 < across / max(tall, 1e-6) < 1.18 and .12 * tall < thick < .8 * tall:
+                q = p[tri[part == k]].reshape(-1, 3) - (lo + hi) / 2
+                wheel |= np.hypot(q[:, 1], q[:, 2 if thick == wide else 0]).max() < .56 * max(tall, across)
+        if track or wheel:
+            spare = size * .01 + (np.array((tall * .2, 0, 0)) if wheel else 0)  # Hub caps stick out.
+            gear.append((lo - spare, hi + spare))
+        if wheel and beside:
+            wheels[1 if lo[0] + hi[0] > 2 * low[0] + size[0] else -1].append((lo, hi))
+    # Hubs, bolts and links inside those count too.
+    chosen = [k for k, (lo, hi) in enumerate(boxes) if any((lo >= a).all() and (hi <= b).all() for a, b in gear)]
+    moving = np.isin(part, chosen)
+    # Tracks made of single links, or in one piece with the hull, run around a row of wheels
+    # and past it at both ends.
+    for row in wheels.values():
+        if len({round((w[0][2] + w[1][2]) / size[2] * 20) for w in row}) > 3:  # A tyre and its rim are one wheel.
+            lo, hi = np.min([w[0] for w in row], 0), np.max([w[1] for w in row], 0)
+            spare = np.array(((row[0][1] - row[0][0])[0] * .55, size[1] * .12, size[2] * .2))
+            moving |= ((p[tri] > lo - spare) & (p[tri] < hi + spare)).all((1, 2))
+    draw = ImageDraw.Draw(area)
+    for corners in a["u0"][tri[moving]]:
+        draw.polygon([tuple(c) for c in (corners - np.floor(corners.min(0))) * SIZE], fill=1, outline=1)
+    return binary_dilation(np.asarray(area), iterations=3)
+
+
+def missiles(vehicle, store):
+    """Texture areas of the missiles, and of the thin rings on them that may light up."""
+    plain, ring = (np.zeros(store["used"].shape, bool) for _ in range(2))
+    if vehicle in MISSILES:
+        store_face, points = store["face"], store["points"].astype(np.float32)
+        _, a = read_mesh(CACHE / f"{vehicle}.mesh")
+        p, tri = a["p"], a["tri"]
+        part = parts(p, tri)
+        bodies, fins = MISSILES[vehicle]
+        if bodies is None:  # Rockets and their launch tubes: long, and as wide as they are tall.
+            sizes = [np.ptp(p[tri[part == k]].reshape(-1, 3), axis=0) for k in range(part.max() + 1)]
+            fins = [k for k, (x, y, z) in enumerate(sizes) if abs(x - y) < .35 * x and 5 < z / max(x, 1e-6) < 20]
+            bodies = ()
+        plain = np.isin(part[store_face], [*bodies, *fins])
+        for k in bodies:
+            z = p[np.unique(tri[part == k])][:, 2]
+            along = (points[..., 2] - z.min()) / np.ptp(z)
+            ring |= (part[store_face] == k) & np.any([(along > lo) & (along < hi) for lo, hi in MISSILE_RINGS], axis=0)
+    return plain & ~ring, ring
+
+
+def light_up(image, store, colour, gear, vehicle):
+    """Turn bare grey metal into lamps: an even light, paler away from the paint, with a soft glow on the paint beside it.
+
+    Distances are measured on the model, not on the texture, so no seam or stripe shows.
+    """
+    old = store["base"].astype(np.float32)
+    # Judge whole parts, not pixels, or textured metal lights up in patches.
+    grey, light = np.ptp(gaussian_filter(old, (6, 6, 0)), axis=-1) <= 12, gaussian_filter(old.mean(-1), 10)
+    plain, ring = missiles(vehicle, store)
+    lamp = binary_opening(~store["painted"] & ~gear & ~plain & grey & (light > 40.5) & (light < 150), np.ones((3, 3))) | ring
+    mask = gaussian_filter(lamp.astype(np.float32), 1.2)
+    small = lambda x: x[::2, ::2]  # Half size is enough for smooth light.
+    used, lit, points = small(store["used"]), small(lamp), small(store["points"]).astype(np.float32)
+    span = np.ptp(points[used], axis=0).max()
+
+    def distance(source, reach):
+        """Distance to the nearest point of source, as a share of reach and at most 1."""
+        out = np.ones(used.shape, np.float32)
+        near = binary_dilation(used, iterations=4)
+        if source.any():
+            found = cKDTree(points[source]).query(points[near], distance_upper_bound=span * reach, workers=2)[0]
+            out[near] = (found / (span * reach)).clip(0, 1)
+        return out.repeat(2, 0).repeat(2, 1)
+
+    base = np.array(colour, np.float32)
+    inside = distance(used & ~lit, .03)
+    inside = (inside * inside * (3 - 2 * inside))[..., None]
+    tone = base * .9 + (255 - (255 - base) * .7 - base * .9) * inside
+    # Just enough shading to keep the shape readable.
+    form = gaussian_filter(store["shade"], 3).clip(.4, 1.1)
+    tone *= (.72 + .28 * form)[..., None]
+    # Mechs are full of lit joints right behind their armour, so theirs hardly spreads.
+    halo = (1 - distance(used & lit, .004 if vehicle.endswith("_mech") else .013)) ** 2 * ~(lamp | gear)
+    image = image + base * (halo * .4)[..., None]
+    return image + (tone - image) * mask[..., None], mask
+
+
 def paint(vehicle, schemes):
     store = np.load(CACHE / f"{vehicle}_bake.npz")
     base, points, painted, used = (store[k] for k in ("base", "points", "painted", "used"))
@@ -489,17 +676,26 @@ def paint(vehicle, schemes):
     green = ~painted & (old[..., 1] > old[..., 2] + 7) & (old[..., 1] >= old[..., 0] - 1) & (old.max(-1) < 150)
     level = (old[green].mean(-1) / 78).clip(.35, 1.1)[:, None]
     for scheme in schemes:
-        ground, patches = SCHEMES[scheme]
+        ground, patches = (SCHEMES | PROPOSALS)[scheme]
         colour = np.tile(np.array(ground, np.float32), (len(sample), 1))
-        for tone, share, seed in patches:
-            value = field(sample, seed + shift, span / PATCHES_PER_LENGTH)
-            blend = np.clip((value - np.quantile(value[inner], 1 - share)) / .35 + .5, 0, 1)[:, None]
+        extra = patches if isinstance(patches, dict) else {}
+        striped, legs = "stripes" in extra, vehicle.endswith("_mech")
+        width = span / STRIPES_PER_LENGTH / (1.7 if legs else FINER_STRIPES.get(vehicle, 1))
+        for tone, share, seed in [extra["stripes"]] if striped else extra.get("patches", ()) if extra else patches:
+            value = stripes(sample, seed + shift, width, legs) if striped else field(sample, seed + shift, span / PATCHES_PER_LENGTH)
+            blend = np.clip((value - np.quantile(value[inner], 1 - share)) / (.12 if striped else .35) + .5, 0, 1)[:, None]
             colour += (np.array(tone, np.float32) - colour) * blend
+        if "dazzle" in extra:
+            grey, dark, seed = extra["dazzle"]
+            colour = dazzle(sample.clip(0), seed + shift, ground, grey, dark, legs)
         image = base.astype(np.float32)
         image[green] = np.array(ground, np.float32) * .78 * level
         image[where] = colour * store["detail"][where][:, None]
         image *= store["shade"][..., None]
-        Image.fromarray(image.clip(0, 255).round().astype(np.uint8)).save(CACHE / f"{vehicle}_{scheme}.png", compress_level=1)
+        if "lamps" in extra:
+            image, mask = light_up(image, store, extra["lamps"], running_gear(vehicle), vehicle)
+            save_texture(mask * 255, CACHE / f"{vehicle}_{scheme}_glow.png", scheme)
+        save_texture(image, CACHE / f"{vehicle}_{scheme}.png", scheme)
     return vehicle
 
 
@@ -566,14 +762,20 @@ def icon(vehicle, scheme):
     return results
 
 
-def sheet(vehicles):
+def sheet(vehicles, schemes):
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    schemes = list(SCHEMES)
+    # A selection gets its own file, so it never replaces the full sheets.
+    name = "proposal" if schemes == list(SCHEMES) else "proposal_" + "_".join(schemes)
+    glowing = [s for s in schemes if lamps(s)]
     cell, row = 480, 420
     for page in range(0, len(vehicles), 5):
         group = vehicles[page:page + 5]
-        image = Image.new("RGB", (cell * len(schemes), 34 + row * len(group)), (102, 102, 68))
+        image = Image.new("RGB", (cell * (len(schemes) + len(glowing)), 34 + row * len(group)), (102, 102, 68))
         draw = ImageDraw.Draw(image)
+        for c, scheme in enumerate(glowing, len(schemes)):
+            draw.text((c * cell + 12, 10), scheme.upper() + " AT NIGHT", fill="white", font_size=18)
+            for r, vehicle in enumerate(group):
+                image.paste(Image.open(CACHE / f"{vehicle}_{scheme}_night.png").convert("RGB"), (c * cell, 34 + r * row))
         for c, scheme in enumerate(schemes):
             draw.text((c * cell + 12, 10), scheme.upper(), fill="white", font_size=18)
         for r, vehicle in enumerate(group):
@@ -585,19 +787,31 @@ def sheet(vehicles):
                 image.paste(small, (x + 30, y + 320 + (96 - small.height) // 2), small)
                 image.paste(big, (x + 210, y + 316 + (100 - big.height) // 2), big)
             draw.text((10, 34 + r * row + 8), VEHICLES[vehicle]["label"], fill=(20, 24, 30), font_size=18)
-        path = OUTPUT / f"proposal_{page // 5 + 1}.png"
+        path = OUTPUT / f"{name}_{page // 5 + 1}.png"
         image.save(path)
         print("Wrote", path)
 
 
-def export(vehicles, dest):
+def glow_normal(vehicle, scheme, target):
+    """A flat normal map like fleet_normal.dds, with the lamps in the blue channel."""
+    mask = Image.open(CACHE / f"{vehicle}_{scheme}_glow.png").convert("L").resize((GLOW, GLOW), Image.BOX)
+    flat = Image.new("L", mask.size, 128)
+    plain = target.with_suffix(".png")
+    Image.merge("RGBA", (flat, flat, mask, flat)).save(plain)
+    subprocess.run(["magick", str(plain), "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=9", str(target)], check=True)
+    plain.unlink()
+
+
+def export(vehicles, dest, schemes=None):
     dest.mkdir(parents=True, exist_ok=True)
     for vehicle in vehicles:
         (dest / f"lok_camo_{vehicle}.mesh").write_bytes((CACHE / f"{vehicle}.mesh").read_bytes())
-        for scheme in SCHEMES:
+        for scheme in schemes or SCHEMES:
+            if lamps(scheme):
+                glow_normal(vehicle, scheme, dest / f"lok_camo_{vehicle}_{scheme}_normal.dds")
             name = dest / f"lok_camo_{vehicle}_{scheme}.dds"
             subprocess.run(["magick", str(CACHE / f"{vehicle}_{scheme}.png"), "-alpha", "off", "-define", "dds:compression=dxt1",
-                            "-define", "dds:mipmaps=11", str(name)], check=True)
+                            "-define", f"dds:mipmaps={11 if scheme in FULL_SIZE else 10}", str(name)], check=True)
             for tier, image in icon(vehicle, scheme).items():
                 target = dest / f"lok_camo_{vehicle}{'_' + str(tier) if tier else ''}_{scheme}_icon.dds"
                 image.save(target)
@@ -608,7 +822,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("stages", nargs="+", choices=["all", "prepare", "paint", "render", "sheet", "export"])
     parser.add_argument("--only", nargs="+", choices=list(VEHICLES), default=list(VEHICLES))
-    parser.add_argument("--schemes", nargs="+", choices=list(SCHEMES), default=list(SCHEMES), help="limit paint and render")
+    parser.add_argument("--schemes", nargs="+", choices=list(SCHEMES | PROPOSALS), default=list(SCHEMES), help="limit paint, render and sheet")
     parser.add_argument("--dest", type=Path)
     args = parser.parse_args()
     stages = {"prepare", "paint", "render", "sheet"} if "all" in args.stages else set(args.stages)
@@ -626,11 +840,11 @@ def main():
                         idle=str(UNITS / f"{VEHICLES[v]['idle']}.anim") if "idle" in VEHICLES[v] else None) for v in args.only}
         blender("render", jobs, schemes=args.schemes)
     if "sheet" in stages:
-        sheet(args.only)
+        sheet(args.only, args.schemes)
     if "export" in stages:
         if not args.dest:
             parser.error("export needs --dest")
-        export(args.only, args.dest)
+        export(args.only, args.dest, args.schemes)
 
 
 if __name__ == "__main__":

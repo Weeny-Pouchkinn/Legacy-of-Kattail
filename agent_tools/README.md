@@ -26,4 +26,9 @@ have explicit exceptions. Promote reusable work before committing.
 - build_flood_water.py: builds the water surface of the flooded Crabspian Sea and test-compiles its shader, see agent_configuration/mechanics/flooded_sea.md
 - build_spg.py: the heavy and atomic self-propelled guns, see vehicle_camo.md
 - build_thermobaric.py: thermobaric vehicles and electromagnetic howitzers, see vehicle_camo.md
-- component_icons.py [NAME]: prototype icons for every tank designer component with review sheets beside the icons in use. Installs nothing
+- component_icons.py [NAME] [--install]: icons of every tank designer component, with review sheets beside the original icons
+- ship_icons.py [NAME] [--install]: icons of every ship designer component, with review sheets beside the original icons
+- detailed_icons.py: drawings that ship_icons.py and component_icons.py use first, mostly from downloaded models
+- icon_models.py [NAME]: loads the downloaded models in data/ for the designer icons and shows how each looks
+- category_icons.py [--install]: icons of the ship and tank designer categories, drawn with the component shapes
+- ship_blueprints.py [NAME] [--install or --ruler]: the ship designer's pictures and windows, drawn from the mod's own ships

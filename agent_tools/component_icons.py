@@ -1,13 +1,14 @@
-"""Prototype icons for every tank designer component, in the game's blue steel and at the size of the icon each one replaces.
+"""Icons for every tank designer component, in the game's blue steel and at the size of the icon each one replaces.
 
-    python agent_tools/component_icons.py [NAME ...]    PNGs and review sheets in agent_tools/output/component_icons. Installs nothing
+    python agent_tools/component_icons.py [NAME ...]    PNGs and review sheets in agent_tools/output/component_icons
+    python agent_tools/component_icons.py --install     draw all of them and write the .dds files that the sprites use
 
-One function per component below, drawn after its name in the mod. Shapes are our own, or turrets and guns of the mod's own vehicles.
-Axes: x sideways, y up, z towards the muzzle. The gold badges (numerals, crew, landcruiser, atom) come from the icon in use.
+One function per component below, drawn after its name in the mod. Shapes are our own, or turrets and guns of the mod's own vehicles, or the credited models of icon_models.py.
+Axes: x sideways, y up, z towards the muzzle. The gold badges (numerals, crew, landcruiser, atom) come from the original icon: the game's, or the copy in model_sources/component_icons.
 Needs "project_icons.py pose" for the vehicle parts. Sizes follow the rule in file_layout.md and are checked.
 """
 from concurrent.futures import ProcessPoolExecutor
-import json
+from pathlib import Path
 import re
 import sys
 
@@ -18,11 +19,14 @@ from scipy.ndimage import binary_dilation
 import module_icons as M
 import project_icons as P
 from blueprint_lines import box, dome, lathe, moved, tube
+from icon_models import solid
 
 OUTPUT = P.ROOT / "agent_tools/output/component_icons"
 SOURCE = P.ROOT / "common/units/equipment/modules/00_tank_modules.txt"
 RIGHT, SIDE, FRONT, TOP = (-48, 14), (-68, 10), (-28, 16), (-40, 38)  # Views: turn and height of the eye.
 ICONS = {}
+NUMERAL = dict.fromkeys(("tank_high_velocity_cannon_4", "tank_anti_air_cannon_4"), "gfx/interface/equipmentdesigner/naval/modules/icons/radar_icn_4.dds")  # Badge from another of the game's icons.
+SHARED = ("NOR_tank_rikstanken_armor", "NOR_rikstanken_turret")  # No technology unlocks them, and their sprites use the file of another component.
 ATOMIC = ("tank_repurposed_naval_reactor", "tank_modular_vehicle_reactor", "tank_liquid_metal_reactor", "tank_gas_core_reactor", "tank_compact_fusion_core")  # Their sign has a black ground.
 
 
@@ -448,19 +452,26 @@ def casemate(half, height, length, barrel, r):
     return join(body, dome((0, height * .5, length * .62), height * .42, height * .3), moved(gun(barrel, r, "double", breech=.5, recoil=0), to=(0, height * .5, length * .6)), cyl((-half * .3, height, -length * .4), half * .2, .2, "y"), sight((half * .35, height, -length * .1), half * .28))
 
 
-@icon("tank_light_fixed_superstructure_turret")
+def compartment(name, drop, low, high, back, side=9.):
+    """The fighting compartment and gun of a tank destroyer, trimmed to a box: no running gear, aerials or engine deck."""
+    tri = solid(name, drop)
+    tri = tri[(tri[..., 1].max(1) > low) & (tri[..., 1].max(1) < high) & (tri[..., 2].max(1) > back) & (np.abs(tri[..., 0]).min(1) < side)]
+    return np.clip(tri, (-side, low, back), (side, high, 9))
+
+
+@icon("tank_light_fixed_superstructure_turret", view=(-42, 18))
 def _():
-    return casemate(1.2, 1.1, 1.3, 1.9, .13)
+    return compartment("hetzer", ("Tracks", "Wheels"), .45, 1.5, -.75)
 
 
-@icon("tank_medium_fixed_superstructure_turret")
+@icon("tank_medium_fixed_superstructure_turret", view=(-42, 18))
 def _():
-    return casemate(1.6, 1.2, 1.8, 2.7, .19)
+    return compartment("stug_iv", ("track_", "chassis", "dop", "Object578"), .6, 1.52, -.9, .75)
 
 
-@icon("tank_heavy_fixed_superstructure_turret")
+@icon("tank_heavy_fixed_superstructure_turret", view=(-42, 18))
 def _():
-    return join(casemate(2., 1.5, 2.1, 2.7, .3), [box((s * 1.95, .6, 0), (.25, .8, 3.2)) for s in (-1, 1)])
+    return compartment("su_100", (), .5, 1.08, -.7)
 
 
 @icon("NOR_rikstanken_turret", view=FRONT)
@@ -604,9 +615,9 @@ def director(k=1., at=(0, 0, 0)):
     return moved(join(ball, fork, cyl((0, .15, 0), 1.3, .35, "y")), k, to=at)
 
 
-@icon("tank_anti_air_cannon_4", view=FRONT)
+@icon("tank_anti_air_cannon_4")
 def _():
-    return director()
+    return solid("laser_turret")
 
 
 # --- Rockets --------------------------------------------------------------------------------------------------
@@ -960,9 +971,11 @@ def components():
     return {n: (shown.get(n, n), sprites[f"GFX_EMI_{n}"]) for n in names}
 
 
-def in_use(file):
-    own = P.ROOT / file
-    return Image.open(own if own.exists() else P.GAME / file).convert("RGBA")
+def original(file):
+    """The icon before ours replaced it."""
+    choices = [P.GAME / file, P.ROOT / "agent_tools/model_sources/component_icons" / Path(file).name, P.ROOT / file,
+               P.ROOT / "agent_tools/model_sources/component_icons/lok_modular_vehicle_reactor.dds"]  # The later reactors shared this one.
+    return Image.open(next(p for p in choices if p.exists())).convert("RGBA")
 
 
 def badges(old):
@@ -975,10 +988,15 @@ def badges(old):
     return warm, False
 
 
+def drawing(name):
+    import detailed_icons  # It builds on the shapes of this file.
+    return detailed_icons.TANK.get(name) or ICONS[name]
+
+
 def make(job):
     name, file = job
-    function, view = ICONS[name]
-    old = in_use(file)
+    function, view = drawing(name)
+    old = original(file)
     warm, atom = badges(old)
     atom = name in ATOMIC
     if "_engine" in name:  # Letters such as G for gasoline no longer fit the engines' names.
@@ -993,9 +1011,14 @@ def make(job):
     else:
         left, right = (3, 53) if w == 56 else (w - 66 if w == 76 else 4, w - 5)
     top, bottom = 3.6, 38.4 if not warm.any() else 37
-    new = M.draw(function(), view, (left, top, right, bottom), old.size)
+    if name in NUMERAL and w == 56:  # The numeral needs the wider canvas, with the drawing at its left.
+        w, left, right, bottom = 76, 6, 56, 37
+    new = M.draw(function(), view, (left, top, right, bottom), (w, h))
     page = np.asarray(new).copy()
     source = np.asarray(old)
+    if name in NUMERAL:
+        source = np.asarray(Image.open(P.GAME / NUMERAL[name]).convert("RGBA"))
+        warm, atom = badges(source)
     if warm.any():
         if atom:
             yy, xx = np.nonzero(warm)
@@ -1013,7 +1036,7 @@ def make(job):
 
 
 def sheets(items):
-    """The icon in use and the prototype side by side, enlarged and at real size, 40 to a sheet."""
+    """The original icon and ours side by side, enlarged and at real size, 40 to a sheet."""
     pages = []
     for start in range(0, len(items), 40):
         some = items[start:start + 40]
@@ -1023,7 +1046,7 @@ def sheets(items):
             x, y = i % 4 * 470, i // 4 * 132
             pen.rectangle([x + 2, y + 2, x + 466, y + 128], fill=(62, 66, 58))
             pen.text((x + 8, y + 5), shown, fill="white", font_size=15)
-            for k, image in enumerate((in_use(file), Image.open(OUTPUT / f"{name}.png"))):
+            for k, image in enumerate((original(file), Image.open(OUTPUT / f"{name}.png"))):
                 big = image.resize((image.width * 2, image.height * 2), Image.LANCZOS)
                 page.paste(big, (x + 8 + k * 165, y + 30), big)
                 page.paste(image, (x + 385, y + 32 + k * 46), image)
@@ -1037,11 +1060,15 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     known = components()
     assert set(known) == set(ICONS), ("no drawing", set(known) - set(ICONS), "no component", set(ICONS) - set(known))
-    names = sys.argv[1:] or list(known)
+    names = [a for a in sys.argv[1:] if a != "--install"] or list(known)
     with ProcessPoolExecutor(6) as pool:
         for name, why in pool.map(make, [(n, known[n][1]) for n in names]):
             if why:
                 print(name, why)
+    if "--install" in sys.argv:
+        for name in names:
+            if name not in SHARED:
+                Image.open(OUTPUT / f"{name}.png").save(P.ROOT / known[name][1])
     print("Drew", len(names), *sheets(list(known.items()) if len(names) == len(known) else [(n, known[n]) for n in names]))
 
 

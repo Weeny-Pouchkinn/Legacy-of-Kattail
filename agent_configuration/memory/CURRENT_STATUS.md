@@ -2,13 +2,65 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-29 - SPG and AA designer icons - Claude
+
+Added graphic_db rows for the light, medium and heavy SPG and light and medium SPAA chassis _0 to _4, which only had `_equipment_N` rows, so tiers showed I or the plain tank model. install_camo.py writes and checks them. Its run also dropped leftover super-heavy entities from three copied tank asset files. Checked statically, no game run.
+
+## 2026-12-29 - 3D credits - Codex
+
+Grouped 106 model links by creator, preserved licence exceptions and added generator checks for names, links and adaptation notes. Verified 93 coloured entries and 71 unit notices statically. Roqualian soldier and gun authorship and original mech licence details remain unresolved. No game run.
+
+## 2026-12-29 - Detailed designer icons - Claude
+
+71 ship and tank component icons redrawn from downloaded models or with more detail (detailed_icons.py, installed by ship_icons.py and component_icons.py), category icons redrawn to match, 18 more models credited. Not seen in game. Plan and models tried without success in agent_tools/output/icon_rework/plan.md.
+
+## 2026-12-29 - Downloaded infantry head prototypes - Codex
+
+agent_tools/fit_downloaded_heads.py builds eight helmeted studies from credited GLBs. See agent_tools/output/fitted_heads/Review.png and Fitted.blend. No replacement Yinjite or Ravkan. Preview only. Clean cut edges, reduce scans and check other poses before export.
+
+## 2026-12-29 - Ten helmeted infantry studies - Codex
+
+Blender 4.3 generator agent_tools/infantry_head_studies.py, output/head_studies/Review.png and Infantry.blend. Procione body and helmets, ten switchable species collections. Idle previews only, no game changes.
+
+## 2026-12-29 - Dazzle, muted zebra and party vehicles - Claude
+
+New vehicle colours dazzle, black bands over white and grey panels (all Puffian-infantry nations), zebra_muted (GAL UMR KOL BRA) and party, muted colour splotches over 40% of blotchy grey (Roqualian-infantry nations ROQ LMB PER WSF; TAK stays plain grey). They cover land vehicles, mechs, helicopters, towed guns, designer choices, starting tanks and icons, including the howitzer and SAM technologies. Soldiers are unchanged. install_camo.py check: 0 faults. The black and white zebra and the glowing neon were removed and stay in PROPOSALS in vehicle_camo.py. Not seen in game.
+
+## 2026-12-29 - Designer category icons and model list - Claude
+
+57 category icons of the ship and tank designers redrawn to match the components (category_icons.py --install), five of which had no icon. Not seen in game: check that each engine and battery category shows its own drawing (interface/zz_LOK_component_categories.gfx). 30 CC BY 4.0 Sketchfab models are in agent_tools/data (licence and NoAI tags checked in the files and on the site). 27 are drawn in the ship icons, the three fixed superstructures and the Anti-Air Laser (icon_models.py) and credited. type-730_ciws, submarine_propeller and vessel_reactor are unused.
+
+## 2026-12-29 - Bipedal Kronk study - Codex
+
+Run kronk_infantry.py with Blender -- biped for output/kronk_biped. Reviewed static rifle, raised-claw and equipment case poses. The two central legs and large lateral claws follow the supplied sketch. Neither prototype is rigged or installed.
+
+## 2026-12-29 - Ship designer names, icons and ship pictures - Claude
+
+42 ship components and 11 slot titles renamed (technologies that unlock them follow), all 101 components have their own icon (ship_icons.py --install), and the designer shows our own ships instead of the base game's hulls (ship_blueprints.py --install, ten ships, eleven windows). Not seen in game: check that supercarriers and submarines use their own window, that filled slots tint their part of the ship, and that hovering lights it up.
+
+## 2026-12-29 - Kronk infantry study - Codex
+
+agent_tools/kronk_infantry.py renders the four-legged woodland prototype in output/kronk. Checked the 48-degree view, Katzen/Puffian lineup and packed rifle diffuse on reopen. Await design feedback before rigging or installation.
+
+## 2026-12-29 - Tank designer role defaults - Codex
+
+Updated the generic and 47 country pools with install_camo.py. All 2,208 TD and heavy/atomic AA entries match the parent tank. Repeated generation was identical and install_camo.py check passed. Verify the default icon when switching a fresh tier IV Siegebreaker to Anti-Air.
+
+## 2026-12-29 - Designer and startup log fixes - Codex
+
+Changed 576 flame tank pool keys to real chassis IDs, fixed the Riesigerkatzenpanzer compressor block and gave the shared human normal and specular maps unique names. Updated generators. unit_layout.py and install_camo.py check passed. Verify on a fresh startup. The IFV Artillery override and two external Workshop descriptor warnings remain.
+
+## 2026-12-29 - Super-heavy tanks removed - Codex
+
+Removed the four tank roles, designs, bonuses and dedicated assets. Compared 18 surviving chassis and AI blocks against HEAD. Landcruiser project and shared modules unchanged. Keep one old counter sprite for vanilla divisiondesignerview.gui. Unit icons and land AI passed. The playtest validator sees the same two river pixel mismatches in HEAD at x=1155, y=2425 and 2426. In game check template buttons and landcruiser production.
+
 ## 2026-12-29 - Puffian infantry installed - Claude Code
 
 PUF, its puppets PMA, PMW, PMD, PMM and PMC, PMT and VIV use the Puffian mushroom soldier, built and exported by agent_tools/puffian_infantry.py --install (42 bones, about 10,000 triangles). His cap leans back and his face is enlarged, because the game's camera hid the face under a level cap (user's screenshot; the glass helmet does show see-through in game). Red cap everywhere, woodland uniform that turns desert or snow with the climate. Clips: idle, move, attack (advancing), defend (standing), push-ups, retreat and death, plus copies that stand 1.1 units further out beside vehicles. The power armor levels show him with the coilgun, at the user's request, because it would need its own skeleton. The helmet uses the new shader effect PdxMeshLokGlass (template lok_water.shader.txt). Not seen in game since the head changed: check the face, the muzzle flash against the recoil, and the push-ups. Previews: agent_tools/output/puffian (clips.gif, camo.png, camo_vehicles.png, camo_guns.png).
 
 ## 2026-12-29 - Thermobaric vehicles, electromagnetic howitzers and icons - Claude Code
 
-agent_tools/build_thermobaric.py makes and installs light, medium, heavy and atomic thermobaric vehicles (the TOS-1A launcher the user downloaded, on our hulls) and the towed and mobile electromagnetic howitzers (railgun on the Msta carriage and in the Akatsiya), in four colours with icons. Flame chassis, flame tank units, both howitzer units and the flame battalion icons use them. The atomic one has no chassis or unit yet. New legged locomotion module icon (module_icons.py). All 28 special project icons are installed as blueprint drawings (project_icons.py install). The thermobaric projectors have their own designer drawings and component icons. Prototype icons for all 110 tank components come from component_icons.py; they are proposals and not installed. Component icon sizes are now a rule in file_layout.md. The launchers fire an eight-rocket salvo with own fuel-air blast particles, and the heavy one has working rams. Not seen in game: check scale beside other vehicles, the salvo and nation colours. Details in agent_tools/vehicle_camo.md.
+agent_tools/build_thermobaric.py makes and installs light, medium, heavy and atomic thermobaric vehicles (the TOS-1A launcher the user downloaded, on our hulls) and the towed and mobile electromagnetic howitzers (railgun on the Msta carriage and in the Akatsiya), in four colours with icons. Flame chassis, flame tank units, both howitzer units and the flame battalion icons use them. The atomic one has no chassis or unit yet. New legged locomotion module icon (module_icons.py). All 28 special project icons are installed as blueprint drawings (project_icons.py install). The thermobaric projectors have their own designer drawings and component icons. All tank components have new icons (component_icons.py --install) and short names in replace/LOK_tank_designer_l_english.yml. The two rikstanken parts keep shared icons, since no technology unlocks them. Not seen in game yet. Component icon sizes are now a rule in file_layout.md. The launchers fire an eight-rocket salvo with own fuel-air blast particles, and the heavy one has working rams. Not seen in game: check scale beside other vehicles, the salvo and nation colours. Details in agent_tools/vehicle_camo.md.
 
 ## 2026-12-29 - Heavy and atomic SPGs installed - Claude Code
 

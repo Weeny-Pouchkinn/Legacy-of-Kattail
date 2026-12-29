@@ -140,7 +140,7 @@ def coarse(mesh, step):
 def maps(diffuse):
     """Normal and gloss map for a texture of the fitted soldiers, None keeps the gloss map."""
     if "generic_infantry_diffuse" in diffuse or re.fullmatch(r"lok_axolin_generic_grey\.dds", diffuse):
-        return "western_europe_infantry_normal.dds", "western_europe_infantry_spec.dds"
+        return "lok_human_gear_infantry_normal.dds", "lok_human_gear_infantry_spec.dds"
     if "exoskeleton" in diffuse:
         return FLAT, "lok_exoskeleton_specular.dds"
     return FLAT, None

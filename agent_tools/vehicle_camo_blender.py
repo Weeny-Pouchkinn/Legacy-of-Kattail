@@ -73,8 +73,21 @@ def unwrap(vehicle):
     image.save()
 
 
-def render(vehicle, spec):
+def importer():
+    """The mesh add-on with settings of its own, so another Blender running at the same time cannot garble them."""
+    import tempfile
+    import types
+    name = "bl_ext.user_default.io_pdx_mesh.external.appdirs"
+    if name not in sys.modules or not getattr(sys.modules[name], "lok", False):
+        stub, folder = types.ModuleType("appdirs"), tempfile.mkdtemp(prefix="lok_pdx_")
+        stub.user_data_dir, stub.lok = lambda *_, **__: folder + "/settings", True
+        sys.modules[name] = stub
     from bl_ext.user_default.io_pdx_mesh.pdx_blender import blender_import_export as io
+    return io
+
+
+def render(vehicle, spec):
+    io = importer()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # Plain names keep the importer from looking for textures that are not exported yet.
@@ -152,7 +165,28 @@ def render(vehicle, spec):
         for scheme in JOB["schemes"]:
             image.image = bpy.data.images.load(str(CACHE / f"{vehicle}_{scheme}.png"))
             scene.render.filepath = str(CACHE / f"{vehicle}_{scheme}_{name}.png")
+            glow = CACHE / f"{vehicle}_{scheme}_glow.png"
+            if not glow.exists():
+                bpy.ops.render.render(write_still=True)
+                continue
+            # Lamps show their own colour. Night turns the lights down and leaves only that.
+            lit, blend, mask = (tree.nodes.new(k) for k in ("ShaderNodeEmission", "ShaderNodeMixShader", "ShaderNodeTexImage"))
+            mask.image = bpy.data.images.load(str(glow))
+            mask.image.colorspace_settings.name = "Non-Color"
+            amount = tree.nodes.new("ShaderNodeMath")
+            amount.operation = "MULTIPLY"
+            for a, b in ((image.outputs[0], lit.inputs[0]), (mask.outputs[0], amount.inputs[0]), (amount.outputs[0], blend.inputs[0]),
+                         (shader.outputs[0], blend.inputs[1]), (lit.outputs[0], blend.inputs[2]), (blend.outputs[0], out.inputs[0])):
+                tree.links.new(a, b)
+            amount.inputs[1].default_value = 0  # The game does not light them by day.
             bpy.ops.render.render(write_still=True)
+            if name == "view":
+                world = scene.world.node_tree.nodes["Background"].inputs[1]
+                amount.inputs[1].default_value, sun.data.energy, world.default_value = 1, .25, .06
+                scene.render.filepath = str(CACHE / f"{vehicle}_{scheme}_night.png")
+                bpy.ops.render.render(write_still=True)
+                sun.data.energy, world.default_value = 3, .8
+            tree.links.new(shader.outputs[0], out.inputs[0])
 
 
 for name in JOB["vehicles"]:

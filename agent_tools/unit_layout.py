@@ -330,6 +330,9 @@ def check():
         if file.name.lower() in textures:
             faults.append(f"{file.name} exists twice. The game finds textures by name.")
         textures[file.name.lower()] = file
+        if file.is_relative_to(UNITS) and file.name.lower() in game and not any(
+                (base / file.relative_to(ROOT)).is_file() for base in packs()):
+            faults.append(f"{file.name} duplicates a game texture at another path")
     loose = [p.name for p in UNITS.iterdir() if p.is_file()]
     faults += [f"{n} is not in a unit folder" for n in loose]
     faults += [f"unknown folder {p.name}, add it to FOLDERS" for p in UNITS.iterdir() if p.is_dir() and p.name not in (*FOLDERS, SHARED)]
