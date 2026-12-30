@@ -37,6 +37,8 @@
   `£pol_power §Y50§! £infantry_equipment_text_icon §Y5000§!`), costs taken in a
   hidden `complete_effect`.
 
+For equipment gated by both research and a special project, check both completion orders and country history grants. Keep the unlock independent of optional template rewards. The fixed armor regression check in agent_tools/validate_fixed_armor.py covers this pattern and checks the corresponding technology sprites, equipment pools and national defaults.
+
 ## Scope, selection and persistent state
 - A bare on_startup effect has no scope. Enter a concrete state or country
   before calling a scripted effect. For a single global pass use one stable

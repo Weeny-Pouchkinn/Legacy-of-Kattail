@@ -428,6 +428,27 @@ def soldier_entities():
     return meshes, out
 
 
+def fixed_armor():
+    """Fixed equipment, visible technology (if any), vehicle and numeral."""
+    yield "gw_tank_equipment", "gwtank", "medium_tank", 1
+    yield "amphibious_tank_equipment_1", "amphibious_tank", "light_tank", 2
+    for size, walker in (("light", "light_mech"), ("medium", "assault_mech"), ("heavy", "heavy_mech"), ("modern", "atomic_mech")):
+        atomic = size == "modern"
+        model = "atomic" if atomic else size
+        last = "advanced_2" if size == "heavy" else "nuclear"
+        for n, stage in enumerate(("basic", "improved", "advanced", last), 1):
+            tier = None if atomic else n
+            yield ("atomic" if atomic else size) + f"_mech_equipment_{n}", None, walker, tier
+            for role, suffix, art in (("tank", "", "tank"), ("td", "_destroyer", "tank"),
+                                      ("art", "_artillery", "spg"), ("spaa", "_aa", "spaa")):
+                if art == "spaa" and size in ("heavy", "modern"):
+                    art = "tank"
+                tech = None if atomic else f"{stage}_{size}_{role}"
+                yield f"{size}_tank{suffix}_equipment_{n}", tech, f"{model}_{art}", tier
+            if atomic:
+                break
+
+
 def icon_sprites():
     """Designer icons in every colour, and nation versions of the icons that cannot be picked."""
     line = lambda name, file: f'\tspriteType = {{ name = "{name}" textureFile = "{file}" legacy_lazy_load = no }}\n'
@@ -436,15 +457,27 @@ def icon_sprites():
         for scheme in SCHEMES[1:]:
             out += [line(sprite(stem, tier, scheme), icon_file(vehicle, tier, scheme)) for tier in tiers(vehicle)]
     generic = {}
+    existing = set()
     for path in (ROOT / "interface/Technologies.gfx", ROOT / "interface/LOK_miscellaneous_icons.gfx", ROOT / "interface/LOK_tank_designer_icons.gfx"):
         text = re.sub(r"#[^\n]*", "", path.read_bytes().decode("utf-8-sig"))
         for name, file in re.findall(r'name\s*=\s*"(GFX_[^"]+)"\s*texturefile\s*=\s*"([^"]+)"', text, re.I):
+            existing.add(name)
             found = re.search(r"camo/lok_camo_(mechanized|motorized|himars|amphibious_mechanized|armored_car_missile|armored_car|aerocar|anti_air|artillery|em_howitzer|em_spg|light_thermobaric|medium_thermobaric|heavy_thermobaric)(?:_(\d))?_woodland\.dds", file)
             hull = re.search(r"camo/(lok_\w+_tank_undesigned)_woodland\.dds", file)
             if hull:
                 found = re.match(r"(.*?)()$", hull[1])
             if found and "archetype" not in name and not re.match(r"GFX_[A-Z]{3}_", name):
                 generic[name] = found.groups()
+    # Fixed production looks up equipment IDs. Research also uses the tech ID.
+    for equipment, tech, vehicle, tier in fixed_armor():
+        for key in filter(None, (equipment, tech)):
+            name = f"GFX_{key}_medium"
+            generic[name] = (vehicle, tier)
+            if name not in existing:
+                out.append(line(name, icon_file(vehicle, tier, "woodland")))
+    for kind in ("armor", "engine"):
+        for n in range(1, 5):
+            out.append(line(f"GFX_lok_fixed_{kind}_{n}_medium", f"gfx/interface/technologies/nsb_{kind}_tech_{n}.dds"))
     file = lambda vehicle, tier, scheme: f"{ICONS}{vehicle}_{scheme}.dds" if vehicle.endswith("_undesigned") else icon_file(vehicle, tier, scheme)
     for scheme, tags in NATIONS.items():
         for tag in tags.split():
@@ -463,6 +496,12 @@ TANK_FALLBACKS = {
 
 
 def chassis_types(vehicle):
+    entries = designer_types(vehicle)
+    known = {name for name, _ in entries}
+    return entries + [(name, tier) for name, _, art, tier in fixed_armor() if art == vehicle and name not in known]
+
+
+def designer_types(vehicle):
     """Chassis type and icon tier. The game looks up the duplicated chassis, such as light_tank_aa_chassis_4. A missing tier falls back to tier I."""
     kind = DESIGNER[vehicle][3]
     if vehicle in TANK_FALLBACKS:
@@ -508,9 +547,14 @@ def designer_defaults():
     text = path.read_bytes().decode("utf-8-sig")
     lines = text.split("\r\n")
     end = lines.index("}")
+    fixed = {name for name, *_ in fixed_armor()}
     for vehicle in DESIGNER:
         for name, tier in chassis_types(vehicle):
             at = [i for i, x in enumerate(lines[:end]) if x.startswith(f"\t{name} = ")]
+            if not at and name in fixed:
+                lines.insert(end, default_line(name, vehicle, tier))
+                end += 1
+                continue
             assert len(at) == 1, (name, at)
             lines[at[0]] = default_line(name, vehicle, tier)
     path.write_bytes("\r\n".join(lines).encode())

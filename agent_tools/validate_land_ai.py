@@ -301,6 +301,9 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
             [0, 1, 2, 3, 4], [100, 104, 108, 112], [False, True], [False, True], [False, True], [False, True]):
         tech = set(technologies)
         projects = {"sp:sp_land_walker_prototypes"} if walkers else set()
+        tech -= {f"lok_medium_walker_{n}" for n in range(1, 5)}
+        if walkers and not nsb:
+            tech.add("lok_medium_walker_1")
         # Preserve the real DLC split in the fixtures, rather than giving both
         # legacy and chassis techs to every simulated country.
         tech -= {"basic_light_tank", "basic_medium_tank", "improved_medium_tank"} if nsb else {
@@ -365,6 +368,10 @@ def check_scenarios(templates, predicates, strategies, default, technologies):
                     # Tanks stay the larger armoured arm of an industrial power
                     assert factories < 30 or ratios["mechs"] < ratios["armor"], (c, ratios)
         count += 1
+    # The project can finish before the first MBT is researched.
+    c = Country(100, nsb=False, technologies={"lok_light_walker_1"}, projects={"sp:sp_land_walker_prototypes"})
+    assert not conditions.all(conditions.predicates["lok_ai_land_walker_country"].children, predicates, c)
+    assert not conditions.all(conditions.predicates["lok_ai_land_can_design_armor"].children, predicates, c)
     for restricted in ["paluush", "non_playable"]:
         c = Country(factories=100, technologies=set(technologies))
         setattr(c, restricted, True)

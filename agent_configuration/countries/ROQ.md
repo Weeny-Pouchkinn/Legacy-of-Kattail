@@ -2,7 +2,7 @@
 
 ## Notes (hand-written)
 
-_None yet. Add path logic, gotchas and design decisions here._
+The starting Battle Walker divisions require Walker Prototypes in both DLC branches. Without NSB, grant the fixed tier I IFV and MBT walker unlocks alongside their starting tanks.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->
 

@@ -19,11 +19,11 @@ Limit build, paint and render with `--only NAME`. render also redraws the fleet.
 
 # ship_camo.py
 
-Paints the installed ships in the dazzle pattern of vehicle_camo.py for the nations with dazzle vehicles (Puffians only, no other camouflage on ships, user decision). Hulls are black below the water, not red (user decision). Without arguments it only draws the preview. `install` writes meshes, textures, icons and text, `scripts` only the text, and `check` follows the names. Run it again after changing a ship in install_ships.py or the dazzle nations in install_camo.py.
+Paints the installed ships in dazzle, party, Mist and Measure 21 for every nation. Nations with dazzle or party vehicles start with ships to match (user decision). Ship-only defaults in REGIONS give Mist to the Herzlands and Measure 21 to Arivoejo. Cross-check geography triggers against registered tags (MEC in Westherzlands). Rerun ship_camo.py scripts after installing base icons to refresh the six FRA texture overrides. Below the waterline use black for dazzle, purple for party, dark grey for Mist and medium grey for Measure 21. Without arguments it only draws the preview. `install` writes meshes, textures, icons and text, `scripts` only the text, and `check` follows the names. Run it again after changing a ship in install_ships.py or the nations in install_camo.py. `--schemes party` limits painting to one colour. After a paint change regenerate both the map texture and side render before exporting icons. Mist uses the same patch scale on both.
 
-- A painted ship has a mesh of its own, because the carrier and the smaller ships share and mirror parts of their texture. `check` compares its bones, gun places and shape with the grey ship.
-- `BANDS` sets how fine the pattern is on the map. Icons use the wider `ICON_BANDS`, or the pattern turns to noise.
-- The mod has no ship pools in graphic_db, so TAG_<sprite>_entity picks the model and GFX_TAG_<technology>_medium the icon. visual_level adds its number: PUF_carrier_2_entity.
+- A painted ship has a mesh of its own, because the carrier and the smaller ships share and mirror parts of their texture. All colours share it (lok_<ship>_dazzle.mesh) and swap its texture. `check` compares its bones, gun places and shape with the grey ship.
+- `MAP_LOOK` sets how fine the bands and blotches are on the map. Icons use the coarser `ICON_LOOK`, or the pattern turns to noise.
+- Keep grey and every colour in the default graphic_db pools for every concrete hull tier. Country pools put each nation's own colour first. Use explicit grey entities so a TAG override cannot turn a grey selection back into its colour. Keep TAG_<sprite>_entity and GFX_TAG_<technology>_medium for national defaults outside the picker.
 - Designer pictures and combat silhouettes are line drawings and stay the same for everyone.
 - To rename a material's texture, match text fields only. A mesh also calls its point normals "n".
 

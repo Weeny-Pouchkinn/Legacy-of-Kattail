@@ -684,7 +684,7 @@ def paint(vehicle, schemes):
         striped, legs = "stripes" in extra, vehicle.endswith("_mech")
         width = span / STRIPES_PER_LENGTH / (1.7 if legs else FINER_STRIPES.get(vehicle, 1))
         for tone, share, seed in [extra["stripes"]] if striped else extra.get("patches", ()) if extra else patches:
-            value = stripes(sample, seed + shift, width, legs) if striped else field(sample, seed + shift, span / PATCHES_PER_LENGTH)
+            value = stripes(sample, seed + shift, width, legs) if striped else field(sample, seed + shift, span / PATCHES_PER_LENGTH / VEHICLES[vehicle].get("finer_patches", 1))
             blend = np.clip((value - np.quantile(value[inner], 1 - share)) / (.12 if striped else .35) + .5, 0, 1)[:, None]
             colour += (np.array(tone, np.float32) - colour) * blend
         if "dazzle" in extra:
@@ -693,6 +693,8 @@ def paint(vehicle, schemes):
         image = base.astype(np.float32)
         image[green] = np.array(ground, np.float32) * .78 * level
         image[where] = colour * store["detail"][where][:, None]
+        if "finish" in VEHICLES[vehicle]:
+            VEHICLES[vehicle]["finish"](image, store, scheme)
         image *= store["shade"][..., None]
         if "lamps" in extra:
             image, mask = light_up(image, store, extra["lamps"], running_gear(vehicle), vehicle)
@@ -804,10 +806,22 @@ def glow_normal(vehicle, scheme, target):
     plain.unlink()
 
 
+def export_mesh(vehicle, target):
+    source = CACHE / f"{vehicle}.mesh"
+    if vehicle in ("light_tank", "medium_spg", "em_spg"):
+        from vehicle_armour import repair
+
+        data, arrays = read_mesh(source)
+        repair(arrays, parts(arrays["p"], arrays["tri"]), vehicle)
+        write_mesh(target, data, arrays, f"lok_camo_{vehicle}_woodland.dds")
+    else:
+        target.write_bytes(source.read_bytes())
+
+
 def export(vehicles, dest, schemes=None):
     dest.mkdir(parents=True, exist_ok=True)
     for vehicle in vehicles:
-        (dest / f"lok_camo_{vehicle}.mesh").write_bytes((CACHE / f"{vehicle}.mesh").read_bytes())
+        export_mesh(vehicle, dest / f"lok_camo_{vehicle}.mesh")
         for scheme in schemes or SCHEMES:
             if lamps(scheme):
                 glow_normal(vehicle, scheme, dest / f"lok_camo_{vehicle}_{scheme}_normal.dds")

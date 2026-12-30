@@ -319,9 +319,9 @@ def place(name):
     else:
         from power_armor import importer
         before = set(scene.objects)
-        unit, _, colour = name.partition("@")  # battleship@dazzle is the battleship in the colours of ship_camo.py.
+        unit, _, colour = name.partition("@")  # battleship@party is the battleship in a colour of ship_camo.py.
         file = ROOT / f"gfx/models/units/{unit}/lok_{unit}"
-        importer().import_meshfile(f"{file}{'_' + colour if colour else ''}.mesh", join_materials=False)
+        importer().import_meshfile(f"{file}{'_dazzle' if colour else ''}.mesh", join_materials=False)
         new = [o for o in scene.objects if o not in before]
         bpy.context.view_layer.update()
         ship = next(o for o in new if o.type == "MESH")

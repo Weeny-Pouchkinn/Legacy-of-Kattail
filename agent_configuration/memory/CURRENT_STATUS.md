@@ -2,6 +2,26 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-30 - Regional ship defaults - Codex
+
+Measure 21 v6 is selectable on all 31 hulls and preferred for nine Arivoejo tags. Mist is preferred for 43 Herzlands tags including MEC. Check KTN and FRA designer defaults in game.
+
+## 2026-12-30 - Ship finishes - Codex
+
+Installed Mist v2 as an optional ship model and icon on 31 hulls. Regenerated party models and icons with purple lower hulls. Keep national defaults unchanged. Check the ship designer and map in game.
+
+## 2026-12-30 - Non-NSB armor - Codex
+
+Fixed armor now mirrors NSB research. Walker Prototypes pairs with each tank tier, including the NMI, PER and ROQ starts. install_camo.py covers fixed tech and equipment art. validate_fixed_armor.py, validate_land_ai.py and install_camo.py check passed. Verify production, both walker unlock orders and tier IV visuals in game without NSB.
+
+## 2026-12-30 - Party ships - Claude
+
+All ten warships and their icons also come in party camouflage, the default for ROQ, LMB, PER and WSF. The ship designer offers grey, dazzle and party to every nation. Made by ship_camo.py, which now takes any colour in SCHEMES. Not seen in game.
+
+## 2026-12-30 - Bradley and Akatsiya armour - Codex
+
+Recessed the Bradley inner roof and trimmed overlapping armour on medium_spg and em_spg at vehicle_camo export. Eight static views per installed mesh showed under 0.15% near-overlap. Check map zoom and moving turrets in game.
+
 ## 2026-12-29 - Dazzle ships - Claude
 
 Installed dazzle versions of all ten warships and their 31 research icons for the Puffian nations, with black hulls below the water (user decisions). ship_camo.py makes everything, see ship_models.md. Other nations keep the grey ships. Turrets and icons are untested in game.

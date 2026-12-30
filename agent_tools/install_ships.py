@@ -518,7 +518,8 @@ def check():
                  "destroyer_entity", "light_cruiser_entity", "heavy_cruiser_entity"):
         if names.count(name) != 1:
             faults.append(f"{name} is defined {names.count(name)} times")
-    faults += [f"{n} would replace our ship" for n in set(names) if re.match(r"(FRA|PRC|BRA|PER|CHL)_(battleship|carrier|submarine|destroyer|(light|heavy)_cruiser)(_\d)?_entity$", n)]
+    painted = set(re.findall(r'name = "(\w+_entity)" pdxmesh = "lok_\w+_mesh"', asset))  # Ours, from ship_camo.py.
+    faults += [f"{n} would replace our ship" for n in set(names) if (n not in painted or names.count(n) > 1) and re.match(r"(FRA|PRC|BRA|PER|CHL)_(battleship|carrier|submarine|destroyer|(light|heavy)_cruiser)(_\d)?_entity$", n)]
     ours = L.dds_files()
     for file in [*MODELS, *M.LENGTHS]:
         path = L.model(file)

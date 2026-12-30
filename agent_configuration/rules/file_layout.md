@@ -42,6 +42,8 @@ remove the entire obsolete comment or retain a leading # on the remaining text.
 
 ## Characters and interface
 
+For compact research nodes, check the small GUI widget and the folder-specific small background sprites for available, unavailable, researched and currently researching states. In the non-NSB armor tree, missing standard sprites left a small icon on a full-width background even with force_use_small_tech_layout enabled (in-game screenshot, 2026-12-30). Special-project sprites cover a separate set of states.
+
 - Painter writes common/characters/TAG.txt. The permanent home is independent
   of later recruitment. Unowned definitions can use LOK_shared.txt. Keep one
   characters wrapper, a country header and alphabetical character IDs.

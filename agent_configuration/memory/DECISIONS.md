@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-30 - Fixed armor without No Step Back
+
+Match NSB's four tank tiers and three sizes, with TD, SPG and SPAA subtechnologies. Walker Prototypes and the matching tank tier jointly unlock each fixed walker in either order. Tier IV is conventional Next-Generation equipment. Atomic vehicles stay in the separate Atomic Tank project. Use the same national vehicle art in both modes.
+
 ## 2026-12-29 - Kronk infantry
 
 ACR, EUL, KRO and NKR use the refined blue eight-legged Kronk with claw-held weapons. Use forest by default, desert and snow for acclimatisation. Keep `lok_infantry_kronk_grey_entity` unassigned for later. Follow the existing non-humanoid coilgun fallback for power armor.

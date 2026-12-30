@@ -11,6 +11,10 @@ It only reads the installed models and icons. Results go to agent_tools/output/v
 | sheet | Builds the proposal sheets and icons | render |
 | export | Writes meshes, DXT1 textures and icons to `--dest` | Approving a look |
 
+The export step uses `vehicle_armour.py` (Shapely 2.1+, GEOS 3.10+) for light_tank, medium_spg and em_spg.
+Run on the unmodified bake cache only. Keep topology changes after painting and variant assembly, since both use original face or component indices.
+For z-fighting, check overlapping surface area from above and oblique views on the exported meshes. Duplicate triangle checks miss partial overlaps between different triangulations. Check the silhouette and never cut against another animated bone.
+
 Limit any stage with `--only NAME`, and paint and render with `--schemes NAME`. Add a scheme by adding a line to `SCHEMES`, and a vehicle by adding one to `VEHICLES`.
 
 Looks in `PROPOSALS` are only painted when named, such as `paint render sheet --only light_tank --schemes zebra zebra_muted`, and get their own sheet. export and the installers skip them. To approve one, move it to `SCHEMES`, then paint and render it, give it nations in `NATIONS` in install_camo.py and follow "Adding a colour" below.

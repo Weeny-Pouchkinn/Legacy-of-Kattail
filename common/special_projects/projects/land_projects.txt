@@ -15,15 +15,18 @@ sp_land_walker_prototypes = {
 
 	project_tags = sp_tag_tank
 
-	allowed = {
-		has_dlc = "No Step Back"
-	}
-
 	available = {
 		FROM = {
-			has_tech = engine_tech_1
-			has_tech = armor_tech_1
 			has_tech = construction2
+			if = {
+				limit = { has_dlc = "No Step Back" }
+				has_tech = engine_tech_1
+				has_tech = armor_tech_1
+			}
+			else = {
+				has_tech = lok_fixed_engine_1
+				has_tech = lok_fixed_armor_1
+			}
 		}
 	}
 
@@ -34,13 +37,71 @@ sp_land_walker_prototypes = {
 
 	project_output = {
 		enable_equipment_modules = {
+			limit = { has_dlc = "No Step Back" }
 			tank_legged_locomotion
 		}
 		enable_subunits = {
+			limit = { has_dlc = "No Step Back" }
 			light_mech
 			medium_mech
 			heavy_mech
 			superheavy_mech_support
+		}
+		country_effects = {
+			if = {
+				limit = { NOT = { has_dlc = "No Step Back" } }
+				custom_effect_tooltip = LOK_fixed_walkers_tt
+				hidden_effect = {
+					if = {
+						limit = { has_tech = basic_light_tank NOT = { has_tech = lok_light_walker_1 } }
+						set_technology = { lok_light_walker_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_light_tank NOT = { has_tech = lok_light_walker_2 } }
+						set_technology = { lok_light_walker_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_light_tank NOT = { has_tech = lok_light_walker_3 } }
+						set_technology = { lok_light_walker_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = nuclear_light_tank NOT = { has_tech = lok_light_walker_4 } }
+						set_technology = { lok_light_walker_4 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = basic_medium_tank NOT = { has_tech = lok_medium_walker_1 } }
+						set_technology = { lok_medium_walker_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_medium_tank NOT = { has_tech = lok_medium_walker_2 } }
+						set_technology = { lok_medium_walker_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_medium_tank NOT = { has_tech = lok_medium_walker_3 } }
+						set_technology = { lok_medium_walker_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = nuclear_medium_tank NOT = { has_tech = lok_medium_walker_4 } }
+						set_technology = { lok_medium_walker_4 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = basic_heavy_tank NOT = { has_tech = lok_heavy_walker_1 } }
+						set_technology = { lok_heavy_walker_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_heavy_tank NOT = { has_tech = lok_heavy_walker_2 } }
+						set_technology = { lok_heavy_walker_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_heavy_tank NOT = { has_tech = lok_heavy_walker_3 } }
+						set_technology = { lok_heavy_walker_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_2_heavy_tank NOT = { has_tech = lok_heavy_walker_4 } }
+						set_technology = { lok_heavy_walker_4 = 1 popup = no }
+					}
+				}
+			}
 		}
 	}
 
