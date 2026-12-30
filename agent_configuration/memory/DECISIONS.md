@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-12-30 - Party aircraft
+
+Fixed-wing Party follows land Party nations and tank patch colours across upper and lower surfaces. Keep grey nose cones. Nuclear variants add only the trefoil.
+
+## 2026-12-30 - Herzlands fixed-wing aircraft
+
+Use Flanker v7 for Herzlands aircraft except WAC, which retains Soviet. Keep ships, helicopters and land vehicles independent.
+
+## 2026-12-30 - National aircraft palettes
+
+Use Soviet camouflage for 4BO nations and Light Grey elsewhere. Keep grey noses, grey conventional undersides and blue-grey nuclear undersides with the trefoil. Prepare both designer choices for later without enabling the designer.
+
+## 2026-12-30 - RPG movement
+
+Run while attacking with one slight kick per rocket. Keep defence and support attack steady.
+
+## 2026-12-30 - Infantry combat visuals
+
+Snap the RPG crew back once on entering combat, with no rifle recoil. Keep the impact point independent of rig size. Use 80% scale for Kronk infantry and preserve escort clearance. Keep the heavy SPG stationary at idle.
+
+## 2026-12-30 - 4BO vehicle defaults
+
+ACR KRO NKR YIN WAC EUL DAW BAZ ENO use 4BO olive (84, 100, 65) with fine colour noise for vehicles and helicopters. DAW leaves desert. Keep soldier uniforms unchanged.
+
 ## 2026-12-30 - Fixed armor without No Step Back
 
 Match NSB's four tank tiers and three sizes, with TD, SPG and SPAA subtechnologies. Walker Prototypes and the matching tank tier jointly unlock each fixed walker in either order. Tier IV is conventional Next-Generation equipment. Atomic vehicles stay in the separate Atomic Tank project. Use the same national vehicle art in both modes.

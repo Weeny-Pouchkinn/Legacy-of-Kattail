@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+Fixed-wing jets use Flanker v7 from install_aircraft.py.
+
 SHELVED since 27 December 2026: PAW uses the generic focus tree. Its tree and its three starting spirits wait behind lok_paw_content_is_enabled (common/scripted_triggers/lok_PAW_triggers.txt). Set it to always = yes to bring them back.
 
 <!-- GENERATED BEGIN: agent_tools/country_overview.py, do not edit by hand -->

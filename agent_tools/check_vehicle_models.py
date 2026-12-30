@@ -165,7 +165,12 @@ def validate(mesh, animations):
             if mesh.name in ("lok_medium_tank.mesh", "lok_assault_mech.mesh", "lok_heavy_mech.mesh"):
                 bpy.context.scene.frame_set(sample)
                 check_attachments(model.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-            assert np.max(abs(pose(rig, 1) - pose(rig, sample))) > 1e-6, clip
+            if clip.name == "lok_heavy_spg_idle.anim":
+                first = pose(rig, 1)
+                for frame in range(2, bpy.context.scene.frame_end + 1):
+                    assert np.allclose(first, pose(rig, frame), atol=1e-6), clip
+            else:
+                assert np.max(abs(pose(rig, 1) - pose(rig, sample))) > 1e-6, clip
     print("Validated", mesh.name, len(model.data.polygons), "triangles,", len(animations), "clips")
 
 

@@ -47,6 +47,7 @@ SCHEMES = {
     "tundra": ((160, 165, 158), [((201, 204, 199), .30, 14), ((118, 126, 107), .27, 8),
                                  ((113, 99, 80), .17, 3), ((88, 92, 86), .06, 30)]),
     "grey": ((92, 95, 96), []),
+    "4bo": ((84, 100, 65), []),
     # "stripes" holds the stripe colour, the share it covers and a seed, painted over the base colour.
     "zebra_muted": ((178, 164, 132), dict(stripes=((108, 91, 70), .47, 5))),
     # Ship dazzle: straight dark bands that kink from one panel to the next. "dazzle" holds the grey of every other panel, the dark colour and a seed.
@@ -663,6 +664,25 @@ def light_up(image, store, colour, gear, vehicle):
     return image + (tone - image) * mask[..., None], mask
 
 
+def olive_grain(image, points, painted, ground):
+    # Sample in model space so the grain continues across UV seams.
+    from scipy.ndimage import map_coordinates
+
+    p = points[painted]
+    if not len(p):
+        return
+    p = (p - p.min(0)) / max(np.ptp(p, axis=0).max(), 1e-8)
+    rng = np.random.default_rng(42)
+
+    def noise(freq):
+        grid = rng.standard_normal((80, 80, 80), dtype='f')
+        return map_coordinates(grid, p.T * freq, order=1, mode='grid-wrap')
+
+    delta = (noise(95) * 4 + noise(315) * 6 + noise(24) * 2)[:, None]
+    delta = delta + noise(120)[:, None] * [2, 0, -3]
+    image[painted] *= 1 + delta / ground
+
+
 def paint(vehicle, schemes):
     store = np.load(CACHE / f"{vehicle}_bake.npz")
     base, points, painted, used = (store[k] for k in ("base", "points", "painted", "used"))
@@ -696,6 +716,8 @@ def paint(vehicle, schemes):
         if "finish" in VEHICLES[vehicle]:
             VEHICLES[vehicle]["finish"](image, store, scheme)
         image *= store["shade"][..., None]
+        if scheme == "4bo":
+            olive_grain(image, points, painted, ground)
         if "lamps" in extra:
             image, mask = light_up(image, store, extra["lamps"], running_gear(vehicle), vehicle)
             save_texture(mask * 255, CACHE / f"{vehicle}_{scheme}_glow.png", scheme)

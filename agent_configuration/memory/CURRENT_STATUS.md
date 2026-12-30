@@ -2,6 +2,30 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2026-12-30 - Party aircraft - Codex
+
+Installed full-body Party aircraft for ROQ LMB PER WSF. Verified 10 textures, 26 icons and unchanged helicopter assets. Check PER and ROQ in research and production.
+
+## 2026-12-30 - Herzlands aircraft - Codex
+
+Flanker v7 for 42 Herzlands tags, excluding WAC. F-16 and B-1B paints match approved v7 exactly. Check FRA and WAC production and flight visuals.
+
+## 2026-12-30 - Soviet aircraft - Codex
+
+Installed Soviet paint on six fixed-wing types and four nuclear variants for the nine 4BO tags. Check ACR research, production and air missions against a Light Grey nation. Designer pools are dormant.
+
+## 2026-12-30 - Running RPG attack - Codex
+
+All five rigs now use lok_rpg_run in attack with one slight kick. Blender verified the impact height and 10-unit forward target. Check the running loop and province placement in game.
+
+## 2026-12-30 - Infantry fire and heavy SPG - Codex
+
+Added five RPG holds with a provisional 10-unit impact distance. Kronk scale is 0.8 with recoil-timed muzzle events. Heavy SPG idle is fixed and its pivot pins reach the cradle. Vehicle, species, layout and camo checks passed. Check map impact distance and flash timing in game.
+
+## 2026-12-30 - 4BO vehicles - Codex
+
+Built 4BO icons and models for nine national defaults. All three source textures match the approved preview. Vehicle and aircraft checks passed. Check DAW and ACR in the designer and on the map.
+
 ## 2026-12-30 - Regional ship defaults - Codex
 
 Measure 21 v6 is selectable on all 31 hulls and preferred for nine Arivoejo tags. Mist is preferred for 43 Herzlands tags including MEC. Check KTN and FRA designer defaults in game.

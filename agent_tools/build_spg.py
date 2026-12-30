@@ -232,7 +232,7 @@ def heavy_spg(m):
         flank = lambda a, b: (min(side * a, side * b), max(side * a, side * b))
         plate(*flank(.57, .69), [(z + .85, 1.62), (z + .32, y + .1), (z + .18, y + .3), (z - .18, y + .3), (z - .32, y + .1), (z - .75, 1.62)], "Turret")
         plate(*flank(.68, .75), [(z + .55, 1.62), (z + .2, y - .3), (z - .2, y - .3), (z - .45, 1.62)], "Turret", False)
-        m.rod((side * .55, y, z), (side * .78, y, z), .24, "Turret", True, 18)
+        m.rod((side * .28, y, z), (side * .78, y, z), .24, "Turret", True, 18)
         m.rod((side * .78, y, z), (side * .84, y, z), .16, "Turret", False, 18)
         for k in range(6):
             t = 2 * math.pi * k / 6
@@ -422,7 +422,7 @@ def build(name):
         for i in range(frames):
             t = 2 * math.pi * i / (frames - 1)
             root, swing, up, kick = Matrix(), 0, spec["up"][clip], 0
-            if clip == "idle":
+            if clip == "idle" and name != "heavy_spg":
                 swing, up = 7 * math.sin(t), up + 2 * math.sin(2 * t)
             if clip == "move":
                 root = Matrix.Translation((0, 0, .014 * math.sin(2 * t))) @ turn(Vector((0, 0, .5)), .35 * math.sin(t), "X")

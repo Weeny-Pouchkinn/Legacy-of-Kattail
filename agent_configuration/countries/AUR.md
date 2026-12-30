@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+Fixed-wing jets use Flanker v7 from install_aircraft.py.
+
 Meorwin retains the heavy tank speed and breakthrough bonuses. They do not extend to landcruisers.
 
 **Story** (drafted by Claude from focus/event text 2026-12-06; correct freely).

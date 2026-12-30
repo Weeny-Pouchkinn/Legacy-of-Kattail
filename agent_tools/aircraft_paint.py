@@ -232,7 +232,20 @@ def prepare(name):
     return done
 
 
-def paint(name):
+# Preview palettes are separate from installed livery keys.
+PALETTES = {
+    "light_grey": LIVERIES["normal"],
+    "party": dict(top=V.SCHEMES["party"][0], belly=V.SCHEMES["party"][0], land_pattern=True,
+                  patches=V.SCHEMES["party"][1]["patches"], nose=LIVERIES["normal"]["nose"], arms=LIVERIES["normal"]["arms"]),
+    "flanker": dict(top=(74, 117, 134), belly=(74, 117, 134), frequency=4.15, full_blue=True,
+                    nose=(185, 188, 190), arms=(179, 186, 192),
+                    patches=[((67, 95, 113), .32, 17), ((134, 173, 184), .29, 36), ((88, 140, 157), .22, 55)]),
+    "soviet": dict(top=(120, 125, 77), belly=(169, 174, 177), frequency=3.15, wrap_belly=True, nose=LIVERIES["normal"]["nose"], arms=(210, 216, 215),
+                   patches=[((77, 87, 53), .36, 17), ((157, 143, 97), .25, 36), ((107, 84, 59), .15, 55)]),
+}
+
+
+def paint(name, liveries=None):
     store = dict(np.load(V.CACHE / f"{name}_raw.npz"))
     p, tri, flat, part = geometry(name)
     _, a = V.read_mesh(V.SOURCES / f"{V.VEHICLES[name]['mesh']}.mesh")
@@ -265,7 +278,7 @@ def paint(name):
     wing = np.abs(flat[face][:, 1]) > .8
     joint = np.where(wing & (x > length * .07), np.abs((x + step / 2) % step - step / 2), np.abs((z + step / 2) % step - step / 2)) < width
     joint &= ~bare & ~arms
-    nose = (z < {"f16": -9.6, "f15c": -12, "b1": -12.3, "b52": -14}.get(name, -99)) & ~bare
+    nose = (z < {"f16": -9.6, "f15c": -12, "b1": -12.3, "b52": -14, **({"a10": -11.2, "viking": -10.8} if liveries else {})}.get(name, -99)) & ~bare
     shade = store["shade"].ravel()
     if name == "viking":
         # Its lettering and roundel are cut into the mesh, so drop the outlines around them.
@@ -279,13 +292,64 @@ def paint(name):
         shade = np.where(marked, shade / store["line"].ravel(), shade)
     shade = shade * np.where(joint, .8, 1)
     wear = 1 + .035 * np.clip(V.field(points, zlib.crc32(name.encode()) % 997, length / 6) / 6, -1, 1)
-    for key, livery in LIVERIES.items():
-        colour = np.array(livery["top"], np.float32) * top + np.array(livery["belly"], np.float32) * (1 - top)
+    land_colours = None
+    for key, livery in (liveries or LIVERIES).items():
+        upper = np.array(livery["top"], np.float32)
+        if livery.get("land_pattern"):
+            # Sample the entire painted surface once for both conventional and nuclear variants.
+            if land_colours is None:
+                visible = store["used"].ravel() & ~bare & ~arms & ~nose
+                sample = points - points[visible].min(0)
+                scale = np.ptp(points[visible], axis=0).max() / V.PATCHES_PER_LENGTH
+                shift = zlib.crc32(name.encode()) % 997
+                land_colours = np.tile(upper, (len(points), 1))
+                for rgb, share, seed in livery["patches"]:
+                    field = V.field(sample, seed + shift, scale)
+                    cut = np.quantile(field[visible], 1 - share)
+                    land_colours += (rgb - land_colours) * np.clip((field - cut) / .35 + .5, 0, 1)[:, None]
+            upper = land_colours
+        elif livery.get("patches"):
+            upper = np.tile(upper, (len(points), 1))
+            visible = (top[:, 0] > .5) & ~bare & ~arms & store["used"].ravel()
+            for rgb, share, seed in livery["patches"]:
+                field = V.field(points, seed, length / livery.get("frequency", 2.45))
+                cut = np.quantile(field[visible], 1 - share)
+                upper += (rgb - upper) * np.clip((field - cut) / .6 + .5, 0, 1)[:, None]
+        mask = np.ones_like(top) if livery.get("full_blue") or livery.get("land_pattern") else top
+        if livery.get("wrap_belly"):
+            # Vertical intake walls and ventral fins also sit below the paint line.
+            y = points[:, 1]
+            lower = up < -.13
+            if name == "f16":
+                lower |= ((x < 1.65) & (y < 2.03)) | (y < 1.53) | np.isin(part[face], [29, 30, 31, 32])
+            elif name == "b1":
+                lower |= np.isin(part[face], [3, 4, 13, 14, 15]) | ((x < 2.9) & (y < 1.49))
+            elif name == "a10":
+                lower |= (y < 1.53) | ((part[face] >= 14) & (part[face] <= 31))
+            elif name == "viking":
+                lower |= (y < -2.52) | ((x > 3.6) & (x < 6.2) & (y < -1.65) & (z < 1))
+            elif name == "f15c":
+                lower |= y < 2.15
+            elif name == "b52":
+                lower |= (part[face] >= 6) | (y < 1.42)
+            mask = (~lower)[:, None].astype(np.float32)
+        colour = upper * mask + np.array(livery["belly"], np.float32) * (1 - mask)
         colour *= wear[:, None]
+        if livery.get("full_blue"):
+            y = points[:, 1]
+            engines = {
+                "a10": lambda: np.isin(part[face], [2, 3, 8, 9]),
+                "b1": lambda: np.isin(part[face], [3, 4]),
+                "b52": lambda: np.isin(part[face], range(6, 14)),
+                "viking": lambda: (x > 3.6) & (x < 6.2) & (y < -1.65) & (z < 1),
+                "f15c": lambda: (x < 2.45) & (y < 2.15) & (z > -4.5),
+                "f16": lambda: ((z > 8.6) & (x < 1.15) & (y < 3.2)) | ((z > -4.4) & (z < 1.7) & (x < 1.26) & (y < 1.72)),
+            }
+            colour[engines[name]()] = livery["nose"]
         colour[nose] = livery["nose"]
         colour[arms] = livery["arms"]
         colour[bare] = tone[bare]
-        if key == "nuclear":
+        if key == "nuclear" or livery.get("marked"):
             stamp(colour, points, normal, MARKS[name])
         image = (colour * shade[:, None]).reshape(*shape, 3)
         Image.fromarray(image.clip(0, 255).round().astype(np.uint8)).save(V.CACHE / f"{name}_{key}.png", compress_level=1)

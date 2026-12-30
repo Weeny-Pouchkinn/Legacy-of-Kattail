@@ -1,6 +1,7 @@
 """Install the painted aircraft: meshes, textures, rigs, entities, nation colours and icons.
 
     python agent_tools/install_aircraft.py          install everything
+    python agent_tools/install_aircraft.py flanker  install fixed-wing camouflage after aircraft_palettes.py
     python agent_tools/install_aircraft.py scripts  only rewrite the generated text files
     python agent_tools/install_aircraft.py colours NAME  only install helicopters in these colours
     python agent_tools/install_aircraft.py check    follow every installed name to its files
@@ -11,6 +12,7 @@ import re
 import struct
 import subprocess
 import sys
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -213,16 +215,83 @@ def viking():
 
 # --- Models and icons -------------------------------------------------------------------
 
+DB = "gfx/interface/equipmentdesigner/graphic_db/01_lok_aircraft.txt"
+FINISHES = ("soviet", "flanker", "party")
+PAINTED = [(n, k) for palette in FINISHES for n in PLANES
+           for k in ([palette, palette + "_marked"] if n in NUCLEAR else [palette])]
+
+
+def air_tags():
+    from ship_camo import REGIONS
+    result = dict.fromkeys(I.NATIONS["4bo"].split(), "soviet")
+    # WAC retains Soviet aircraft despite its Herzlands ship default.
+    result.update({tag: "flanker" for tag in REGIONS["mist"].split() if tag != "WAC"})
+    result.update(dict.fromkeys(I.NATIONS["party"].split(), "party"))
+    return result
+
+
+def painted(spec, palette):
+    name, key, tier = spec
+    return name, palette + ("_marked" if key == "nuclear" else ""), tier
+
+
+def palette_icons():
+    for equipment, spec in LIST_ICON.items():
+        for palette in ("light_grey", *FINISHES):
+            yield f"GFX_LOK_air_{equipment}_{palette}_medium", icon_name(*(spec if palette == "light_grey" else painted(spec, palette)))
+    for tag, palette in air_tags().items():
+        for name, spec in (ICON | LIST_ICON).items():
+            yield f"GFX_{tag}_{name}_medium", icon_name(*painted(spec, palette))
+
+
+def aircraft_choices():
+    # Fixed equipment, plus the corresponding tiered airframes and duplicated roles.
+    roles = {"small_plane_airframe": "fighter", "small_plane_cas_airframe": "CAS",
+             "small_plane_naval_bomber_airframe": "nav_bomber", "medium_plane_airframe": "tac_bomber",
+             "medium_plane_fighter_airframe": "heavy_fighter", "medium_plane_scout_plane_airframe": "scout_plane",
+             "large_plane_airframe": "strat_bomber"}
+    for key in LIST_ICON:
+        yield key, key
+    for frame, stem in roles.items():
+        for prefix in (("", "cv_") if frame.startswith("small") else ("",)):
+            for tier in range(1, 5):
+                number = min(tier, 2 if stem == "scout_plane" else 3)
+                yield f"{prefix}{frame}_{tier}", f"{stem}_equipment_{number}"
+            if frame not in ("small_plane_airframe", "medium_plane_airframe", "large_plane_airframe"):
+                yield prefix + frame, f"{stem}_equipment_1"
+    for plane in NUCLEAR:
+        key = next(k for k, spec in LIST_ICON.items() if spec == (plane, "nuclear", 1))
+        yield key[:-2], key
+
+
+def designer():
+    out = [MARK]
+    for scope in ["default", *air_tags()]:
+        # The last choice comes first. Independent grey clones bypass TAG_ lookup.
+        choices = [*reversed(FINISHES), "light_grey"] if scope == "default" else [air_tags()[scope]]
+        weight = 100 if scope == "default" else 101
+        out.append(f"{scope} = {{\n")
+        for frame, equipment in aircraft_choices():
+            plane, key, _ = LIST_ICON[equipment]
+            stem = "lok_" + plane + ("_nuclear" if key == "nuclear" else "")
+            icons = " ".join(f"GFX_LOK_air_{equipment}_{c}_medium" for c in choices)
+            models = " ".join(f"{stem}_{c}_entity" for c in choices)
+            out.append(f"\t{frame} = {{ pool = {{ icons = {{ {icons} }} }} pool = {{ weight = {weight} models = {{ {models} }} }} }}\n")
+        out.append("}\n")
+    return "".join(out)
+
+
 def looks():
     """Every installed plane and colour."""
-    return [(n, "normal") for n in PLANES] + [(n, "nuclear") for n in NUCLEAR] + [(n, s) for n in ("apache", "chinook") for s in I.SCHEMES]
+    return PAINTED + [(n, "normal") for n in PLANES] + [(n, "nuclear") for n in NUCLEAR] + [(n, s) for n in ("apache", "chinook") for s in I.SCHEMES]
 
 
 def texture(job):
     name, key = job
-    if key in I.SCHEMES and V.lamps(key):
+    helicopter = A.AIRCRAFT[name].get("camo", False)
+    if helicopter and V.lamps(key):
         V.glow_normal(name, key, L.model(name).with_name(L.texture(name, f"{key}_normal")))
-    small = key in I.SCHEMES and key not in V.FULL_SIZE
+    small = helicopter and key not in V.FULL_SIZE
     subprocess.run(["magick", str(V.CACHE / f"{name}_{key}.png"), "-alpha", "off", "-define", "dds:compression=dxt1", "-define", f"dds:mipmaps={10 if small else 11}",
                     str(L.model(name).with_name(L.texture(name, key)))], check=True)
 
@@ -242,12 +311,17 @@ def assets():
     draw_icons()
 
 
-def draw_icons(schemes=None):
-    """The icons, or only the helicopters in some colours."""
+def draw_icons(schemes=None, *, helicopters=False):
+    """Draw everything, or restrict selected colours to one aircraft family."""
     (ROOT / ICONS).mkdir(parents=True, exist_ok=True)
     jobs = set(ICON.values()) | set(LIST_ICON.values()) | {(name, scheme, tier) for name, tier in HELICOPTER_ICON.values() for scheme in I.SCHEMES}
+    jobs.update(painted(spec, palette) for spec in LIST_ICON.values() for palette in FINISHES)
     if schemes:
-        jobs = {j for j in jobs if j[1] in schemes}
+        jobs = {j for j in jobs if j[1] in schemes and bool(A.AIRCRAFT[j[0]].get("camo")) == helicopters}
+    write_icons(jobs, ROOT / ICONS)
+
+
+def write_icons(jobs, destination):
     for name, key in sorted({j[:2] for j in jobs}):
         plain = A.icon(name, key)
         for tier in sorted((j[2] for j in jobs if j[:2] == (name, key)), key=lambda t: t or 0):
@@ -255,14 +329,16 @@ def draw_icons(schemes=None):
             if tier:
                 numeral = Image.open(ROOT / V.TECH / f"mechanized_equipment_{tier}.dds").convert("RGBA").crop((109, 34, 144, 56))
                 image.alpha_composite(numeral, (image.width - 35, 0 if A.AIRCRAFT[name].get("camo") else NUMERAL))
-            image.save(ROOT / icon_name(name, key, tier))
+            image.save(destination / Path(icon_name(name, key, tier)).name)
 
 
 # --- Generated text ---------------------------------------------------------------------
 
 def mesh_entry(name, plane, key, clips):
-    plain = L.texture(plane, "woodland" if key in I.SCHEMES else "normal")
-    colour = "" if key in PLAIN else L.colours(L.model(plane), I.repaint(plane, key) if key in I.SCHEMES else {plain: L.texture(plane, key)}).lstrip("\n") + "\n"
+    # Party exists on both airframes and helicopters, with different source textures.
+    helicopter = A.AIRCRAFT[plane].get("camo", False)
+    plain = L.texture(plane, "woodland" if helicopter else "normal")
+    colour = "" if key in PLAIN else L.colours(L.model(plane), I.repaint(plane, key) if helicopter else {plain: L.texture(plane, key)}).lstrip("\n") + "\n"
     lines = "".join(f'\t\tanimation = {{ id = "{i}" type = "{t}" }}\n' for i, t in clips.items())
     return f'\tpdxmesh = {{\n\t\tname = "{name}"\n\t\tfile = "{L.path(L.unit(plane), L.model(plane).name)}"\n{lines}{colour}\t}}\n'
 
@@ -290,6 +366,14 @@ def scripts():
     out = ["# The Chinook flies for every helicopter company.\n", brigade + "\n\n"]
     out += [I.clone(f"lok_{n}_entity", f"lok_{n}_nuclear_entity", f"lok_{n}_nuclear_mesh") for n in NUCLEAR]
     out.append(I.clone("lok_a10_entity", "lok_viking_entity", "lok_viking_mesh"))
+    for plane, key in PAINTED:
+        nuclear = "_nuclear" if key.endswith("_marked") else ""
+        stem = f"lok_{plane}{nuclear}"
+        palette = key.removesuffix("_marked")
+        if palette == FINISHES[0]:
+            out.append(I.clone(f"{stem}_entity", f"{stem}_light_grey_entity", f"{stem}_mesh"))
+        out.append(I.clone(f"{stem}_entity", f"{stem}_{palette}_entity", f"lok_{plane}_{key}_mesh"))
+        out.extend(I.clone(f"{stem}_{palette}_entity", f"{tag}_{stem}_entity") for tag, chosen in air_tags().items() if chosen == palette)
     for scheme in I.SCHEMES[1:]:
         out.append(I.clone("lok_apache_entity", f"lok_apache_{scheme}_entity", f"lok_apache_{scheme}_mesh"))
         out.append(I.clone("helicopter_brigade_entity", f"helicopter_brigade_{scheme}_entity", f"lok_chinook_{scheme}_mesh"))
@@ -314,6 +398,7 @@ def scripts():
     I.write(L.path(L.unit("chinook"), "lok_transport_helicopter.asset"), MARK + "".join(
         f'animation = {{\n\tname = "lok_chinook_{c}_animation"\n\tfile = "lok_transport_helicopter_{c}.anim"\n}}\n' for c in ("idle", "move", "training")))
     point_at_icons(coloured)
+    I.write(DB, designer())
 
 
 def swap(path, pairs):
@@ -334,9 +419,12 @@ def point_at_icons(coloured):
     icons.update({name: icon_name(n, "woodland", tier) for name, (n, tier) in HELICOPTER_ICON.items()})
     wanted = {f"GFX_{name}_medium": file for name, file in icons.items()}
     wanted.update({f"GFX_{tag}_{name}_medium": file for tag in BORROWED for name, file in icons.items() if name not in HELICOPTER_ICON})
+    extra = dict(palette_icons())
+    wanted.update({name: extra[name] for name in wanted.keys() & extra.keys()})
     found = set()
     for path in ("interface/Technologies.gfx", "interface/LOK_miscellaneous_icons.gfx"):
         found |= swap(path, wanted)
+    wanted.update(extra)
     for scheme_tag, scheme in coloured.items():
         wanted.update({f"GFX_{scheme_tag}_{name}_medium": icon_name(n, scheme, tier) for name, (n, tier) in HELICOPTER_ICON.items()})
     lines = [f'\tspriteType = {{ name = "{n}" textureFile = "{f}" legacy_lazy_load = no }}\n' for n, f in wanted.items() if n not in found]
@@ -378,6 +466,35 @@ def check():
         files = re.findall(rf'"GFX_{name}_medium"\s*textureFile\s*=\s*"([^"]+)"', icons, re.I)
         if not files or any("/aircraft/" not in f for f in files):
             faults.append(f"icon of {name}: {files}")
+    db = (ROOT / DB).read_text(encoding="utf-8")
+    if db != designer():
+        faults.append("Aircraft designer defaults need regeneration")
+    for entity in set(re.findall(r"\b\w+_entity\b", db)):
+        if names.count(entity) != 1:
+            faults.append(f"Missing or duplicate designer model {entity}")
+    if {t for t, palette in air_tags().items() if palette == "party"} != set(I.NATIONS["party"].split()):
+        faults.append("Party aircraft and land assignments differ")
+    expected = dict(palette_icons())
+    for sprite in set(re.findall(r"\bGFX_\w+", db)):
+        if sprite not in expected:
+            faults.append(f"Missing designer sprite {sprite}")
+    declared = {}
+    for sprite, path in re.findall(r'name\s*=\s*"(GFX_\w+)"\s*texturefile\s*=\s*"([^"]+)"', icons, re.I):
+        declared.setdefault(sprite, []).append(path)
+    for sprite, path in expected.items():
+        if declared.get(sprite) != [path]:
+            faults.append(f"Incorrect aircraft sprite {sprite}")
+    for plane, key in PAINTED:
+        stem = f"lok_{plane}" + ("_nuclear" if key.endswith("_marked") else "")
+        palette = key.removesuffix("_marked")
+        for tag, chosen in air_tags().items():
+            if palette != chosen:
+                continue
+            if I.clone(f"{stem}_{palette}_entity", f"{tag}_{stem}_entity").strip() not in asset:
+                faults.append(f"Incorrect aircraft default for {tag} {stem}")
+        mesh = f"lok_{plane}_{key}_mesh"
+        if mesh not in meshes or not any(m.get("diff") == L.texture(plane, key) for m in L.shown(meshes[mesh])):
+            faults.append(f"Incorrect diffuse for {mesh}")
     print("\n".join(faults) or f"Aircraft ok: {len(meshes)} meshes, {len(ICON) + len(LIST_ICON) + len(HELICOPTER_ICON)} icons")
     return not faults
 
@@ -386,13 +503,19 @@ if __name__ == "__main__":
     task = sys.argv[1] if len(sys.argv) > 1 else "all"
     if task == "all":
         assets()
+    if task in FINISHES:
+        keys = [task, task + "_marked"]
+        for job in PAINTED:
+            if job[1] in keys:
+                texture(job)
+        draw_icons(keys)
     if task == "icons":
         draw_icons()
     if task == "colours":  # Only the helicopters in the named colours: colours zebra neon
         for name in ("apache", "chinook"):
             for key in sys.argv[2:]:
                 texture((name, key))
-        draw_icons(sys.argv[2:])
-    if task in ("all", "scripts"):
+        draw_icons(sys.argv[2:], helicopters=True)
+    if task in ("all", "scripts", *FINISHES):
         scripts()
     raise SystemExit(0 if check() else 1)

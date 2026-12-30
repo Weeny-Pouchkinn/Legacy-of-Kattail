@@ -2,6 +2,8 @@
 
 ## Notes (hand-written)
 
+Fixed-wing jets use Flanker v7 from install_aircraft.py.
+
 SHELVED since 27 December 2026: FRA uses the generic focus tree. Its tree, starting strike spirit, decision categories and events wait behind lok_fra_content_is_enabled (common/scripted_triggers/lok_FRA_triggers.txt). Set it to always = yes to bring them back.
 
 FRA receives PURRSIA through TAI. Its names sort under P in national_attributes/LOK_countries_l_english.yml.

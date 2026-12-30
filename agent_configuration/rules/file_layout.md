@@ -198,3 +198,7 @@ Keep it black on unlit ruins. The installed gfx/FX/pdxmesh.shader uses
 this channel to blend toward diffuse colour at night (lines 473-475, 555-560).
 
 For production icons with centerposition enabled, use asymmetric transparent padding for vertical alignment and check the outline and antenna clear every edge.
+
+## Infantry combat animation
+
+Run python agent_tools/infantry_fire.py after regenerating infantry assets and use --check to verify them. install_camo.unit_entities runs it automatically. Match the parent clip to the exact projectile sample rate, including fractional rates. Run agent_tools/check_rpg_run.py in background Blender to check the exported hand transforms. For attached launchers, include the hand transform and entity scale when measuring the impact locator. For independently timed weapons, put muzzle events on the recoil clip using hand-parented locators and silent weapon entities to prevent duplicate bursts.
