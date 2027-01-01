@@ -1,5 +1,8 @@
 # Orbital Logistics Capacity (OLC)
-# Plan, values and decisions: modding_documentation/agent_memory/plans/olc-space-logistics.md
+# Plan, values and decisions: agent_configuration/memory/plans/space-centers.md
+# OLC comes from Space Centers and is only produced when a project uses it. Producing it uses
+# resources; satellites also spend Satellite Buses and colonies and upgrades Habitat Modules,
+# one per OLC.
 # Tuning: common/script_constants/lok_olc_constants.txt
 # The five satellite types (spy, gps, relay, interceptor, solar) share the OLC lifecycle;
 # interceptors cost twice as much. Tiers are unlocked by base constants plus technologies
@@ -10,16 +13,23 @@
 # State effects expect the state in scope and the acting country as ROOT.
 #
 # Country variables
-#   settings  : lok_olc_civ_share, lok_olc_mil_share (0..100), lok_olc_w_<category> (0..10)
-#   readouts  : lok_olc_civ_pool, lok_olc_mil_pool, lok_olc_civ_alloc, lok_olc_mil_alloc,
-#               lok_olc_theoretical, lok_olc_used,
-#               lok_olc_rate_<category>, lok_olc_civs_in_use, lok_olc_mils_in_use,
-#               lok_olc_mil_output_cut (negative), lok_olc_colony_cost_normal/_adjacent
+#   settings  : lok_olc_w_<category> (0..10)
+#   centers   : lok_olc_centers (undamaged, controlled), lok_olc_center_<x>_total per center
+#               (x = output, aluminium, chromium, energy), lok_olc_center_full (all centers),
+#               lok_olc_center_available (after resource shortages)
+#   resources : lok_olc_offer_<r> (free for space, read once a day), lok_olc_draw_<r> (used now)
+#   equipment : lok_olc_bus_reserve, lok_olc_module_reserve (part of a unit already taken from the
+#               stockpile), lok_olc_bus_rate, lok_olc_module_rate (used per week);
+#               flags lok_olc_short_buses, lok_olc_short_modules (the stock holds projects back)
+#   readouts  : lok_olc_theoretical, lok_olc_used, lok_olc_rate_<category>,
+#               lok_olc_colony_cost_normal/_adjacent, lok_olc_limit (what limits the programme:
+#               1 centers, 2 aluminium, 3 rare earths, 4 power, 5 buses, 6 modules, 7 projects)
+#   timing    : lok_olc_last_day (last update), lok_olc_week_day (last weekly update)
 #   satellites: lok_sat_level_<t>, lok_sat_progress_<t>, lok_sat_cost_<t>, lok_sat_rate_<t>,
 #               lok_sat_eta_<t>, lok_sat_frame_<t>; flag lok_sat_active_<t>;
 #               lok_sat_unlocked_<t> (tiers allowed), lok_sat_eff_<t> / lok_sat_cost_mod_<t>
 #               (total efficiency / cost modifiers), lok_sat_<t>_<effect>_per_tier
-#   flat OLC  : lok_olc_flat_total (included in lok_olc_theoretical, draws no factories)
+#   flat OLC  : lok_olc_flat_total (included in lok_olc_theoretical, needs no centers or resources)
 #   arrays    : lok_colony_targets (states being colonised), lok_colony_upgrades (colonies
 #               being upgraded), lok_colonies (owned colonies, rebuilt every update),
 #               lok_olc_work_a / lok_olc_work_b (scratch, cleared before each use)
@@ -31,16 +41,18 @@
 #     array lok_colonizers
 #   race summary for the AI: lok_colony_best_eta, scope variable lok_colony_leader;
 #     lok_olc_ai_behind_@TAG (weeks an AI coloniser has been clearly behind)
-# AI country data: lok_olc_ai_tier (0-3), lok_olc_ai_next_colony_day, flag lok_olc_ai_no_colony_target
+# AI country data: lok_olc_ai_tier (0-3), lok_olc_ai_next_colony_day, flags lok_olc_ai_no_colony_target,
+#   lok_olc_ai_needs_buses, lok_olc_ai_needs_modules (read by common/ai_strategy/lok_space_ai.txt)
 #   upgrades: lok_colony_upgrade_progress, _cost, _demand, _rate, _eta, _frame, _status,
 #     lok_colony_next_upgrade_cost; flag lok_colony_upgrading
 
 # Loads tuning constants into temporary variables (c_*) for this effect chain.
 lok_olc_load_constants = {
-	set_temp_variable = { c_civ_rate = constant:lok_olc.civ_rate }
-	set_temp_variable = { c_mil_rate = constant:lok_olc.mil_rate }
-	set_temp_variable = { c_civ_add_back = constant:lok_olc.civ_pool_add_back }
-	set_temp_variable = { c_share_max = constant:lok_olc.share_max }
+	set_temp_variable = { c_center_output = constant:lok_olc.center_output }
+	set_temp_variable = { c_center_aluminium = constant:lok_olc.center_aluminium }
+	set_temp_variable = { c_center_chromium = constant:lok_olc.center_chromium }
+	set_temp_variable = { c_center_energy = constant:lok_olc.center_energy }
+	set_temp_variable = { c_lost_race_refund = constant:lok_olc.lost_race_refund }
 	set_temp_variable = { c_days_per_week = constant:lok_olc.days_per_week }
 	set_temp_variable = { c_finish_window = constant:lok_olc.finish_window_days }
 	set_temp_variable = { c_min_weeks_satellite = constant:lok_olc.min_weeks_satellite }
@@ -74,8 +86,6 @@ lok_olc_load_constants = {
 	set_temp_variable = { c_completion_tolerance = constant:lok_olc.completion_tolerance }
 	set_temp_variable = { c_pie_frames = constant:lok_olc.pie_frames }
 	set_temp_variable = { c_min_weeks_transport = constant:lok_olc.min_weeks_transport }
-	set_temp_variable = { c_share_step = constant:lok_olc.share_step }
-	set_temp_variable = { c_share_step_large = constant:lok_olc.share_step_large }
 }
 
 # COUNTRY. Idempotent set-up, safe to call repeatedly.
@@ -83,8 +93,6 @@ lok_olc_init_country = {
 	if = {
 		limit = { NOT = { has_country_flag = lok_olc_initialized } }
 		set_country_flag = lok_olc_initialized
-		set_variable = { lok_olc_civ_share = 0 }
-		set_variable = { lok_olc_mil_share = 0 }
 		set_variable = { lok_olc_w_spy = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_gps = constant:lok_olc.weight_default }
 		set_variable = { lok_olc_w_relay = constant:lok_olc.weight_default }
@@ -99,7 +107,17 @@ lok_olc_init_country = {
 		set_variable = { lok_sat_level_interceptor = 0 }
 		set_variable = { lok_sat_level_solar = 0 }
 		set_variable = { lok_olc_last_day = global.num_days }
-		add_dynamic_modifier = { modifier = lok_olc_factory_draw }
+		set_variable = { lok_olc_week_day = global.num_days }
+		set_variable = { lok_olc_bus_reserve = 0 }
+		set_variable = { lok_olc_module_reserve = 0 }
+	}
+	# Space Centers, Satellite Buses and Habitat Modules.
+	if = {
+		limit = { NOT = { has_tech = lok_space_center_tech } }
+		set_technology = {
+			lok_space_center_tech = 1
+			popup = no
+		}
 	}
 	if = {
 		limit = { NOT = { has_variable = lok_olc_w_transport } }
@@ -120,9 +138,6 @@ lok_olc_init_country = {
 	set_variable = { lok_olc_satellite_max_level = constant:lok_olc.satellite_max_level }
 	lok_olc_refresh_satellite_limits = yes
 	set_variable = { lok_olc_weight_max = constant:lok_olc.weight_max }
-	set_variable = { lok_olc_share_max = constant:lok_olc.share_max }
-	set_variable = { lok_olc_share_step = constant:lok_olc.share_step }
-	set_variable = { lok_olc_share_step_large = constant:lok_olc.share_step_large }
 	set_variable = { lok_olc_upgrade_slots = constant:lok_olc.upgrade_slots }
 	set_variable = { lok_olc_upgrade_manpower = constant:lok_olc.upgrade_manpower }
 	set_variable = { lok_olc_adjacent_discount = constant:lok_olc.adjacent_colony_discount }
@@ -137,30 +152,49 @@ lok_olc_init_country = {
 
 # COUNTRY. Recomputes project and focus bonuses from what has been completed (idempotent).
 lok_olc_refresh_bonuses = {
-	set_variable = { lok_olc_bonus_per_civ = 0 }
-	set_variable = { lok_olc_bonus_per_mil = 0 }
-	set_variable = { lok_olc_bonus_mils_factor = 0 }
+	set_variable = { lok_olc_bonus_output = 0 }
+	set_variable = { lok_olc_bonus_aluminium = 0 }
+	set_variable = { lok_olc_bonus_chromium = 0 }
 	if = {
 		limit = { is_special_project_completed = sp:sp_lok_reusable_rocketry }
-		set_temp_variable = { t_bonus = constant:lok_olc.reusable_per_civ }
-		add_to_variable = { lok_olc_bonus_per_civ = t_bonus }
-		set_temp_variable = { t_bonus = constant:lok_olc.reusable_per_mil }
-		add_to_variable = { lok_olc_bonus_per_mil = t_bonus }
+		set_temp_variable = { t_bonus = constant:lok_olc.reusable_resource_factor }
+		add_to_variable = { lok_olc_bonus_aluminium = t_bonus }
+		add_to_variable = { lok_olc_bonus_chromium = t_bonus }
 	}
 	if = {
 		limit = { is_special_project_completed = sp:sp_lok_atomic_rocketry }
-		set_temp_variable = { t_bonus = constant:lok_olc.atomic_per_civ }
-		add_to_variable = { lok_olc_bonus_per_civ = t_bonus }
-		set_temp_variable = { t_bonus = constant:lok_olc.atomic_per_mil }
-		add_to_variable = { lok_olc_bonus_per_mil = t_bonus }
+		set_temp_variable = { t_bonus = constant:lok_olc.atomic_output_factor }
+		add_to_variable = { lok_olc_bonus_output = t_bonus }
 	}
 	if = {
 		limit = { has_country_flag = lok_olc_aur_mil_bonus }
-		set_temp_variable = { t_bonus = constant:lok_olc.aur_mils_factor }
-		add_to_variable = { lok_olc_bonus_mils_factor = t_bonus }
+		set_temp_variable = { t_bonus = constant:lok_olc.aur_output_factor }
+		add_to_variable = { lok_olc_bonus_output = t_bonus }
 	}
 	add_dynamic_modifier = { modifier = lok_olc_program_bonuses }
 	force_update_dynamic_modifier = yes
+}
+
+# COUNTRY. Space industry of a country that owns a space colony at game start: one Space Center in
+# its capital and a stock of both equipments. Call after lok_olc_init_country.
+lok_olc_grant_start_industry = {
+	capital_scope = {
+		add_extra_state_shared_building_slots = 1
+		add_building_construction = {
+			type = space_center
+			level = 1
+			instant_build = yes
+		}
+	}
+	set_variable = { lok_olc_equipment_grant = constant:lok_olc.start_equipment }
+	if = {
+		limit = { tag = ROQ }
+		set_temp_variable = { t_extra = constant:lok_olc.start_equipment_extra }
+		add_to_variable = { lok_olc_equipment_grant = t_extra }
+	}
+	add_equipment_to_stockpile = { type = satellite_bus_equipment_0 amount = lok_olc_equipment_grant }
+	add_equipment_to_stockpile = { type = habitat_module_equipment_0 amount = lok_olc_equipment_grant }
+	clear_variable = lok_olc_equipment_grant
 }
 
 # COUNTRY (ROOT = this country). The whole update; also run after every GUI change.
@@ -179,7 +213,8 @@ lok_olc_tick = {
 	add_to_variable = { lok_olc_gui_dirty = 1 }
 }
 
-# COUNTRY. Credits each project with its stored rate for the days since the last update.
+# COUNTRY. Credits each project with its stored rate for the days since the last update and spends
+# the equipment for it. Without enough equipment, its projects advance only as far as the stock goes.
 lok_olc_accrue = {
 	set_temp_variable = { t_days = global.num_days }
 	subtract_from_temp_variable = { t_days = lok_olc_last_day }
@@ -187,34 +222,74 @@ lok_olc_accrue = {
 		limit = { check_variable = { t_days > 0 } }
 		set_temp_variable = { t_weeks = t_days }
 		divide_temp_variable = { t_weeks = c_days_per_week }
+		set_temp_variable = { t_bus_want = 0 }
+		if = {
+			limit = { has_country_flag = lok_sat_active_spy }
+			add_to_temp_variable = { t_bus_want = lok_sat_rate_spy }
+		}
+		if = {
+			limit = { has_country_flag = lok_sat_active_gps }
+			add_to_temp_variable = { t_bus_want = lok_sat_rate_gps }
+		}
+		if = {
+			limit = { has_country_flag = lok_sat_active_relay }
+			add_to_temp_variable = { t_bus_want = lok_sat_rate_relay }
+		}
+		if = {
+			limit = { has_country_flag = lok_sat_active_interceptor }
+			add_to_temp_variable = { t_bus_want = lok_sat_rate_interceptor }
+		}
+		if = {
+			limit = { has_country_flag = lok_sat_active_solar }
+			add_to_temp_variable = { t_bus_want = lok_sat_rate_solar }
+		}
+		multiply_temp_variable = { t_bus_want = t_weeks }
+		set_temp_variable = { t_module_want = 0 }
+		for_each_scope_loop = {
+			array = lok_colony_targets
+			break = t_break_want_colony
+			add_to_temp_variable = { t_module_want = lok_colony_rate_@ROOT }
+		}
+		for_each_scope_loop = {
+			array = lok_colony_upgrades
+			break = t_break_want_upgrade
+			add_to_temp_variable = { t_module_want = lok_colony_upgrade_rate }
+		}
+		multiply_temp_variable = { t_module_want = t_weeks }
+		lok_olc_spend_equipment = yes
 		if = {
 			limit = { has_country_flag = lok_sat_active_spy }
 			set_temp_variable = { t_gain = lok_sat_rate_spy }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_bus_share }
 			add_to_variable = { lok_sat_progress_spy = t_gain }
 		}
 		if = {
 			limit = { has_country_flag = lok_sat_active_gps }
 			set_temp_variable = { t_gain = lok_sat_rate_gps }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_bus_share }
 			add_to_variable = { lok_sat_progress_gps = t_gain }
 		}
 		if = {
 			limit = { has_country_flag = lok_sat_active_relay }
 			set_temp_variable = { t_gain = lok_sat_rate_relay }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_bus_share }
 			add_to_variable = { lok_sat_progress_relay = t_gain }
 		}
 		if = {
 			limit = { has_country_flag = lok_sat_active_interceptor }
 			set_temp_variable = { t_gain = lok_sat_rate_interceptor }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_bus_share }
 			add_to_variable = { lok_sat_progress_interceptor = t_gain }
 		}
 		if = {
 			limit = { has_country_flag = lok_sat_active_solar }
 			set_temp_variable = { t_gain = lok_sat_rate_solar }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_bus_share }
 			add_to_variable = { lok_sat_progress_solar = t_gain }
 		}
 		for_each_scope_loop = {
@@ -222,6 +297,7 @@ lok_olc_accrue = {
 			break = t_break_accrue_colony
 			set_temp_variable = { t_gain = lok_colony_rate_@ROOT }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_module_share }
 			add_to_variable = { lok_colony_progress_@ROOT = t_gain }
 		}
 		for_each_scope_loop = {
@@ -229,6 +305,7 @@ lok_olc_accrue = {
 			break = t_break_accrue_upgrade
 			set_temp_variable = { t_gain = lok_colony_upgrade_rate }
 			multiply_temp_variable = { t_gain = t_weeks }
+			multiply_temp_variable = { t_gain = t_module_share }
 			add_to_variable = { lok_colony_upgrade_progress = t_gain }
 		}
 		if = {
@@ -237,6 +314,60 @@ lok_olc_accrue = {
 			multiply_temp_variable = { t_gain = t_weeks }
 			add_to_variable = { lok_ott_progress = t_gain }
 		}
+	}
+}
+
+# COUNTRY. Inputs t_bus_want, t_module_want: equipment the projects ask for. Takes whole units from the
+# stockpile; the part of a unit not used yet waits in the reserve variables. Outputs t_bus_share and
+# t_module_share (0..1), the part of the request that was met.
+lok_olc_spend_equipment = {
+	set_temp_variable = { t_bus_share = 1 }
+	set_temp_variable = { t_stock = num_equipment@satellite_bus_equipment }
+	set_temp_variable = { t_have = t_stock }
+	add_to_temp_variable = { t_have = lok_olc_bus_reserve }
+	if = {
+		limit = { check_variable = { t_bus_want > t_have } }
+		set_temp_variable = { t_bus_share = t_have }
+		divide_temp_variable = { t_bus_share = t_bus_want }
+		set_temp_variable = { t_bus_want = t_have }
+	}
+	set_temp_variable = { t_units = t_bus_want }
+	subtract_from_temp_variable = { t_units = lok_olc_bus_reserve }
+	add_to_temp_variable = { t_units = 0.499 }
+	round_temp_variable = t_units
+	clamp_temp_variable = { var = t_units min = 0 max = t_stock }
+	add_to_variable = { lok_olc_bus_reserve = t_units }
+	subtract_from_variable = { lok_olc_bus_reserve = t_bus_want }
+	clamp_variable = { var = lok_olc_bus_reserve min = 0 }
+	if = {
+		limit = { check_variable = { t_units > 0 } }
+		set_variable = { lok_olc_equipment_spent = t_units }
+		multiply_variable = { lok_olc_equipment_spent = -1 }
+		add_equipment_to_stockpile = { type = satellite_bus_equipment amount = lok_olc_equipment_spent }
+	}
+	set_temp_variable = { t_module_share = 1 }
+	set_temp_variable = { t_stock = num_equipment@habitat_module_equipment }
+	set_temp_variable = { t_have = t_stock }
+	add_to_temp_variable = { t_have = lok_olc_module_reserve }
+	if = {
+		limit = { check_variable = { t_module_want > t_have } }
+		set_temp_variable = { t_module_share = t_have }
+		divide_temp_variable = { t_module_share = t_module_want }
+		set_temp_variable = { t_module_want = t_have }
+	}
+	set_temp_variable = { t_units = t_module_want }
+	subtract_from_temp_variable = { t_units = lok_olc_module_reserve }
+	add_to_temp_variable = { t_units = 0.499 }
+	round_temp_variable = t_units
+	clamp_temp_variable = { var = t_units min = 0 max = t_stock }
+	add_to_variable = { lok_olc_module_reserve = t_units }
+	subtract_from_variable = { lok_olc_module_reserve = t_module_want }
+	clamp_variable = { var = lok_olc_module_reserve min = 0 }
+	if = {
+		limit = { check_variable = { t_units > 0 } }
+		set_variable = { lok_olc_equipment_spent = t_units }
+		multiply_variable = { lok_olc_equipment_spent = -1 }
+		add_equipment_to_stockpile = { type = habitat_module_equipment amount = lok_olc_equipment_spent }
 	}
 }
 
@@ -726,8 +857,23 @@ lok_olc_clear_colony_target = {
 	}
 }
 
-# STATE (ROOT = colonising country). The state can no longer be colonised by ROOT.
+# STATE (ROOT = colonising country). The state can no longer be colonised by ROOT. When another
+# country took it, part of the Habitat Modules spent comes back.
 lok_olc_drop_colony_target = {
+	set_temp_variable = { t_refund = 0 }
+	if = {
+		limit = { NOT = { is_owned_by = ROOT } }
+		set_temp_variable = { t_refund = lok_colony_progress_@ROOT }
+		multiply_temp_variable = { t_refund = c_lost_race_refund }
+		round_temp_variable = t_refund
+	}
+	ROOT = {
+		set_variable = { lok_olc_refund_modules = t_refund }
+		if = {
+			limit = { check_variable = { t_refund > 0 } }
+			add_equipment_to_stockpile = { type = habitat_module_equipment_0 amount = lok_olc_refund_modules }
+		}
+	}
 	lok_olc_clear_colony_target = yes
 	if = {
 		limit = {
@@ -817,204 +963,190 @@ lok_olc_complete_upgrade = {
 	}
 }
 
-# COUNTRY. Pools, theoretical OLC, demand, priority allocation and rates.
-lok_olc_plan = {
-	# Factory pools.
-	# Civilian: factories available for projects (the counter vanilla pairs with
-	# civilian_factory_use; unlike num_of_available_civilian_factories it does not swing with the
-	# construction queue). Civilian factories we already draw are added back.
-	set_variable = { lok_olc_civ_pool = num_of_civilian_factories_available_for_projects }
-	set_temp_variable = { t_back = lok_olc_civs_in_use }
-	multiply_temp_variable = { t_back = c_civ_add_back }
-	add_to_variable = { lok_olc_civ_pool = t_back }
-	clamp_variable = { var = lok_olc_civ_pool min = 0 }
-	# Military: all military factories. The draw cuts their output and never changes the count,
-	# so nothing needs adding back.
-	set_variable = { lok_olc_mil_pool = num_of_military_factories }
-	clamp_variable = { var = lok_olc_mil_pool min = 0 }
-
-	set_variable = { lok_olc_civ_alloc = lok_olc_civ_pool }
-	multiply_variable = { lok_olc_civ_alloc = lok_olc_civ_share }
-	divide_variable = { lok_olc_civ_alloc = c_share_max }
-	round_variable = lok_olc_civ_alloc
-	set_variable = { lok_olc_mil_alloc = lok_olc_mil_pool }
-	multiply_variable = { lok_olc_mil_alloc = lok_olc_mil_share }
-	divide_variable = { lok_olc_mil_alloc = c_share_max }
-	round_variable = lok_olc_mil_alloc
-
-	# OLC per allocated factory: (base + per-factory modifier) * (1 + source % modifier + OLC % modifier).
-	set_variable = { lok_olc_per_civ_total = c_civ_rate }
-	add_to_variable = { lok_olc_per_civ_total = modifier@lok_olc_per_civ }
-	set_temp_variable = { t_factor = modifier@lok_olc_from_civs_factor }
-	add_to_temp_variable = { t_factor = modifier@lok_olc_factor }
+# COUNTRY. Space Centers we control (undamaged levels), their output and resource usage per center,
+# and the OLC they can provide. Value per center = (base + flat modifier) * (1 + % modifier).
+# Output t_scarce: the resource that limits them (2 aluminium, 3 rare earths, 4 power, 0 none).
+lok_olc_refresh_centers = {
+	set_temp_variable = { t_centers = 0 }
+	every_controlled_state = {
+		limit = { check_variable = { non_damaged_building_level@space_center > 0 } }
+		add_to_temp_variable = { t_centers = non_damaged_building_level@space_center }
+	}
+	set_variable = { lok_olc_centers = t_centers }
+	set_variable = { lok_olc_center_output_total = c_center_output }
+	add_to_variable = { lok_olc_center_output_total = modifier@lok_olc_center_output }
+	set_temp_variable = { t_factor = modifier@lok_olc_center_output_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
-	multiply_variable = { lok_olc_per_civ_total = t_factor }
-	clamp_variable = { var = lok_olc_per_civ_total min = 0 }
-	set_variable = { lok_olc_per_mil_total = c_mil_rate }
-	add_to_variable = { lok_olc_per_mil_total = modifier@lok_olc_per_mil }
-	set_temp_variable = { t_factor = modifier@lok_olc_from_mils_factor }
-	add_to_temp_variable = { t_factor = modifier@lok_olc_factor }
+	multiply_variable = { lok_olc_center_output_total = t_factor }
+	clamp_variable = { var = lok_olc_center_output_total min = 0 }
+	set_variable = { lok_olc_center_aluminium_total = c_center_aluminium }
+	add_to_variable = { lok_olc_center_aluminium_total = modifier@lok_olc_center_aluminium }
+	set_temp_variable = { t_factor = modifier@lok_olc_center_aluminium_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
-	multiply_variable = { lok_olc_per_mil_total = t_factor }
-	clamp_variable = { var = lok_olc_per_mil_total min = 0 }
-
-	# Theoretical OLC: everything the sliders could produce.
-	set_variable = { lok_olc_theoretical = lok_olc_civ_alloc }
-	multiply_variable = { lok_olc_theoretical = lok_olc_per_civ_total }
-	set_temp_variable = { t_mil_olc = lok_olc_mil_alloc }
-	multiply_temp_variable = { t_mil_olc = lok_olc_per_mil_total }
-	add_to_variable = { lok_olc_theoretical = t_mil_olc }
-	# Flat OLC (wonders and similar) needs no factories and is used before factory OLC.
-	set_variable = { lok_olc_flat_total = modifier@lok_olc_flat }
-	clamp_variable = { var = lok_olc_flat_total min = 0 }
-	add_to_variable = { lok_olc_theoretical = lok_olc_flat_total }
-
-	set_temp_variable = { t_offer = lok_olc_theoretical }
-
-	# Colony costs shown in the GUI (normal / next to one of our colonies).
-	set_temp_variable = { t_factor = modifier@lok_colony_establish_cost_factor }
+	multiply_variable = { lok_olc_center_aluminium_total = t_factor }
+	clamp_variable = { var = lok_olc_center_aluminium_total min = 0 }
+	set_variable = { lok_olc_center_chromium_total = c_center_chromium }
+	add_to_variable = { lok_olc_center_chromium_total = modifier@lok_olc_center_chromium }
+	set_temp_variable = { t_factor = modifier@lok_olc_center_chromium_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
-	set_variable = { lok_olc_colony_cost_normal = c_colony_cost }
-	multiply_variable = { lok_olc_colony_cost_normal = t_factor }
-	set_temp_variable = { t_discount = 1 }
-	subtract_from_temp_variable = { t_discount = c_adjacent_discount }
-	set_variable = { lok_olc_colony_cost_adjacent = lok_olc_colony_cost_normal }
-	multiply_variable = { lok_olc_colony_cost_adjacent = t_discount }
-	round_variable = lok_olc_colony_cost_normal
-	round_variable = lok_olc_colony_cost_adjacent
-	clamp_variable = { var = lok_olc_colony_cost_normal min = 1 }
-	clamp_variable = { var = lok_olc_colony_cost_adjacent min = 1 }
+	multiply_variable = { lok_olc_center_chromium_total = t_factor }
+	clamp_variable = { var = lok_olc_center_chromium_total min = 0 }
+	set_variable = { lok_olc_center_energy_total = c_center_energy }
+	add_to_variable = { lok_olc_center_energy_total = modifier@lok_olc_center_energy }
+	set_temp_variable = { t_factor = modifier@lok_olc_center_energy_factor }
+	add_to_temp_variable = { t_factor = 1 }
+	clamp_temp_variable = { var = t_factor min = 0 }
+	multiply_variable = { lok_olc_center_energy_total = t_factor }
+	clamp_variable = { var = lok_olc_center_energy_total min = 0 }
 
-	# Demand per category (OLC/week). A project takes at most cost / minimum weeks, and
-	# never more than it needs to finish within the finish window.
-	# Tier costs (also shown before a tier is started), after any tier completed this update.
-	lok_olc_refresh_satellite_cost_spy = yes
-	lok_olc_refresh_satellite_cost_gps = yes
-	lok_olc_refresh_satellite_cost_relay = yes
-	lok_olc_refresh_satellite_cost_interceptor = yes
-	lok_olc_refresh_satellite_cost_solar = yes
-	set_temp_variable = { d_spy = 0 }
+	# Resources we could use: our surplus plus what the centers already use. Read once a day, because
+	# the surplus does not follow changes made on the same day.
 	if = {
-		limit = { has_country_flag = lok_sat_active_spy }
-		set_temp_variable = { t_left = lok_sat_cost_spy }
-		subtract_from_temp_variable = { t_left = lok_sat_progress_spy }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_sat_cost_spy }
-		divide_temp_variable = { t_cap = c_min_weeks_satellite }
-		set_temp_variable = { d_spy = t_left }
-		multiply_temp_variable = { d_spy = c_days_per_week }
-		divide_temp_variable = { d_spy = c_finish_window }
-		clamp_temp_variable = { var = d_spy max = t_cap }
-	}
-	set_temp_variable = { d_gps = 0 }
-	if = {
-		limit = { has_country_flag = lok_sat_active_gps }
-		set_temp_variable = { t_left = lok_sat_cost_gps }
-		subtract_from_temp_variable = { t_left = lok_sat_progress_gps }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_sat_cost_gps }
-		divide_temp_variable = { t_cap = c_min_weeks_satellite }
-		set_temp_variable = { d_gps = t_left }
-		multiply_temp_variable = { d_gps = c_days_per_week }
-		divide_temp_variable = { d_gps = c_finish_window }
-		clamp_temp_variable = { var = d_gps max = t_cap }
-	}
-	set_temp_variable = { d_relay = 0 }
-	if = {
-		limit = { has_country_flag = lok_sat_active_relay }
-		set_temp_variable = { t_left = lok_sat_cost_relay }
-		subtract_from_temp_variable = { t_left = lok_sat_progress_relay }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_sat_cost_relay }
-		divide_temp_variable = { t_cap = c_min_weeks_satellite }
-		set_temp_variable = { d_relay = t_left }
-		multiply_temp_variable = { d_relay = c_days_per_week }
-		divide_temp_variable = { d_relay = c_finish_window }
-		clamp_temp_variable = { var = d_relay max = t_cap }
-	}
-	set_temp_variable = { d_interceptor = 0 }
-	if = {
-		limit = { has_country_flag = lok_sat_active_interceptor }
-		set_temp_variable = { t_left = lok_sat_cost_interceptor }
-		subtract_from_temp_variable = { t_left = lok_sat_progress_interceptor }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_sat_cost_interceptor }
-		divide_temp_variable = { t_cap = c_min_weeks_satellite }
-		set_temp_variable = { d_interceptor = t_left }
-		multiply_temp_variable = { d_interceptor = c_days_per_week }
-		divide_temp_variable = { d_interceptor = c_finish_window }
-		clamp_temp_variable = { var = d_interceptor max = t_cap }
-	}
-	set_temp_variable = { d_solar = 0 }
-	if = {
-		limit = { has_country_flag = lok_sat_active_solar }
-		set_temp_variable = { t_left = lok_sat_cost_solar }
-		subtract_from_temp_variable = { t_left = lok_sat_progress_solar }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_sat_cost_solar }
-		divide_temp_variable = { t_cap = c_min_weeks_satellite }
-		set_temp_variable = { d_solar = t_left }
-		multiply_temp_variable = { d_solar = c_days_per_week }
-		divide_temp_variable = { d_solar = c_finish_window }
-		clamp_temp_variable = { var = d_solar max = t_cap }
-	}
-	set_temp_variable = { d_colony = 0 }
-	for_each_scope_loop = {
-		array = lok_colony_targets
-		break = t_break_demand_colony
-		set_temp_variable = { t_left = lok_colony_cost_@ROOT }
-		subtract_from_temp_variable = { t_left = lok_colony_progress_@ROOT }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_colony_cost_@ROOT }
-		divide_temp_variable = { t_cap = c_min_weeks_colony }
-		set_temp_variable = { t_need = t_left }
-		multiply_temp_variable = { t_need = c_days_per_week }
-		divide_temp_variable = { t_need = c_finish_window }
-		clamp_temp_variable = { var = t_need max = t_cap }
-		set_variable = { lok_colony_demand_@ROOT = t_need }
-		add_to_temp_variable = { d_colony = t_need }
-	}
-	set_temp_variable = { d_upgrade = 0 }
-	for_each_scope_loop = {
-		array = lok_colony_upgrades
-		break = t_break_demand_upgrade
-		set_temp_variable = { t_left = lok_colony_upgrade_cost }
-		subtract_from_temp_variable = { t_left = lok_colony_upgrade_progress }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_colony_upgrade_cost }
-		divide_temp_variable = { t_cap = c_min_weeks_upgrade }
-		set_temp_variable = { t_need = t_left }
-		multiply_temp_variable = { t_need = c_days_per_week }
-		divide_temp_variable = { t_need = c_finish_window }
-		clamp_temp_variable = { var = t_need max = t_cap }
-		# Paused while an enemy controls the colony.
-		if = {
-			limit = { NOT = { is_controlled_by = ROOT } }
-			set_temp_variable = { t_need = 0 }
+		limit = {
+			OR = {
+				NOT = { has_variable = lok_olc_resource_day }
+				check_variable = { lok_olc_resource_day < global.num_days }
+			}
 		}
-		set_variable = { lok_colony_upgrade_demand = t_need }
-		add_to_temp_variable = { d_upgrade = t_need }
+		set_variable = { lok_olc_resource_day = global.num_days }
+		set_variable = { lok_olc_offer_aluminium = resource@aluminium }
+		add_to_variable = { lok_olc_offer_aluminium = lok_olc_draw_aluminium }
+		clamp_variable = { var = lok_olc_offer_aluminium min = 0 }
+		set_variable = { lok_olc_offer_chromium = resource@chromium }
+		add_to_variable = { lok_olc_offer_chromium = lok_olc_draw_chromium }
+		clamp_variable = { var = lok_olc_offer_chromium min = 0 }
+		set_variable = { lok_olc_offer_energy = resource@energy }
+		add_to_variable = { lok_olc_offer_energy = lok_olc_draw_energy }
+		clamp_variable = { var = lok_olc_offer_energy min = 0 }
 	}
-	set_temp_variable = { d_transport = 0 }
+	# The scarcest resource decides how much of the full output is possible.
+	set_temp_variable = { t_cover = 1 }
+	set_temp_variable = { t_scarce = 0 }
+	set_temp_variable = { t_need = lok_olc_center_aluminium_total }
+	multiply_temp_variable = { t_need = lok_olc_centers }
 	if = {
-		limit = { has_country_flag = lok_ott_active }
-		set_temp_variable = { t_left = lok_ott_cost }
-		subtract_from_temp_variable = { t_left = lok_ott_progress }
-		clamp_temp_variable = { var = t_left min = 0 }
-		set_temp_variable = { t_cap = lok_ott_cost }
-		divide_temp_variable = { t_cap = c_min_weeks_transport }
-		set_temp_variable = { d_transport = t_left }
-		multiply_temp_variable = { d_transport = c_days_per_week }
-		divide_temp_variable = { d_transport = c_finish_window }
-		clamp_temp_variable = { var = d_transport max = t_cap }
+		limit = { check_variable = { t_need > lok_olc_offer_aluminium } }
+		set_temp_variable = { t_part = lok_olc_offer_aluminium }
+		divide_temp_variable = { t_part = t_need }
+		if = {
+			limit = { check_variable = { t_part < t_cover } }
+			set_temp_variable = { t_cover = t_part }
+			set_temp_variable = { t_scarce = 2 }
+		}
 	}
-	set_variable = { lok_ott_demand = d_transport }
+	set_temp_variable = { t_need = lok_olc_center_chromium_total }
+	multiply_temp_variable = { t_need = lok_olc_centers }
+	if = {
+		limit = { check_variable = { t_need > lok_olc_offer_chromium } }
+		set_temp_variable = { t_part = lok_olc_offer_chromium }
+		divide_temp_variable = { t_part = t_need }
+		if = {
+			limit = { check_variable = { t_part < t_cover } }
+			set_temp_variable = { t_cover = t_part }
+			set_temp_variable = { t_scarce = 3 }
+		}
+	}
+	set_temp_variable = { t_need = lok_olc_center_energy_total }
+	multiply_temp_variable = { t_need = lok_olc_centers }
+	if = {
+		limit = { check_variable = { t_need > lok_olc_offer_energy } }
+		set_temp_variable = { t_part = lok_olc_offer_energy }
+		divide_temp_variable = { t_part = t_need }
+		if = {
+			limit = { check_variable = { t_part < t_cover } }
+			set_temp_variable = { t_cover = t_part }
+			set_temp_variable = { t_scarce = 4 }
+		}
+	}
+	set_variable = { lok_olc_center_full = lok_olc_centers }
+	multiply_variable = { lok_olc_center_full = lok_olc_center_output_total }
+	set_variable = { lok_olc_center_available = lok_olc_center_full }
+	multiply_variable = { lok_olc_center_available = t_cover }
+}
 
-	# Weighted water-filling: each category with demand gets pool * weight / total weight,
-	# never more than it can use; what is left is shared again among the rest.
+# COUNTRY. Lowers the demands d_<category> to what the equipment in stock can supply until the next
+# weekly update, shared by priority inside each group. Sets the flags lok_olc_short_buses/_modules.
+lok_olc_limit_by_equipment = {
+	set_temp_variable = { t_window = lok_olc_week_day }
+	add_to_temp_variable = { t_window = c_days_per_week }
+	subtract_from_temp_variable = { t_window = global.num_days }
+	clamp_temp_variable = { var = t_window min = 1 max = c_days_per_week }
+	# Satellite Buses
+	set_temp_variable = { t_cap = num_equipment@satellite_bus_equipment }
+	add_to_temp_variable = { t_cap = lok_olc_bus_reserve }
+	multiply_temp_variable = { t_cap = c_days_per_week }
+	divide_temp_variable = { t_cap = t_window }
+	set_temp_variable = { t_group = 0 }
+	if = { limit = { check_variable = { lok_olc_w_spy > 0 } } add_to_temp_variable = { t_group = d_spy } }
+	if = { limit = { check_variable = { lok_olc_w_gps > 0 } } add_to_temp_variable = { t_group = d_gps } }
+	if = { limit = { check_variable = { lok_olc_w_relay > 0 } } add_to_temp_variable = { t_group = d_relay } }
+	if = { limit = { check_variable = { lok_olc_w_interceptor > 0 } } add_to_temp_variable = { t_group = d_interceptor } }
+	if = { limit = { check_variable = { lok_olc_w_solar > 0 } } add_to_temp_variable = { t_group = d_solar } }
+	clr_country_flag = lok_olc_short_buses
+	if = {
+		limit = { check_variable = { t_group > t_cap } }
+		set_country_flag = lok_olc_short_buses
+		set_temp_variable = { k_colony = d_colony }
+		set_temp_variable = { d_colony = 0 }
+		set_temp_variable = { k_upgrade = d_upgrade }
+		set_temp_variable = { d_upgrade = 0 }
+		set_temp_variable = { k_transport = d_transport }
+		set_temp_variable = { d_transport = 0 }
+		set_temp_variable = { t_pool_left = t_cap }
+		lok_olc_share_by_priority = yes
+		set_temp_variable = { d_spy = g_spy }
+		set_temp_variable = { d_gps = g_gps }
+		set_temp_variable = { d_relay = g_relay }
+		set_temp_variable = { d_interceptor = g_interceptor }
+		set_temp_variable = { d_solar = g_solar }
+		set_temp_variable = { d_colony = k_colony }
+		set_temp_variable = { d_upgrade = k_upgrade }
+		set_temp_variable = { d_transport = k_transport }
+	}
+	# Habitat Modules
+	set_temp_variable = { t_cap = num_equipment@habitat_module_equipment }
+	add_to_temp_variable = { t_cap = lok_olc_module_reserve }
+	multiply_temp_variable = { t_cap = c_days_per_week }
+	divide_temp_variable = { t_cap = t_window }
+	set_temp_variable = { t_group = 0 }
+	if = { limit = { check_variable = { lok_olc_w_colony > 0 } } add_to_temp_variable = { t_group = d_colony } }
+	if = { limit = { check_variable = { lok_olc_w_upgrade > 0 } } add_to_temp_variable = { t_group = d_upgrade } }
+	clr_country_flag = lok_olc_short_modules
+	if = {
+		limit = { check_variable = { t_group > t_cap } }
+		set_country_flag = lok_olc_short_modules
+		set_temp_variable = { k_spy = d_spy }
+		set_temp_variable = { d_spy = 0 }
+		set_temp_variable = { k_gps = d_gps }
+		set_temp_variable = { d_gps = 0 }
+		set_temp_variable = { k_relay = d_relay }
+		set_temp_variable = { d_relay = 0 }
+		set_temp_variable = { k_interceptor = d_interceptor }
+		set_temp_variable = { d_interceptor = 0 }
+		set_temp_variable = { k_solar = d_solar }
+		set_temp_variable = { d_solar = 0 }
+		set_temp_variable = { k_transport = d_transport }
+		set_temp_variable = { d_transport = 0 }
+		set_temp_variable = { t_pool_left = t_cap }
+		lok_olc_share_by_priority = yes
+		set_temp_variable = { d_colony = g_colony }
+		set_temp_variable = { d_upgrade = g_upgrade }
+		set_temp_variable = { d_spy = k_spy }
+		set_temp_variable = { d_gps = k_gps }
+		set_temp_variable = { d_relay = k_relay }
+		set_temp_variable = { d_interceptor = k_interceptor }
+		set_temp_variable = { d_solar = k_solar }
+		set_temp_variable = { d_transport = k_transport }
+	}
+}
+
+# COUNTRY. Weighted water-filling. Inputs t_pool_left and the demands d_<category>; outputs the shares
+# g_<category>. Each category with demand gets pool * weight / total weight, never more than it can
+# use; what is left is shared again among the rest.
+lok_olc_share_by_priority = {
 	set_temp_variable = { g_spy = 0 }
 	set_temp_variable = { g_gps = 0 }
 	set_temp_variable = { g_relay = 0 }
@@ -1023,7 +1155,7 @@ lok_olc_plan = {
 	set_temp_variable = { g_colony = 0 }
 	set_temp_variable = { g_upgrade = 0 }
 	set_temp_variable = { g_transport = 0 }
-	set_temp_variable = { t_pool_left = t_offer }
+	set_temp_variable = { t_break_waterfill = 0 }
 	for_loop_effect = {
 		start = 0
 		end = c_allocation_categories
@@ -1211,6 +1343,174 @@ lok_olc_plan = {
 			}
 		}
 	}
+}
+
+# COUNTRY. Available OLC, demand, equipment limits, priority allocation, rates and resource usage.
+lok_olc_plan = {
+	lok_olc_refresh_centers = yes
+	set_variable = { lok_olc_theoretical = lok_olc_center_available }
+	# Flat OLC (wonders and similar) needs no centers and is used before their OLC.
+	set_variable = { lok_olc_flat_total = modifier@lok_olc_flat }
+	clamp_variable = { var = lok_olc_flat_total min = 0 }
+	add_to_variable = { lok_olc_theoretical = lok_olc_flat_total }
+
+	set_temp_variable = { t_offer = lok_olc_theoretical }
+
+	# Colony costs shown in the GUI (normal / next to one of our colonies).
+	set_temp_variable = { t_factor = modifier@lok_colony_establish_cost_factor }
+	add_to_temp_variable = { t_factor = 1 }
+	clamp_temp_variable = { var = t_factor min = 0 }
+	set_variable = { lok_olc_colony_cost_normal = c_colony_cost }
+	multiply_variable = { lok_olc_colony_cost_normal = t_factor }
+	set_temp_variable = { t_discount = 1 }
+	subtract_from_temp_variable = { t_discount = c_adjacent_discount }
+	set_variable = { lok_olc_colony_cost_adjacent = lok_olc_colony_cost_normal }
+	multiply_variable = { lok_olc_colony_cost_adjacent = t_discount }
+	round_variable = lok_olc_colony_cost_normal
+	round_variable = lok_olc_colony_cost_adjacent
+	clamp_variable = { var = lok_olc_colony_cost_normal min = 1 }
+	clamp_variable = { var = lok_olc_colony_cost_adjacent min = 1 }
+
+	# Demand per category (OLC/week). A project takes at most cost / minimum weeks, and
+	# never more than it needs to finish within the finish window.
+	# Tier costs (also shown before a tier is started), after any tier completed this update.
+	lok_olc_refresh_satellite_cost_spy = yes
+	lok_olc_refresh_satellite_cost_gps = yes
+	lok_olc_refresh_satellite_cost_relay = yes
+	lok_olc_refresh_satellite_cost_interceptor = yes
+	lok_olc_refresh_satellite_cost_solar = yes
+	set_temp_variable = { d_spy = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_spy }
+		set_temp_variable = { t_left = lok_sat_cost_spy }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_spy }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_spy }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_spy = t_left }
+		multiply_temp_variable = { d_spy = c_days_per_week }
+		divide_temp_variable = { d_spy = c_finish_window }
+		clamp_temp_variable = { var = d_spy max = t_cap }
+	}
+	set_temp_variable = { d_gps = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_gps }
+		set_temp_variable = { t_left = lok_sat_cost_gps }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_gps }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_gps }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_gps = t_left }
+		multiply_temp_variable = { d_gps = c_days_per_week }
+		divide_temp_variable = { d_gps = c_finish_window }
+		clamp_temp_variable = { var = d_gps max = t_cap }
+	}
+	set_temp_variable = { d_relay = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_relay }
+		set_temp_variable = { t_left = lok_sat_cost_relay }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_relay }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_relay }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_relay = t_left }
+		multiply_temp_variable = { d_relay = c_days_per_week }
+		divide_temp_variable = { d_relay = c_finish_window }
+		clamp_temp_variable = { var = d_relay max = t_cap }
+	}
+	set_temp_variable = { d_interceptor = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_interceptor }
+		set_temp_variable = { t_left = lok_sat_cost_interceptor }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_interceptor }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_interceptor }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_interceptor = t_left }
+		multiply_temp_variable = { d_interceptor = c_days_per_week }
+		divide_temp_variable = { d_interceptor = c_finish_window }
+		clamp_temp_variable = { var = d_interceptor max = t_cap }
+	}
+	set_temp_variable = { d_solar = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_solar }
+		set_temp_variable = { t_left = lok_sat_cost_solar }
+		subtract_from_temp_variable = { t_left = lok_sat_progress_solar }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_sat_cost_solar }
+		divide_temp_variable = { t_cap = c_min_weeks_satellite }
+		set_temp_variable = { d_solar = t_left }
+		multiply_temp_variable = { d_solar = c_days_per_week }
+		divide_temp_variable = { d_solar = c_finish_window }
+		clamp_temp_variable = { var = d_solar max = t_cap }
+	}
+	set_temp_variable = { d_colony = 0 }
+	for_each_scope_loop = {
+		array = lok_colony_targets
+		break = t_break_demand_colony
+		set_temp_variable = { t_left = lok_colony_cost_@ROOT }
+		subtract_from_temp_variable = { t_left = lok_colony_progress_@ROOT }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_colony_cost_@ROOT }
+		divide_temp_variable = { t_cap = c_min_weeks_colony }
+		set_temp_variable = { t_need = t_left }
+		multiply_temp_variable = { t_need = c_days_per_week }
+		divide_temp_variable = { t_need = c_finish_window }
+		clamp_temp_variable = { var = t_need max = t_cap }
+		set_variable = { lok_colony_demand_@ROOT = t_need }
+		add_to_temp_variable = { d_colony = t_need }
+	}
+	set_temp_variable = { d_upgrade = 0 }
+	for_each_scope_loop = {
+		array = lok_colony_upgrades
+		break = t_break_demand_upgrade
+		set_temp_variable = { t_left = lok_colony_upgrade_cost }
+		subtract_from_temp_variable = { t_left = lok_colony_upgrade_progress }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_colony_upgrade_cost }
+		divide_temp_variable = { t_cap = c_min_weeks_upgrade }
+		set_temp_variable = { t_need = t_left }
+		multiply_temp_variable = { t_need = c_days_per_week }
+		divide_temp_variable = { t_need = c_finish_window }
+		clamp_temp_variable = { var = t_need max = t_cap }
+		# Paused while an enemy controls the colony.
+		if = {
+			limit = { NOT = { is_controlled_by = ROOT } }
+			set_temp_variable = { t_need = 0 }
+		}
+		set_variable = { lok_colony_upgrade_demand = t_need }
+		add_to_temp_variable = { d_upgrade = t_need }
+	}
+	set_temp_variable = { d_transport = 0 }
+	if = {
+		limit = { has_country_flag = lok_ott_active }
+		set_temp_variable = { t_left = lok_ott_cost }
+		subtract_from_temp_variable = { t_left = lok_ott_progress }
+		clamp_temp_variable = { var = t_left min = 0 }
+		set_temp_variable = { t_cap = lok_ott_cost }
+		divide_temp_variable = { t_cap = c_min_weeks_transport }
+		set_temp_variable = { d_transport = t_left }
+		multiply_temp_variable = { d_transport = c_days_per_week }
+		divide_temp_variable = { d_transport = c_finish_window }
+		clamp_temp_variable = { var = d_transport max = t_cap }
+	}
+	set_variable = { lok_ott_demand = d_transport }
+
+	# Full demand, before the equipment stocks limit it. Categories at priority 0 do not count.
+	set_temp_variable = { t_demand_all = 0 }
+	if = { limit = { check_variable = { lok_olc_w_spy > 0 } } add_to_temp_variable = { t_demand_all = d_spy } }
+	if = { limit = { check_variable = { lok_olc_w_gps > 0 } } add_to_temp_variable = { t_demand_all = d_gps } }
+	if = { limit = { check_variable = { lok_olc_w_relay > 0 } } add_to_temp_variable = { t_demand_all = d_relay } }
+	if = { limit = { check_variable = { lok_olc_w_interceptor > 0 } } add_to_temp_variable = { t_demand_all = d_interceptor } }
+	if = { limit = { check_variable = { lok_olc_w_solar > 0 } } add_to_temp_variable = { t_demand_all = d_solar } }
+	if = { limit = { check_variable = { lok_olc_w_colony > 0 } } add_to_temp_variable = { t_demand_all = d_colony } }
+	if = { limit = { check_variable = { lok_olc_w_upgrade > 0 } } add_to_temp_variable = { t_demand_all = d_upgrade } }
+	if = { limit = { check_variable = { lok_olc_w_transport > 0 } } add_to_temp_variable = { t_demand_all = d_transport } }
+	set_temp_variable = { t_demand_colony = d_colony }
+	set_temp_variable = { t_demand_upgrade = d_upgrade }
+	lok_olc_limit_by_equipment = yes
+	set_temp_variable = { t_pool_left = t_offer }
+	lok_olc_share_by_priority = yes
 
 	# Category totals and the OLC actually used.
 	set_variable = { lok_olc_used = 0 }
@@ -1230,13 +1530,43 @@ lok_olc_plan = {
 	add_to_variable = { lok_olc_used = g_upgrade }
 	set_variable = { lok_olc_rate_transport = g_transport }
 	add_to_variable = { lok_olc_used = g_transport }
-	# Usage below the theoretical OLC means projects cannot take more; the rest is not produced.
-	clr_country_flag = lok_olc_limited_projects
+	set_variable = { lok_olc_bus_rate = 0 }
+	add_to_variable = { lok_olc_bus_rate = g_spy }
+	add_to_variable = { lok_olc_bus_rate = g_gps }
+	add_to_variable = { lok_olc_bus_rate = g_relay }
+	add_to_variable = { lok_olc_bus_rate = g_interceptor }
+	add_to_variable = { lok_olc_bus_rate = g_solar }
+	set_variable = { lok_olc_module_rate = g_colony }
+	add_to_variable = { lok_olc_module_rate = g_upgrade }
+	# What limits the programme. OLC that no project can use is not produced.
 	set_temp_variable = { t_short = lok_olc_theoretical }
 	subtract_from_temp_variable = { t_short = lok_olc_used }
+	set_temp_variable = { t_unmet = t_demand_all }
+	subtract_from_temp_variable = { t_unmet = lok_olc_used }
+	set_variable = { lok_olc_limit = 7 }
 	if = {
-		limit = { check_variable = { t_short > 0.01 } }
-		set_country_flag = lok_olc_limited_projects
+		limit = {
+			check_variable = { t_short < 0.05 }
+			OR = {
+				check_variable = { t_unmet > 0.05 }
+				check_variable = { lok_olc_theoretical < 0.05 }
+			}
+		}
+		set_variable = { lok_olc_limit = 1 }
+		if = {
+			limit = { check_variable = { t_scarce > 0 } }
+			set_variable = { lok_olc_limit = t_scarce }
+		}
+		clr_country_flag = lok_olc_short_buses
+		clr_country_flag = lok_olc_short_modules
+	}
+	else_if = {
+		limit = { has_country_flag = lok_olc_short_buses }
+		set_variable = { lok_olc_limit = 5 }
+	}
+	else_if = {
+		limit = { has_country_flag = lok_olc_short_modules }
+		set_variable = { lok_olc_limit = 6 }
 	}
 
 	# Allocation shares (% of theoretical OLC) for the pie chart and legend.
@@ -1397,9 +1727,9 @@ lok_olc_plan = {
 		break = t_break_rate_colony
 		set_temp_variable = { t_rate = 0 }
 		if = {
-			limit = { check_variable = { d_colony > 0 } }
+			limit = { check_variable = { t_demand_colony > 0 } }
 			set_temp_variable = { t_ratio_colony = g_colony }
-			divide_temp_variable = { t_ratio_colony = d_colony }
+			divide_temp_variable = { t_ratio_colony = t_demand_colony }
 			clamp_temp_variable = { var = t_ratio_colony min = 0 max = 1 }
 			set_temp_variable = { t_rate = lok_colony_demand_@ROOT }
 			multiply_temp_variable = { t_rate = t_ratio_colony }
@@ -1432,9 +1762,9 @@ lok_olc_plan = {
 		break = t_break_rate_upgrade
 		set_temp_variable = { t_rate = 0 }
 		if = {
-			limit = { check_variable = { d_upgrade > 0 } }
+			limit = { check_variable = { t_demand_upgrade > 0 } }
 			set_temp_variable = { t_ratio_upgrade = g_upgrade }
-			divide_temp_variable = { t_ratio_upgrade = d_upgrade }
+			divide_temp_variable = { t_ratio_upgrade = t_demand_upgrade }
 			clamp_temp_variable = { var = t_ratio_upgrade min = 0 max = 1 }
 			set_temp_variable = { t_rate = lok_colony_upgrade_demand }
 			multiply_temp_variable = { t_rate = t_ratio_upgrade }
@@ -1457,45 +1787,35 @@ lok_olc_plan = {
 		set_variable = { lok_ott_frame = t_frame }
 	}
 
-	# Factories drawn: the allocated factories scaled by the share of factory OLC used (usage above
-	# the flat OLC), rounded up so OLC is never produced for free.
+	# Resources used: full usage of our centers times the share of their full output in use (usage
+	# above the flat OLC), rounded up so OLC is never produced for free.
 	set_temp_variable = { t_ratio = 0 }
-	set_temp_variable = { t_factory_olc = lok_olc_theoretical }
-	subtract_from_temp_variable = { t_factory_olc = lok_olc_flat_total }
 	if = {
-		limit = { check_variable = { t_factory_olc > 0 } }
+		limit = { check_variable = { lok_olc_center_full > 0 } }
 		set_temp_variable = { t_ratio = lok_olc_used }
 		subtract_from_temp_variable = { t_ratio = lok_olc_flat_total }
-		divide_temp_variable = { t_ratio = t_factory_olc }
+		divide_temp_variable = { t_ratio = lok_olc_center_full }
 		clamp_temp_variable = { var = t_ratio min = 0 max = 1 }
 	}
-	set_variable = { lok_olc_civs_in_use = lok_olc_civ_alloc }
-	multiply_variable = { lok_olc_civs_in_use = t_ratio }
-	add_to_variable = { lok_olc_civs_in_use = 0.499 }
-	round_variable = lok_olc_civs_in_use
-	clamp_variable = { var = lok_olc_civs_in_use min = 0 max = lok_olc_civ_alloc }
-	set_variable = { lok_olc_mils_in_use = lok_olc_mil_alloc }
-	multiply_variable = { lok_olc_mils_in_use = t_ratio }
-	add_to_variable = { lok_olc_mils_in_use = 0.499 }
-	round_variable = lok_olc_mils_in_use
-	clamp_variable = { var = lok_olc_mils_in_use min = 0 max = lok_olc_mil_alloc }
-	# Military factories drawn are taken as an exact cut of military factory output:
-	# output becomes (1 + other bonuses) * (1 - drawn / all mils), so our modifier is
-	# -(drawn / all mils) * (1 + other bonuses). Our own previous value is removed from the total.
-	set_temp_variable = { t_mil_cut = 0 }
+	set_variable = { lok_olc_draw_aluminium = lok_olc_center_aluminium_total }
+	multiply_variable = { lok_olc_draw_aluminium = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_aluminium = t_ratio }
+	add_to_variable = { lok_olc_draw_aluminium = 0.499 }
+	round_variable = lok_olc_draw_aluminium
+	set_variable = { lok_olc_draw_chromium = lok_olc_center_chromium_total }
+	multiply_variable = { lok_olc_draw_chromium = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_chromium = t_ratio }
+	add_to_variable = { lok_olc_draw_chromium = 0.499 }
+	round_variable = lok_olc_draw_chromium
+	set_variable = { lok_olc_draw_energy = lok_olc_center_energy_total }
+	multiply_variable = { lok_olc_draw_energy = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_energy = t_ratio }
+	add_to_variable = { lok_olc_draw_energy = 0.499 }
+	round_variable = lok_olc_draw_energy
 	if = {
-		limit = { check_variable = { lok_olc_mil_pool > 0 } }
-		set_temp_variable = { t_mil_cut = lok_olc_mils_in_use }
-		divide_temp_variable = { t_mil_cut = lok_olc_mil_pool }
-		clamp_temp_variable = { var = t_mil_cut min = 0 max = 1 }
-		set_temp_variable = { t_mil_other = modifier@industrial_capacity_factory }
-		subtract_from_temp_variable = { t_mil_other = lok_olc_mil_output_cut }
-		add_to_temp_variable = { t_mil_other = 1 }
-		clamp_temp_variable = { var = t_mil_other min = 0 }
-		multiply_temp_variable = { t_mil_cut = t_mil_other }
+		limit = { is_ai = yes }
+		lok_olc_ai_refresh_needs = yes
 	}
-	set_variable = { lok_olc_mil_output_cut = t_mil_cut }
-	multiply_variable = { lok_olc_mil_output_cut = -1 }
 }
 
 # Inputs t_progress, t_cost, t_rate (OLC/week). Outputs t_eta (weeks, rounded up; c_never when nothing
@@ -1592,7 +1912,12 @@ lok_olc_apply = {
 	multiply_variable = { lok_sat_solar_energy = lok_sat_level_solar }
 	# The visible space modifier is only attached while there is something to show.
 	if = {
-		limit = { lok_has_space_gains = yes }
+		limit = {
+			OR = {
+				lok_has_space_gains = yes
+				lok_uses_space_resources = yes
+			}
+		}
 		add_dynamic_modifier = { modifier = lok_space_exploitation }
 	}
 	else_if = {
@@ -1605,43 +1930,6 @@ lok_olc_apply = {
 		every_controlled_state = { lok_calculate_superweapon_defense = yes }
 	}
 
-	# Slider bar frames.
-	set_variable = { lok_olc_civ_frame = lok_olc_civ_share }
-	divide_variable = { lok_olc_civ_frame = c_share_step }
-	round_variable = lok_olc_civ_frame
-	add_to_variable = { lok_olc_civ_frame = 1 }
-	set_variable = { lok_olc_mil_frame = lok_olc_mil_share }
-	divide_variable = { lok_olc_mil_frame = c_share_step }
-	round_variable = lok_olc_mil_frame
-	add_to_variable = { lok_olc_mil_frame = 1 }
-}
-
-# COUNTRY (player GUI). Inputs t_dir (+1 / -1) and t_large (0 / 1). Moves the civilian share slider.
-lok_olc_gui_civ_share_change = {
-	lok_olc_load_constants = yes
-	set_temp_variable = { t_delta = c_share_step }
-	if = {
-		limit = { check_variable = { t_large = 1 } }
-		set_temp_variable = { t_delta = c_share_step_large }
-	}
-	multiply_temp_variable = { t_delta = t_dir }
-	add_to_variable = { lok_olc_civ_share = t_delta }
-	clamp_variable = { var = lok_olc_civ_share min = 0 max = lok_olc_share_max }
-	lok_olc_tick = yes
-}
-
-# COUNTRY (player GUI). Inputs t_dir (+1 / -1) and t_large (0 / 1). Moves the military share slider.
-lok_olc_gui_mil_share_change = {
-	lok_olc_load_constants = yes
-	set_temp_variable = { t_delta = c_share_step }
-	if = {
-		limit = { check_variable = { t_large = 1 } }
-		set_temp_variable = { t_delta = c_share_step_large }
-	}
-	multiply_temp_variable = { t_delta = t_dir }
-	add_to_variable = { lok_olc_mil_share = t_delta }
-	clamp_variable = { var = lok_olc_mil_share min = 0 max = lok_olc_share_max }
-	lok_olc_tick = yes
 }
 
 # COUNTRY (player GUI). Input t_dir: change of the spy priority weight (clamped to 0..max).
@@ -1704,7 +1992,6 @@ lok_olc_ai_load_constants = {
 	set_temp_variable = { c_ai_tier_one = constant:lok_olc.ai_tier_one_civs }
 	set_temp_variable = { c_ai_tier_two = constant:lok_olc.ai_tier_two_civs }
 	set_temp_variable = { c_ai_tier_three = constant:lok_olc.ai_tier_three_civs }
-	set_temp_variable = { c_ai_war_factor = constant:lok_olc.ai_war_share_factor }
 	set_temp_variable = { c_ai_w_satellite = constant:lok_olc.ai_weight_satellite }
 	set_temp_variable = { c_ai_w_colony = constant:lok_olc.ai_weight_colony }
 	set_temp_variable = { c_ai_w_upgrade = constant:lok_olc.ai_weight_upgrade }
@@ -1721,23 +2008,17 @@ lok_olc_ai_load_constants = {
 	set_temp_variable = { c_ai_shortage = constant:lok_olc.ai_shortage_factor }
 }
 
-# COUNTRY (AI). Sets lok_olc_ai_tier (0-3) from the civilian factory pool and outputs the tier's
-# limits: t_ai_share (peace civilian share), t_ai_max_colonies, t_ai_max_upgrades, t_ai_max_sats.
+# COUNTRY (AI). Sets lok_olc_ai_tier (0-3) from the civilian factories available for projects and
+# outputs the tier's limits: t_ai_max_colonies, t_ai_max_upgrades, t_ai_max_sats.
 lok_olc_ai_set_tier = {
-	# Same pool as lok_olc_plan: factories available for projects plus those OLC already draws.
 	set_temp_variable = { t_ai_pool = num_of_civilian_factories_available_for_projects }
-	set_temp_variable = { t_back = lok_olc_civs_in_use }
-	multiply_temp_variable = { t_back = c_civ_add_back }
-	add_to_temp_variable = { t_ai_pool = t_back }
 	set_variable = { lok_olc_ai_tier = 0 }
-	set_temp_variable = { t_ai_share = 0 }
 	set_temp_variable = { t_ai_max_colonies = 0 }
 	set_temp_variable = { t_ai_max_upgrades = 0 }
 	set_temp_variable = { t_ai_max_sats = 0 }
 	if = {
 		limit = { check_variable = { var = t_ai_pool value = c_ai_tier_three compare = greater_than_or_equals } }
 		set_variable = { lok_olc_ai_tier = 3 }
-		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_three }
 		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_three }
 		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_three }
 		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_three }
@@ -1745,7 +2026,6 @@ lok_olc_ai_set_tier = {
 	else_if = {
 		limit = { check_variable = { var = t_ai_pool value = c_ai_tier_two compare = greater_than_or_equals } }
 		set_variable = { lok_olc_ai_tier = 2 }
-		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_two }
 		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_two }
 		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_two }
 		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_two }
@@ -1758,37 +2038,22 @@ lok_olc_ai_set_tier = {
 			}
 		}
 		set_variable = { lok_olc_ai_tier = 1 }
-		set_temp_variable = { t_ai_share = constant:lok_olc.ai_civ_share_tier_one }
 		set_temp_variable = { t_ai_max_colonies = constant:lok_olc.ai_colonies_tier_one }
 		set_temp_variable = { t_ai_max_upgrades = constant:lok_olc.ai_upgrades_tier_one }
 		set_temp_variable = { t_ai_max_sats = constant:lok_olc.ai_satellites_tier_one }
 	}
 }
 
-# COUNTRY (AI). Sliders, priorities and project choices; projects start before lok_olc_plan runs.
+# COUNTRY (AI). Priorities and project choices; projects start before lok_olc_plan runs.
 # Uses last update's lok_olc_theoretical.
 lok_olc_ai = {
 	lok_olc_ai_load_constants = yes
 	lok_olc_ai_set_tier = yes
 
-	# War: a losing AI spends nothing and starts nothing; a stable war halves the share and
+	# War: a losing AI spends nothing (every priority 0) and starts nothing; in a stable war it
 	# starts no new colonies. Running projects keep their progress either way.
 	set_temp_variable = { t_ai_can_start = 1 }
 	set_temp_variable = { t_ai_can_colonize = 1 }
-	if = {
-		limit = { lok_olc_ai_is_losing_war = yes }
-		set_temp_variable = { t_ai_share = 0 }
-		set_temp_variable = { t_ai_can_start = 0 }
-		set_temp_variable = { t_ai_can_colonize = 0 }
-	}
-	else_if = {
-		limit = { has_war = yes }
-		multiply_temp_variable = { t_ai_share = c_ai_war_factor }
-		round_temp_variable = t_ai_share
-		set_temp_variable = { t_ai_can_colonize = 0 }
-	}
-	set_variable = { lok_olc_civ_share = t_ai_share }
-	set_variable = { lok_olc_mil_share = constant:lok_olc.ai_mil_share }
 	set_variable = { lok_olc_w_spy = c_ai_w_satellite }
 	set_variable = { lok_olc_w_gps = c_ai_w_satellite }
 	set_variable = { lok_olc_w_relay = c_ai_w_satellite }
@@ -1797,6 +2062,23 @@ lok_olc_ai = {
 	set_variable = { lok_olc_w_colony = c_ai_w_colony }
 	set_variable = { lok_olc_w_upgrade = c_ai_w_upgrade }
 	set_variable = { lok_olc_w_transport = c_ai_w_transport }
+	if = {
+		limit = { lok_olc_ai_is_losing_war = yes }
+		set_temp_variable = { t_ai_can_start = 0 }
+		set_temp_variable = { t_ai_can_colonize = 0 }
+		set_variable = { lok_olc_w_spy = 0 }
+		set_variable = { lok_olc_w_gps = 0 }
+		set_variable = { lok_olc_w_relay = 0 }
+		set_variable = { lok_olc_w_interceptor = 0 }
+		set_variable = { lok_olc_w_solar = 0 }
+		set_variable = { lok_olc_w_colony = 0 }
+		set_variable = { lok_olc_w_upgrade = 0 }
+		set_variable = { lok_olc_w_transport = 0 }
+	}
+	else_if = {
+		limit = { has_war = yes }
+		set_temp_variable = { t_ai_can_colonize = 0 }
+	}
 
 	# Give up races a rival is clearly winning (weekly; only our own targets are checked).
 	lok_olc_ai_check_abandon = yes
@@ -1881,6 +2163,62 @@ lok_olc_ai = {
 				}
 			}
 		}
+	}
+}
+
+# COUNTRY (AI). Flags lok_olc_ai_needs_buses / _modules: the projects in progress need more
+# equipment than we have in stock. Read by common/ai_strategy/lok_space_ai.txt.
+lok_olc_ai_refresh_needs = {
+	set_temp_variable = { t_ai_missing = 0 }
+	if = {
+		limit = { has_country_flag = lok_sat_active_spy }
+		add_to_temp_variable = { t_ai_missing = lok_sat_cost_spy }
+		subtract_from_temp_variable = { t_ai_missing = lok_sat_progress_spy }
+	}
+	if = {
+		limit = { has_country_flag = lok_sat_active_gps }
+		add_to_temp_variable = { t_ai_missing = lok_sat_cost_gps }
+		subtract_from_temp_variable = { t_ai_missing = lok_sat_progress_gps }
+	}
+	if = {
+		limit = { has_country_flag = lok_sat_active_relay }
+		add_to_temp_variable = { t_ai_missing = lok_sat_cost_relay }
+		subtract_from_temp_variable = { t_ai_missing = lok_sat_progress_relay }
+	}
+	if = {
+		limit = { has_country_flag = lok_sat_active_interceptor }
+		add_to_temp_variable = { t_ai_missing = lok_sat_cost_interceptor }
+		subtract_from_temp_variable = { t_ai_missing = lok_sat_progress_interceptor }
+	}
+	if = {
+		limit = { has_country_flag = lok_sat_active_solar }
+		add_to_temp_variable = { t_ai_missing = lok_sat_cost_solar }
+		subtract_from_temp_variable = { t_ai_missing = lok_sat_progress_solar }
+	}
+	subtract_from_temp_variable = { t_ai_missing = num_equipment@satellite_bus_equipment }
+	clr_country_flag = lok_olc_ai_needs_buses
+	if = {
+		limit = { check_variable = { t_ai_missing > 0 } }
+		set_country_flag = lok_olc_ai_needs_buses
+	}
+	set_temp_variable = { t_ai_missing = 0 }
+	for_each_scope_loop = {
+		array = lok_colony_targets
+		break = t_break_ai_missing_colony
+		add_to_temp_variable = { t_ai_missing = lok_colony_cost_@ROOT }
+		subtract_from_temp_variable = { t_ai_missing = lok_colony_progress_@ROOT }
+	}
+	for_each_scope_loop = {
+		array = lok_colony_upgrades
+		break = t_break_ai_missing_upgrade
+		add_to_temp_variable = { t_ai_missing = lok_colony_upgrade_cost }
+		subtract_from_temp_variable = { t_ai_missing = lok_colony_upgrade_progress }
+	}
+	subtract_from_temp_variable = { t_ai_missing = num_equipment@habitat_module_equipment }
+	clr_country_flag = lok_olc_ai_needs_modules
+	if = {
+		limit = { check_variable = { t_ai_missing > 0 } }
+		set_country_flag = lok_olc_ai_needs_modules
 	}
 }
 
@@ -2004,6 +2342,10 @@ lok_olc_ai_pick_colony = {
 		set_temp_variable = { t_ai_rate = lok_olc_theoretical }
 		multiply_temp_variable = { t_ai_rate = lok_olc_w_colony }
 		divide_temp_variable = { t_ai_rate = t_ai_weight_all }
+		# Never faster than the Habitat Modules in stock allow.
+		set_temp_variable = { t_ai_stock = num_equipment@habitat_module_equipment }
+		add_to_temp_variable = { t_ai_stock = lok_olc_module_reserve }
+		clamp_temp_variable = { var = t_ai_rate max = t_ai_stock }
 		set_temp_variable = { t_ai_split = lok_colony_targets^num }
 		add_to_temp_variable = { t_ai_split = 1 }
 		divide_temp_variable = { t_ai_rate = t_ai_split }

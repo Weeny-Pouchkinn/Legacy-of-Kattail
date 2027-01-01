@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from validate_interceptor_constellation import NumericEffects, child, document
+from validate_interceptor_constellation import BUS, LEVEL, MODULE, NumericEffects, child, document, industry
 
 OFFWORLD = 'sp:sp_lok_sustained_offworld_habitation'
 
@@ -187,7 +187,7 @@ def colony_of(vm, name, level=1):
 
 def ai(pool=200, theoretical=100, offworld=True, **country):
     vm = AIEffects(num_of_civilian_factories_available_for_projects=Decimal(pool),
-                   lok_olc_theoretical=Decimal(theoretical), **country)
+                   lok_olc_theoretical=Decimal(theoretical), **{**industry(), **country})
     if offworld:
         vm.country['projects'].add(OFFWORLD)
     return vm
@@ -198,25 +198,23 @@ def active(vm):
 
 
 def check_tiers_and_war():
-    for pool, tier, share in [(10, 0, 0), (24, 0, 0), (25, 1, 10), (59, 1, 10), (60, 2, 20),
-                              (119, 2, 20), (120, 3, 30), (500, 3, 30)]:
+    weights = lambda vm: {vm.country['lok_olc_w_' + c] for c in
+                          ['spy', 'gps', 'relay', 'interceptor', 'solar', 'colony', 'upgrade', 'transport']}
+    for pool, tier in [(10, 0), (24, 0), (25, 1), (59, 1), (60, 2), (119, 2), (120, 3), (500, 3)]:
         vm = ai(pool=pool)
         vm.tick_ai()
         assert vm.country['lok_olc_ai_tier'] == tier, pool
-        assert vm.country['lok_olc_civ_share'] == share, pool
-        assert vm.country['lok_olc_mil_share'] == 0
         assert len(active(vm)) == {0: 0, 1: 1, 2: 1, 3: 2}[tier], pool
     # A small country that owns a colony keeps tier one.
     vm = ai(pool=5)
     colony_of(vm, 'own')
     vm.tick_ai()
-    assert vm.country['lok_olc_ai_tier'] == 1 and vm.country['lok_olc_civ_share'] == 10
-    # Stable war: half share, satellites still start, no new colony.
+    assert vm.country['lok_olc_ai_tier'] == 1
+    # Stable war: satellites still start, no new colony.
     vm = ai(pool=200, has_war='yes')
     vm.globals['global.space_states_array'] = [free_state('a', fissiles=1)]
     vm.tick_ai()
-    assert vm.country['lok_olc_civ_share'] == 15
-    assert active(vm) and not vm.started_colonies
+    assert 0 not in weights(vm) and active(vm) and not vm.started_colonies
     # Losing war (surrender progress or an occupied core): nothing is spent or started.
     for losing in [{'surrender_progress': Decimal('0.2')}, {'occupied': True}]:
         vm = ai(pool=200, has_war='yes', surrender_progress=losing.get('surrender_progress', 0))
@@ -224,14 +222,14 @@ def check_tiers_and_war():
             vm.country['core_states'] = [{'flags': set(), 'owner': vm.country, 'controller': 'ENE'}]
         vm.globals['global.space_states_array'] = [free_state('a', fissiles=1)]
         vm.tick_ai()
-        assert vm.country['lok_olc_civ_share'] == 0 and not active(vm) and not vm.started_colonies, losing
+        assert weights(vm) == {0} and not active(vm) and not vm.started_colonies, losing
     vm = ai(pool=200, has_war='yes', surrender_progress=Decimal('0.05'))
     vm.tick_ai()
-    assert vm.country['lok_olc_civ_share'] == 15
+    assert 0 not in weights(vm)
     # No OLC yet: settings change, nothing starts.
     vm = ai(pool=200, theoretical=0)
     vm.tick_ai()
-    assert vm.country['lok_olc_civ_share'] == 30 and not active(vm)
+    assert vm.country['lok_olc_ai_tier'] == 3 and not active(vm)
     # Priorities set by the AI.
     assert vm.country['lok_olc_w_colony'] == 6 and vm.country['lok_olc_w_upgrade'] == 3
     assert vm.country['lok_olc_w_interceptor'] == 4 and vm.country['lok_olc_w_transport'] == 5
@@ -397,6 +395,51 @@ def check_abandon_and_upgrades():
     assert vm.started_colonies == ['a'] and vm.started_upgrades == ['own']
 
 
+def check_industry():
+    """Plan, equipment use and the AI's needs flags with real colonies and upgrades."""
+    vm = ai(pool=200, states=[{LEVEL: Decimal(3)}], **{MODULE: Decimal(40), BUS: Decimal(5)})
+    colony_of(vm, 'own', 2)
+    vm.globals['global.space_states_array'] = [free_state(n, oil=1) for n in 'abc']
+    vm.tick_ai()
+    targets, upgrades = vm.country['lok_colony_targets'], vm.country['lok_colony_upgrades']
+    assert len(targets) == 3 and len(upgrades) == 1
+    vm.plan()
+    c = vm.country
+    assert c['lok_olc_limit'] == 5 and {'lok_olc_short_buses', 'lok_olc_short_modules'} <= c['flags']
+    # Habitat Modules in stock are shared by priority (colonies 6, upgrades 3) and never exceeded.
+    assert abs(c['lok_olc_rate_colony'] - Decimal(40) * 6 / 9) < 1 and c['lok_olc_module_rate'] <= 40
+    assert abs(sum(s['lok_colony_rate_@ROOT'] for s in targets) - c['lok_olc_rate_colony']) < 1
+    assert abs(upgrades[0]['lok_colony_upgrade_rate'] - c['lok_olc_rate_upgrade']) < 1
+    assert {'lok_olc_ai_needs_buses', 'lok_olc_ai_needs_modules'} <= c['flags']
+    c['global.num_days'] = Decimal(7)
+    vm.run('lok_olc_accrue')
+    gained = sum(s['lok_colony_progress_@ROOT'] for s in targets) + upgrades[0]['lok_colony_upgrade_progress']
+    assert c[MODULE] >= 0 and abs(40 - c[MODULE] - c['lok_olc_module_reserve'] - gained) < 1
+    c['lok_olc_last_day'] = Decimal(7)
+    # Enough in stock: no more factories are asked for.
+    c.update({MODULE: Decimal(50000), BUS: Decimal(50000)})
+    vm.plan()
+    assert not {'lok_olc_ai_needs_buses', 'lok_olc_ai_needs_modules'} & c['flags'] and c['lok_olc_limit'] == 1
+    # A lost race returns half of the modules spent; abandoning returns none.
+    lost, left = targets[0], targets[1]
+    for state in [lost, left]:
+        state['lok_colony_progress_@ROOT'] = Decimal(301)
+        state['owner'] = state['controller'] = 'RIV'
+    left['owner'] = left['controller'] = 'MUN'
+    vm.temp = {}
+    vm.run('lok_olc_load_constants')
+    vm.scoped(lost, vm.effects['lok_olc_drop_colony_target'].children, vm.execute)
+    assert c[MODULE] == 50151 and c['lok_olc_refund_modules'] == 151 and lost not in targets
+    vm.scoped(left, vm.effects['lok_olc_abandon_colony'].children, vm.execute)
+    assert c[MODULE] == 50151 and left not in targets
+    # The AI strategies exist for each tier and read those flags.
+    source, nodes = document('common/ai_strategy/lok_space_ai.txt')
+    names = {n.key for n in nodes}
+    for tier in ['one', 'two', 'three']:
+        assert {f'lok_ai_space_centers_tier_{tier}', f'lok_ai_space_bus_tier_{tier}', f'lok_ai_space_module_tier_{tier}'} <= names
+    assert source.count('lok_olc_ai_needs_buses') == source.count('lok_olc_ai_needs_modules') == 3
+
+
 def check_project_weights():
     source, nodes = document('common/special_projects/projects/lok_projects.txt')
     for key in ['sp_lok_orbital_rocketry', 'sp_lok_reusable_rocketry',
@@ -417,8 +460,9 @@ def main():
     check_satellites()
     check_colonies()
     check_abandon_and_upgrades()
+    check_industry()
     check_project_weights()
-    print('PASS: AI space tiers and shares, war rules, satellite need scores, colony scoring '
+    print('PASS: AI space tiers, war rules, equipment needs, modules shared, spent and refunded, satellite need scores, colony scoring '
           '(resources, shortages, adjacency, contests, friends, throttle), abandon rule, upgrades, '
           'project AI weights.')
     print('Numeric/static regression checks only; not engine validation.')

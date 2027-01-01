@@ -1,8 +1,18 @@
 # Space Centers and space equipment: plan
 
-Status: **proposed 2027-01-01 (Claude), revised the same day with the user's second and third
-rounds. Only the building icon is made, nothing else is implemented or downloaded.** Replaces the factory sliders of `olc-space-logistics.md`. Overrides
-the 2026-11-28 decision to have no Space Center.
+Status: **implemented 2027-01-01 (Claude), static checks only.** Replaces the factory sliders of
+`olc-space-logistics.md` and the 2026-11-28 decision to have no Space Center.
+
+Differences from the plan below:
+
+- Unlocks: the hidden technology `lok_space_center_tech`, given by `lok_olc_init_country`, for the
+  building and both equipments.
+- Resources drawn are rounded up, so OLC is never free.
+- Space states may hold centers, because MON and KTZ have their capital on Muno.
+- AI tier one keeps one factory on buses and one on modules (2 in total, not 1). With one factory
+  shared, either satellites or colonies would never advance.
+- The satellite icon leaves out the dishes.
+- The map model is the Buran Energia launchpad, built by `agent_tools/build_space_center.py`.
 
 ## User's design
 

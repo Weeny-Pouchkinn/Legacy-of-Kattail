@@ -1,0 +1,147 @@
+# Space Centers and space equipment the AI builds. The space tier (lok_olc_ai_tier) and the needs
+# flags are kept by lok_olc_ai in common/scripted_effects/lok_olc_effects.txt every week.
+# A center costs 25,000, so it uses build_building, which competes with other construction;
+# building_target would jump the queue (see lok_construction_ai.txt).
+
+# Space Centers wanted per tier
+@centers_tier_one = 1
+@centers_tier_two = 2
+@centers_tier_three = 3
+@center_weight = 60
+
+# Military factories kept on each equipment per tier while the projects in progress need it
+@bus_factories_tier_one = 1
+@bus_factories_tier_two = 1
+@bus_factories_tier_three = 3
+@module_factories_tier_one = 1
+@module_factories_tier_two = 2
+@module_factories_tier_three = 5
+
+lok_ai_space_centers_tier_one = {
+	enable = {
+		lok_has_olc_program = yes
+		check_variable = { lok_olc_ai_tier = 1 }
+		space_center < @centers_tier_one
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = space_center
+		value = @center_weight
+	}
+}
+
+lok_ai_space_centers_tier_two = {
+	enable = {
+		lok_has_olc_program = yes
+		check_variable = { lok_olc_ai_tier = 2 }
+		space_center < @centers_tier_two
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = space_center
+		value = @center_weight
+	}
+}
+
+lok_ai_space_centers_tier_three = {
+	enable = {
+		lok_has_olc_program = yes
+		check_variable = { lok_olc_ai_tier = 3 }
+		space_center < @centers_tier_three
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_building
+		id = space_center
+		value = @center_weight
+	}
+}
+
+lok_ai_space_bus_tier_one = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_buses
+		check_variable = { lok_olc_ai_tier = 1 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = satellite_bus_equipment
+		value = @bus_factories_tier_one
+	}
+}
+
+lok_ai_space_bus_tier_two = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_buses
+		check_variable = { lok_olc_ai_tier = 2 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = satellite_bus_equipment
+		value = @bus_factories_tier_two
+	}
+}
+
+lok_ai_space_bus_tier_three = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_buses
+		check_variable = { lok_olc_ai_tier = 3 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = satellite_bus_equipment
+		value = @bus_factories_tier_three
+	}
+}
+
+lok_ai_space_module_tier_one = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_modules
+		check_variable = { lok_olc_ai_tier = 1 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = habitat_module_equipment
+		value = @module_factories_tier_one
+	}
+}
+
+lok_ai_space_module_tier_two = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_modules
+		check_variable = { lok_olc_ai_tier = 2 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = habitat_module_equipment
+		value = @module_factories_tier_two
+	}
+}
+
+lok_ai_space_module_tier_three = {
+	enable = {
+		has_country_flag = lok_olc_ai_needs_modules
+		check_variable = { lok_olc_ai_tier = 3 }
+		NOT = { lok_olc_ai_is_losing_war = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = habitat_module_equipment
+		value = @module_factories_tier_three
+	}
+}

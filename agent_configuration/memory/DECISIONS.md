@@ -1,5 +1,9 @@
 # Decisions
 
+## 2027-01-01 - Space Centers replace factory shares - Claude
+
+User decision, replacing the OLC factory sliders, draws and modifiers of 2026-11-28 and 2026-11-29. A Space Center costs 25,000, provides 50 OLC a week and uses 10 aluminium, 10 rare earths and 10 power at full output. Only used OLC is produced and paid for. Satellites spend one Satellite Bus per OLC, colonies and upgrades one Habitat Module, troop transport nothing. Reusable Rocketry halves aluminium and rare earth usage and adds no OLC. Every center value has a flat and a percentage modifier. Satellite types get no icons of their own. Numbers and reasons: plans/space-centers.md.
+
 ## 2027-01-01 - Naval Support battery rows - Claude
 
 User decision. Surface batteries, satlink cells (cruisers) and capital batteries (battleship railguns) are three separate research rows. Never unlock cruiser cells and heavy railguns with one technology.

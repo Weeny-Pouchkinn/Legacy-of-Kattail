@@ -2,21 +2,25 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2027-01-01 - MIO companies per country installed - Claude
+
+Every country (225 tags) now has four companies, one each for tanks, navy, air and materiel, instead of the six shared ones. The templates in 00_generic_organization.txt list their countries in allowed, and the names are TAG_<template> keys in global/LOK_mio_l_english.yml, written by mio_company_names.py --install (plans/mio-company-names.md). Nine unnamed infantry tank traits got names in lok_research. Static checks only. Check in game: the four companies and their names for one Katzen, one Roqualian and one English country, and KTN.
+
+## 2027-01-01 - Space Centers and space equipment - Claude
+
+The space programme runs on Space Centers, Satellite Buses and Habitat Modules instead of factory shares (plans/space-centers.md, mechanics/space_logistics.md). New: building space_center, lok_space_equipment.txt, lok_space_center_tech, lok_space_ai.txt, eight lok_olc_center_* modifiers, the panel's top half and both stock strips, icons from space_icons.py. The map model is the Buran Energia launchpad (build_space_center.py). Static checks only. Check in game: the power cost in the spirit (country_resource_cost_energy is not in the engine's list), building and equipment unlocked from day one, the starting centers and stock of ROQ, GAL, KTN, MON and KTZ, the panel layout, and AI production after a few months.
+
 ## 2027-01-01 - Plane icons in the air wing list - Claude
 
 interface/airselectionview.gui is a copy of the base game's with one change: the wing entry centres its icon (x 49, y 21), because our plane icons are taller and sat too low. Static checks only. Check in game: every plane type in the air wing list.
-
-## 2027-01-01 - Space Center icon and plan - Claude
-
-Frame 38 of the building strip is the Space Center (space_center() in building_icons.py), noOfFrames is 38. No building uses it yet. The space rework (Space Centers, Satellite Buses, Habitat Modules, usage modifiers, panel) is planned in plans/space-centers.md and waits for the user.
 
 ## 2027-01-01 - Building icons in the base game style - Claude
 
 The building icon strip is redrawn in flat orange by agent_tools/building_icons.py: 13 new icons, and the base game's own for the Industrial Complex, Manufacturing Center and every other frame. The four power plants share a yellow bolt. Tiles that sat a few pixels off are aligned. Static checks only. Check in game: the icons in the state window, the construction list and the technology tree.
 
-## 2027-01-01 - MIO category names and icons (proposal) - Claude
+## 2027-01-01 - MIO category names and icons - Claude
 
-mio_icons.py draws 65 category and 58 trait icons for the MIO windows from the unit models, in the base game's green, red and blue. New names for the leftover Light, Medium and Heavy Tank texts are in plans/mio-categories.md. Nothing is installed yet: it waits for the user's yes.
+mio_icons.py draws 65 category and 58 trait icons for the MIO windows from the unit models, in the base game's green, red and blue. New names for the leftover Light, Medium and Heavy Tank texts are in plans/mio-categories.md. Both are installed: lok_mio_*.dds with a mod copy of industrial_organization_department_icons.gfx, and the names in replace/lok_research_l_english.yml. After a game update that changes that list, rerun mio_icons.py --install. Static checks only. Check in game: the MIO list, details window and trait trees.
 
 ## 2027-01-01 - Ship silhouettes turned round - Claude
 

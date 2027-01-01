@@ -105,3 +105,12 @@ For planned or market economy alternatives use economy_laws and lok_ps_share_bas
 - Use playable disk pixels alone for paired longitude endpoints. A rectangular crop can include impassable rim arcs at both ends and silently route movement through them. Run both python agent_tools/validate_map.py and python agent_tools/validate_moon_map.py after geometry changes. The latter checks wrap endpoints, rims, MON and colonies.
 - When a boundary changes, recompute coastal flags on both sides and supply all provinces of every affected state to Painter model placement, including unchanged members.
 - Around a fixed circular enclave, redistribute neighbouring cells with seeds outside the circle. Radial compression can create thin crescents even when connectivity passes. Inspect the borders and check affected strategic regions for disconnected pieces.
+
+## Unlocks and resource use from script
+
+- To unlock a building or equipment for countries that get a special project in history, give a hidden
+  technology (`allow = { always = no }`, see lok_space_center_tech) from the effect that sets the system up.
+  Project output has no building unlock.
+- `country_resource_cost_<resource>` is documented for the base game's resources only. Check any other
+  resource, energy included, in game. `resource@X` is the surplus after our own use: add that use back
+  before asking how much is available, and do not expect it to change within the same day.

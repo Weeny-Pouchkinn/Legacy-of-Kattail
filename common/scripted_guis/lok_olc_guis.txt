@@ -1,4 +1,4 @@
-# Orbital Logistics Capacity (OLC) GUIs. Layout: interface/lok_olc.gui
+# Orbital Logistics Capacity (OLC) GUIs. Layout: interface/LOK_ui_olc.gui
 # Logic: common/scripted_effects/lok_olc_effects.txt. The AI never uses these GUIs; it plans in
 # lok_olc_ai during its weekly update.
 scripted_gui = {
@@ -56,8 +56,6 @@ scripted_gui = {
 		}
 
 		properties = {
-			lok_olc_civ_bar = { frame = lok_olc_civ_frame }
-			lok_olc_mil_bar = { frame = lok_olc_mil_frame }
 			lok_olc_sat_spy_bar = { frame = lok_sat_frame_spy }
 			lok_olc_sat_gps_bar = { frame = lok_sat_frame_gps }
 			lok_olc_sat_relay_bar = { frame = lok_sat_frame_relay }
@@ -80,46 +78,6 @@ scripted_gui = {
 		effects = {
 			lok_olc_close_button_click = {
 				clr_country_flag = lok_olc_panel_open
-			}
-			lok_olc_civ_minus_click = {
-				set_temp_variable = { t_dir = -1 }
-				set_temp_variable = { t_large = 0 }
-				lok_olc_gui_civ_share_change = yes
-			}
-			lok_olc_civ_minus_shift_click = {
-				set_temp_variable = { t_dir = -1 }
-				set_temp_variable = { t_large = 1 }
-				lok_olc_gui_civ_share_change = yes
-			}
-			lok_olc_civ_plus_click = {
-				set_temp_variable = { t_dir = 1 }
-				set_temp_variable = { t_large = 0 }
-				lok_olc_gui_civ_share_change = yes
-			}
-			lok_olc_civ_plus_shift_click = {
-				set_temp_variable = { t_dir = 1 }
-				set_temp_variable = { t_large = 1 }
-				lok_olc_gui_civ_share_change = yes
-			}
-			lok_olc_mil_minus_click = {
-				set_temp_variable = { t_dir = -1 }
-				set_temp_variable = { t_large = 0 }
-				lok_olc_gui_mil_share_change = yes
-			}
-			lok_olc_mil_minus_shift_click = {
-				set_temp_variable = { t_dir = -1 }
-				set_temp_variable = { t_large = 1 }
-				lok_olc_gui_mil_share_change = yes
-			}
-			lok_olc_mil_plus_click = {
-				set_temp_variable = { t_dir = 1 }
-				set_temp_variable = { t_large = 0 }
-				lok_olc_gui_mil_share_change = yes
-			}
-			lok_olc_mil_plus_shift_click = {
-				set_temp_variable = { t_dir = 1 }
-				set_temp_variable = { t_large = 1 }
-				lok_olc_gui_mil_share_change = yes
 			}
 			lok_olc_w_spy_minus_click = {
 				set_temp_variable = { t_dir = -1 }
@@ -316,11 +274,17 @@ scripted_gui = {
 		}
 
 		triggers = {
-			lok_olc_reason_full_visible = {
-				NOT = { has_country_flag = lok_olc_limited_projects }
+			lok_olc_bus_stock_ok_visible = {
+				NOT = { has_country_flag = lok_olc_short_buses }
 			}
-			lok_olc_reason_projects_visible = {
-				has_country_flag = lok_olc_limited_projects
+			lok_olc_bus_stock_short_visible = {
+				has_country_flag = lok_olc_short_buses
+			}
+			lok_olc_module_stock_ok_visible = {
+				NOT = { has_country_flag = lok_olc_short_modules }
+			}
+			lok_olc_module_stock_short_visible = {
+				has_country_flag = lok_olc_short_modules
 			}
 			lok_olc_colonizing_empty_visible = {
 				check_variable = { lok_colony_targets^num = 0 }

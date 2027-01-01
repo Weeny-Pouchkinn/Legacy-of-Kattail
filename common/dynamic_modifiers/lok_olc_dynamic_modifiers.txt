@@ -1,26 +1,17 @@
 # Orbital Logistics Capacity (OLC). Values are country variables kept up to date by
 # lok_olc_tick (common/scripted_effects/lok_olc_effects.txt).
 
-# Factories drawn to produce the OLC that projects actually use: civilian factories directly,
-# military factories as an equivalent cut of military factory output.
-lok_olc_factory_draw = {
-	enable = { always = yes }
-
-	civilian_factory_use = lok_olc_civs_in_use
-	industrial_capacity_factory = lok_olc_mil_output_cut
-}
-
 # Bonuses from special projects and focuses (recomputed from what has been completed).
 lok_olc_program_bonuses = {
 	enable = { always = yes }
 
-	lok_olc_per_civ = lok_olc_bonus_per_civ
-	lok_olc_per_mil = lok_olc_bonus_per_mil
-	lok_olc_from_mils_factor = lok_olc_bonus_mils_factor
+	lok_olc_center_output_factor = lok_olc_bonus_output
+	lok_olc_center_aluminium_factor = lok_olc_bonus_aluminium
+	lok_olc_center_chromium_factor = lok_olc_bonus_chromium
 }
 
-# Satellite constellation effects and resources shipped home from space colonies, in one
-# visible modifier so every country's space gains can be inspected.
+# Satellite constellation effects, resources shipped home from space colonies and resources used
+# by Space Centers, in one visible modifier so every country's space programme can be inspected.
 lok_space_exploitation = {
 	enable = { always = yes }
 	icon = GFX_lok_space_exploitation
@@ -57,6 +48,11 @@ lok_space_exploitation = {
 	country_resource_supertensiles = lok_space_res_supertensiles
 	country_resource_food = lok_space_res_food
 	country_resource_energy = lok_space_res_energy
+
+	# Resources used by our Space Centers for the OLC that projects use.
+	country_resource_cost_aluminium = lok_olc_draw_aluminium
+	country_resource_cost_chromium = lok_olc_draw_chromium
+	country_resource_cost_energy = lok_olc_draw_energy
 }
 
 # Source state of an orbital troop transport: our units there cannot move or redeploy

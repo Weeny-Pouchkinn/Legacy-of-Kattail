@@ -1,6 +1,6 @@
-# MIO category names and icons (proposal, 2027-01-01)
+# MIO category names and icons (2027-01-01)
 
-Not installed. Waiting for the user's yes on the names and the icons.
+Installed 2027-01-01 (user approved both). The names are in replace/lok_research_l_english.yml.
 
 ## Icons
 
@@ -11,9 +11,9 @@ Anti-tank versions, and the Siegebreaker and Atomic anti-air, have no model of t
 
 ## Names
 
-### Equipment groups (the MIO tooltip, base game text today)
+### Equipment groups (the MIO tooltip, base game text before)
 
-| Key | Now | Proposed |
+| Key | Before | After |
 | --- | --- | --- |
 | mio_cat_eq_all_light_tank | All Light Tank Equipment | All IFVs |
 | mio_cat_eq_all_medium_tank | All Medium Tank Equipment | All MBTs and Atomic Tanks |
@@ -34,7 +34,7 @@ Anti-tank versions, and the Siegebreaker and Atomic anti-air, have no model of t
 
 ### Technology groups (mod file lok_research_l_english.yml)
 
-| Key | Now | Proposed |
+| Key | Before | After |
 | --- | --- | --- |
 | mio_cat_tech_light_armor_and_modules | Light Armor Technologies | IFV Technologies |
 | mio_cat_tech_medium_armor_and_modules | Medium Armor Technologies | MBT Technologies |
@@ -45,9 +45,9 @@ Anti-tank versions, and the Siegebreaker and Atomic anti-air, have no model of t
 | cat_heavy_armor | Heavy Tank models | Siegebreaker models |
 | cas_bomber | Close Air Support models | Light Bomber models |
 
-### Organizations, designers and traits (base game text today)
+### Organizations, designers and traits (base game text before)
 
-| Key | Now | Proposed |
+| Key | Before | After |
 | --- | --- | --- |
 | generic_medium_tank_organization | Medium Tank Manufacturer | MBT Manufacturer |
 | generic_heavy_tank_organization | Heavy Tank Manufacturer | Siegebreaker Manufacturer |

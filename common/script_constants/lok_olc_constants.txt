@@ -7,18 +7,23 @@ lok_olc = {
 		data = fixed_point
 	}
 
-	# Generation (OLC per week per allocated factory)
-	civ_rate = 1
-	mil_rate = 0.5
-	# 1 = add the civilian factories already drawn by OLC back into the pool before taking the
-	# share. Set to 0 if engine testing shows the draw is not subtracted from the counted factories.
-	# (Military factories are drawn as an output cut and never change the count.)
-	civ_pool_add_back = 1
+	# Space Centers: OLC per week and resources used per undamaged center at full output. Only the
+	# OLC that projects use is produced, and only its share of the resources is used.
+	# The building cost is in common/buildings/lok_buildings.txt, the equipment costs in
+	# common/units/equipment/lok_space_equipment.txt. Plan: agent_configuration/memory/plans/space-centers.md
+	# space_center_desc repeats the four values below.
+	center_output = 50
+	center_aluminium = 10
+	center_chromium = 10
+	center_energy = 10
+	# Habitat Modules returned when another country takes a state we were colonising (share of those spent).
+	lost_race_refund = 0.5
+	# Each country that starts with a space colony gets one center and this much of both equipments.
+	# The extra is for Roqualia, which has few military factories.
+	start_equipment = 250
+	start_equipment_extra = 250
 
-	# Sliders
-	share_step = 5
-	share_step_large = 25
-	share_max = 100
+	# Priorities
 	weight_default = 5
 	weight_max = 10
 
@@ -79,24 +84,16 @@ lok_olc = {
 
 	# Bonuses granted by special projects and focuses.
 	# Their tooltip numbers are written in localisation; keep them in sync.
-	reusable_per_civ = 0.25
-	reusable_per_mil = 0.125
-	atomic_per_civ = 0.25
-	atomic_per_mil = 0.125
-	aur_mils_factor = 0.2
+	reusable_resource_factor = -0.5
+	atomic_output_factor = 0.25
+	aur_output_factor = 0.2
 
 	# AI (lok_olc_ai; plan: modding_documentation/agent_memory/plans/ai-space-program.md)
-	# Space tier from the civilian factory pool: 0 below tier one (unless it owns a colony).
+	# Space tier from the civilian factories: 0 below tier one (unless it owns a colony). Space Centers
+	# built and factories on space equipment per tier are in common/ai_strategy/lok_space_ai.txt.
 	ai_tier_one_civs = 25
 	ai_tier_two_civs = 60
 	ai_tier_three_civs = 120
-	# Civilian share at peace per tier (a cap: OLC no project can use draws no factories).
-	ai_civ_share_tier_one = 10
-	ai_civ_share_tier_two = 20
-	ai_civ_share_tier_three = 30
-	ai_mil_share = 0
-	# Stable war: share multiplied by this, no new colonies. Losing war: share 0, nothing new.
-	ai_war_share_factor = 0.5
 	# Projects running at once per tier.
 	ai_colonies_tier_one = 1
 	ai_colonies_tier_two = 2
@@ -107,7 +104,7 @@ lok_olc = {
 	ai_satellites_tier_one = 1
 	ai_satellites_tier_two = 1
 	ai_satellites_tier_three = 2
-	# Priority weights the AI sets.
+	# Priority weights the AI sets (all 0 in a losing war, which stops all spending).
 	ai_weight_satellite = 4
 	ai_weight_colony = 6
 	ai_weight_upgrade = 3

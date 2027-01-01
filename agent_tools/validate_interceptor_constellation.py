@@ -1,5 +1,5 @@
 """Read-only satellite constellation regression checks (interceptor, solar, tiers, unlocks,
-cost/efficiency modifiers, flat OLC, transport cost); run from any working directory.
+Space Centers, resource shortages, equipment, cost/efficiency modifiers, flat OLC, transport cost); run from any working directory.
 
 Executes the relevant numeric/flag subset of the actual Clausewitz effects with
 three-decimal arithmetic. This is not an engine or CWTools substitute: graphics,
@@ -46,7 +46,7 @@ class NumericEffects:
                     self.constants[f'{group}.{node.key}'] = Decimal(source[node.value_start:node.end])
         self.temp = {}
         self.country = {'flags': set(), 'projects': {'sp:sp_lok_orbital_rocketry'},
-                        'dynamic': set(), 'states': [], 'tag': 'AUR', 'is_ai': 'no'}
+                        'dynamic': set(), 'states': [], 'tag': 'AUR', 'is_ai': 'no', 'techs': set()}
         self.scope = self.country
         self.events = []
 
@@ -108,6 +108,8 @@ class NumericEffects:
             return self.token(node) in self.scope['flags']
         if key == 'is_special_project_completed':
             return self.token(node) in self.scope['projects']
+        if key == 'has_tech':
+            return self.token(node) in self.scope['techs']
         if key == 'always':
             return self.token(node) == 'yes'
         if key in {'is_ai', 'has_war', 'tag'}:
@@ -140,6 +142,17 @@ class NumericEffects:
                 self.scope['dynamic'].add(self.token(items[0]))
             elif key == 'remove_dynamic_modifier':
                 self.scope['dynamic'].discard(self.token(items[0]))
+            elif key == 'set_technology':
+                self.scope['techs'].add(items[0].key)
+            elif key == 'add_equipment_to_stockpile':
+                fields = {n.key: self.token(n) for n in items}
+                name = 'num_equipment@' + fields['type'].removesuffix('_0')
+                amount = self.number(fields['amount'])
+                assert amount == amount.to_integral_value(), ('only whole units', amount)
+                self.scope[name] = Decimal(self.scope.get(name, 0)) + amount
+                assert self.scope[name] >= 0, ('negative stockpile', name)
+            elif key == 'clear_variable':
+                self.scope.pop(self.token(node), None)
             elif key == 'complete_special_project':
                 self.scope['projects'].add(self.token(items[0]))
             elif key == 'lok_toast_push':
@@ -157,10 +170,12 @@ class NumericEffects:
                     assert not self.scope.get(self.token(items[0]))
             elif key in {'every_controlled_state', 'var:controller'}:
                 previous = self.scope
-                scopes = previous.get('states', []) if key == 'every_controlled_state' else [previous['controller']]
+                scopes = previous.get('states', []) if key == 'every_controlled_state' else [previous.get('controller', self.country)]
+                limit = child(items, 'limit')
                 for scope in scopes:
                     self.scope = scope
-                    self.execute(items)
+                    if limit is None or self.condition(limit.children):
+                        self.execute([n for n in items if n.key != 'limit'])
                 self.scope = previous
             elif key == 'for_loop_effect':
                 fields = {n.key: self.token(n) for n in items if n.children is None}
@@ -206,6 +221,14 @@ class NumericEffects:
 
 
 KINDS = ['spy', 'gps', 'relay', 'interceptor', 'solar']
+BUS, MODULE = 'num_equipment@satellite_bus_equipment', 'num_equipment@habitat_module_equipment'
+LEVEL = 'non_damaged_building_level@space_center'
+
+
+def industry(centers=2, resources=1000, stock=100000):
+    """Country values for a space industry that lacks nothing unless told otherwise."""
+    return {'states': [{LEVEL: Decimal(centers)}], BUS: Decimal(stock), MODULE: Decimal(stock),
+            **{'resource@' + r: Decimal(resources) for r in ['aluminium', 'chromium', 'energy']}}
 
 
 def check_mechanics():
@@ -222,8 +245,7 @@ def check_mechanics():
     for priority in [0, 1, 5, 10]:
         vm = NumericEffects()
         vm.run('lok_olc_init_country')
-        vm.country.update(num_of_civilian_factories_available_for_projects=100, lok_olc_civ_share=100,
-                          lok_olc_w_interceptor=priority)
+        vm.country.update(industry(), lok_olc_w_interceptor=priority)
         vm.country['modifier@lok_solar_sat_max_tier'] = Decimal(10)
         vm.run('lok_olc_init_country')
         for kind in KINDS:
@@ -240,7 +262,7 @@ def check_mechanics():
             assert vm.country['lok_sat_rate_interceptor'] > vm.country['lok_sat_rate_spy']
     vm = NumericEffects()
     vm.run('lok_olc_init_country')
-    vm.country.update(num_of_civilian_factories_available_for_projects=100, lok_olc_civ_share=100)
+    vm.country.update(industry())
     vm.run('lok_olc_start_satellite_interceptor')
     vm.plan()
     assert vm.country['lok_sat_rate_interceptor'] == Decimal('61.538')
@@ -249,7 +271,8 @@ def check_mechanics():
     assert vm.country['lok_sat_progress_interceptor'] == Decimal('61.538')
     vm.run('lok_olc_cancel_satellite_interceptor')
     vm.plan()
-    assert vm.country['lok_olc_used'] == vm.country['lok_olc_civs_in_use'] == 0
+    assert vm.country[BUS] == 100000 - 62 and vm.country['lok_olc_bus_reserve'] == Decimal('.462')
+    assert vm.country['lok_olc_used'] == vm.country['lok_olc_draw_aluminium'] == 0
     vm.country['global.num_days'] = 14
     vm.run('lok_olc_accrue')
     assert vm.country['lok_sat_progress_interceptor'] == Decimal('61.538')
@@ -303,6 +326,7 @@ def check_mechanics():
 def fresh(**country):
     vm = NumericEffects()
     vm.run('lok_olc_init_country')  # first-time set-up, then the test values, then the refresh
+    vm.country.update(industry(centers=0))
     vm.country.update({k: Decimal(v) if isinstance(v, (int, float, str)) else v for k, v in country.items()})
     vm.run('lok_olc_init_country')
     vm.run('lok_olc_load_constants')
@@ -355,27 +379,168 @@ def check_solar_and_modifiers():
     vm = fresh(**{'lok_sat_level_interceptor': 10, 'modifier@lok_interceptor_sat_efficiency': '0.5'})
     vm.plan()
     assert vm.country['lok_sat_interceptor_defense'] == 30
-    # Flat OLC is used first and draws no factories; the OLC factor adds to the source factors.
+    # Flat OLC is used first and draws no resources; flat and % production modifiers combine.
     vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, 'modifier@lok_olc_flat': 50})
     vm.run('lok_olc_start_satellite_solar')
     vm.plan()
     assert vm.country['lok_olc_theoretical'] == 50
     assert vm.country['lok_olc_used'] == Decimal('30.769')
-    assert vm.country['lok_olc_civs_in_use'] == 0
+    assert all(vm.country['lok_olc_draw_' + r] == 0 for r in RESOURCES)
     vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, 'modifier@lok_olc_flat': 20,
-                  'num_of_civilian_factories_available_for_projects': 100, 'lok_olc_civ_share': 100,
-                  'modifier@lok_olc_factor': '0.5', 'modifier@lok_olc_from_civs_factor': '0.25'})
+                  'states': [{LEVEL: Decimal(2)}, {LEVEL: Decimal(0)}, {LEVEL: Decimal(1)}],
+                  'modifier@lok_olc_center_output': 10, 'modifier@lok_olc_center_output_factor': '0.5'})
     vm.run('lok_olc_start_satellite_solar')
     vm.plan()
-    assert vm.country['lok_olc_per_civ_total'] == Decimal('1.75')
-    assert vm.country['lok_olc_theoretical'] == 195
-    assert vm.country['lok_olc_civs_in_use'] == 7  # (30.769 - 20) / 175 x 100 civs, rounded up
+    assert vm.country['lok_olc_centers'] == 3
+    assert vm.country['lok_olc_center_output_total'] == 90
+    assert vm.country['lok_olc_theoretical'] == 290
+    assert vm.country['lok_olc_draw_aluminium'] == 2  # (30.769 - 20) / 270 x 30, rounded up
     # Orbital troop transport cost.
     for count, modifier, cost in [(10, 0, 50), (10, '-0.3', 35), (1, '-0.99', 1), (0, 0, 0)]:
         vm = fresh(**{'modifier@lok_ott_cost_factor': modifier})
         vm.temp['t_ott_count'] = Decimal(count)
         vm.run('lok_ott_compute_cost')
         assert vm.country['lok_ott_cost'] == cost, (count, modifier)
+
+
+RESOURCES = ['aluminium', 'chromium', 'energy']
+
+
+def launching(priorities=None, **values):
+    """Every satellite type in progress at tier 10 cost (demand 515 or more per type)."""
+    vm = fresh(**{'modifier@lok_solar_sat_max_tier': 10, **{'lok_sat_level_' + k: 9 for k in KINDS}, **values})
+    for kind in KINDS:
+        vm.run('lok_olc_start_satellite_' + kind)
+        vm.country['lok_olc_w_' + kind] = Decimal((priorities or {}).get(kind, 5))
+    vm.plan()
+    return vm
+
+
+def check_centers():
+    draw = lambda vm: [vm.country['lok_olc_draw_' + r] for r in RESOURCES]
+    # Full use: 50 OLC and 10 of each resource per center, shown by the national spirit.
+    vm = launching(**industry(centers=2))
+    assert vm.country['lok_olc_used'] == 100 and draw(vm) == [20, 20, 20]
+    assert vm.country['lok_olc_limit'] == 1
+    assert vm.number('modifier@country_resource_cost_chromium') == 20
+    # No program at work: nothing is used and the spirit is gone.
+    vm = fresh(**industry(centers=2))
+    vm.plan()
+    assert vm.country['lok_olc_used'] == 0 and draw(vm) == [0, 0, 0] and vm.country['lok_olc_limit'] == 7
+    assert 'lok_space_exploitation' not in vm.country['dynamic']
+    # The spirit is attached for resource use alone, without any completed tier.
+    vm = fresh(**industry(centers=1))
+    vm.run('lok_olc_start_satellite_spy')
+    vm.plan()
+    assert 'lok_space_exploitation' in vm.country['dynamic'] and draw(vm) == [7, 7, 7]  # 30.769 / 50 x 10
+    # No centers: no OLC, centers are the limit.
+    vm = launching(**industry(centers=0))
+    assert vm.country['lok_olc_theoretical'] == 0 and vm.country['lok_olc_limit'] == 1
+    # Reusable Rocketry halves aluminium and rare earths only; Atomic Rocketry and the Aurelian focus add output.
+    vm = fresh(**industry(centers=2))
+    vm.country['projects'] |= {'sp:sp_lok_reusable_rocketry', 'sp:sp_lok_atomic_rocketry'}
+    vm.country['flags'].add('lok_olc_aur_mil_bonus')
+    vm.run('lok_olc_init_country')
+    for kind in KINDS[:4]:
+        vm.country['lok_sat_level_' + kind] = Decimal(9)
+        vm.run('lok_olc_start_satellite_' + kind)
+    vm.plan()
+    assert vm.country['lok_olc_center_output_total'] == Decimal('72.5') and vm.country['lok_olc_used'] == 145
+    assert draw(vm) == [10, 10, 20]
+    # Flat and % usage modifiers, never below zero.
+    vm = launching(**industry(centers=2), **{'modifier@lok_olc_center_energy': 5, 'modifier@lok_olc_center_energy_factor': '-0.2',
+                                             'modifier@lok_olc_center_aluminium': -50})
+    assert draw(vm) == [0, 20, 24]
+    # Shortages: the scarcest resource decides; the limit names it.
+    for number, name in enumerate(RESOURCES, 2):
+        vm = launching(**dict(industry(centers=2), **{'resource@' + name: 5}))
+        assert vm.country['lok_olc_used'] == 25 and draw(vm) == [5, 5, 5] and vm.country['lok_olc_limit'] == number, name
+        # A week later the surplus is 0 because we use it: the output must not swing.
+        for week in range(1, 4):
+            for r in RESOURCES:
+                vm.country['resource@' + r] = (5 if r == name else 1000) - vm.country['lok_olc_draw_' + r]
+            vm.country['global.num_days'] = Decimal(7 * week)
+            vm.plan()
+            assert vm.country['lok_olc_used'] == 25, week
+        # Pausing and resuming on one day must not lose OLC although the surplus is not updated yet.
+        for kind in KINDS:
+            vm.run('lok_olc_cancel_satellite_' + kind)
+        vm.plan()
+        assert draw(vm) == [0, 0, 0]
+        for kind in KINDS:
+            vm.run('lok_olc_start_satellite_' + kind)
+        vm.plan()
+        assert vm.country['lok_olc_used'] == 25
+    vm = launching(**dict(industry(centers=2), **{'resource@energy': -30}))
+    assert vm.country['lok_olc_used'] == 0 and vm.country['lok_olc_limit'] == 4
+
+
+def check_equipment():
+    # A small stock caps the constellations, shared by priority; OLC goes unused.
+    vm = launching(**dict(industry(centers=2), **{BUS: 30}))
+    rates = [vm.country['lok_olc_rate_' + k] for k in KINDS]
+    assert rates == [6] * 5 and vm.country['lok_olc_limit'] == 5 and 'lok_olc_short_buses' in vm.country['flags']
+    vm = launching({'spy': 10, 'gps': 5, 'relay': 0, 'interceptor': 0, 'solar': 0}, **dict(industry(centers=2), **{BUS: 30}))
+    assert [round(vm.country['lok_olc_rate_' + k]) for k in KINDS] == [20, 10, 0, 0, 0]
+    # OLC scarcer than the stock: the centers are the limit, not the buses.
+    vm = launching(**dict(industry(centers=1), **{BUS: 60}))
+    assert vm.country['lok_olc_used'] == 50 and vm.country['lok_olc_limit'] == 1
+    assert 'lok_olc_short_buses' not in vm.country['flags']
+    # Every unit of progress costs one bus, whatever the length of the updates; stock never goes negative.
+    for days in [[7] * 6, [1] * 42, [3, 4] * 6, [2, 5, 1, 6] * 3]:
+        vm = launching(**dict(industry(centers=2), **{BUS: 137}))
+        day = 0
+        for step in days:
+            day += step
+            vm.temp = {}
+            vm.country['global.num_days'] = Decimal(day)
+            if day % 7 == 0:
+                vm.country['lok_olc_week_day'] = Decimal(day)
+                vm.country[BUS] += 20
+            vm.run('lok_olc_load_constants')
+            vm.run('lok_olc_accrue')
+            vm.country['lok_olc_last_day'] = Decimal(day)
+            vm.plan()
+        gained = sum(vm.country['lok_sat_progress_' + k] for k in KINDS)
+        spent = 137 + 20 * 6 - vm.country[BUS] - vm.country['lok_olc_bus_reserve']
+        assert abs(gained - spent) < 1, (days[:4], gained, spent)
+        assert gained > 225, (days[:4], gained)  # Nearly all of it is used; only the last delivery waits.
+        assert 0 <= vm.country['lok_olc_bus_reserve'] < 1
+    # Start of the game: a center, and the equipment (twice as much for Roqualia).
+    for tag, amount in [('GAL', 250), ('ROQ', 500)]:
+        vm = NumericEffects()
+        vm.country['tag'] = tag
+        vm.run('lok_olc_init_country')
+        assert 'lok_space_center_tech' in vm.country['techs']
+        vm.effects = dict(vm.effects)
+        grant = vm.effects['lok_olc_grant_start_industry'].children
+        assert child(grant, 'capital_scope') is not None
+        vm.execute([n for n in grant if n.key != 'capital_scope'])
+        assert vm.country[BUS] == vm.country[MODULE] == amount
+
+
+def check_definitions():
+    source, nodes = document('common/buildings/lok_buildings.txt')
+    center = child(child(nodes, 'buildings').children, 'space_center').children
+    assert scalar(source, center, 'base_cost') == '25000' and scalar(source, center, 'icon_frame') == '38'
+    source, nodes = document('common/units/equipment/lok_space_equipment.txt')
+    equipment = child(nodes, 'equipments').children
+    for name, cost in [('satellite_bus', '4'), ('habitat_module', '6')]:
+        assert child(equipment, name + '_equipment') is not None
+        assert scalar(source, child(equipment, name + '_equipment_0').children, 'build_cost_ic') == cost
+        with Image.open(ROOT / f'gfx/interface/olc/equipment/{name}_equipment.png') as image:
+            assert image.size == (146, 60)
+    source, nodes = document('common/technologies/LOK_special_projects_tech.txt')
+    tech = child(child(nodes, 'technologies').children, 'lok_space_center_tech')
+    text = source[tech.start:tech.end]
+    assert all(k in text for k in ['space_center', 'satellite_bus_equipment_0', 'habitat_module_equipment_0'])
+    # Nothing of the factory sliders is left in files the game reads.
+    old = re.compile(r'lok_olc_(per_(civ|mil)|from_(civs|mils)_factor|factor|factory_draw|(civ|mil)_(share|alloc|pool|minus|plus|bar|frame|text|label)|(civs|mils)_in_use|share_bar)\b')
+    for folder in ['common', 'interface', 'events', 'localisation', 'history']:
+        for path in (ROOT / folder).rglob('*'):
+            if path.suffix in {'.txt', '.yml', '.gui', '.gfx'}:
+                found = old.search(path.read_text(encoding='utf-8-sig', errors='replace'))
+                assert not found, (path.name, found.group())
 
 
 def check_startup():
@@ -451,10 +616,14 @@ def check_assets():
 def main():
     check_mechanics()
     check_solar_and_modifiers()
+    check_centers()
+    check_equipment()
+    check_definitions()
     check_startup()
     check_assets()
     print('PASS: constellation costs (10 tiers), allocation, pause/resume, completion, cap, tech unlocks, cost and\n'
-          'efficiency stacking, solar effect, flat OLC draw, transport cost, controller defence, starting grants and assets.')
+          'efficiency stacking, solar effect, Space Centers, resource use and shortages, equipment, flat OLC, transport\n'
+          'cost, controller defence, starting grants and assets.')
     print('Numeric/static regression checks only; not engine validation.')
 
 
