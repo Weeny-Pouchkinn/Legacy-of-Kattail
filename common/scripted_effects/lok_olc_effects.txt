@@ -553,7 +553,9 @@ lok_olc_complete_satellite_spy = {
 	set_variable = { lok_sat_rate_spy = 0 }
 	if = {
 		limit = { is_ai = no }
-		country_event = { id = lok_olc.3 }
+		set_temp_variable = { t_toast_type = 1 }
+		set_temp_variable = { t_toast_value = lok_sat_level_spy }
+		lok_toast_push = yes
 	}
 }
 
@@ -581,7 +583,9 @@ lok_olc_complete_satellite_gps = {
 	set_variable = { lok_sat_rate_gps = 0 }
 	if = {
 		limit = { is_ai = no }
-		country_event = { id = lok_olc.4 }
+		set_temp_variable = { t_toast_type = 2 }
+		set_temp_variable = { t_toast_value = lok_sat_level_gps }
+		lok_toast_push = yes
 	}
 }
 
@@ -624,7 +628,9 @@ lok_olc_complete_satellite_relay = {
 	set_variable = { lok_sat_rate_relay = 0 }
 	if = {
 		limit = { is_ai = no }
-		country_event = { id = lok_olc.5 }
+		set_temp_variable = { t_toast_type = 3 }
+		set_temp_variable = { t_toast_value = lok_sat_level_relay }
+		lok_toast_push = yes
 	}
 }
 
@@ -635,7 +641,9 @@ lok_olc_complete_satellite_interceptor = {
 	set_variable = { lok_sat_rate_interceptor = 0 }
 	if = {
 		limit = { is_ai = no }
-		country_event = { id = lok_olc.6 }
+		set_temp_variable = { t_toast_type = 4 }
+		set_temp_variable = { t_toast_value = lok_sat_level_interceptor }
+		lok_toast_push = yes
 	}
 }
 
@@ -663,7 +671,9 @@ lok_olc_complete_satellite_solar = {
 	set_variable = { lok_sat_rate_solar = 0 }
 	if = {
 		limit = { is_ai = no }
-		country_event = { id = lok_olc.10 }
+		set_temp_variable = { t_toast_type = 5 }
+		set_temp_variable = { t_toast_value = lok_sat_level_solar }
+		lok_toast_push = yes
 	}
 }
 
@@ -753,8 +763,9 @@ lok_olc_complete_colony = {
 	set_variable = { space_colony_level = 1 }
 	if = {
 		limit = { ROOT = { is_ai = no } }
-		save_event_target_as = lok_olc_event_state
-		ROOT = { country_event = { id = lok_olc.1 } }
+		set_temp_variable = { t_toast_type = 6 }
+		set_temp_variable = { t_toast_state = THIS }
+		ROOT = { lok_toast_push = yes }
 	}
 }
 
@@ -796,6 +807,13 @@ lok_olc_complete_upgrade = {
 	meta_effect = {
 		text = { add_extra_state_shared_building_slots = [SLOTS] }
 		SLOTS = "[?c_upgrade_slots|0]"
+	}
+	if = {
+		limit = { ROOT = { is_ai = no } }
+		set_temp_variable = { t_toast_type = 7 }
+		set_temp_variable = { t_toast_state = THIS }
+		set_temp_variable = { t_toast_value = space_colony_level }
+		ROOT = { lok_toast_push = yes }
 	}
 }
 

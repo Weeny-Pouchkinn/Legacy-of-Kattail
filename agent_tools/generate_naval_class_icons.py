@@ -171,7 +171,12 @@ def build():
             (6, 7): (240, 90), (6, 1): (240, 110), (6, 2): (240, 110)}.items():
         g.putpixel((x, y), (lum, lum, lum, alpha))
     # Kirov hull from the Modern fleet silhouettes, without letters or numerals.
-    hull = Image.open(MOD / "agent_tools/naval_cruiser_hull.png").convert("RGBA")
+    # The file faces right then left. The game wants the first frame facing left, so the halves swap.
+    drawn = Image.open(MOD / "agent_tools/naval_cruiser_hull.png").convert("RGBA")
+    half = drawn.width // 2
+    hull = Image.new("RGBA", drawn.size)
+    hull.paste(drawn.crop((half, 0, drawn.width, drawn.height)), (0, 0))
+    hull.paste(drawn.crop((0, 0, half, drawn.height)), (half, 0))
     unmarked = vanilla(LARGE % "heavy_cruiser")
     cg = Image.new("RGBA", (14, 8))
     cg.paste(unmarked.crop((64, 3, 71, 11)), (0, 0))

@@ -585,9 +585,9 @@ generic_light_tank_anti_air = {
 	priority = {
 		factor = 50
 		modifier = {
-			NOT = { has_tech = fighter2 } #we should probably do something about that air superiority...
+			NOT = { OR = { has_tech = fighter2 has_tech = lok_air_light2 } } #we should probably do something about that air superiority...
 			any_enemy_country = {
-				has_tech = fighter2
+				OR = { has_tech = fighter2 has_tech = lok_air_light2 }
 			}
 			factor = 3
 		}
@@ -1368,9 +1368,9 @@ generic_medium_tank_anti_air = {
 	priority = {
 		factor = 50
 		modifier = {
-			NOT = { has_tech = fighter2 } #we should probably do something about that air superiority...
+			NOT = { OR = { has_tech = fighter2 has_tech = lok_air_light2 } } #we should probably do something about that air superiority...
 			any_enemy_country = {
-				has_tech = fighter2
+				OR = { has_tech = fighter2 has_tech = lok_air_light2 }
 			}
 			factor = 3
 		}
@@ -2159,9 +2159,9 @@ generic_heavy_tank_anti_air = {
 	priority = {
 		factor = 5
 		modifier = {
-			NOT = { has_tech = fighter2 } #we should probably do something about that air superiority...
+			NOT = { OR = { has_tech = fighter2 has_tech = lok_air_light2 } } #we should probably do something about that air superiority...
 			any_enemy_country = {
-				has_tech = fighter2
+				OR = { has_tech = fighter2 has_tech = lok_air_light2 }
 			}
 			factor = 3
 		}
@@ -2522,40 +2522,55 @@ generic_amphibious_tanks = {
 		}
 	}
 
-	basic_amphibious_tank_default = {
+	improved_amphibious_medium_tank_default = {
+		enable = { is_special_project_completed = sp:sp_lok_amphibious_drive }
 		priority = {
-			factor = 10
-
-
+			factor = 100
+			modifier = {
+				has_tech = advanced_medium_tank_chassis
+				factor = 0 #let's not waste XP here
+			}
 		}
 
 		history = yes
 		target_variant = {
-			match_value = 1000
-			type = amphibious_tank_chassis
+			match_value = 3000
+			type = medium_tank_amphibious_chassis_2
 			modules = {
 				main_armament_slot = {
 					any_of = {
+						tank_medium_cannon_2
+						tank_medium_cannon
 						tank_close_support_gun
 						tank_small_cannon_2
-						tank_small_cannon
+						tank_high_velocity_cannon
 					}
 				}
-				turret_type_slot = tank_light_turret_type
+				turret_type_slot = {
+					any_of = {
+						tank_medium_three_man_tank_turret
+						tank_medium_two_man_tank_turret
+					}
+				}
 				suspension_type_slot = tank_bogie_suspension
-				armor_type_slot = tank_riveted_armor
-				engine_type_slot = tank_diesel_engine
-				special_type_slot_1 = empty
-				special_type_slot_2 = empty
+				armor_type_slot = {
+					any_of = {
+						tank_cast_armor
+						tank_riveted_armor
+					}
+				}
+				engine_type_slot = tank_gasoline_engine
+				special_type_slot_1 = amphibious_drive
+				special_type_slot_2 = tank_radio_module
 				special_type_slot_3 = empty
 				special_type_slot_4 = empty
 			}
 			upgrades = {
 				tank_nsb_engine_upgrade = 5
 				tank_nsb_armor_upgrade = {
-					base = 2
+					base = 4
 					modifier = {
-						add = 2
+						add = 3
 						has_war = yes
 					}
 					modifier = {
@@ -2569,14 +2584,110 @@ generic_amphibious_tanks = {
 		}
 
 		allowed_modules = {
-			tank_small_cannon
+			amphibious_drive
 			tank_small_cannon_2
 			tank_close_support_gun
-			tank_light_turret_type
+			tank_medium_cannon
+			tank_medium_cannon_2
+			tank_high_velocity_cannon
+			tank_medium_three_man_tank_turret
+			tank_medium_two_man_tank_turret
 			tank_bogie_suspension
 			tank_riveted_armor
-			tank_diesel_engine
-			tank_light_two_man_tank_turret
+			tank_cast_armor
+			tank_gasoline_engine
+			tank_radio_3
+			tank_radio_2
+			tank_radio_1
+		}
+	}
+
+	advanced_amphibious_medium_tank_default = {
+		enable = { is_special_project_completed = sp:sp_lok_amphibious_drive }
+		priority = {
+			factor = 100
+		}
+
+		history = yes
+		target_variant = {
+			match_value = 4000
+			type = medium_tank_amphibious_chassis_3
+			modules = {
+				main_armament_slot = { any_of = { tank_medium_cannon_2 tank_high_velocity_cannon_2 } }
+				turret_type_slot = tank_medium_three_man_tank_turret
+				suspension_type_slot = tank_torsion_bar_suspension
+				armor_type_slot = tank_welded_armor
+				engine_type_slot = tank_gasoline_engine
+				special_type_slot_1 = amphibious_drive
+				special_type_slot_2 = tank_radio_module
+				special_type_slot_3 = sloped_armor
+				special_type_slot_4 = smoke_launchers
+			}
+			upgrades = {
+				tank_nsb_engine_upgrade = {
+					base = 5
+					modifier = {
+							add = 3
+							has_war = yes
+						}
+				}
+				tank_nsb_armor_upgrade = {
+					base = 6
+					modifier = {
+						add = 3
+						has_war = yes
+					}
+					modifier = {
+						add = 3
+						any_enemy_country = {
+							is_major = yes
+						}
+					}
+				}
+			}
+		}
+
+		allowed_modules = {
+			amphibious_drive
+			tank_medium_cannon_2
+			tank_high_velocity_cannon_2
+			tank_medium_three_man_tank_turret
+			tank_torsion_bar_suspension
+			tank_welded_armor
+			tank_gasoline_engine
+			sloped_armor
+			tank_radio_3
+			tank_radio_2
+			tank_radio_1
+			smoke_launchers
+		}
+	}
+
+	next_generation_amphibious_medium_tank_default = {
+		enable = { is_special_project_completed = sp:sp_lok_amphibious_drive }
+		priority = { factor = 200 }
+		enable = { has_tech = nuclear_medium_tank_chassis }
+		history = yes
+		target_variant = {
+			match_value = 5000
+			type = medium_tank_amphibious_chassis_4
+			modules = {
+				main_armament_slot = { any_of = { tank_medium_cannon_2 tank_high_velocity_cannon_3 } }
+				turret_type_slot = tank_medium_three_man_tank_turret
+				suspension_type_slot = tank_torsion_bar_suspension
+				armor_type_slot = tank_welded_armor
+				engine_type_slot = { any_of = { tank_gas_turbine_engine tank_gasoline_engine } }
+				special_type_slot_1 = amphibious_drive
+				special_type_slot_2 = tank_radio_3
+				special_type_slot_3 = sloped_armor
+				special_type_slot_4 = smoke_launchers
+			}
+		}
+		allowed_modules = {
+			amphibious_drive
+			tank_medium_cannon_2 tank_high_velocity_cannon_3 tank_medium_three_man_tank_turret
+			tank_torsion_bar_suspension tank_welded_armor tank_gas_turbine_engine tank_gasoline_engine
+			tank_radio_3 sloped_armor smoke_launchers auto_loader
 		}
 	}
 }

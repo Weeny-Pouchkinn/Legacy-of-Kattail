@@ -1,0 +1,51 @@
+# Corner popups in the place of the vanilla notifications. Layout: interface/LOK_ui_toasts.gui
+# Logic: common/scripted_effects/lok_toast_effects.md
+scripted_gui = {
+	lok_toast = {
+		context_type = player_context
+		window_name = "lok_toast_window"
+		# No dirty variable: rebuilding the list at every step would reset scrolling and tooltips.
+
+		visible = { check_variable = { lok_toast_types^num > 0 } }
+
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			# Scope of an entry: the nation whose flag is on the right. ROOT is the player.
+			lok_toast_list = {
+				array = lok_toast_nations
+				index = lok_toast_index
+				change_scope = yes
+				entry_container = "lok_toast_entry"
+			}
+		}
+
+		properties = {
+			lok_toast_stack = { y = lok_toast_stack_y }
+			lok_toast_right_flag = { image = "[THIS.GetFlag]" }
+			lok_toast_left_flag = { image = "[ROOT.GetFlag]" }
+			lok_toast_bar = { frame = ROOT.lok_toast_bars^lok_toast_index }
+		}
+
+		triggers = {
+			lok_toast_icon_satellite_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index < 6 } }
+			lok_toast_icon_colony_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 6 } }
+			lok_toast_icon_upgrade_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 7 } }
+			lok_toast_icon_transport_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 8 } }
+			lok_toast_icon_cored_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 9 } }
+			lok_toast_left_flag_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 10 } }
+			lok_toast_left_flag_frame_visible = { check_variable = { ROOT.lok_toast_types^lok_toast_index = 10 } }
+		}
+
+		effects = {
+			lok_toast_area_click = {
+				set_temp_variable = { t_toast_row = lok_toast_index }
+				ROOT = { lok_toast_open_row = yes }
+			}
+			lok_toast_area_right_click = {
+				set_temp_variable = { t_toast_row = lok_toast_index }
+				ROOT = { lok_toast_remove_row = yes }
+			}
+		}
+	}
+}

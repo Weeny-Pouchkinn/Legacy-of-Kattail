@@ -42,7 +42,7 @@ NATIONS = {
     "dazzle": "PUF PMA PMW PMD PMM PMC PMT VIV",
     "zebra_muted": "GAL UMR KOL BRA",
     # Every nation with Roqualian infantry except TAK, which is plain grey (user decision).
-    "party": "ROQ LMB PER WSF",
+    "party": "ROQ LMB PER WSF ORE BLA DHA",
     "4bo": "ACR KRO NKR YIN WAC EUL DAW BAZ ENO",
 }
 SCHEMES = list(V.SCHEMES)
@@ -63,6 +63,10 @@ DESIGNER = {
     "light_thermobaric": ("lok_light_thermobaric_entity", "lok_light_thermobaric_mesh", "light_thermobaric", "light_tank_flame"),
     "medium_thermobaric": ("lok_medium_thermobaric_entity", "lok_medium_thermobaric_mesh", "medium_thermobaric", "medium_tank_flame"),
     "heavy_thermobaric": ("lok_heavy_thermobaric_entity", "lok_heavy_thermobaric_mesh", "heavy_thermobaric", "heavy_tank_flame"),
+    # Built by build_amphibious.py.
+    "light_amphibious": ("lok_light_amphibious_entity", "lok_light_amphibious_mesh", "light_amphibious", "light_tank_amphibious"),
+    "medium_amphibious": ("lok_medium_amphibious_entity", "lok_medium_amphibious_mesh", "medium_amphibious", "medium_tank_amphibious"),
+    "heavy_amphibious": ("lok_heavy_amphibious_entity", "lok_heavy_amphibious_mesh", "heavy_amphibious", "heavy_tank_amphibious"),
     "atomic_tank": ("lok_atomic_tank_entity", "lok_atomic_tank_mesh", "atomic_tank", "modern_tank_chassis"),
     "light_mech": ("light_mech_entity", "mech_walker_mesh", "infantry_walker", "infantry_walker_chassis"),
     "assault_mech": ("medium_mech_entity", "lok_assault_mech_mesh", "battle_walker", "battle_walker_chassis"),
@@ -97,9 +101,10 @@ PREVIEWS = {"modern_armor_entity": "lok_atomic_tank_entity", "amphibious_mechani
             "armored_car_entity": "lok_warcar_entity", "armored_car_0_entity": "lok_warcar_entity", "armored_car_1_entity": "lok_warcar_missile_entity", "armored_car_2_entity": "lok_aerocar_entity",
             # Sprites of the thermobaric companies and the electromagnetic howitzers. The base game has nation versions of these.
             "light_flame_tank_entity": "lok_light_thermobaric_entity", "medium_flame_tank_entity": "lok_medium_thermobaric_entity", "heavy_flame_tank_entity": "lok_heavy_thermobaric_entity",
+            "amphibious_light_armor_entity": "lok_light_amphibious_entity", "amphibious_medium_armor_entity": "lok_medium_amphibious_entity", "amphibious_heavy_armor_entity": "lok_heavy_amphibious_entity",
             "super_heavy_artillery_entity": "lok_em_howitzer_entity", "self_propelled_super_heavy_artillery_entity": "lok_em_spg_entity"}
 # Previews without a hand-written entity of their own name, so nations without a colour need one too.
-UNNAMED = ("armored_car", "modern_armor", "light_flame_tank", "medium_flame_tank", "heavy_flame_tank", "super_heavy_artillery", "self_propelled_super_heavy_artillery")
+UNNAMED = ("armored_car", "modern_armor", "light_flame_tank", "medium_flame_tank", "heavy_flame_tank", "amphibious_light_armor", "amphibious_medium_armor", "amphibious_heavy_armor", "super_heavy_artillery", "self_propelled_super_heavy_artillery")
 SOLDIER_FILES = ("z_lok_units_infantry.asset", "zz_WSF_units.asset")
 # Real-world nations share these tags and bring their own vehicle models, some with climate versions.
 BORROWED_TAGS = {"BRA": True, "CHL": True, "PRC": False, "PER": False, "FRA": False}
@@ -117,13 +122,16 @@ LOOKS = {
 CLASSES = {"light_armor_entity": "generic_tank_light_mesh", "medium_armor_entity": "generic_tank_medium_mesh", "heavy_armor_entity": "generic_tank_heavy_mesh"}
 CLIMATE = {"desert": "_desert", "tundra": "_snow"}
 # Look of the nations that have no soldier entities elsewhere.
-NEW_SOLDIERS = {"solakean": I.LOOKS["solakean"][2], "katzen_pickelhaube": "KTZ"}
+NEW_SOLDIERS = {"solakean": I.LOOKS["solakean"][2], "katzen_pickelhaube": "KTZ", "katzen": "KTN"}
 
 # These fitted meshes have their own weapon and climate variants in z_lok_infantry_<species>.
 SPECIES = {
     "VAS": "vasmar", "LAU": "vasmar", "MER": "vasmar",
     "NKC": "nekeox", "NMI": "nekeox", "FRU": "nekeox",
     "NEK": "solakatzen", "NAE": "solakatzen", "AXO": "axolin", "PRC": "procione", "LTR": "loutrien",
+    "KAP": "kapybara", "KPE": "kapybara", "SMP": "platypus", "MUL": "mole",
+    "SAR": "macaquian", "FMT": "macaquian", "ELC": "macaquian",
+    "YIN": "yinjite", "DAW": "yinjite", "BAZ": "yinjite",
     "ACR": "kronk", "EUL": "kronk", "KRO": "kronk", "NKR": "kronk",
     # Puffiland, its puppets, Puffy Megacorp Transport and Vivilad
     "PUF": "puffian", "PMA": "puffian", "PMW": "puffian", "PMD": "puffian", "PMM": "puffian", "PMC": "puffian", "PMT": "puffian", "VIV": "puffian",
@@ -432,7 +440,6 @@ def soldier_entities():
 def fixed_armor():
     """Fixed equipment, visible technology (if any), vehicle and numeral."""
     yield "gw_tank_equipment", "gwtank", "medium_tank", 1
-    yield "amphibious_tank_equipment_1", "amphibious_tank", "light_tank", 2
     for size, walker in (("light", "light_mech"), ("medium", "assault_mech"), ("heavy", "heavy_mech"), ("modern", "atomic_mech")):
         atomic = size == "modern"
         model = "atomic" if atomic else size
@@ -448,6 +455,7 @@ def fixed_armor():
                 yield f"{size}_tank{suffix}_equipment_{n}", tech, f"{model}_{art}", tier
             if atomic:
                 break
+            yield f"{size}_tank_amphibious_equipment_{n}", None, f"{size}_amphibious", tier
 
 
 def icon_sprites():
@@ -463,7 +471,7 @@ def icon_sprites():
         text = re.sub(r"#[^\n]*", "", path.read_bytes().decode("utf-8-sig"))
         for name, file in re.findall(r'name\s*=\s*"(GFX_[^"]+)"\s*texturefile\s*=\s*"([^"]+)"', text, re.I):
             existing.add(name)
-            found = re.search(r"camo/lok_camo_(mechanized|motorized|himars|amphibious_mechanized|armored_car_missile|armored_car|aerocar|anti_air|artillery|em_howitzer|em_spg|light_thermobaric|medium_thermobaric|heavy_thermobaric)(?:_(\d))?_woodland\.dds", file)
+            found = re.search(r"camo/lok_camo_(mechanized|motorized|himars|amphibious_mechanized|armored_car_missile|armored_car|aerocar|anti_air|artillery|em_howitzer|em_spg|light_amphibious|medium_amphibious|heavy_amphibious|light_thermobaric|medium_thermobaric|heavy_thermobaric)(?:_(\d))?_woodland\.dds", file)
             hull = re.search(r"camo/(lok_\w+_tank_undesigned)_woodland\.dds", file)
             if hull:
                 found = re.match(r"(.*?)()$", hull[1])
@@ -478,7 +486,7 @@ def icon_sprites():
                 out.append(line(name, icon_file(vehicle, tier, "woodland")))
     for kind in ("armor", "engine"):
         for n in range(1, 5):
-            out.append(line(f"GFX_lok_fixed_{kind}_{n}_medium", f"gfx/interface/technologies/nsb_{kind}_tech_{n}.dds"))
+            out.append(line(f"GFX_lok_fixed_{kind}_{n}_medium", f"gfx/interface/technologies/lok_tech_{kind}_tech_{n}.dds"))
     file = lambda vehicle, tier, scheme: f"{ICONS}{vehicle}_{scheme}.dds" if vehicle.endswith("_undesigned") else icon_file(vehicle, tier, scheme)
     for scheme, tags in NATIONS.items():
         for tag in tags.split():
@@ -597,14 +605,14 @@ def drawing(name):
 
 
 def drawings():
-    """Point every vanilla drawing at ours, and add the Atomic Tank, its SPG, the mechs and the thermobaric projectors."""
+    """Point every vanilla drawing at ours, and add the Atomic Tank, its SPG, the mechs, thermobaric projectors and amphibious tanks."""
     folder = V.GAME / "interface"
     vanilla = (folder / "tank_modules_blueprint_overlay.gfx").read_text(encoding="utf-8-sig")
     text, count = re.subn(r'(name = "([^"]+)"\s*textureFile = )"[^"]*"', lambda m: f'{m[1]}"{DRAWINGS}lok_{drawing(m[2])}.dds"', vanilla)
     assert count == vanilla.count("textureFile"), count
-    out = [MARK, text.rstrip()[:-1], "\n\t# Atomic Tank, atomic SPG, mechs and thermobaric projectors\n"]
+    out = [MARK, text.rstrip()[:-1], "\n\t# Atomic Tank, atomic SPG, mechs, thermobaric projectors and amphibious tanks\n"]
     for mech in ("atomic_tank", "atomic_spg", "light_mech", "assault_mech", "heavy_mech", "super_heavy_mech", "atomic_mech",
-                 "light_thermobaric", "medium_thermobaric", "heavy_thermobaric"):
+                 "light_thermobaric", "medium_thermobaric", "heavy_thermobaric", "light_amphibious", "medium_amphibious", "heavy_amphibious"):
         parts = CRUISER_PARTS if mech == "super_heavy_mech" else PARTS
         for name, part in {f"GFX_TC_LOK_{mech}": "blueprint", **{f"GFX_TM_LOK_{mech}_{slot}": part for slot, part in parts.items()}}.items():
             out.append(f'\tspriteType = {{ name = "{name}" textureFile = "{DRAWINGS}lok_{mech}_{part}.dds" legacy_lazy_load = no }}\n')
@@ -612,9 +620,10 @@ def drawings():
     for path in (folder / "equipmentdesigner/tanks").glob("tank_chassis_modern_tank*.gui"):
         window, vehicle = path.read_text(encoding="utf-8-sig"), "atomic_spg" if "_artillery" in path.name else "atomic_tank"
         write(f"interface/equipmentdesigner/tanks/{path.name}", MARK + re.sub(r"(GFX_T[CM]_)heavy_tank_(?:[a-z]+_)?chassis(_\w+?_slot)?(?:_[a-z]{3})?(?!\w)", rf"\1LOK_{vehicle}\2", window))
-    for size in ("light", "medium", "heavy"):  # The game's flame tank windows borrow the plain tank's sprites.
-        for path in (folder / "equipmentdesigner/tanks").glob(f"tank_chassis_{size}_tank_flame*.gui"):
-            window, count = re.subn(rf"(GFX_T[CM]_){size}_tank_chassis(_\w+?_slot)?(?:_[a-z]{{3}})?(?!\w)", rf"\1LOK_{size}_thermobaric\2", path.read_text(encoding="utf-8-sig"))
+    # The game's flame and amphibious tank windows borrow the plain tank's sprites.
+    for size, role, model in ((s, r, m) for s in ("light", "medium", "heavy") for r, m in (("flame", "thermobaric"), ("amphibious", "amphibious"))):
+        for path in (folder / "equipmentdesigner/tanks").glob(f"tank_chassis_{size}_tank_{role}*.gui"):
+            window, count = re.subn(rf"(GFX_T[CM]_){size}_tank_chassis(_\w+?_slot)?(?:_[a-z]{{3}})?(?!\w)", rf"\1LOK_{size}_{model}\2", path.read_text(encoding="utf-8-sig"))
             assert count and not re.search(r"GFX_T[CM]_(?!LOK_|tank_(?:armor|engine)\b)", window), path.name
             write(f"interface/equipmentdesigner/tanks/{path.name}", MARK + window)
 

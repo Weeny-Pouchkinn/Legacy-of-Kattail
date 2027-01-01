@@ -145,6 +145,16 @@ Run build_spg.py, then vehicle_camo.py prepare paint render with `--only heavy_s
 - Guns need visible machinery, not plain tubes and boxes (user feedback): bolted flanges, piston rods, shaped cheeks. With `barrel=True` in `SPG` only the parts on the Barrel bone recoil.
 - While adjusting a shape, paint one scheme only. prepare takes most of the time and paint and render do not need it again.
 
+## Amphibious tanks (build_amphibious.py)
+
+Run build_amphibious.py, build_amphibious.py --install, vehicle_camo.py prepare paint render with `--only light_amphibious medium_amphibious heavy_amphibious`, tank_blueprints.py pose draw and export, division_icons.py with the three units and --install, then install_camo.py scripts.
+
+- They are the installed light, medium and heavy tank with about 900 triangles of floats, bow vane, snorkels and water jets, all on the hull bone, so they use the clips of the plain tanks. Run it again after changing one of those tanks.
+- front_moving_water_effect is the locator for the base game's water particle in the naval states. The light tank's hull bone is called root, the others hull.
+- They are the models of *_tank_amphibious_chassis and of the amphibious_light_armor, amphibious_medium_armor and amphibious_heavy_armor battalions.
+- To add any designer vehicle: an entry in VEHICLES, DESIGNER, FOLDERS and UNITS of check_vehicle_models.py, empty rows in 00_tank_icons.txt, the woodland tier sprites in LOK_tank_designer_icons.gfx and the drawing in DRAWINGS. install_camo.py check names whatever is missing.
+- install_camo.py scripts moves its block below the one of install_power_armor.py in the soldier files. That changes nothing in game, so restore files where only the order differs.
+
 ## Thermobaric vehicles and electromagnetic howitzers (build_thermobaric.py)
 
 Run build_thermobaric.py, build_thermobaric.py --install, vehicle_camo.py prepare paint render with `--only` its UNITS, then install_camo.py. The render poses each vehicle with its installed idle clip, so install the clips first. It imports the Model class of build_spg.py, and its exporter for the two howitzers, so run it again after changing those. The launchers have their own exporter, `rigged`.

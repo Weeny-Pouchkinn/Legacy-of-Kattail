@@ -1,8 +1,10 @@
 """Blender half of aircraft_paint.py.
 
-glb SOURCE TARGET TRIANGLES LEVEL   read a download into plain arrays, simplified and levelled if asked
+glb SOURCE TARGET TRIANGLES LEVEL [DROP]   read a download into plain arrays, simplified and levelled if asked. LEVEL is keep, level, west (nose at -x) or
+                                    south (level, nose at -y). West and south keep the materials. DROP is a pattern of object names to leave out
 blimp MESH TARGET                   side view of the blimp carrier for its icon
 """
+import re
 import sys
 
 import bpy
@@ -23,10 +25,13 @@ def spread(points, faces):
     return centre, middle, axes
 
 
-def read_glb(triangles, level):
+def read_glb(triangles, level, west=False, south=False, drop=""):
     bpy.ops.import_scene.gltf(filepath=source)
-    p, n, uv, tri, extra = [], [], [], [], {}
-    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+    p, n, uv, tri, kind, names, extra = [], [], [], [], [], [], {}
+    objects = [o for o in bpy.context.scene.objects if o.type == "MESH" and not any("decal" in m.name.lower() for m in o.data.materials)
+               and not (drop and re.match(drop, o.name))]
+    total = sum(len(o.data.polygons) for o in objects)
+    for obj in objects:
         mesh = obj.data
         turn = np.array(obj.matrix_world)
         spin, shift = turn[:3, :3], turn[:3, 3]
@@ -52,10 +57,11 @@ def read_glb(triangles, level):
             bpy.ops.object.mode_set(mode="OBJECT")
             bpy.ops.mesh.customdata_custom_splitnormals_clear()
             change = obj.modifiers.new("simplify", "DECIMATE")
-            change.ratio = triangles / len(mesh.polygons)
+            change.ratio = triangles / total
             bpy.ops.object.modifier_apply(modifier=change.name)
             mesh.shade_smooth()
             mesh.set_sharp_from_angle(angle=.7)
+        names.append(f"{obj.name}/{mesh.materials[0].name if mesh.materials else ''}")
         mesh.calc_loop_triangles()
         normal_turn = np.linalg.inv(spin).T
         layer = mesh.uv_layers.active.data if mesh.uv_layers else None
@@ -66,12 +72,21 @@ def read_glb(triangles, level):
                 n.append(normal_turn @ np.array(normal))
                 uv.append((layer[loop].uv[0], 1 - layer[loop].uv[1]) if layer else (0, 0))
             tri.append((start, start + 2, start + 1))
+            kind.append(len(names) - 1)
     # Installed aircraft have the nose at -z and y up. The Chinook imports with its nose at Blender's +y.
     turn = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]] if level else [[-1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
+    if west:
+        turn = np.array([[0, -1, 0], [0, 0, 1], [1, 0, 0]], float)
+    if south:
+        turn = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+    if west or south:
+        extra.update(kind=np.array(kind), names=np.array(names))
     p, n = np.array(p) @ turn.T, np.array(n) @ turn.T
-    if extra:
+    if "old_points" in extra:
         extra["old_points"] = extra["old_points"] @ turn.T
-    image = next((i for i in bpy.data.images if i.size[0]), None)
+    images = [link.from_node.image for m in bpy.data.materials if m.node_tree for link in m.node_tree.links
+              if link.to_socket.name == "Base Color" and link.from_node.type == "TEX_IMAGE"]
+    image = next((i for i in images + list(bpy.data.images) if i and i.size[0]), None)
     if image is None:
         image = bpy.data.images.new("blank", 64, 64)
         image.generated_color = (.5, .5, .5, 1)
@@ -121,6 +136,6 @@ def blimp():
 
 
 if mode == "glb":
-    read_glb(int(rest[0]), rest[1] == "level")
+    read_glb(int(rest[0]), rest[1] == "level", rest[1] == "west", rest[1] == "south", rest[2] if len(rest) > 2 else "")
 else:
     blimp()

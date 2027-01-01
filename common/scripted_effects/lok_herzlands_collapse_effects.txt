@@ -353,7 +353,7 @@ lok_return_state_to_starting_owner = {
 }
 
 # ROOT and scope: the Uniter. Fills lok_collapse_nations with the dead warlords that have cores in its
-# land, and lok_collapse_free_cores on each of them.
+# land, and lok_collapse_free_cores on each of them. Katown only returns when it leaves Elwin (LOK_SIL.1).
 lok_list_collapse_nations = {
 	clear_array = lok_collapse_nations
 	every_owned_state = {
@@ -364,6 +364,7 @@ lok_list_collapse_nations = {
 					exists = no
 					is_herzlands_warlord = yes
 					NOT = { tag = ROOT }
+					NOT = { tag = KTW }
 				}
 				if = {
 					limit = { NOT = { is_in_array = { array = ROOT.lok_collapse_nations value = THIS } } }

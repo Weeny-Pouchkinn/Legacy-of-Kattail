@@ -41,13 +41,21 @@ def check_tree():
     for kind in ("armor", "engine"):
         for tier in range(1, 5):
             assert "force_use_small_tech_layout = yes" in tech[f"lok_fixed_{kind}_{tier}"]
-    assert "scout_mech" not in tech and "amphibious_tank_2" not in tech
+    assert "scout_mech" not in tech and "amphibious_tank" not in tech
     assert "scout_mech_tree" not in gui and "atomic_research_tree" not in gui
-    assert "leads_to_tech = amphibious_tank " in tech["improved_light_tank"]
-    assert "leads_to_tech = amphibious_tank " not in tech["basic_light_tank"]
-    assert "has_dlc" not in tech["amphibious_tank"]
+    # Amphibious tanks come from a project: the kit for the designer, battalions for both versions.
+    assert "amphibious_tank_chassis" not in nsb and not any("amphibious_drive" in b for b in nsb.values())
+    swim = " ".join(projects.split("sp_lok_amphibious_drive = {")[1].split("generic_prototype_rewards")[0].split())
+    assert 'limit = { has_dlc = "No Step Back" } amphibious_drive' in swim and "has_tech = amphibious_mechanized_infantry_2" in swim
+    for kind in ("armor", "engine"):
+        assert f"has_tech = lok_fixed_{kind}_2" in swim and f"has_tech = {kind}_tech_2" in swim
+    for size in ("light", "medium", "heavy"):
+        assert f"has_tech = improved_{size}_tank " in swim and f"has_tech = improved_{size}_tank_chassis" in swim
+    units = entries(read("common/units/amphibious_armor.txt"))
+    assert set(units) == {f"amphibious_{size}_armor" for size in ("light", "medium", "heavy")}
+    assert all("active = no" in b for b in units.values()) and all(u in swim for u in units)
     assert not re.search(r"atomic_research|nuclear_reactor|sp_lok_atomic|nuclear_miniaturization|modern_tank_", str(tech))
-    assert len([b for b in tech.values() if "name = armour_folder" in b]) == 22
+    assert len([b for b in tech.values() if "name = armour_folder" in b]) == 21
     for name, body in tech.items():
         for target in re.findall(r"leads_to_tech = (\w+)", body):
             assert target in tech, (name, target)
@@ -72,6 +80,14 @@ def check_tree():
         assert "folder =" not in tech[unlock]
         assert f"enable_equipments = {{ {size}_mech_equipment_{tier} }}" in tech[unlock]
         assert f"enable_subunits = {{ {size}_mech }}" in tech[unlock]
+        unlock = f"lok_{size}_amphibious_{tier}"
+        assert "is_special_project_completed = sp:sp_lok_amphibious_drive" in body
+        assert f"set_technology = {{ {unlock} = 1 popup = no }}" in body, name
+        assert (f"limit = {{ has_tech = {name} NOT = {{ has_tech = {unlock} }} }} "
+                f"set_technology = {{ {unlock} = 1 popup = no }}") in swim, name
+        assert "folder =" not in tech[unlock]
+        assert f"enable_equipments = {{ {size}_tank_amphibious_equipment_{tier} }}" in tech[unlock]
+        assert f"enable_subunits = {{ amphibious_{size}_armor }}" in tech[unlock]
     assert sum("sub_technologies" in b for b in tech.values()) == 12
     atomic = projects.split("sp_lok_atomic_tank = {")[1].split("generic_prototype_rewards")[0]
     fixed = re.search(r'enable_equipments\s*=\s*\{\s*limit\s*=\s*\{\s*NOT\s*=\s*\{\s*has_dlc = "No Step Back"\s*\}\s*\}([^}]+)', atomic)[1]
@@ -85,7 +101,7 @@ def main():
     equipment.update(entries(read("common/units/equipment/z_mechs.txt")))
     enums = set(read("common/script_enums.txt").split())
     fixed = list(camo.fixed_armor())
-    assert len(set(e for e, *_ in fixed)) == len(fixed) == 67
+    assert len(set(e for e, *_ in fixed)) == len(fixed) == 78
     assert atomic == {e for e, _, v, _ in fixed if v.startswith("atomic_")}
     for eq, name, vehicle, tier in fixed:
         body = equipment[eq]
@@ -124,7 +140,7 @@ def main():
             row = (f"\t{eq} = {{ {camo.pools(vehicle, tier, [scheme], 101)} }}" if tag
                    else camo.default_line(eq, vehicle, tier))
             assert rows.count(row) == 1, (tag, eq)
-    print(f"Fixed armor OK: 22 nodes, 36 variants, 12 walker pairs, {len(fixed)} equipment IDs, "
+    print(f"Fixed armor OK: 21 nodes, 36 variants, 12 walker pairs, 12 amphibious pairs, {len(fixed)} equipment IDs, "
           f"{len(groups)-1} country overrides and woodland defaults.")
 
 

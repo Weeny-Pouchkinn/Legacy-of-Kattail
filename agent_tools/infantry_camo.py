@@ -290,7 +290,7 @@ def ear_area(a):
 LOOKS = {
     "katzen_pickelhaube": ("Imperial blue, pickelhaube", "imperial", "AUR KTZ KTW"),
     "katzen_grey": ("Grey, field cap", "grey", "SIL CLE PAW NEU"),
-    "katzen": ("Woodland, field cap", "woodland", "AKR BLM BSS CAT DOM ELO FKN FOD FRA FSR HIM HYP IMF KKH KKN KPK KTV KVK LIO MEC MEO MEW NAV NKB OST PMB PRL PTQ RQA STR TAI WPR"),
+    "katzen": ("Woodland, field cap", "woodland", "AKR BLM BSS CAT CHE DOM ELO FKN FOD FRA FSR HIM HYP IMF KKH KKN KPK KTV KVK LIO MEC MEO MEW NAV NDR NKB OST PMB PRL PTQ RQA STR TAI USR WPR"),
     "loxian": ("Loxian", "woodland", "Existing Loxian nations"),
     "sobaki": ("Sobaki", "woodland", "Existing Sobaki nations"),
     "solakean": ("Solakean", "woodland", "ALK CRE FST HAR IZW KAR KEP KHA MAC MCF PLA PLR RSA RST SLR SOF TEN"),

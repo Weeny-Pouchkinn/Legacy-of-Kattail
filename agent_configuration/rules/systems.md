@@ -73,6 +73,9 @@
   levels once with `instant_build = yes`, store the number added on the state and
   remove exactly that number. Never remove and re-add them every day: without
   `instant_build` the levels are only queued, while the removal is immediate.
+- **Corner popups**: the vanilla lower-right notifications (`interface/notifications/`) are filled by the
+  engine only. No effect creates one (1.17 effects documentation). Use our replica, `lok_toast_push`
+  (`common/scripted_effects/lok_toast_effects.md`), for minor news that needs no choice.
 - **Script constants** live in `common/script_constants/` (per subsystem).
 - Economy laws use vanilla IDs (`tot_economic_mobilisation`...) defined in
   `common/ideas/_economic.txt`.

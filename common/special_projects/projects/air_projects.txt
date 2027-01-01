@@ -800,16 +800,7 @@ sp_air_jet_engine = {
 		sp_tag_jet
 	}
 
-	available = {
-		FROM = {
-			OR = {
-				has_tech = fighter3
-				has_tech = tactical_bomber3
-				has_tech = strategic_bomber3
-				has_tech = heavy_fighter3
-			}
-		}
-	}
+	available = { FROM = { has_tech = lok_air_engine3 } }
 
 	breakthrough_cost = {
 		specialization_air = 3
@@ -837,10 +828,7 @@ sp_air_jet_engine = {
 			}
 		}
 
-		enable_equipment_modules = {
-			limit = { has_dlc = "No Step Back"}
-			tank_gas_turbine_engine
-		}
+		enable_equipment_modules = { limit = { has_dlc = "By Blood Alone" } jet_engine_1x jet_engine_2x jet_engine_3x jet_engine_4x jet_engine_6x }
 	}
 
 	generic_prototype_rewards = {
@@ -1238,7 +1226,7 @@ sp_air_jet_engine = {
 #
 sp_air_supersonic_jet = {
 	specialization = specialization_air
-	narrative = { desc = LOK_SP_LOW_ORBITAL_HYPERSONIC_DESC }
+	narrative = { desc = lok_atomic_air_desc }
 	icon = GFX_LOK_sp_low_orbital_hypersonic_aircraft
 
 	project_tags = {
@@ -1254,12 +1242,27 @@ sp_air_supersonic_jet = {
 
 	available = {
 		FROM = {
-			OR = {
-				has_tech = jet_fighter1
-				has_tech = jet_heavy_fighter1
-				has_tech = jet_tactical_bomber1
+			is_special_project_completed = sp:sp_air_jet_engine
+			if = {
+				limit = { has_dlc = "By Blood Alone" }
+				OR = { has_tech = lok_air_light3 has_tech = lok_air_medium3 has_tech = lok_air_heavy3 }
+			}
+			else = {
+				OR = { has_tech = fighter3 has_tech = tactical_bomber3 has_tech = heavy_fighter3 has_tech = strategic_bomber3 }
 			}
 		}
+	}
+	special_project_parent = { sp_air_jet_engine }
+	project_output = {
+		country_effects = {
+			if = {
+				limit = { NOT = { has_dlc = "By Blood Alone" } has_tech = cold_nuclear_fusion_theory }
+				set_technology = { lok_air_fixed_fusion = 1 popup = no }
+			}
+		}
+		enable_equipments = { limit = { has_dlc = "By Blood Alone" } lok_atomic_airframe_1 lok_atomic_fighter_1 }
+		enable_equipment_modules = { limit = { has_dlc = "By Blood Alone" } jet_engine_axial_1x jet_engine_axial_2x jet_engine_axial_3x jet_engine_axial_4x }
+		enable_equipments = { limit = { NOT = { has_dlc = "By Blood Alone" } } jet_tac_bomber_equipment_2 jet_heavy_fighter_equipment_2 jet_fighter_equipment_2 }
 	}
 
 	breakthrough_cost = {
@@ -1316,7 +1319,7 @@ sp_air_supersonic_jet = {
 						add_equipment_bonus = {
 							name = sp_air_supersonic_jet_cost_reduction
 							bonus = {
-								jet_fighter_equipment = { air_range = -0.05 maximum_speed = -0.05 reliability = -0.1 build_cost_ic = -0.1 }
+								lok_atomic_airframe = { air_range = -0.05 maximum_speed = -0.05 reliability = -0.1 build_cost_ic = -0.1 }
 								jet_heavy_fighter_equipment = { air_range = -0.05 maximum_speed = -0.05 reliability = -0.1 build_cost_ic = -0.1 }
 								jet_tac_bomber_equipment = { air_range = -0.05 maximum_speed = -0.05 reliability = -0.1 build_cost_ic = -0.1 }
 							}
@@ -1336,7 +1339,7 @@ sp_air_supersonic_jet = {
 						add_equipment_bonus = {
 							name = sp_air_supersonic_jet_compromise
 							bonus = {
-								jet_fighter_equipment = { reliability = 0.05 }
+								lok_atomic_airframe = { reliability = 0.05 }
 								jet_heavy_fighter_equipment = { reliability = 0.05 }
 								jet_tac_bomber_equipment = { reliability = 0.05 }
 							}
@@ -1355,7 +1358,7 @@ sp_air_supersonic_jet = {
 						add_equipment_bonus = {
 							name = sp_air_supersonic_jet_cost_increase
 							bonus = {
-								jet_fighter_equipment = { reliability = 0.05 build_cost_ic = 0.1 air_agility = 0.05 air_defence = 0.05 }
+								lok_atomic_airframe = { reliability = 0.05 build_cost_ic = 0.1 air_agility = 0.05 air_defence = 0.05 }
 								jet_heavy_fighter_equipment = { reliability = 0.05 build_cost_ic = 0.1 air_agility = 0.05 air_defence = 0.05 }
 								jet_tac_bomber_equipment = { reliability = 0.05 build_cost_ic = 0.1 air_agility = 0.05 air_defence = 0.05 }
 							}

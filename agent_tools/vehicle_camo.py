@@ -159,6 +159,10 @@ for _name, _label, _icon in (("light_thermobaric", "Light thermobaric vehicle", 
                              ("em_howitzer", "Heavy Electromagnetic Howitzer", None), ("em_spg", "Mobile Electromagnetic Siege Artillery", None)):
     VEHICLES[_name] = dict(label=_label, mesh=CACHE / f"{_name}_source", texture=CACHE / f"{_name}_atlas", idle=CACHE / f"{_name}_idle",
                            paint="mask", detail=.6 if _name.startswith("atomic") else 0, **(dict(icon=PROFILES + _icon, frame=(8, 106, 1, 55)) if _icon else dict(frame=(6, 138, 2, 53), tiers=[None])))
+# build_amphibious.py makes these from the tanks above.
+for _name, _label in (("light", "Amphibious IFV (Bradley)"), ("medium", "Amphibious MBT (Leopard 2)"), ("heavy", "Amphibious Siegebreaker")):
+    VEHICLES[f"{_name}_amphibious"] = dict(label=_label, mesh=CACHE / f"{_name}_amphibious_source", texture=CACHE / f"{_name}_amphibious_atlas", paint="mask",
+                                           idle=f"{_name}_tank/lok_{_name}_tank_idle", icon=PROFILES + f"lok_{_name}_tank_{{}}.dds", frame=(4, 108 if _name == "light" else 134, 1, 51))
 
 
 # --- PDX mesh files -------------------------------------------------------------------

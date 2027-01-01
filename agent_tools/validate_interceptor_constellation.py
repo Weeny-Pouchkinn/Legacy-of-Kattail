@@ -142,6 +142,8 @@ class NumericEffects:
                 self.scope['dynamic'].discard(self.token(items[0]))
             elif key == 'complete_special_project':
                 self.scope['projects'].add(self.token(items[0]))
+            elif key == 'lok_toast_push':
+                self.events.append('toast %d' % self.number('t_toast_type'))
             elif key == 'country_event':
                 self.events.append(self.token(items[0]))
             elif key == 'force_update_dynamic_modifier':
@@ -258,7 +260,7 @@ def check_mechanics():
     assert vm.country['lok_sat_level_interceptor'] == 1
     assert vm.country['lok_sat_interceptor_defense'] == 2
     assert vm.country['lok_olc_used'] == 0
-    assert vm.events == ['lok_olc.6']
+    assert vm.events == ['toast 4']
     vm.country['lok_sat_level_interceptor'] = 10
     vm.run('lok_olc_start_satellite_interceptor')
     assert 'lok_sat_active_interceptor' not in vm.country['flags']
@@ -336,7 +338,7 @@ def check_solar_and_modifiers():
     vm.country['lok_sat_progress_solar'] = Decimal(150)
     vm.country['modifier@lok_solar_sat_cost_factor'] = Decimal('-0.5')
     vm.run('lok_olc_resolve')
-    assert vm.country['lok_sat_level_solar'] == 1 and vm.events == ['lok_olc.10']
+    assert vm.country['lok_sat_level_solar'] == 1 and vm.events == ['toast 5']
     vm.plan()
     assert vm.country['lok_sat_cost_solar'] == 175  # tier 2 (350) at -50%
     # Effects: per tier = base x (1 + type efficiency + all-constellation efficiency).
@@ -431,8 +433,8 @@ def check_assets():
     assert raw.startswith(b'\xef\xbb\xbfl_english:')
     keys = re.findall(r'^\s*([^\s:#]+):\d*\s*"', raw.decode('utf-8-sig'), re.M)
     assert len(keys) == len(set(keys)), 'Duplicate OLC localisation keys'
-    assert all(k in keys for k in ['lok_country_superweapon_defense', 'lok_olc_sat_interceptor_tt', 'lok_olc.6.t',
-                                   'lok_olc_sat_solar_tt', 'lok_olc_legend_solar', 'lok_olc.10.t'])
+    assert all(k in keys for k in ['lok_country_superweapon_defense', 'lok_olc_sat_interceptor_tt', 'lok_interceptor_satellites',
+                                   'lok_olc_sat_solar_tt', 'lok_olc_legend_solar', 'lok_solar_satellites'])
     # Every custom OLC modifier has a name and a description, and is synchronised for modifier@.
     mod_source, mod_nodes = document('common/modifier_definitions/lok_olc_modifier_definitions.txt')
     tokens = set((ROOT / 'common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt').read_text(encoding='utf-8-sig').split())

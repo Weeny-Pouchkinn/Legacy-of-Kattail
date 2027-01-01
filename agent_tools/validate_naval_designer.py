@@ -84,6 +84,20 @@ def validate_support_tree(support, gui):
             "naval_nuclear_power", "lok_advanced_naval_reactors",
         ):
             assert values(body)["force_use_small_tech_layout"] == "yes", key
+    # Surface batteries, satlink cells and capital batteries are separate rows under their own labels.
+    for row, label, chain in (
+        (0, "basic_battery", ("basic_light_battery", "improved_light_battery", "advanced_light_battery")),
+        (2, "lok_strike_battery", ("lok_strike_battery", "lok_smart_battery", "lok_satlink_battery")),
+        (4, "basic_heavy_battery", ("basic_heavy_battery", "improved_heavy_battery", "advanced_heavy_battery")),
+    ):
+        assert [positions.get((row, y)) for y in (2, 8, 14)] == list(chain), label
+        assert f'name = "label_{label}"' in panel, label
+        for tier, key in enumerate(chain, 2):
+            parts = words(nodes[key], "enable_equipment_modules")
+            assert (f"ship_medium_battery_{tier}" in parts) == (row == 2), key
+            assert (f"ship_heavy_battery_{tier}" in parts) == (row == 4), key
+    for label, y in re.findall(r'name = "label_(\w+)"\s+position = \{ x = \d+ y = (\d+)', panel):
+        assert (int(y) - 64) % 140 == 0 and any(x == (int(y) - 64) // 70 for x, _ in positions), label
     reached = set()
     pending = ["basic_battery"]
     while pending:
@@ -110,10 +124,10 @@ def validate_logistics():
         assert (expansion in b) == (kind == hq)
     assert "naval_leader_module" in buildings[hq]
     assert stat(buildings[hq], "per_controlled_building_extra_cost") == 5000
-    assert "noOfFrames = 37" in read("interface/countrystateview.gfx")
+    assert "noOfFrames = 38" in read("interface/countrystateview.gfx")
     atlas = (ROOT / "gfx/interface/buildings/building_icon_strip.dds").read_bytes()
-    assert atlas[:4] == b"DDS " and int.from_bytes(atlas[16:20], "little") == 37 * 46
-    assert len(atlas) == 128 + 37 * 46 * 46 * 4
+    assert atlas[:4] == b"DDS " and int.from_bytes(atlas[16:20], "little") == 38 * 46
+    assert len(atlas) == 128 + 38 * 46 * 46 * 4
     ports = {}
     sites = {}
     for path in (ROOT / "history/states").glob("*.txt"):
@@ -444,7 +458,7 @@ def main():
             else:
                 counts["conventional"] += 1
     print(dict(counts))
-    assert counts == Counter(countries=135, fleets_loaded=40, fixed=18, conventional=1462, nuclear=57, converted=47)
+    assert counts == Counter(countries=142, fleets_loaded=40, fixed=18, conventional=1462, nuclear=57, converted=47)
 
 
 if __name__ == "__main__":

@@ -9,10 +9,10 @@ A subject shows a darker shade of its overlord's current colour. PLR subjects sh
 ## Colours
 
 - agent_tools/generate_puppet_colors.py writes `<KEY>_PUPPET` for each coloured tag and each cosmetic tag used by script. Effective colour: cosmetic.txt, then colors.txt, then common/countries/<TAG>.txt.
-- Default: RGB x 0.75. If the brightest channel is under 80, lighten instead (TAK_BIG, FRA_counter_rev, TAI_PURRGUND, NEK, FKN_COM, FKN_COM_UNITED).
+- Default: RGB x 0.75. If the brightest channel is under 80, lighten instead (TAK_BIG, FRA_counter_rev, TAI_PURRGUND, NEK, NDR_CIVIL_WAR, NDR_UNITED).
 - Override table in the generator: PLR. ROQ keeps 139 82 170 (user decision).
 - The engine reads only cosmetic.txt, so entries go in a marked generated block at its end. The manual ROQ_PUPPET entry moves into the block. PLR_OUTERMAYORLAND is replaced by PLR_PUPPET at its three uses (HAR, KAR, bss_collapse.30).
-- No localisation and no flags for these keys. The mod already relies on that fallback (ROQ_PUPPET, PLR_OUTERMAYORLAND, WSF_DEM).
+- No localisation and no flags for these keys. The mod already relies on that fallback (ROQ_PUPPET, PLR_OUTERMAYORLAND).
 
 ## Subjects that already have a cosmetic tag
 

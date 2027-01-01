@@ -1,0 +1,380 @@
+# Corner popups that look like the vanilla lower-right notifications. See lok_toast_effects.md.
+# GUI: interface/LOK_ui_toasts.gui. One popup is one index across all lok_toast_* arrays.
+# Types: 1 spy, 2 GPS, 3 relay, 4 interceptor, 5 solar, 6 colony founded, 7 colony upgraded,
+# 8 troops arrived, 9 states cored, 10 nuclear strike report.
+
+# Lifetime, the vanilla NGame.INFO_MESSAGE_TIMEOUT_DAYS = 3. Must stay under a week: weekly reports share
+# their work arrays. Only this file uses these.
+# 6 steps of 12 hours.
+@TOAST_STEP_HOURS = 12
+@TOAST_DURATION_STEPS = 6
+# Frames of GFX_lok_toast_bar.
+@TOAST_BAR_FRAMES = 36
+
+# COUNTRY. Shows a popup to a human player. Input temps: t_toast_type, and by type t_toast_value
+# (1-5, 7), t_toast_state (6-10), t_toast_nation (10) and the in and out lists (9, 10).
+lok_toast_push = {
+	if = {
+		limit = { is_ai = no }
+		if = {
+			limit = { check_variable = { t_toast_type < 6 } }
+			set_temp_variable = { t_toast_state = 0 }
+		}
+		if = {
+			limit = { check_variable = { t_toast_type > 7 } }
+			set_temp_variable = { t_toast_value = 0 }
+		}
+		if = {
+			limit = { check_variable = { t_toast_type < 9 } }
+			lok_toast_clear_lists = yes
+		}
+		if = {
+			limit = { check_variable = { t_toast_type < 10 } }
+			set_temp_variable = { t_toast_nation = THIS }
+		}
+		# lok_toast_clock counts the steps since the first open popup. lok_toast_ends is the closing step on it.
+		if = {
+			limit = { NOT = { has_country_flag = lok_toast_ticking } }
+			set_variable = { lok_toast_clock = 0 }
+		}
+		set_temp_variable = { t_toast_end = lok_toast_clock }
+		add_to_temp_variable = { t_toast_end = @TOAST_DURATION_STEPS }
+		set_temp_variable = { c_toast_frames = @TOAST_BAR_FRAMES }
+		add_to_array = { array = lok_toast_types value = t_toast_type }
+		add_to_array = { array = lok_toast_nations value = t_toast_nation }
+		add_to_array = { array = lok_toast_states value = t_toast_state }
+		add_to_array = { array = lok_toast_values value = t_toast_value }
+		add_to_array = { array = lok_toast_ends value = t_toast_end }
+		add_to_array = { array = lok_toast_bars value = c_toast_frames }
+		add_to_array = { array = lok_toast_in_count value = t_toast_in_count }
+		add_to_array = { array = lok_toast_in_sent value = t_toast_in_sent }
+		add_to_array = { array = lok_toast_in_share value = t_toast_in_share }
+		add_to_array = { array = lok_toast_out_count value = t_toast_out_count }
+		add_to_array = { array = lok_toast_out_sent value = t_toast_out_sent }
+		add_to_array = { array = lok_toast_out_share value = t_toast_out_share }
+		add_to_array = { array = lok_toast_in_more value = t_toast_in_more }
+		add_to_array = { array = lok_toast_out_more value = t_toast_out_more }
+		add_to_array = { array = lok_toast_in_1 value = t_toast_in_1 }
+		add_to_array = { array = lok_toast_in_2 value = t_toast_in_2 }
+		add_to_array = { array = lok_toast_in_3 value = t_toast_in_3 }
+		add_to_array = { array = lok_toast_in_4 value = t_toast_in_4 }
+		add_to_array = { array = lok_toast_in_5 value = t_toast_in_5 }
+		add_to_array = { array = lok_toast_out_1 value = t_toast_out_1 }
+		add_to_array = { array = lok_toast_out_2 value = t_toast_out_2 }
+		add_to_array = { array = lok_toast_out_3 value = t_toast_out_3 }
+		add_to_array = { array = lok_toast_out_4 value = t_toast_out_4 }
+		add_to_array = { array = lok_toast_out_5 value = t_toast_out_5 }
+		lok_toast_place_stack = yes
+		sound_effect = "diplomatic_notification"
+		if = {
+			limit = { NOT = { has_country_flag = lok_toast_ticking } }
+			set_country_flag = lok_toast_ticking
+			country_event = { id = lok_toast.1 hours = @TOAST_STEP_HOURS }
+		}
+	}
+}
+
+# COUNTRY. One step passed (event lok_toast.1): time bars shrink and finished popups close.
+lok_toast_tick = {
+	set_temp_variable = { c_toast_frames = @TOAST_BAR_FRAMES }
+	add_to_variable = { lok_toast_clock = 1 }
+	# Temporary, until the lifetime is confirmed in game: one line per step in game.log.
+	if = {
+		limit = { is_debug = yes }
+		log = "[GetDateText]: lok_toast tick: clock [?lok_toast_clock], open [?lok_toast_types^num], first closes at [?lok_toast_ends^0]"
+	}
+	set_temp_variable = { t_toast_row = lok_toast_types^num }
+	while_loop_effect = {
+		limit = { check_variable = { t_toast_row > 0 } }
+		subtract_from_temp_variable = { t_toast_row = 1 }
+		set_temp_variable = { t_toast_left = lok_toast_ends^t_toast_row }
+		subtract_from_temp_variable = { t_toast_left = lok_toast_clock }
+		if = {
+			limit = { check_variable = { t_toast_left < 1 } }
+			lok_toast_remove_row = yes
+		}
+		else = {
+			set_temp_variable = { t_toast_frame = t_toast_left }
+			multiply_temp_variable = { t_toast_frame = c_toast_frames }
+			divide_temp_variable = { t_toast_frame = @TOAST_DURATION_STEPS }
+			round_temp_variable = t_toast_frame
+			clamp_temp_variable = { var = t_toast_frame min = 1 max = c_toast_frames }
+			set_variable = { lok_toast_bars^t_toast_row = t_toast_frame }
+		}
+	}
+	if = {
+		limit = { check_variable = { lok_toast_types^num > 0 } }
+		country_event = { id = lok_toast.1 hours = @TOAST_STEP_HOURS }
+	}
+	else = { clr_country_flag = lok_toast_ticking }
+}
+
+# COUNTRY. Closes the popup at index t_toast_row.
+lok_toast_remove_row = {
+	remove_from_array = { array = lok_toast_types index = t_toast_row }
+	remove_from_array = { array = lok_toast_nations index = t_toast_row }
+	remove_from_array = { array = lok_toast_states index = t_toast_row }
+	remove_from_array = { array = lok_toast_values index = t_toast_row }
+	remove_from_array = { array = lok_toast_ends index = t_toast_row }
+	remove_from_array = { array = lok_toast_bars index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_count index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_sent index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_share index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_count index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_sent index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_share index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_more index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_more index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_1 index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_2 index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_3 index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_4 index = t_toast_row }
+	remove_from_array = { array = lok_toast_in_5 index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_1 index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_2 index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_3 index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_4 index = t_toast_row }
+	remove_from_array = { array = lok_toast_out_5 index = t_toast_row }
+	lok_toast_place_stack = yes
+}
+
+# COUNTRY. Height of the stack in the notification area, see the constants.
+lok_toast_place_stack = {
+	set_temp_variable = { t_toast_y = lok_toast_types^num }
+	subtract_from_temp_variable = { t_toast_y = 1 }
+	set_temp_variable = { c_toast_offset = constant:lok_toast.stack_offset_y }
+	multiply_temp_variable = { t_toast_y = c_toast_offset }
+	set_variable = { lok_toast_stack_y = constant:lok_toast.stack_base_y }
+	subtract_from_variable = { lok_toast_stack_y = t_toast_y }
+}
+
+# COUNTRY. Empties the lists and nuclear figures of the next popup.
+lok_toast_clear_lists = {
+	set_temp_variable = { t_toast_in_count = 0 }
+	set_temp_variable = { t_toast_in_sent = 0 }
+	set_temp_variable = { t_toast_in_share = 0 }
+	set_temp_variable = { t_toast_out_count = 0 }
+	set_temp_variable = { t_toast_out_sent = 0 }
+	set_temp_variable = { t_toast_out_share = 0 }
+	set_temp_variable = { t_toast_in_more = 0 }
+	set_temp_variable = { t_toast_out_more = 0 }
+	set_temp_variable = { t_toast_in_1 = 0 }
+	set_temp_variable = { t_toast_in_2 = 0 }
+	set_temp_variable = { t_toast_in_3 = 0 }
+	set_temp_variable = { t_toast_in_4 = 0 }
+	set_temp_variable = { t_toast_in_5 = 0 }
+	set_temp_variable = { t_toast_out_1 = 0 }
+	set_temp_variable = { t_toast_out_2 = 0 }
+	set_temp_variable = { t_toast_out_3 = 0 }
+	set_temp_variable = { t_toast_out_4 = 0 }
+	set_temp_variable = { t_toast_out_5 = 0 }
+}
+
+# COUNTRY. Turns the array lok_toast_work_in into the in list of the next popup.
+lok_toast_load_in = {
+	set_temp_variable = { t_toast_in_count = lok_toast_work_in^num }
+	set_temp_variable = { t_toast_in_1 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_in_count > 0 } }
+		set_temp_variable = { t_toast_in_1 = lok_toast_work_in^0 }
+	}
+	set_temp_variable = { t_toast_in_2 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_in_count > 1 } }
+		set_temp_variable = { t_toast_in_2 = lok_toast_work_in^1 }
+	}
+	set_temp_variable = { t_toast_in_3 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_in_count > 2 } }
+		set_temp_variable = { t_toast_in_3 = lok_toast_work_in^2 }
+	}
+	set_temp_variable = { t_toast_in_4 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_in_count > 3 } }
+		set_temp_variable = { t_toast_in_4 = lok_toast_work_in^3 }
+	}
+	set_temp_variable = { t_toast_in_5 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_in_count > 4 } }
+		set_temp_variable = { t_toast_in_5 = lok_toast_work_in^4 }
+	}
+	set_temp_variable = { t_toast_in_more = t_toast_in_count }
+	subtract_from_temp_variable = { t_toast_in_more = 5 }
+	clear_array = lok_toast_work_in
+}
+
+# COUNTRY. Turns the array lok_toast_work_out into the out list of the next popup.
+lok_toast_load_out = {
+	set_temp_variable = { t_toast_out_count = lok_toast_work_out^num }
+	set_temp_variable = { t_toast_out_1 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_out_count > 0 } }
+		set_temp_variable = { t_toast_out_1 = lok_toast_work_out^0 }
+	}
+	set_temp_variable = { t_toast_out_2 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_out_count > 1 } }
+		set_temp_variable = { t_toast_out_2 = lok_toast_work_out^1 }
+	}
+	set_temp_variable = { t_toast_out_3 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_out_count > 2 } }
+		set_temp_variable = { t_toast_out_3 = lok_toast_work_out^2 }
+	}
+	set_temp_variable = { t_toast_out_4 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_out_count > 3 } }
+		set_temp_variable = { t_toast_out_4 = lok_toast_work_out^3 }
+	}
+	set_temp_variable = { t_toast_out_5 = 0 }
+	if = {
+		limit = { check_variable = { t_toast_out_count > 4 } }
+		set_temp_variable = { t_toast_out_5 = lok_toast_work_out^4 }
+	}
+	set_temp_variable = { t_toast_out_more = t_toast_out_count }
+	subtract_from_temp_variable = { t_toast_out_more = 5 }
+	clear_array = lok_toast_work_out
+}
+
+# COUNTRY. Popup for the states collected in lok_toast_work_in by the weekly coring loop.
+lok_toast_push_cored = {
+	lok_toast_clear_lists = yes
+	set_temp_variable = { t_toast_state = lok_toast_work_in^0 }
+	lok_toast_load_in = yes
+	set_temp_variable = { t_toast_type = 9 }
+	lok_toast_push = yes
+}
+
+# COUNTRY (ROOT = launcher), end of a salvo. Logs it for the weekly report of each human side.
+# Reads event_target:lok_thermonuclear_salvo_state, lok_salvo_hits and lok_salvo_intercepted.
+lok_strike_log_salvo = {
+	set_temp_variable = { t_strike_launched = lok_salvo_hits }
+	add_to_temp_variable = { t_strike_launched = lok_salvo_intercepted }
+	event_target:lok_thermonuclear_salvo_state = {
+		set_temp_variable = { t_strike_state = THIS }
+		var:controller = {
+			if = {
+				limit = {
+					NOT = { tag = ROOT }
+					check_variable = { t_strike_launched > 0 }
+				}
+				set_temp_variable = { t_strike_target = THIS }
+				if = {
+					limit = { is_ai = no }
+					set_temp_variable = { t_strike_nation = ROOT }
+					set_temp_variable = { t_strike_out = 0 }
+					lok_strike_log_row = yes
+				}
+				ROOT = {
+					if = {
+						limit = { is_ai = no }
+						set_temp_variable = { t_strike_nation = t_strike_target }
+						set_temp_variable = { t_strike_out = 1 }
+						lok_strike_log_row = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# COUNTRY. t_strike_nation: the other side. t_strike_out: 1 if this country launched.
+lok_strike_log_row = {
+	if = {
+		limit = { NOT = { is_in_array = { array = lok_strike_nations value = t_strike_nation } } }
+		add_to_array = { array = lok_strike_nations value = t_strike_nation }
+	}
+	add_to_array = { array = lok_strike_log_nation value = t_strike_nation }
+	add_to_array = { array = lok_strike_log_state value = t_strike_state }
+	add_to_array = { array = lok_strike_log_out value = t_strike_out }
+	add_to_array = { array = lok_strike_log_sent value = t_strike_launched }
+	add_to_array = { array = lok_strike_log_hits value = lok_salvo_hits }
+}
+
+# COUNTRY, weekly. One popup per nation that we struck or that struck us, then an empty log.
+lok_strike_push_reports = {
+	for_each_loop = {
+		array = lok_strike_nations
+		value = t_report_nation
+		index = t_report_index
+		break = t_report_break
+		lok_toast_clear_lists = yes
+		clear_array = lok_toast_work_in
+		clear_array = lok_toast_work_out
+		set_temp_variable = { t_in_passed = 0 }
+		set_temp_variable = { t_out_passed = 0 }
+		for_each_loop = {
+			array = lok_strike_log_nation
+			value = t_log_nation
+			index = t_log_row
+			break = t_log_break
+			if = {
+				limit = { check_variable = { t_log_nation = t_report_nation } }
+				set_temp_variable = { t_log_state = lok_strike_log_state^t_log_row }
+				if = {
+					limit = { check_variable = { lok_strike_log_out^t_log_row = 1 } }
+					add_to_temp_variable = { t_toast_out_sent = lok_strike_log_sent^t_log_row }
+					add_to_temp_variable = { t_out_passed = lok_strike_log_hits^t_log_row }
+					if = {
+						limit = { NOT = { is_in_array = { array = lok_toast_work_out value = t_log_state } } }
+						add_to_array = { array = lok_toast_work_out value = t_log_state }
+					}
+				}
+				else = {
+					add_to_temp_variable = { t_toast_in_sent = lok_strike_log_sent^t_log_row }
+					add_to_temp_variable = { t_in_passed = lok_strike_log_hits^t_log_row }
+					if = {
+						limit = { NOT = { is_in_array = { array = lok_toast_work_in value = t_log_state } } }
+						add_to_array = { array = lok_toast_work_in value = t_log_state }
+					}
+				}
+			}
+		}
+		# Share of the incoming warheads that were intercepted, share of ours that went through.
+		if = {
+			limit = { check_variable = { t_toast_in_sent > 0 } }
+			set_temp_variable = { t_toast_in_share = t_toast_in_sent }
+			subtract_from_temp_variable = { t_toast_in_share = t_in_passed }
+			divide_temp_variable = { t_toast_in_share = t_toast_in_sent }
+		}
+		if = {
+			limit = { check_variable = { t_toast_out_sent > 0 } }
+			set_temp_variable = { t_toast_out_share = t_out_passed }
+			divide_temp_variable = { t_toast_out_share = t_toast_out_sent }
+		}
+		lok_toast_load_in = yes
+		lok_toast_load_out = yes
+		if = {
+			limit = { check_variable = { t_toast_in_count > 0 } }
+			set_temp_variable = { t_toast_state = t_toast_in_1 }
+		}
+		else = { set_temp_variable = { t_toast_state = t_toast_out_1 } }
+		set_temp_variable = { t_toast_nation = t_report_nation }
+		set_temp_variable = { t_toast_type = 10 }
+		lok_toast_push = yes
+	}
+	clear_array = lok_strike_nations
+	clear_array = lok_strike_log_nation
+	clear_array = lok_strike_log_state
+	clear_array = lok_strike_log_out
+	clear_array = lok_strike_log_sent
+	clear_array = lok_strike_log_hits
+}
+
+# COUNTRY (player). Click on a popup, input t_toast_row: shows its state, or the space panel.
+lok_toast_open_row = {
+	if = {
+		limit = { check_variable = { lok_toast_types^t_toast_row < 6 } }
+		if = {
+			limit = { NOT = { has_country_flag = lok_olc_panel_open } }
+			lok_khc_close_panel = yes
+			set_country_flag = lok_olc_panel_open
+			lok_olc_tick = yes
+		}
+	}
+	else = {
+		var:lok_toast_states^t_toast_row = {
+			ROOT = { goto_state = PREV }
+		}
+	}
+}

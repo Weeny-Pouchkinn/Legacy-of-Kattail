@@ -39,8 +39,10 @@ def legs():
     return np.concatenate(parts)
 
 
-def draw(tri, view, box, canvas=SIZE):
-    """box: left, top, right and bottom of the drawing in the finished icon."""
+def draw(tri, view, box, canvas=SIZE, paint=None):
+    """box: left, top, right and bottom of the drawing in the finished icon. paint(points) gives the colour of each point
+    of the model and how much of it covers the metal, so that markings follow the surface and take its light."""
+    model = tri
     w, h = canvas[0] * SCALE, canvas[1] * SCALE
     q = B.project(tri, *view)
     lo, hi = q[..., :2].min((0, 1)), q[..., :2].max((0, 1))
@@ -65,6 +67,16 @@ def draw(tri, view, box, canvas=SIZE):
     place = (tone.clip(0, 1) * (len(colours) - 1))
     low = place.astype(int).clip(0, len(colours) - 2)
     rgb = colours[low] + (place - low)[..., None] * (colours[low + 1] - colours[low])
+    if paint:
+        gy, gx = np.nonzero(solid)
+        a, b, c = np.moveaxis(q[face[gy, gx]], 1, 0)
+        e, f, g = (b - a)[:, :2], (c - a)[:, :2], np.stack([gx, gy], -1) + .5 - a[:, :2]
+        det = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]
+        s, t = ((g[:, 0] * f[:, 1] - g[:, 1] * f[:, 0]) / det)[:, None], ((e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) / det)[:, None]
+        a, b, c = np.moveaxis(model[face[gy, gx]], 1, 0)
+        colour, cover = paint(a + s * (b - a) + t * (c - a))
+        lit = colour * (.5 + .65 * tone.clip(0, 1)[gy, gx, None])
+        rgb[gy, gx] += (lit - rgb[gy, gx]) * cover[:, None]
     line = binary_dilation(solid, iterations=round(1.1 * SCALE)).astype(float)
     shadow = gaussian_filter(np.roll(line, (SCALE, SCALE), (0, 1)), 1.2 * SCALE) * .45
     alpha = np.maximum(line, shadow)

@@ -20,7 +20,7 @@ import unit_layout as L  # noqa: E402
 
 GAME = Path(os.environ.get("HOI4_ROOT", "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV"))
 TEXTURES = L.dds_files()  # The game finds textures by file name in any folder.
-UNITS = """light_thermobaric medium_thermobaric heavy_thermobaric atomic_thermobaric em_howitzer em_spg heavy_spg atomic_spg
+UNITS = """light_amphibious medium_amphibious heavy_amphibious light_thermobaric medium_thermobaric heavy_thermobaric atomic_thermobaric em_howitzer em_spg heavy_spg atomic_spg
 light_tank medium_tank light_spg light_spaa medium_spg medium_spaa heavy_tank assault_mech heavy_mech landcruiser artillery rocket_artillery
 weapons close_air_support fighter heavy_fighter tactical_bomber strategic_bomber attack_helicopter""".split()
 

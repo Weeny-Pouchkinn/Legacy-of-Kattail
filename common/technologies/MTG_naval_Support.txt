@@ -19,10 +19,10 @@ technologies = {
 			ship_armor_cruiser_1
 			lok_light_plating_1
 			ship_armor_bb_1
-			torpedo_mounting
 		}
 		path = { leads_to_tech = basic_light_battery research_cost_coeff = 1 }
 		path = { leads_to_tech = lok_strike_battery research_cost_coeff = 1 }
+		path = { leads_to_tech = basic_heavy_battery research_cost_coeff = 1 }
 		path = { leads_to_tech = basic_dp_light_battery research_cost_coeff = 1 }
 		path = { leads_to_tech = fire_control_methods_1 research_cost_coeff = 1 }
 		path = { leads_to_tech = improved_ship_torpedo_launcher research_cost_coeff = 1 }
@@ -106,53 +106,100 @@ technologies = {
 		special_project_specialization = { specialization_naval }
 		enable_equipment_modules = {
 			ship_medium_battery_2
-			ship_heavy_battery_2
 		}
-		path = { leads_to_tech = improved_heavy_battery research_cost_coeff = 1 }
-		research_cost = 1.5
+		path = { leads_to_tech = lok_smart_battery research_cost_coeff = 1 }
+		research_cost = 1
 		start_year = 100
 		folder = { name = mtgnavalsupportfolder position = { x = 2 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
-			modifier = { factor = 0.1 NOT = { OR = { has_tech = early_heavy_cruiser has_tech = early_battleship } } }
+			modifier = { factor = 0.1 NOT = { has_tech = early_heavy_cruiser } }
 		}
-		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery cat_ship_heavy_battery }
+		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery }
 	}
 
-	improved_heavy_battery = {
+	lok_smart_battery = {
 		special_project_specialization = { specialization_naval }
 		enable_equipment_modules = {
 			ship_medium_battery_3
-			ship_heavy_battery_3
 		}
-		path = { leads_to_tech = advanced_heavy_battery research_cost_coeff = 1 }
-		research_cost = 1.5
+		path = { leads_to_tech = lok_satlink_battery research_cost_coeff = 1 }
+		research_cost = 1
 		start_year = 104
 		folder = { name = mtgnavalsupportfolder position = { x = 2 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
-			modifier = { factor = 0.1 NOT = { OR = { has_tech = early_heavy_cruiser has_tech = early_battleship } } }
+			modifier = { factor = 0.1 NOT = { has_tech = early_heavy_cruiser } }
 		}
-		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery cat_ship_heavy_battery }
+		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery }
 	}
 
-	advanced_heavy_battery = {
+	lok_satlink_battery = {
 		special_project_specialization = { specialization_naval }
 		enable_equipment_modules = {
 			ship_medium_battery_4
-			ship_heavy_battery_4
 		}
-		research_cost = 1.5
+		research_cost = 1
 		start_year = 108
 		folder = { name = mtgnavalsupportfolder position = { x = 2 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
-			modifier = { factor = 0.1 NOT = { OR = { has_tech = early_heavy_cruiser has_tech = early_battleship } } }
+			modifier = { factor = 0.1 NOT = { has_tech = early_heavy_cruiser } }
 		}
-		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery cat_ship_heavy_battery }
+		categories = { naval_equipment ship_modules_tech cat_ship_medium_battery }
+	}
+
+	basic_heavy_battery = {
+		special_project_specialization = { specialization_naval }
+		enable_equipment_modules = {
+			ship_heavy_battery_2
+		}
+		path = { leads_to_tech = improved_heavy_battery research_cost_coeff = 1 }
+		research_cost = 1
+		start_year = 100
+		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 2 } }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 num_of_naval_factories < 1 }
+			modifier = { factor = 0.1 NOT = { has_tech = early_battleship } }
+		}
+		categories = { naval_equipment ship_modules_tech cat_ship_heavy_battery }
+	}
+
+	improved_heavy_battery = {
+		special_project_specialization = { specialization_naval }
+		enable_equipment_modules = {
+			ship_heavy_battery_3
+		}
+		path = { leads_to_tech = advanced_heavy_battery research_cost_coeff = 1 }
+		research_cost = 1
+		start_year = 104
+		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 8 } }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 num_of_naval_factories < 1 }
+			modifier = { factor = 0.1 NOT = { has_tech = early_battleship } }
+		}
+		categories = { naval_equipment ship_modules_tech cat_ship_heavy_battery }
+	}
+
+	advanced_heavy_battery = {
+		special_project_specialization = { specialization_naval }
+		enable_equipment_modules = {
+			ship_heavy_battery_4
+		}
+		research_cost = 1
+		start_year = 108
+		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 14 } }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 num_of_naval_factories < 1 }
+			modifier = { factor = 0.1 NOT = { has_tech = early_battleship } }
+		}
+		categories = { naval_equipment ship_modules_tech cat_ship_heavy_battery }
 	}
 
 	basic_dp_light_battery = {
@@ -165,7 +212,7 @@ technologies = {
 		path = { leads_to_tech = improved_dp_light_battery research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -183,7 +230,7 @@ technologies = {
 		path = { leads_to_tech = advanced_dp_light_battery research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -201,7 +248,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 4 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -217,7 +264,7 @@ technologies = {
 		path = { leads_to_tech = fire_control_methods_2 research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -233,7 +280,7 @@ technologies = {
 		path = { leads_to_tech = fire_control_methods_3 research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -248,7 +295,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 6 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -265,7 +312,7 @@ technologies = {
 		path = { leads_to_tech = advanced_ship_torpedo_launcher research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -283,7 +330,7 @@ technologies = {
 		path = { leads_to_tech = modern_ship_torpedo_launcher research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -300,7 +347,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 8 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -317,7 +364,7 @@ technologies = {
 		path = { leads_to_tech = advanced_depth_charges research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -335,7 +382,7 @@ technologies = {
 		path = { leads_to_tech = modern_depth_charges research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -351,7 +398,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 10 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -368,7 +415,7 @@ technologies = {
 		path = { leads_to_tech = basic_heavy_armor_scheme research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 14 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -387,7 +434,7 @@ technologies = {
 		path = { leads_to_tech = improved_heavy_armor_scheme research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 14 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -405,7 +452,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 12 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 14 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -422,7 +469,7 @@ technologies = {
 		path = { leads_to_tech = improved_airplane_launcher research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 14 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 16 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -437,7 +484,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 14 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 16 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -454,7 +501,7 @@ technologies = {
 		path = { leads_to_tech = improved_submarine_snorkel research_cost_coeff = 1 }
 		research_cost = 1
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 16 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 18 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -470,7 +517,7 @@ technologies = {
 		}
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 16 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 18 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -489,7 +536,7 @@ technologies = {
 		allow = { OR = { has_tech = heavy_battleship has_tech = heavy_battleship2 has_tech = heavy_carrier has_tech = heavy_carrier2 } }
 		research_cost = 1
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 18 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 20 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -508,7 +555,7 @@ technologies = {
 		allow = { OR = { has_tech = heavy_battleship has_tech = heavy_battleship2 has_tech = heavy_carrier has_tech = heavy_carrier2 } }
 		research_cost = 1
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 18 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 20 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -526,7 +573,7 @@ technologies = {
 		allow = { OR = { has_tech = heavy_battleship has_tech = heavy_battleship2 has_tech = heavy_carrier has_tech = heavy_carrier2 } }
 		research_cost = 1
 		start_year = 112
-		folder = { name = mtgnavalsupportfolder position = { x = 18 y = 20 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 20 y = 20 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -546,7 +593,7 @@ technologies = {
 		dependencies = { naval_nuclear_power = 1 }
 		research_cost = 2.5
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 20 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 22 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -582,7 +629,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 22 y = 2 }
+			position = { x = 24 y = 2 }
 		}
 
 		ai_will_do = {
@@ -626,7 +673,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 26 y = 8 }
+			position = { x = 28 y = 8 }
 		}
 
 		ai_will_do = {
@@ -655,7 +702,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 26 y = 14 }
+			position = { x = 28 y = 14 }
 		}
 
 		ai_will_do = {
@@ -693,7 +740,7 @@ technologies = {
 		naval_mines_damage_factor = 0.2 # more boom for the boom box
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 22 y = 5 }
+			position = { x = 24 y = 5 }
 		}
 
 		ai_will_do = {
@@ -729,7 +776,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 24 y = 8 }
+			position = { x = 26 y = 8 }
 		}
 
 		ai_will_do = {
@@ -773,7 +820,7 @@ technologies = {
 		naval_mines_damage_factor = 0.2 # more boom for the boom box
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 22 y = 11 }
+			position = { x = 24 y = 11 }
 		}
 
 		ai_will_do = {
@@ -812,7 +859,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 24 y = 11 }
+			position = { x = 26 y = 11 }
 		}
 
 		ai_will_do = {
@@ -842,7 +889,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 24 y = 11 }
+			position = { x = 26 y = 11 }
 		}
 
 		ai_will_do = {
@@ -875,7 +922,7 @@ technologies = {
 		naval_mines_damage_factor = 0.2 # more boom for the boom box
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 22 y = 17 }
+			position = { x = 24 y = 17 }
 		}
 
 		ai_will_do = {
@@ -912,7 +959,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 24 y = 17 }
+			position = { x = 26 y = 17 }
 		}
 
 		ai_will_do = {
@@ -942,7 +989,7 @@ technologies = {
 
 		folder = {
 			name = mtgnavalsupportfolder
-			position = { x = 24 y = 17 }
+			position = { x = 26 y = 17 }
 		}
 
 		ai_will_do = {
@@ -965,7 +1012,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 1.5
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 28 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 30 y = 2 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -984,7 +1031,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 1.5
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 28 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 30 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -1002,7 +1049,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 1.5
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 28 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 30 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -1027,7 +1074,7 @@ technologies = {
 		path = { leads_to_tech = sp_improved_repair_ship research_cost_coeff = 1 }
 		research_cost = 2
 		start_year = 100
-		folder = { name = mtgnavalsupportfolder position = { x = 30 y = 2 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 32 y = 2 } }
 		ai_will_do = { factor = 0 }
 		categories = { naval_equipment tp_tech }
 	}
@@ -1043,7 +1090,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 2
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 30 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 32 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -1063,7 +1110,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 2
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 32 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 34 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -1087,7 +1134,7 @@ technologies = {
 		path = { leads_to_tech = sp_multi_product_supply_ships research_cost_coeff = 1 }
 		research_cost = 2
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 34 y = 5 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 36 y = 5 } }
 		ai_will_do = { factor = 0 }
 		categories = { naval_equipment tp_tech }
 	}
@@ -1104,7 +1151,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 2
 		start_year = 104
-		folder = { name = mtgnavalsupportfolder position = { x = 34 y = 8 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 36 y = 8 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }
@@ -1124,7 +1171,7 @@ technologies = {
 		xp_research_bonus = 1
 		research_cost = 2.5
 		start_year = 108
-		folder = { name = mtgnavalsupportfolder position = { x = 34 y = 14 } }
+		folder = { name = mtgnavalsupportfolder position = { x = 36 y = 14 } }
 		ai_will_do = {
 			factor = 1
 			modifier = { factor = 0 num_of_naval_factories < 1 }

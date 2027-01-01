@@ -349,16 +349,18 @@ def save_flat(image, path):
     path.write_bytes(head + image.tobytes("raw", "BGRA"))
 
 
-# model, tiers, letters (left, top, right, bottom) in the first half and in the second half, capital mark to add
+# model, tiers, letters (left, top, right, bottom) in the first half and in the second half
 OUTLINES = {"battleship": ("missouri", ["", "_I", "_II", "_III", "_IV"], (74, 3, 87, 12), (94, 3, 107, 12)),
             "sh_battleship": ("new_hampshire", ["", "_I", "_II", "_III", "_IV"], (68, 2, 93, 11), (100, 2, 125, 11)),
             "super_carrier": ("shtorm", ["_I", "_II"], (58, 1, 77, 10), (83, 1, 102, 10)),
             "hyper_carrier": ("cvgn90", ["_I"], (60, 0, 78, 9), (81, 0, 99, 9)),
             "ballistic_submarine": ("tk17", ["", "_I", "_II"], (34, 1, 58, 10), (63, 1, 87, 10))}
+# Pixels the letters move towards the stern, off the tower or an island.
+STERNWARD = {"sh_battleship": 3, "super_carrier": 3, "ballistic_submarine": 2}
 
 
 def silhouette(kind, tier):
-    """The ship in black with a white edge, facing right and then left, with the old letters and numerals."""
+    """The ship in black with a white edge, facing left and then right as in the base game, with the old letters and numerals."""
     name, _, *letters = OUTLINES[kind]
     old = Image.open(MARKS / f"{kind}{tier}.dds").convert("RGBA")
     half, k = old.width // 2, 8
@@ -375,11 +377,10 @@ def silhouette(kind, tier):
     grey = 238 * edge * (1 - body) / np.maximum(total, 1e-6)
     ship = Image.fromarray(np.dstack([grey, grey, grey, total * 255]).round().astype("uint8"))
     out = Image.new("RGBA", old.size)
-    out.paste(ship, (0, 0))
-    out.paste(ship.transpose(Image.FLIP_LEFT_RIGHT), (half, 0))
-    for box in letters:
-        out.paste((0, 0, 0, 0), (box[0], 0, box[2], box[3] - box[1]))
-        out.paste(old.crop(box), (box[0], 0))
+    out.paste(ship.transpose(Image.FLIP_LEFT_RIGHT), (0, 0))
+    out.paste(ship, (half, 0))
+    for box, way in zip(letters, (1, -1)):
+        out.alpha_composite(old.crop(box), (box[0] + way * STERNWARD.get(kind, 0), 0))
     if tier:
         marks = old
         if kind == "hyper_carrier":  # Only one tier, so it gets the blue mark without a numeral.

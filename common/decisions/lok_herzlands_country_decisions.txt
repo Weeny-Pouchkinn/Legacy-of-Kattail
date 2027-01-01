@@ -129,13 +129,18 @@ herzlands_unification_cat = {
 				has_country_flag = ktw_lockdown_active
 				exists = yes
 			}
-			any_neighbor_country = { tag = KTW }
+			# Subjects or faction members can hold the whole ring, then ROOT is no neighbour
+			OR = {
+				any_neighbor_country = { tag = KTW }
+				lok_side_holds_ring_around_katown = yes
+			}
 			NOT = { has_war_with = KTW }
 			NOT = { KTW = { is_subject_of = ROOT } }
 		}
 		available = {
 			is_subject = no
 			NOT = { is_in_faction_with = KTW }
+			lok_side_holds_ring_around_katown = yes
 		}
 		complete_effect = {
 			declare_war_on = { target = KTW type = annex_everything }

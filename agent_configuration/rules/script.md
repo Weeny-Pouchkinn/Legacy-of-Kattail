@@ -12,6 +12,9 @@
   scripted effect/trigger, loc key, sprite) with `agent_tools/id_check.py` before
   using it. Duplicate focus IDs are never acceptable, in any tree.
 - Trace ROOT/FROM/PREV/THIS for every effect.
+- An event that reschedules itself from its `immediate` with `hours = 1` fires again within the same hour
+  (72 runs in one hour in game.log, 2027-01-01). Avoid hourly loops: use as few, widely
+  spaced events as the feature allows (user preference).
 - Loops use `while_loop_effect`, not `while`. Capitals use `set_capital = { state = ID }`,
   not a bare ID. The engine rejects both short forms (2026-12-24 error.log).
   `check.py` flags them.

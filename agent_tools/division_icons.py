@@ -266,6 +266,16 @@ for _name in ("anti_tank", "anti_air", "artillery"):  # The motorized weapon is 
     UNITS["mot_" + _name].update(large=UNITS[_name]["large"], small=UNITS[_name]["small"], centre=True)
 for _name in ("anti_tank", "anti_air", "artillery"):  # On the same spot as the brigade.
     UNITS[_name + "_support"]["large"] = UNITS[_name]["large"]
+# Amphibious tanks: each tank on its usual spot, afloat, with a snorkel and bow vane. The symbols are the game's own.
+for _size, _label, _deck, _rise, _box in (("light", "Amphibious IFV", 238, 205, (14, 7, 59, 38)), ("medium", "Amphibious MBT", 296, 160, (6, 7, 67, 38)),
+                                          ("heavy", "Amphibious Siegebreaker", 336, 160, (4, 7, 69, 38))):
+    _left, _right, _low = HULL
+    _top, _file = _deck - _rise, f"{_size}_amphibious_tank_icon"
+    SHAPES[_size + "_amphibious"] = dict(SHAPES[_size + "_tank"], waves=_low - 62, wheels=False, polygons=[
+        [(_left + 22, _deck + 40), (_left + 22, _top), (_left + 62, _top), (_left + 62, _deck + 40)],
+        [(_left + 4, _top - 8), (_left + 80, _top - 8), (_left + 80, _top + 34), (_left + 4, _top + 34)],
+        [(_right - 30, _deck + 130), (_right + 62, _deck + 8), (_right + 92, _deck + 30), (_right + 10, _deck + 160)]])
+    add(TANKS, f"amphibious_{_size}_armor", _label, _size + "_amphibious", ("unit_" + _file, "onmap_unit_" + _file, f"unit_{_file}_small"), _box, (1, 1, 29, 11))
 FOLDERS = (LARGE, SMALL, TEXT)
 # Pictures in the division icon selector. Saves and starting templates remember the number, so only ever add at the end. The game has
 # 0 to 121. Support units that look like their battalion and
@@ -282,7 +292,7 @@ SELECTOR = (
     "airmaster_recon", "motorized", "light_motorized", "mechanized", "amphibious_mechanized", "armored_car", "land_cruiser",
     "armored_car_recon", "light_tank_recon", "airborne_light_armor", "mot_recon", "armored_engineer", "armored_maintenance",
     "armored_signal", "assault_engineer", "helicopter_brigade", "helicopter_recon", "helicopter_transport", "helicopter_field_hospital",
-    "super_heavy_artillery", "self_propelled_super_heavy_artillery",
+    "super_heavy_artillery", "self_propelled_super_heavy_artillery", "amphibious_light_armor", "amphibious_medium_armor", "amphibious_heavy_armor",
 )
 
 
@@ -387,6 +397,11 @@ def silhouette(name):
         gaps = [(first + (i + .5) * pitch - width / 2, top, first + (i + .5) * pitch + width / 2, HULL[2] + 5) for i in range(count - 1)]
     for box in gaps + shape.get("cuts", []):
         draw.rectangle([v + MARGIN for v in box], fill=0)
+    if level := shape.get("waves"):  # Afloat: the hull ends at a wavy waterline with one wave under it.
+        x = np.arange(HULL[0] - 50, HULL[1] + 75) + MARGIN
+        y = level + MARGIN + 20 * np.cos(x / 200 * 2 * np.pi)
+        draw.polygon([(x[0], page.height), *zip(x, y), (x[-1], page.height)], fill=0)
+        draw.line(list(zip(x, y + 48)), fill=255, width=40)
     sign = Image.new("L", page.size)
     if "emblem" in shape:
         x, y, r = shape["emblem"]
@@ -740,6 +755,13 @@ def icons(name):
         parts = spec["symbol"] or (spec.get("text_symbol") if i == 2 else None)
         page.paste(symbol(parts, i > 0) if parts else kept_symbol(spec["files"], i), (size[0], 0))
         out.append((folder + file + ".dds", page))
+    if name == "amphibious_medium_armor":
+        # The game marks medium amphibious tanks with one thin bar. Ours carry two, like every medium tank of the mod.
+        for k, (_, page) in enumerate(out):
+            light, medium, wave = (np.asarray(icons(n)[k][1]) for n in ("light_armor", "medium_armor", "amphibious_light_armor"))
+            half, pixels = page.width // 2, np.asarray(page).copy()
+            pixels[:, half:] = np.where((light != medium).any(2, keepdims=True), medium, wave)[:, half:]
+            page.paste(Image.fromarray(pixels))
     return out
 
 

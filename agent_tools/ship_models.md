@@ -34,6 +34,7 @@ Installs the ships: exports each hull, gives it a base game ship's skeleton, and
 - Ships point their bow at -Z with the waterline at height zero. `check` reports ships that sail backwards, as the old carrier did.
 - `TURRETS` hangs Missouri's turrets on the battleship's bones. The generic_battleship animations are copies with moved turrets. Guns in `GUNS` stay fixed and only flash.
 - All carriers use the carrier sprite. visual_level picks carrier_2_entity (supercarriers) or carrier_3_entity (battlecarrier).
+- Combat silhouettes (gfx/interface/navalcombat/ships) have two frames. The first points its bow left and the second right, as in the base game, with the letters over the stern. Compare new ones with the base game's battlecruiser.
 - Icon numerals and the letters of the silhouettes come from data/ship_silhouettes, never from installed icons.
 - An equipment's `model = x` picks x_entity and beats the unit's sprite. Check it first when a class shows a base game ship. Super-heavies keep the base game's `super_heavy_battleship`, whose mesh file is ours, because `SH_battleship` did not work in game.
 - The base game's submarine meshes store zeros as bones. Never use them as a skeleton: the ship becomes invisible. `check` finds collapsed bones.

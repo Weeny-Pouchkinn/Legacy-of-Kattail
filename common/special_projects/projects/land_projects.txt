@@ -213,6 +213,130 @@ sp_lok_atomic_tank = {
 	}
 }
 
+# Amphibious Drive
+sp_lok_amphibious_drive = {
+	specialization = specialization_land
+	narrative = { desc = LOK_SP_AMPHIBIOUS_DRIVE_DESC }
+	icon = GFX_LOK_sp_amphibious_drive
+
+	project_tags = sp_tag_tank
+
+	available = {
+		FROM = {
+			has_tech = amphibious_mechanized_infantry_2
+			if = {
+				limit = { has_dlc = "No Step Back" }
+				OR = {
+					has_tech = improved_light_tank_chassis
+					has_tech = improved_medium_tank_chassis
+					has_tech = improved_heavy_tank_chassis
+				}
+				has_tech = engine_tech_2
+				has_tech = armor_tech_2
+			}
+			else = {
+				OR = {
+					has_tech = improved_light_tank
+					has_tech = improved_medium_tank
+					has_tech = improved_heavy_tank
+				}
+				has_tech = lok_fixed_engine_2
+				has_tech = lok_fixed_armor_2
+			}
+		}
+	}
+
+	ai_will_do = { base = 1 }
+	breakthrough_cost = { specialization_land = 1 }
+	prototype_time = sp_time.prototype.medium
+	complexity = sp_complexity.medium
+
+	project_output = {
+		enable_equipment_modules = {
+			limit = { has_dlc = "No Step Back" }
+			amphibious_drive
+		}
+		enable_subunits = {
+			limit = { has_dlc = "No Step Back" }
+			amphibious_light_armor
+			amphibious_medium_armor
+			amphibious_heavy_armor
+		}
+		country_effects = {
+			if = {
+				limit = { NOT = { has_dlc = "No Step Back" } }
+				custom_effect_tooltip = LOK_fixed_amphibious_tanks_tt
+				hidden_effect = {
+					if = {
+						limit = { has_tech = basic_light_tank NOT = { has_tech = lok_light_amphibious_1 } }
+						set_technology = { lok_light_amphibious_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_light_tank NOT = { has_tech = lok_light_amphibious_2 } }
+						set_technology = { lok_light_amphibious_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_light_tank NOT = { has_tech = lok_light_amphibious_3 } }
+						set_technology = { lok_light_amphibious_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = nuclear_light_tank NOT = { has_tech = lok_light_amphibious_4 } }
+						set_technology = { lok_light_amphibious_4 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = basic_medium_tank NOT = { has_tech = lok_medium_amphibious_1 } }
+						set_technology = { lok_medium_amphibious_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_medium_tank NOT = { has_tech = lok_medium_amphibious_2 } }
+						set_technology = { lok_medium_amphibious_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_medium_tank NOT = { has_tech = lok_medium_amphibious_3 } }
+						set_technology = { lok_medium_amphibious_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = nuclear_medium_tank NOT = { has_tech = lok_medium_amphibious_4 } }
+						set_technology = { lok_medium_amphibious_4 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = basic_heavy_tank NOT = { has_tech = lok_heavy_amphibious_1 } }
+						set_technology = { lok_heavy_amphibious_1 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = improved_heavy_tank NOT = { has_tech = lok_heavy_amphibious_2 } }
+						set_technology = { lok_heavy_amphibious_2 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_heavy_tank NOT = { has_tech = lok_heavy_amphibious_3 } }
+						set_technology = { lok_heavy_amphibious_3 = 1 popup = no }
+					}
+					if = {
+						limit = { has_tech = advanced_2_heavy_tank NOT = { has_tech = lok_heavy_amphibious_4 } }
+						set_technology = { lok_heavy_amphibious_4 = 1 popup = no }
+					}
+				}
+			}
+		}
+	}
+
+	generic_prototype_rewards = {
+		sp_land_generic_reward_scientist_xp_1
+		sp_land_generic_reward_scientist_xp_2
+		sp_land_generic_reward_scientist_xp_3
+		sp_land_generic_reward_army_xp_1
+		sp_land_generic_reward_army_xp_2
+		sp_land_generic_reward_army_xp_3
+		sp_land_generic_reward_major_progress_1
+		sp_land_generic_reward_major_progress_2
+		sp_land_generic_reward_major_progress_3
+		sp_land_generic_reward_test_failure_1
+		sp_land_generic_reward_test_failure_2
+		sp_land_generic_reward_test_failure_3
+		sp_land_generic_reward_resource_scarcity
+	}
+}
+
 #
 sp_land_flamethrower_tank = {
 	specialization = specialization_land

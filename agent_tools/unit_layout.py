@@ -22,18 +22,18 @@ SOURCES = ROOT / "agent_tools/model_sources"  # Unpainted originals that the pai
 UNIT = {
     "himars": "rocket_artillery", "armored_car_missile": "armored_car_at",
     "a10": "close_air_support", "f16": "fighter", "f15c": "heavy_fighter", "b1": "tactical_bomber", "b52": "strategic_bomber",
-    "viking": "naval_bomber", "apache": "attack_helicopter", "chinook": "transport_helicopter",
+    "viking": "naval_bomber", "c17": "transport_plane", "mig31": "interceptor", "f111": "medium_bomber", "zvezda": "atomic_airframe", "apache": "attack_helicopter", "chinook": "transport_helicopter",
     "missouri": "battleship", "new_hampshire": "super_heavy_battleship", "cvgn90": "battlecarrier", "shtorm": "supercarrier", "tk17": "ballistic_submarine",
 }
 # Soldier looks and their folder.
 SOLDIERS = {"katzen": "infantry_katzen", "katzen_grey": "infantry_katzen", "katzen_pickelhaube": "infantry_katzen", "loxian": "infantry_loxian",
             "sobaki": "infantry_sobaki", "roqualian": "infantry_roqualian", "solakean": "infantry_human", "generic": "infantry_human"}
 FOLDERS = """aerocar amphibious_mechanized anti_air armored_blimp_carrier armored_car armored_car_at artillery assault_mech atomic_mech atomic_spg atomic_tank
-atomic_thermobaric attack_helicopter ballistic_submarine battlecarrier battleship carrier close_air_support destroyer em_howitzer em_spg exoskeleton fighter heavy_cruiser heavy_fighter
-heavy_mech heavy_spg heavy_tank heavy_thermobaric infantry_axolin infantry_human infantry_katzen infantry_kronk infantry_loutrien infantry_loxian infantry_nekeox infantry_procione infantry_puffian infantry_roqualian infantry_sobaki infantry_solakatzen infantry_vasmar landcruiser light_cruiser light_mech
-light_spaa light_spg light_tank light_thermobaric mechanized medium_spaa medium_spg medium_tank medium_thermobaric motorized naval_bomber paluush_firemaster paluush_spearman
+atomic_thermobaric atomic_airframe attack_helicopter ballistic_submarine battlecarrier battleship carrier close_air_support destroyer em_howitzer em_spg exoskeleton fighter heavy_cruiser heavy_fighter
+heavy_amphibious heavy_mech heavy_spg heavy_tank heavy_thermobaric infantry_axolin infantry_human infantry_kapybara infantry_katzen infantry_kronk infantry_loutrien infantry_loxian infantry_macaquian infantry_mole infantry_nekeox infantry_platypus infantry_procione infantry_puffian infantry_roqualian infantry_sobaki infantry_solakatzen infantry_vasmar infantry_yinjite landcruiser light_cruiser light_mech
+interceptor medium_bomber light_amphibious light_spaa light_spg light_tank light_thermobaric mechanized medium_amphibious medium_spaa medium_spg medium_tank medium_thermobaric motorized naval_bomber paluush_firemaster paluush_spearman
 power_armor riesigerkatzenpanzer rocket_artillery strategic_bomber submarine super_heavy_battleship super_heavy_mech supercarrier tactical_bomber thundermaster train
-transport_helicopter weapons""".split()
+transport_helicopter transport_plane weapons""".split()
 SHARED = "shared_textures"  # The engine finds textures by file name, so one copy serves every folder.
 # Later file names are read later, and a clone must come after its source. Exoskeletons clone the infantry.
 PREFIX = {"exoskeleton": "zz_lok_"}

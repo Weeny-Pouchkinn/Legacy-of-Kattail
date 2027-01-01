@@ -302,6 +302,24 @@ def sp_land_flamethrower_tank(s):
     s.add(model("medium_thermobaric"), (-36, 15), (6, 6, 136, 90), crease=34, gap=.02, weights=(1.25, .85, .5)).symbol("flame")
 
 
+@source("mod: medium tank; own floats, snorkels and bow vane (build_amphibious.py)")
+def sp_lok_amphibious_drive(s):
+    import build_amphibious as A  # Only here: it loads the whole vehicle pipeline.
+    hull, water = A.HULLS["medium_tank"], .62
+    tri = join(model("medium_tank"), *(piece * [-1, 1, -1] for piece, _ in A.parts("medium_tank")))
+    while (long := np.linalg.norm(tri - np.roll(tri, -1, 1), axis=2).max(1) > .5).any():  # Small pieces, so the waterline cuts straight.
+        a, b, c = tri[long].transpose(1, 0, 2)
+        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        tri = join(tri[~long], *(np.stack(t, 1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))))
+    s.add(tri[tri[..., 1].mean(1) > water], (-52, 15), (14, 8, 146, 78), crease=38, gap=.02)
+    nose, tail = (-v for v in hull["ends"])
+    t = np.linspace(0, 2 * np.pi, 160)
+    x, z = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** .6, np.sign(np.sin(t)) * np.abs(np.sin(t)) ** .6
+    for k, (grow, weight) in enumerate(((.35, .8), (.95, .55), (1.7, .35))):  # Ripples.
+        ripple = np.column_stack([(hull["side"] * 1.25 + grow) * x, water + .05 * np.sin(t * 22 + k), (nose + tail) / 2 + ((nose - tail) / 2 + .6 + grow * 1.3) * z])
+        s.line([s.place(p) for p in ripple], weight, dash=(9, 2 + 2 * k))
+
+
 @source("mod: medium tank hull (Leopard); game: mine roller; own crane")
 def sp_land_military_engineering_vehicles(s):
     hull = model("medium_tank", without=("gun", "turret"))

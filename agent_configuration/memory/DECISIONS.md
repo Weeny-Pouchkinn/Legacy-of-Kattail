@@ -1,12 +1,34 @@
 # Decisions
 
+## 2027-01-01 - Naval Support battery rows - Claude
+
+User decision. Surface batteries, satlink cells (cruisers) and capital batteries (battleship railguns) are three separate research rows. Never unlock cruiser cells and heavy railguns with one technology.
+
+## 2027-01-01 - West Flusion regional tags - Claude
+
+User decision. The splinters are real regional tags (ORE, FKN, CHE, BLA, NDR, DHA, USR), plus NVO, which is only releasable. During the civil war they get a cosmetic name and flag and cores on all of West Flusion. Once beaten, by anyone, they return to their original name and cores so that the conqueror can release them. This replaces the dynamic countries and the full core removal of 2026-12-15. Their flags always have a blue band and circle, only the country shape changes colour.
+
+## 2027-01-01 - Macaquian infantry - Claude
+
+User decision. SAR, FMT and ELC use the Macaquian soldiers, on the normal infantry body with four eyes and a tail. The snout stays slim.
+
+## 2027-01-01 - Arivoejo infantry - Claude
+
+User decision. KAP and KPE use capybara, SMP platypus and MUL mole soldiers, on the base game's transports, clips and places without custom offsets. KPE follows its species (48), not a separate request. Their helmets sit back to show the face. KTN uses the Katzen soldiers.
+
+## 2027-01-01 - Aviation
+
+Keep separate vanilla aircraft component branches. The order and spacing of the columns are set by hand in countrytechtreeview.gui: never reset them. There is one Prekaiser Aviation technology above the medium column that opens the light, medium and heavy columns (user, 2027-01-01). Height is the research year on evenly spaced AKA rows, for components too, not the base game's height (user, 2027-01-01).
+
+Prekaiser Aviation precedes independent airframe, engine and weapon research. Nuclear Ramjets require the 108 engine and fit Heavy frames only. The single Atomic family requires that project and any Advanced frame. It has every slot of the Nextgen large airframe and its limits on repeated parts (user). It is a tactical bomber or a heavy fighter and nothing else, and uses the Zvezda model (user, 2027-01-01). Chemical rocket engines and armour piercing bombs are removed from the air designer (user, 2027-01-01). Nations start only with designs for the planes in their air order of battle (user, 2027-01-01). It accepts one to four closed-cycle engines or the Cold Fusion Tokamak, never conventional engines or open-cycle Nuclear Ramjets (user). The liquid-metal, gas-core and salt-rocket engines were tried and removed (user, 2027-01-01). Closed-cycle engines burn no fuel and cost fissiles. There are no carrier airframes: the small airframe and its roles are carrier capable themselves (user, 2027-01-01). The tank Fusion Core and the tokamak cost 1 supertensiles instead (user). More closed-cycle engines lift more and cost range and agility at the same speed. Nextgen stays independent of both projects and uses the regular aircraft icons with a IV (user). The designer selector offers only our own aircraft icons and models, never the base game's (user). Transport years are 90/104/112. Anti-air missiles are one chain in one column: basic I, radar II, imaging III, and only radar unlocks the mini-missile turrets. Component icons stay in the shared blue steel: colour only marks a small detail such as a seeker or the radiation sign, never the whole part. Prekaiser Aviation also gives the recon pod, there is no reconnaissance technology. There is no Prekaiser heavy airframe, and the light and medium ones use the propeller icons and models of the game without the designer (user, 2027-01-01). Heavy fighters are called Interceptors in every text; script names stay heavy_fighter (user, 2027-01-01).
+
 ## 2026-12-30 - Party aircraft
 
 Fixed-wing Party follows land Party nations and tank patch colours across upper and lower surfaces. Keep grey nose cones. Nuclear variants add only the trefoil.
 
 ## 2026-12-30 - Herzlands fixed-wing aircraft
 
-Use Flanker v7 for Herzlands aircraft except WAC, which retains Soviet. Keep ships, helicopters and land vehicles independent.
+Use Flanker v7 (blue) for Arivoejo aircraft and Light Grey for Herzlands and Katzen ones, except WAC, which retains Soviet (user, 2027-01-01). Keep ships, helicopters and land vehicles independent.
 
 ## 2026-12-30 - National aircraft palettes
 
@@ -162,7 +184,7 @@ Use Tom Zimmermann’s Futuristic Tank for the heavy tank line including the sta
 
 ## 2026-12-23 - Vehicle assignments - Codex
 
-B-1 for tactical bombers and heavy fighters, B-52 for heavy airframes. Use dedicated entities to preserve transports and tier-zero fighters. Bradley is the light tank IFV, Apache attack helicopter and ChME3 the diesel locomotive across train types. Keep Ural and M113 shelved and use the original country-specific motorized and mechanized entities.
+MiG-31 for interceptors, F-111F for tactical bombers and scouts, B-1 for heavy airframes, C-17 for transports. The F-15C and B-52 are unused and stay installed in reserve, the B-52 for a later superheavy airframe (user, 2027-01-01). Use dedicated entities to preserve transports and tier-zero fighters. Bradley is the light tank IFV, Apache attack helicopter and ChME3 the diesel locomotive across train types. Keep Ural and M113 shelved and use the original country-specific motorized and mechanized entities.
 
 ## 2026-12-23 - Modern vehicle models - Codex
 
@@ -1894,3 +1916,7 @@ bare_localisation_audit_20261203/README.md. No gameplay identifiers were changed
 ## 2026-12-24 - Focus tree storage
 
 Keep focus data in native script and localisation files. Store pending AI instructions as phase-labelled focus comments. Resolve base coordinates before converting anchors, preferring nearest direct prerequisites by rendered distance then leftmost. Do not rewrite trees on browse.
+
+## 2027-01-01 - Amphibious tanks
+
+There is no standalone amphibious tank. Any light, medium or heavy tank becomes amphibious through the Amphibious Drive special project. Without No Step Back the project and the tank technologies grant hidden technologies, as for the walkers: whichever finishes last unlocks the battalion and its tank.

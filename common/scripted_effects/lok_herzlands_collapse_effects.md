@@ -4,7 +4,7 @@ Started when a Uniter drops below 0% war support (`lok_update_herzlands_pressure
 
 | Effect | Scope | Does |
 | --- | --- | --- |
-| `lok_start_herzlands_collapse` | Uniter, must be ROOT | Peace, subjects freed, faction left, living nations get their cores back, dead ones rebel with their original tag, all at war with the Uniter. |
+| `lok_start_herzlands_collapse` | Uniter, must be ROOT | Peace, subjects freed, faction left, living nations get their cores back, dead ones except KTW rebel with their original tag, all at war with the Uniter. |
 | `lok_create_collapse_nation` | dead nation, ROOT the Uniter | Its capital or most populated free core, a random ideology. |
 | `lok_share_out_collapsing_forces` | Uniter, must be ROOT | Input temp `lok_collapse_handout`: part of its present forces to split equally between the living sides. |
 | `lok_check_collapsing_uniters` | any | Daily from `on_daily_ZZZ`. Fells a Uniter that controls no state. |

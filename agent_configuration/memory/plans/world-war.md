@@ -14,7 +14,7 @@ Defaults are what gets built if the question is not answered.
 | Q3 | FRU and "any Roqual-held lands in Oshia": who receives the land? | Roqualia gives its Oshian states to FRU. |
 | Q4 | "KKN gains cores on all the states they annex" and "colonies only get cores on their lands". | KKN cores the red area and later all of TEM. Each colony cores only its own area. KKN gets no cores on colony land. |
 | Q5 | FOD "cores on all of Amphibia": which states? | Every state in the five coloured areas of katzkolonies.png, on defeating ACR. Cores on any other KKN and TEM states follow if FOD beats them. |
-| Q6 | "NRA" is not a name in the files. | WSF claimant 102, the fascist one (Order of West Flusion). |
+| Q6 | "NRA" is not a name in the files. | DHA, the fascist WSF claimant (Order of West Flusion). |
 | Q7 | "Pyriphi" is not a name in the files. | Invite EUL, UST (southern Zuspri) and PAN (Pangma) only. |
 | Q8 | What does BSS get if it does not choose isolation? | The right to form or join the KW, nothing else. |
 | Q9 | The message about BSS isolation stops at "and coastal". | -100% intel to others, plus level 4 coastal forts in every coastal province it owns. |
@@ -33,7 +33,7 @@ Defaults are what gets built if the question is not answered.
 | SSU | `MCF_form_SSU`, available from 102.6. Adds subjects of `MCR`, probably a typo for `MCF`. | Kept, typo fixed, member flag added. |
 | ZETO | Led by KTN with SMP, MUL, LTR, PRC, KAP. The Novians are NFS and are not in it. | NFS added at start. |
 | BDR | Has names and flags, but no entry in `cosmetic.txt`. | Entry added before federalisation. |
-| WSF winners | `WSF_reunite` sets `WSF_reunified`, `WSF_claimant_id` 101 to 108 and a cosmetic tag. | The alignment decision reads the claimant ID. |
+| WSF winners | `WSF_reunite` sets `WSF_reunified`, and a cosmetic tag. | The alignment decision reads the tag. |
 | WSF splinters | Decisions exist for NWG and PRO. The droogs share one decision. | Extended with the recovery and alignment gates. Kotijgrad (KOT) is added. |
 | SAR and FMT | The war declaration is commented out in SAR's history. Peace already annexes FMT. | Restore the war. |
 | FRU | Already starts as neutrality. Macaquians (species 9) are a minority in 1121, 1125, 1130 and 167. | Correction 10 is done. The event targets those four states. |
@@ -68,7 +68,7 @@ Done, with these notes for later stages:
 - `ROQ_prepare_the_reclamation` stays as the build-up to Stage 5. The decision after it is gone, so Roqualia stays passive until then.
 - Kept for Stage 5: the target state arrays, the Operation names in Roqualia's localisation and the existing `LOK_news` events about Delaparte (2, 3, 4, 14, 27 and 28 currently have no caller).
 - `won_against_reclamation` was never set anywhere, so `DOM_backstab_ssu`, `DOM_finish_the_job` and `DOM_katzenify_roqualia` were already unreachable. Give them a condition in Stage 5.
-- WSF claimants are dynamic countries. Their aid needs `add_ai_strategy` with a scope id in Stage 1.
+- WSF claimants are regional tags. Their aid uses `add_ai_strategy` in WSF_rally_aid.
 
 Test: start a new game, run to 101, read `error.log`, compare speed with the previous build. Check that ZETO shows its name and members. In the console, `event lok_socintern.100 SLR` then `event lok_socintern.100 NEK` must found the faction, then add the second nation.
 

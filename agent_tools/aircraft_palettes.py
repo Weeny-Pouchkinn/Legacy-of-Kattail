@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 import aircraft_paint as A
 import install_aircraft as I
 
-NAMES = ("f16", "f15c", "a10", "viking", "b1", "b52")
+NAMES = ("f16", "f15c", "a10", "viking", "b1", "b52", "zvezda", "c17", "mig31", "f111")
 OUT = A.OUTPUT / "palettes"
 
 
@@ -60,6 +60,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sheet-only", action="store_true")
     parser.add_argument("--palette", choices=list(A.PALETTES))
+    parser.add_argument("--only", nargs="+", choices=NAMES, default=NAMES, help="paint and render only these, the sheet still shows all")
     args = parser.parse_args()
     for palette in ([args.palette] if args.palette else A.PALETTES):
         if not args.sheet_only and palette != "light_grey":
@@ -68,11 +69,11 @@ if __name__ == "__main__":
             marked = dict(base, marked=True)
             if not base.get("land_pattern"):
                 marked[trim] = A.LIVERIES["nuclear"]["belly"]
-            for name in NAMES:
+            for name in args.only:
                 paints = {palette: base}
                 if name in I.NUCLEAR:
                     paints[palette + "_marked"] = marked
                 A.paint(name, paints)
-            A.render(I.NUCLEAR, [palette, palette + "_marked"])
-            A.render([n for n in NAMES if n not in I.NUCLEAR], [palette])
+            A.render([n for n in args.only if n in I.NUCLEAR], [palette, palette + "_marked"])
+            A.render([n for n in args.only if n not in I.NUCLEAR], [palette])
         preview(palette)

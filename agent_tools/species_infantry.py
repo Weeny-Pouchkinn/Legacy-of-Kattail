@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 UNITS = ROOT / "gfx/models/units"
 SOURCES = ROOT / "agent_tools/model_sources/species_infantry"
-FITTED = ("procione", "loutrien", "solakatzen", "axolin")
+FITTED = ("procione", "loutrien", "solakatzen", "axolin", "kapybara", "platypus", "mole", "macaquian", "yinjite")
 GIANTS = ("nekeox", "vasmar")
 FPS = 30
 FLAT = "fleet_normal.dds"  # Blue is 0. The shader reads blue as glow, so lok_flat_normal.dds lights soldiers at night.

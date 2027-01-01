@@ -1394,3 +1394,50 @@ country_event = {
 		hidden_effect = { lok_debug_share_out_northern_herzlands = yes }
 	}
 }
+
+# ROOT: the player. Sample corner popups, and a one-day spirit to compare with the vanilla expiry popup.
+country_event = {
+	id = lok_debug.36
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { t_toast_type = 1 }
+			set_temp_variable = { t_toast_value = 2 }
+			lok_toast_push = yes
+			capital_scope = { set_temp_variable = { t_toast_state = THIS } }
+			set_temp_variable = { t_toast_type = 6 }
+			lok_toast_push = yes
+			set_temp_variable = { t_toast_type = 7 }
+			set_temp_variable = { t_toast_value = 3 }
+			lok_toast_push = yes
+			set_temp_variable = { t_toast_type = 8 }
+			lok_toast_push = yes
+			every_owned_state = {
+				ROOT = { add_to_array = { array = lok_toast_work_in value = PREV } }
+			}
+			lok_toast_push_cored = yes
+			# A made-up week against one neighbour: three salvos in, one out.
+			random_neighbor_country = {
+				set_temp_variable = { t_strike_nation = THIS }
+				random_owned_state = { set_temp_variable = { t_strike_state = THIS } }
+				ROOT = {
+					set_temp_variable = { t_strike_out = 1 }
+					set_temp_variable = { t_strike_launched = 8 }
+					set_temp_variable = { lok_salvo_hits = 4 }
+					lok_strike_log_row = yes
+					set_temp_variable = { t_strike_out = 0 }
+					set_temp_variable = { lok_salvo_hits = 1 }
+					set_temp_variable = { t_strike_launched = 4 }
+					for_loop_effect = {
+						end = 3
+						random_owned_state = { set_temp_variable = { t_strike_state = THIS } }
+						lok_strike_log_row = yes
+					}
+					lok_strike_push_reports = yes
+				}
+			}
+		}
+	}
+}

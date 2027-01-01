@@ -9109,6 +9109,11 @@ on_actions = {
 				for_each_scope_loop = {
 					array = potential_cores_array
 					break = break
+					set_temp_variable = { t_was_core = 0 }
+					if = {
+						limit = { is_core_of = ROOT }
+						set_temp_variable = { t_was_core = 1 }
+					}
 					if = {
 						limit = { is_controlled_by = ROOT NOT = { is_core_of = ROOT } has_state_flag = compliance_100_@ROOT }
 						if = {
@@ -9156,6 +9161,15 @@ on_actions = {
 						limit = { is_controlled_by = ROOT NOT = { is_core_of = ROOT } has_state_flag = compliance_0_@ROOT }
 						if = { limit = { check_variable = { var = compliance value = 0 compare = greater_than_or_equals } } add_core_of = ROOT }
 					}
+					#Newly cored: listed in one corner popup after the loop
+					if = {
+						limit = {
+							is_core_of = ROOT
+							check_variable = { t_was_core = 0 }
+							ROOT = { is_ai = no }
+						}
+						ROOT = { add_to_array = { array = lok_toast_work_in value = PREV } }
+					}
 					#Is it a core now? Let's add culture!
 					if = {
 						limit = {
@@ -9184,6 +9198,10 @@ on_actions = {
 						}
 						KUS_estalai_state_recored = yes
 					}
+				}
+				if = {
+					limit = { check_variable = { lok_toast_work_in^num > 0 } }
+					lok_toast_push_cored = yes
 				}
 
 				#AI nuclear retaliation (debt from lok_register_nuclear_strike)
@@ -9217,6 +9235,12 @@ on_actions = {
 					}
 					else = { clr_country_flag = lok_khc_holds_member }
 				}
+
+				#Weekly nuclear strike report (common/scripted_effects/lok_toast_effects.md)
+				if = {
+					limit = { check_variable = { lok_strike_nations^num > 0 } }
+					lok_strike_push_reports = yes
+				}
 			}
 
 		}
@@ -9236,6 +9260,10 @@ on_actions = {
 				}
 			}
 			FROM = { lok_lose_gained_cores = yes }
+			if = {
+				limit = { FROM = { WSF_has_civil_war_identity = yes } }
+				FROM = { WSF_return_to_region = yes }
+			}
 			lok_schedule_peace_remnant_check = yes
 			lok_herzlands_peace_signed = yes
 		}
@@ -10414,6 +10442,10 @@ on_actions = {
 				# Not at the end of a civil war
 				limit = { FROM = { NOT = { original_tag = ROOT } } }
 				FROM = { lok_lose_gained_cores = yes }
+			}
+			if = {
+				limit = { FROM = { WSF_has_civil_war_identity = yes } }
+				FROM = { WSF_return_to_region = yes }
 			}
 			FROM = {
 				if = {

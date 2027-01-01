@@ -43,6 +43,10 @@ DRAWINGS = {
     "medium_spg": dict(gun=[(256, 66, W, 101)], turret=[(70, 55, 256, 121)], suspension=[(0, 149, W, H)], armor=(386, 141), engine=(82, 128)),
     "heavy_tank": dict(gun=[(282, 130, W, 155)], turret=[(100, 110, 282, 156)], suspension=[(0, 190, W, H)], armor=(338, 176), engine=(62, 160)),
     "atomic_tank": dict(gun=[(264, 95, W, 126)], turret=[(30, 40, 264, 137)], suspension=[(0, 180, W, H)], armor=(338, 152), engine=(98, 148)),
+    # The tanks above with floats and snorkels.
+    "light_amphibious": dict(gun=[(296, 115, W, 132)], turret=[(180, 60, 296, 137)], suspension=[(122, 181, W, H)], armor=(362, 152), engine=(150, 139)),
+    "medium_amphibious": dict(gun=[(368, 126, W, 142)], turret=[(112, 100, 368, 143)], suspension=[(92, 171, W, H)], armor=(345, 152), engine=(140, 150)),
+    "heavy_amphibious": dict(gun=[(282, 143, W, 160)], turret=[(120, 110, 282, 160)], suspension=[(80, 190, W, H)], armor=(338, 176), engine=(140, 165)),
     # The rocket box is the weapon and the mount below it the turret.
     "light_thermobaric": dict(gun=[[(164, 63), (303, 33), (312, 72), (240, 92), (192, 107), (178, 100)]], turret=[(120, 60, 320, 127)], suspension=[(0, 180, W, H)],
                               armor=(345, 150), engine=(136, 145)),

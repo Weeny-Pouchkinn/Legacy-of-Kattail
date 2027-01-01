@@ -231,7 +231,9 @@ Each stage passes check.py and can be played before the next.
 - MEW keeps 1469 (LIO): with the pact (signed_regency_pakt) it joins Auralia's attack on LIO and MEO. Without it, MEW_strike_at_the_south from 106.1.1 attacks both.
 - The other Regionalists keep their names until the user gives new ones.
 - CLE needs Itch in power for the proclamation and for the united name.
-- KTW_assault_pyramid moved to herzlands_unification_cat, so the neighbours of a sealed Katown finally see it.
+- KTW_assault_pyramid moved to herzlands_unification_cat, so the neighbours of a sealed Katown finally see it. The country, its subjects or its faction members must control the whole ring around 509: 34, 36, 44 and 45 (user, 2027-01-01).
+- A dead KTW never returns in the collapse of a Uniter, only from LOK_SIL.1 (user, 2027-01-01). Its land goes to the neighbouring heirs at the fall.
+- LOK_SIL.1 gives KTW cores on all 11 states of Greater Katown at once, after the state transfer, which goes by cores.
 - Splinters are ordinary Regionalists: same category, claim wars and identity decision. After the fall of the Uniter they hold all of their cores, so they decide as soon as they are at peace.
 
 - CKG_clear_kingdom_coring claims the whole Herzlands at coronation. Check that the conquest focuses and house claims work before moving those claims to the proclamation.

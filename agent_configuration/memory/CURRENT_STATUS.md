@@ -2,6 +2,102 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2027-01-01 - Plane icons in the air wing list - Claude
+
+interface/airselectionview.gui is a copy of the base game's with one change: the wing entry centres its icon (x 49, y 21), because our plane icons are taller and sat too low. Static checks only. Check in game: every plane type in the air wing list.
+
+## 2027-01-01 - Space Center icon and plan - Claude
+
+Frame 38 of the building strip is the Space Center (space_center() in building_icons.py), noOfFrames is 38. No building uses it yet. The space rework (Space Centers, Satellite Buses, Habitat Modules, usage modifiers, panel) is planned in plans/space-centers.md and waits for the user.
+
+## 2027-01-01 - Building icons in the base game style - Claude
+
+The building icon strip is redrawn in flat orange by agent_tools/building_icons.py: 13 new icons, and the base game's own for the Industrial Complex, Manufacturing Center and every other frame. The four power plants share a yellow bolt. Tiles that sat a few pixels off are aligned. Static checks only. Check in game: the icons in the state window, the construction list and the technology tree.
+
+## 2027-01-01 - MIO category names and icons (proposal) - Claude
+
+mio_icons.py draws 65 category and 58 trait icons for the MIO windows from the unit models, in the base game's green, red and blue. New names for the leftover Light, Medium and Heavy Tank texts are in plans/mio-categories.md. Nothing is installed yet: it waits for the user's yes.
+
+## 2027-01-01 - Ship silhouettes turned round - Claude
+
+The lettered combat silhouettes of every class except the battlecruiser pointed their bow the wrong way. The first frame now faces left like the base game (install_ships.py, generate_naval_class_icons.py), with letters and numerals unflipped. Static checks only. Check in game: the SHBB, CVN and SSBN letters beside their towers.
+
+## 2027-01-01 - Amphibious Drive project - Claude
+
+The standalone amphibious tank, its technology and its battalion are gone. The Amphibious Drive special project (sp_lok_amphibious_drive) needs improved amtracs, any improved tank and both 104 engine and armor technologies. With No Step Back it unlocks the Amphibious Kit and the three amphibious battalions. Without it, it unlocks the battalion and a fixed amphibious tank for every tank tier researched, before or after the project (lok_<size>_amphibious_<tier>). IFV, MBT and Siegebreaker have their own amphibious map models, icons, designer drawings and battalion icons in every national paint. The AI designs amphibious MBTs and uses them in late marine divisions. Static checks only. Check in game: the project window, the water effect at sea and the model height.
+
+## 2027-01-01 - C-17, MiG-31, F-111F and B-1 heavy airframe - Claude
+
+Transports fly and show a C-17 (`c17`), in every national paint. Heavy airframes, maritime patrol planes and fixed strategic bombers use the B-1, with its designer side profile. Interceptors use the MiG-31 and tactical bombers and scouts the F-111F, nuclear versions included. The F-15C and B-52 are unused but still installed. Static checks only. Check in game: the size and height of the C-17, MiG-31, F-111F and B-1 on the map.
+
+## 2027-01-01 - Tank and ship component descriptions - Claude
+
+Every tank, land cruiser and ship component has its own one-line description in the style of the aircraft ones, and so do the Naval Support technologies that unlock them. Turrets and scrap parts had none in the mod. Static checks only.
+
+## 2027-01-01 - Satlink cells split from railguns - Claude
+
+Naval Support has separate rows for satlink cells (lok_strike_battery, lok_smart_battery, lok_satlink_battery) and capital batteries (basic_heavy_battery, improved_heavy_battery, advanced_heavy_battery). Each costs 1 instead of 1.5 for the old bundle. Every later row moved down one. The eight countries that started with the bundle keep both halves. validate_naval_designer.py checks the rows and their labels. Static checks only. Check in game: the lines from Naval Systems and the bottom of the scroll area.
+
+## 2027-01-01 - Missile chain, Prekaiser planes and AI aircraft designs - Claude
+
+The anti-air missile technologies are one chain (I, II, III) and only radar unlocks the mini-missile turrets. Imaging attack went from 12/24 to 14/28. The reconnaissance technology and the Prekaiser heavy airframe are gone. Prekaiser Aviation gives the recon pod, and its airframes use the propeller icons and models. air_ai_designs.py writes 144 AI designs that fill the weapon and support slots, checked for weight, limits and technologies by validate_aviation.py. The imaging missile icons and the x6 engine icons are redrawn. Heavy Fighters are called Interceptors everywhere. Models for a transport plane and two medium aircraft are proposed in plans/air-assets.md. Static checks only. Check in game: that the AI has the air experience for the fuller designs and replaces old ones.
+
+## 2027-01-01 - Air tree layout, reserve designs and icon redraw - Claude
+
+The air tree has the base game's column order, with component heights set by year. One Prekaiser Aviation technology opens the three airframe columns. The food techs are back at x 1390. Armour piercing bombs are removed. Components for several airframe sizes share one name and icon and end in (S), (M) or (L) (user). Turrets are now remote guns, point-defence guns and mini-missile launchers. The Atomic Airframe has all 12 slots of the Nextgen large airframe and its limits on repeated parts. The blue aircraft paint moved from the Herzlands and Katzen nations to the Arivoejo ones. Starting designs come from history/units (install_aircraft.py scripts). Thirteen icon groups are redrawn and the radiation sign is painted on the nuclear engine models (module_icons.draw paint=). Every air component, airframe and technology has a one-line description in lok_aviation_l_english.yml. Check in game: tree spacing, free designs, AI medium and heavy designs.
+
+## 2027-01-01 - Air designer clean-up and national aircraft paint - Claude
+
+Removed the three extra reactor engines and every carrier airframe (equipment, units, AI designs, MIO lists, bonuses, enums, windows). Starting designs, airframe technologies and prekaiser airframes now use the nation's paint (install_aircraft.py: DESIGNS, TECH_ICON, LOK_starting_aircraft_variants.txt). Nuclear engine icons carry the trefoil. Check in game: free designs in the designer and on the map, carrier wings of the player and the AI with the small airframe.
+
+## 2027-01-01 - Atomic Airframe model and air designer pictures - Claude
+
+Atomic Airframe map model, icons and nuclear liveries from the PAK DA Zvezda. It is now only a tactical bomber or heavy fighter. Side profiles for every airframe (plane_blueprints.py), own icons for all 99 components and their categories (plane_icons.py), and the three chemical rocket engines removed. Nothing used them except the engine slot of the light frames. Air, naval and tank armour/engine technologies now show those components in the research trees (tech_icons.py). Static checks only. Check in game: the hover highlights on the profiles, the icons in their slots, and the Zvezda's size and flight on the map.
+
+## 2027-01-01 - Yinjite soldiers - Claude
+
+Installed the Yinjite infantry for YIN, DAW and BAZ with desert, snow and grey helmets and the exoskeleton, built by agent_tools/yinjite_infantry.py. Ear lobes roll backwards (ROLL), helmet and strap are sculpted with the head. Base game clips and transport places. Static checks and Blender renders only. Check on the map: the soldier beside trucks, the helmet in desert and snow, and night glow. The soldier has 9,557 triangles (15,458 with the exoskeleton), about 950 over the Procione's.
+
+## 2027-01-01 - Air designer repairs - Claude
+
+Fixed the audited air designer flaws: units, windows and AI designs for the atomic roles, AI designs for carrier CAS, carrier naval bombers, scouts and maritime patrol, research categories, gates, year rows and setup for released countries. Closed-cycle engines are now x1 to x4 and the Atomic Airframe no longer takes open-cycle ramjets. Nextgen shows the regular icon with a IV and the base game's plane pools are empty. Moved the food research branch off fuel refining. validate_aviation.py covers all of it. Static checks only. The placeholders it left are replaced (entry above).
+
+## 2027-01-01 - Air component models and designer audit - Claude
+
+Model candidates for the air component icons and the Atomic Airframe, and an audit of the air designer, in agent_tools/output/model_scout/air_plan.md. Nothing downloaded or installed. The flaws are fixed (entry above). Waiting for the user's choice of models.
+
+## 2027-01-01 - West Flusion regional tags - Claude
+
+Replaced the dynamic WSF splinters with eight regional tags (FKN reused). Painter wrote their cores, names, flags and portraits. WSF_return_to_region undoes the civil war identity. Static checks only. To test in game: days 1 to 17 of the civil war, Bobert, a winner, and releasing a beaten region.
+
+## 2027-01-01 - Macaquian soldiers - Claude
+
+Installed the four-eyed, tailed Macaquian infantry for SAR, FMT and ELC with desert, snow and grey uniforms and exoskeletons, built by agent_tools/macaquian_infantry.py. Base game clips and transport places. An entity snapshot shows that only these three nations changed. Static checks and Blender renders only. Check the three nations on the map. The tail sinks into the ground in the death clip.
+
+## 2027-01-01 - Air research layout - Codex
+
+Replaced bundled weapons with individual vanilla component branches, offset BBA grids 550 pixels and separated helicopters. Registered equipment enums and fixed AI tag lists and CKG tier checks. Restart before verifying because the running game retained old tech IDs. The debug is_debug check remains by request.
+
+## 2027-01-01 - Aircraft designer - Codex
+
+Restored the BBA tree, aircraft slots, starting designs, AI plans, transport tiers and Atomic/Fusion progression. Existing air wings retain their original stock. Check the two DLC layouts, starting production and project grants in game. Run python agent_tools/validate_aviation.py and python agent_tools/install_aircraft.py check.
+
+## 2027-01-01 - Katown cores and pyramid assault - Claude
+
+LOK_SIL.1 now gives KTW cores on all of Greater Katown as it breaks away. KTW_assault_pyramid needs 34, 36, 44 and 45 under own, subject or faction control. A dead KTW no longer returns in Uniter collapses. Static checks only. Check both in an Elwin collapse game.
+
+## 2027-01-01 - Arivoejo soldiers - Claude
+
+Installed capybara (KAP KPE), platypus (SMP) and mole (MUL) infantry with desert, snow and grey uniforms and exoskeletons, built by agent_tools/arivoejo_infantry.py. Base game clips and transport places. Static checks and Blender renders only. Check the four nations on the map, and the tails beside trucks and in the death clip. Helmets sit further back and the neck is its own part, so crouching no longer folds it. KTN now has the woodland Katzen soldiers (NEW_SOLDIERS in install_camo.py).
+
+## 2027-01-01 - Ship namelists - Claude
+
+Added People, Cities and Regions ship namelists for every static tag and renamed the 40 starting fleets with agent_tools/generate_ship_names.py (see its .md). Static checks only. Check in the ship designer that Regions is the default for capitals Cities for screens and People for submarines, with People selectable for all, and that new ships skip names already in service.
+
+## 2027-01-01 - Corner popups - Claude
+
+Added lok_toast, a copy of the vanilla lower-right notifications. It replaces the event windows for finished space projects and reports weekly coring and nuclear strikes. Static checks only. Run the debug decision "Test the Corner Popups" and follow plans/corner-notifications.md. Look confirmed in game. Popups closed after one hour because the self-rescheduling event with hours = 1 repeated at once: now every 12 hours, 6 times per popup, retest pending.
+
 ## 2026-12-30 - Party aircraft - Codex
 
 Installed full-body Party aircraft for ROQ LMB PER WSF. Verified 10 textures, 26 icons and unchanged helicopter assets. Check PER and ROQ in research and production.

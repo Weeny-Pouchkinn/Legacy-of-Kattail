@@ -119,7 +119,8 @@ The [campaign](../../../common/defines/lok_defines.lua) spans 100–120. Treat i
 | Support line | Starter | 100 | 104 | 108 |
 |---|---|---|---|---|
 | Surface batteries | All four basic batteries and first secondaries | Light and destroyer II, secondaries II | Light and destroyer III | Light and destroyer IV |
-| Capital batteries | Shared starter above | Strike VLS and Railgun I | Smart VLS and Railgun II | Satlink VLS and Railgun III |
+| Satlink cells | Shared starter above | Strike Cells | Smart Cells | Satlink Cells |
+| Capital batteries | Shared starter above | Heavy Railgun | Twin Heavy Railgun | Triple Heavy Railgun |
 | Air defence | Gun CIWS, DP I | Missile CIWS, DP II | Hybrid CIWS, DP III | Laser CIWS, DP IV and DP Twin Railguns |
 | Fire control | Digital FCS | Linked FCS | Fusion FCS | Predictive FCS |
 | Torpedoes | Both tube families I | Both II | Both III | Both IV |
@@ -131,7 +132,7 @@ The [campaign](../../../common/defines/lok_defines.lua) spans 100–120. Treat i
 | Titan propulsion | — | Engine I with first super hull | Engine II | Engine III, then IV in 112 |
 | Nuclear propulsion | Naval Reactors in 98 | — | — | Advanced Naval Reactors |
 
-- **Research cost.** Start at 1.0 for each ordinary upgrade bundle and 1.5 for capital batteries. Keep the existing 2.5 cost on Naval Reactors. Propose 2.5 for Advanced Naval Reactors. A navy can specialise in a line without researching every previous hull class. Review the [47 legacy support definitions](../../../common/technologies/MTG_naval_Support.txt) individually. Avoid duplicate transport research, redundant passive bonuses and stale AI references. Preserve any unrelated air mine unlocks when separating branches.
+- **Research cost.** Start at 1.0 for each ordinary upgrade bundle, including satlink cells and capital batteries since their split on 2027-01-01. Keep the existing 2.5 cost on Naval Reactors. Propose 2.5 for Advanced Naval Reactors. A navy can specialise in a line without researching every previous hull class. Review the [47 legacy support definitions](../../../common/technologies/MTG_naval_Support.txt) individually. Avoid duplicate transport research, redundant passive bonuses and stale AI references. Preserve any unrelated air mine unlocks when separating branches.
 - **No dead-end hulls.** Grant the relevant starter bundles alongside each country's starting hull technologies and on first hull research for newcomers. Give ships a legal basic design using researched parts even when later components are missing. Grant higher starting research only for parts actually used by starting designs. List shared engine unlocks explicitly and avoid accidental second routes for unrelated upgrades.
 - **Reactors.** [Naval Reactors](../../../common/technologies/electronic_mechanical_engineering.txt), lines 2441–2482, stays linked to electronics and its tank unlock. Show it on Naval Support as a shared technology and grant all three I cores. The proposed `lok_advanced_naval_reactors` requires it and grants all three II cores. No reactor unlocks a hull. There are 131 direct starting grants of Naval Reactors.
 - **Conventional drives.** Either the matching carrier or battleship technology can unlock a shared Heavy Engine tier. An eligible super hull always grants Titan Engine I, including history grants that bypass a project. Require either super class before researching Titan Engine II–IV via `lok_titan_propulsion_2..4` at 1.0 cost each. Keep II–IV sequential. Do not grant the late engine automatically with Supercarrier II. Move all old carrier-engine unlocks off the normal carrier line. Count 20 conventional drives, four hull-specific components, four radar modules, 67 other support parts and six cores.
