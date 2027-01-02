@@ -5,13 +5,13 @@
 herzlands_unification_cat = {
 	reunite_herzlands = {
 		icon = GFX_decision_herzlands
-		allowed = {
-			NOT = { tag = AUR }
-			is_herzlands_warlord = yes
-		}
+		allowed = { NOT = { tag = AUR } }
 
 		# The victory of a Uniter
-		visible = { has_country_flag = herzlands_warlord_uniter }
+		visible = {
+			is_herzlands_warlord = yes
+			has_country_flag = herzlands_warlord_uniter
+		}
 
 		available = {
 			is_subject = no
@@ -56,14 +56,11 @@ herzlands_unification_cat = {
 	herzlands_realize_regional_identity = {
 		icon = GFX_decision_herzlands
 
-		allowed = {
+		visible = {
 			OR = {
 				is_herzlands_warlord = yes
 				original_tag = TAI # noble houses
 			}
-		}
-
-		visible = {
 			NOT = { has_global_flag = lok_herzlandish_strife_ended }
 			lok_is_seeking_herzlands_identity = yes
 		}
@@ -89,7 +86,6 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @UNIFICATION_WAR_PREPARATION_DAYS
 
-		allowed = { is_herzlands_warlord = yes }
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_unification_targets
 
@@ -100,6 +96,7 @@ herzlands_unification_cat = {
 		}
 
 		visible = {
+			is_herzlands_warlord = yes
 			hidden_trigger = {
 				is_in_array = { array = lok_herzlands_unification_targets value = FROM }
 				lok_is_valid_herzlands_war_target = yes
@@ -175,10 +172,7 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @UNIFICATION_WAR_PREPARATION_DAYS
 
-		allowed = {
-			is_herzlands_warlord = yes
-			NOT = { tag = AUR }
-		}
+		allowed = { NOT = { tag = AUR } }
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_unification_targets
 
@@ -188,6 +182,7 @@ herzlands_unification_cat = {
 		}
 
 		visible = {
+			is_herzlands_warlord = yes
 			hidden_trigger = {
 				is_in_array = { array = lok_herzlands_unification_targets value = FROM }
 				lok_is_valid_herzlands_war_target = yes
@@ -250,14 +245,11 @@ herzlands_unification_cat = {
 	lok_herzlands_look_outwards = {
 		icon = GFX_decision_generic_speech
 
-		allowed = {
+		visible = {
 			OR = {
 				is_herzlands_warlord = yes
 				original_tag = TAI # noble houses
 			}
-		}
-
-		visible = {
 			has_global_flag = lok_herzlandish_strife_ended
 			is_subject = no
 			NOT = { has_country_flag = lok_herzlands_looked_outwards }
@@ -316,12 +308,6 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @WAR_PREPARATION_DAYS
 
-		allowed = {
-			OR = {
-				is_herzlands_warlord = yes
-				original_tag = TAI # noble houses
-			}
-		}
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_claim_targets
 
@@ -330,6 +316,10 @@ herzlands_unification_cat = {
 		}
 
 		visible = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
 			hidden_trigger = {
 				is_in_array = { array = lok_herzlands_claim_targets value = FROM }
 				lok_is_valid_herzlands_war_target = yes
@@ -399,12 +389,6 @@ herzlands_unification_cat = {
 		icon = GFX_decision_herzlands
 		days_remove = @WAR_PREPARATION_DAYS
 
-		allowed = {
-			OR = {
-				is_herzlands_warlord = yes
-				original_tag = TAI # noble houses
-			}
-		}
 		# Refilled weekly by lok_check_herzlands_type
 		target_array = lok_herzlands_claim_targets
 
@@ -413,6 +397,10 @@ herzlands_unification_cat = {
 		}
 
 		visible = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
 			hidden_trigger = {
 				is_in_array = { array = lok_herzlands_claim_targets value = FROM }
 				lok_is_valid_herzlands_war_target = yes
@@ -489,18 +477,15 @@ herzlands_unification_cat = {
 	move_capital_to_katown = {
 		icon = GFX_decision_pyramid
 
-		allowed = {
-			OR = {
-				is_herzlands_warlord = yes
-				original_tag = TAI # noble houses
-			}
-		}
-
 		available = {
 			controls_state = 509
 		}
 
 		visible = {
+			OR = {
+				is_herzlands_warlord = yes
+				original_tag = TAI # noble houses
+			}
 			is_herzlands_warlord = yes
 			NOT = { capital_scope = { state = 509 } }
 			NOT = { has_country_flag = moved_capital_to_katown }
@@ -528,9 +513,10 @@ herzlands_unification_cat = {
 
 	fix_collapse_debuff = {
 		icon = GFX_decision_generic_construction
-		allowed = { is_herzlands_warlord = yes NOT = { tag = AUR } }
+		allowed = { NOT = { tag = AUR } }
 
 		visible = {
+			is_herzlands_warlord = yes
 			OR = {
 				has_idea = katzen_collapse_3
 				has_idea = katzen_collapse_2
@@ -698,15 +684,12 @@ foreign_influence = {
 	drive_nmi_away_herzlands_warlord = {
 		icon = GFX_decision_generic_nationalism
 
-		allowed = {
-			is_herzlands_warlord = yes
-		}
-
 		state_target = any_owned_state
 		
 		days_remove = 120
 
 		visible = {
+			is_herzlands_warlord = yes
 			FROM = {
 				is_core_of = NMI
 				any_neighbor_state = { is_core_of = ROOT }
@@ -886,6 +869,7 @@ economy_decisions = {
 		icon = GFX_decision_generic_construction
 
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			OR = {
 				566 = { is_controlled_by_ROOT_or_ally = yes }
 				567 = { is_controlled_by_ROOT_or_ally = yes }
@@ -927,6 +911,11 @@ economy_decisions = {
 			custom_effect_tooltip = LOK_construct_kattenburg_canal_tt
 			hidden_effect = {
 				clr_global_flag = FISHY_PASS_CANAL_DISABLED
+				567 = {
+					set_variable = { lok_wonder_level = 1 }
+					lok_wonder_place_landmark = yes
+					lok_wonder_announce = yes
+				}
 				clr_global_flag = lok_kattenburg_canal_being_built
 				news_event = { id = LOK_news.29 }
 			}
@@ -937,6 +926,7 @@ economy_decisions = {
 		icon = GFX_decision_generic_construction
 
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			OR = {
 				95 = { is_controlled_by_ROOT_or_ally = yes }
 				98 = { is_controlled_by_ROOT_or_ally = yes }
@@ -980,6 +970,11 @@ economy_decisions = {
 			custom_effect_tooltip = LOK_construct_felindaltenkat_canal_tt
 			hidden_effect = {
 				clr_global_flag = EZIKATZEN_CANAL_DISABLED
+				553 = {
+					set_variable = { lok_wonder_level = 1 }
+					lok_wonder_place_landmark = yes
+					lok_wonder_announce = yes
+				}
 				clr_global_flag = lok_felindaltenkat_canal_being_built
 				news_event = { id = LOK_news.30 }
 			}
@@ -989,6 +984,7 @@ economy_decisions = {
 	LOK_construct_laurnaise_viaduct = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			1904 = { is_owned_by = WWW }
 			NOT = { has_global_flag = lok_laurnaise_viaduct_being_built }
 			OR = {
@@ -1037,6 +1033,7 @@ economy_decisions = {
 	LOK_construct_great_flusioshian_bridge = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			1906 = { is_owned_by = WWW }
 			NOT = { has_global_flag = lok_great_flusioshian_bridge_being_built }
 			OR = {
@@ -1083,6 +1080,7 @@ economy_decisions = {
 	LOK_construct_kotijgrad_bridge = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			1908 = { is_owned_by = WWW }
 			NOT = { has_global_flag = lok_kotijgrad_bridge_being_built }
 			OR = {
@@ -1129,6 +1127,7 @@ economy_decisions = {
 	LOK_construct_eastern_kastran_tunnel = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			1910 = { is_owned_by = WWW }
 			NOT = { has_global_flag = lok_eastern_kastran_tunnel_being_built }
 			OR = {
@@ -1175,6 +1174,7 @@ economy_decisions = {
 	LOK_construct_paluushian_megatunnel = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes #Players use the Wonders panel
 			1911 = { is_owned_by = WWW }
 			NOT = { has_global_flag = lok_paluushian_megatunnel_being_built }
 			OR = {
@@ -1218,9 +1218,11 @@ economy_decisions = {
 		}
 	}
 
+	# Players build it in the Wonders panel. The AI keeps this decision until it can use Wonders.
 	LOK_construct_solakean_strait_bridge = {
 		icon = GFX_decision_generic_construction
 		visible = {
+			is_ai = yes
 			1404 = { is_owned_by = WWW }
 			NOT = { has_global_flag = solakean_strait_bridge_being_built }
 			OR = {

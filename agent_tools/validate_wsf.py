@@ -81,10 +81,10 @@ def main():
     enlist = blocks['LOK_WSF.17']
     assert 'set_global_flag = WSF_war_ready' in blocks['LOK_WSF.12'] and 'WSF_enter_war = yes' in enlist
     assert 'set_country_flag = WSF_claimant' in blocks['LOK_WSF.1']
-    assert 'WSF_install_zimmewrman = yes' in enlist and 'name = FKN_Zimmewrman' in effects and 'retire_character = FKN_Zimmewrman' in effects
+    assert 'Zimmewrman' not in events + effects  # recruited in history, never by script
     for path in (ROOT / 'history/countries').glob('*.txt'):
         text = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig'))
-        assert 'FKN_Zimmewrman' not in text, path
+        assert text.count('recruit_character = FKN_Zimmewrman') == path.name.startswith('FKN'), path
     tags = source('common/country_tags/00_countries.txt')
     for tag, (title, _) in REGIONS.items():
         assert re.search(rf'(?m)^{tag} = ', tags), tag

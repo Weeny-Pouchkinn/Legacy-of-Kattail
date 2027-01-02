@@ -74,8 +74,8 @@ Nationalist, Katzenursk. New Proclaim-era branches go relative to
 ## Generated overview
 
 - `KUS_TREE` in `KUS.txt` has selector tags KUS. Includes 218 KUS_ focuses.
-  - Loaded at `common/on_actions/LOK_on_actions.txt:10033`
-  - Loaded at `common/on_actions/LOK_on_actions.txt:10048`
+  - Loaded at `common/on_actions/LOK_on_actions.txt:10069`
+  - Loaded at `common/on_actions/LOK_on_actions.txt:10084`
 
 Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains resolved).
 
@@ -91,8 +91,8 @@ Focus trees: `KUS_TREE`, 218 focuses. Coordinates are absolute (relative chains 
 
 ### Country flags gating focuses (count, x range, where set)
 
-- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:10032
-- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:10021
+- `KUS_unitary_state_path`: 25 focuses, x 4..14; set in events/KUS_katzenursk_events.txt:250 (KUS_katzenursk.3); common/on_actions/LOK_on_actions.txt:10068
+- `KUS_katzenursk_path`: 20 focuses, x 16..22; set in events/KUS_katzenursk_events.txt:72 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:181 (KUS_katzenursk.1); common/on_actions/LOK_on_actions.txt:10057
 - `KUS_federal_path`: 5 focuses, x 4..6; set in events/KUS_events.txt:1015 (KUS_event.101); events/KUS_katzenursk_events.txt:15 (KUS_katzenursk.1); events/KUS_katzenursk_events.txt:257 (KUS_katzenursk.3)
 - `KUS_confederal_path`: 5 focuses, x 3..6; set in events/KUS_events.txt:1041 (KUS_event.102); events/KUS_free_market_events.txt:28 (KUS_free_market.1)
 - `KUS_leap_cooldown`: 3 focuses, x 11..11; never set by script

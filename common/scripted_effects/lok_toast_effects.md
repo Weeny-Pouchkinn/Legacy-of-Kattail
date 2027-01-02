@@ -16,6 +16,9 @@ Set the temps, then call `lok_toast_push = yes` in the scope of the receiving co
 | 8 | orbital transport arrived | `t_toast_state` |
 | 9 | states cored | fill `lok_toast_work_in`, call `lok_toast_push_cored` |
 | 10 | weekly nuclear report | from `lok_strike_push_reports` only |
+| 11, 12 | our Wonder finished a level, or one of a puppet, overlord or ally | `t_toast_state`, `t_toast_value` = new level, `t_toast_nation` = owner. From `lok_wonder_announce` |
+| 13, 14 | we seized a Wonder in a war, or lost one. 15, 16: the same in any other transfer | `t_toast_state`, `t_toast_value`, `t_toast_nation` = the other country. From `lok_wonder_check_holder` |
+| 17, 18 | a friend's Wonder starts to help us, or stops because the friendship ended | `t_toast_state`, `t_toast_value`, `t_toast_nation` = holder. From `lok_wonder_refresh` |
 
 ```
 set_temp_variable = { t_toast_type = 8 }

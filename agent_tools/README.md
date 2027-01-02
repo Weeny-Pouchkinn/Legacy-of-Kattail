@@ -18,6 +18,9 @@ have explicit exceptions. Promote reusable work before committing.
 - building_icons.py {draw,install}: building icon strip in the base game's flat orange style, drawn from shapes, with a review sheet
 - wonder_icons.py: the 25 wonders as base game landmark icons (intact and ruined), drawn from shapes, with a preview sheet. Installs nothing
 - crossing_icons.py: bridges, tunnels and canals in the same style, from the real state shapes (open, destroyed, grey), with a preview sheet. Installs nothing
+- wonder_assets.py: installs the Wonders panel textures from those two. Add new Wonders to its WONDERS table
+- wonder_data.py: table of all Wonders and crossings (bonuses, start levels, required states, costs). Checks the files made from it, --write makes them again
+- even_window_border.py: installs the 1b and 2b window borders with equal frame widths, made from the base game's textures
 - space_icons.py {look} [--install]: Satellite Bus and Habitat Module icons, rendered from models with Blender
 - build_dams.py [katlantropa|great_lake]: shapes of both giant dams, rendered on the real terrain beside the base game dam. Copy its terrain() and land() to judge any map model at true scale
 - install_dams.py [katlantropa|great_lake] [--keep] [--install], or check: bakes them into game models, with flags that wave. Copy it for static map models that need a baked texture or a looping bone animation

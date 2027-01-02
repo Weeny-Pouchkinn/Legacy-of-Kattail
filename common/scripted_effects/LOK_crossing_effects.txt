@@ -94,12 +94,25 @@ LOK_place_starting_bridges = {
 
 # State scope. ROOT is the country taking the decision.
 LOK_open_crossing = {
+	# Built, not taken from WWW: no popup about a Wonder that changed hands
+	set_variable = { lok_wonder_last_controller = ROOT }
 	transfer_state_to = ROOT
 	add_core_of = ROOT
 	remove_core_of = WWW
+	lok_wonder_place_landmark = yes # Icon in the province view
+	if = {
+		limit = { check_variable = { lok_wonder > 0 } }
+		lok_wonder_show_holder_values = yes
+		lok_wonder_announce = yes
+	}
 }
 
 LOK_reset_crossing = {
+	if = {
+		limit = { check_variable = { lok_wonder > 0 } }
+		set_variable = { lok_wonder_level = 0 }
+		lok_wonder_clear_landmark = yes
+	}
 	remove_core_of = OWNER
 	reset_state_name = yes
 	add_core_of = WWW
@@ -108,6 +121,7 @@ LOK_reset_crossing = {
 
 LOK_finish_laurnaise_viaduct = {
 	1904 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Laurnaise Viaduct"
 	}
@@ -188,6 +202,7 @@ LOK_finish_laurnaise_viaduct = {
 
 LOK_finish_great_flusioshian_bridge = {
 	1906 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Great Flusioshian Bridge"
 	}
@@ -220,6 +235,7 @@ LOK_finish_great_flusioshian_bridge = {
 
 LOK_finish_kotijgrad_bridge = {
 	1908 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Kotijgrad Bridge"
 	}
@@ -252,6 +268,7 @@ LOK_finish_kotijgrad_bridge = {
 
 LOK_finish_eastern_kastran_tunnel = {
 	1910 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Eastern Kastran Tunnel"
 	}
@@ -260,6 +277,7 @@ LOK_finish_eastern_kastran_tunnel = {
 
 LOK_finish_paluushian_megatunnel = {
 	1911 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Paluushian Megatunnel"
 	}
@@ -268,6 +286,7 @@ LOK_finish_paluushian_megatunnel = {
 
 LOK_finish_solakean_strait_bridge = {
 	1404 = {
+		set_variable = { lok_wonder_level = 1 }
 		LOK_open_crossing = yes
 		set_state_name = "Solakean Strait Bridge"
 	}

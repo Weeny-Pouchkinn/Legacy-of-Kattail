@@ -43,8 +43,8 @@ binding: add the registry record and refresh generated outputs as described.
 | `lok_khc_record_current_member` | Registered character | Calls the guarded snapshot effect; its native `meta_effect` constructs the per-ID target/flag names; no-op when ID absent |
 | `lok_khc_sync_roster` | Any context | Syncs only registered, available named character targets; does not remove dossiers |
 | `lok_khc_recount` | Viewer country | Sets `lok_khc_total`, `lok_khc_surviving`, `lok_khc_here`; uses a local `lok_khc_viewer` target rather than assuming event ROOT is this viewer |
-| `lok_khc_notify` | Any context, after a relevant change | Syncs the bounded roster; recounts eligible open countries in `global.lok_khc_viewers`; no world scan or scheduled pulse |
-| `lok_khc_open_panel` | Eligible player country | Closes Space Program, syncs/recounts and subscribes viewer once, opens overview |
+| `lok_khc_notify` | Any context, after a relevant change | Syncs the bounded roster; recounts open countries in `global.lok_khc_viewers`; no world scan or scheduled pulse |
+| `lok_khc_open_panel` | Any player country | Closes Space Program and Wonders, syncs/recounts and subscribes viewer once, opens overview |
 | `lok_khc_close_panel` | Country | Closes overview and removes its subscription; retains dossier list |
 
 On a new nationality/status path, call `lok_khc_record_current_member` from the
@@ -62,13 +62,10 @@ from dossiers. Unknown fate counts as surviving until death is confirmed.
 
 ## Presentation and persistence
 
-Both toggle and panel use `lok_khc_is_eligible`: the country is a Herzlands nation
-(`is_herzlands_warlord`, including releasable Herzlands tags) OR currently owns at
-least one living character flagged `katzen_high_command_member`. Jailed/retired
-members still qualify while present. Dead members alone do not. This checks live
-characters, not potentially stale counters or the old startup eligibility flag;
-`nation_content_ended` no longer overrides either condition (user request,
-2026-12-05). The original category uses the same trigger and is hidden while empty.
+Both toggle and panel show for every country (user request, 2027-01-02). Only the decision category
+needs `lok_khc_is_eligible`: a Herzlands nation (`is_herzlands_warlord`, including releasable tags) OR
+a country that owns at least one living `katzen_high_command_member`. Jailed/retired members still
+qualify while present, dead members alone do not. It is hidden while empty.
 The custom icon is the user's original 46 x 46 DDS; it sits
 above Space Program at the screen edge, independently of the movable panel.
 
@@ -148,5 +145,5 @@ pass for the final source.
 
 ## Flag lok_khc_holds_member
 
-Set on a country when a member registers or is captured, refreshed weekly for players in `on_weekly`. Interfaces use
+Set on a country when a member registers or is captured, refreshed weekly for players in `on_weekly`. The decision category uses
 `lok_khc_is_displayed`, which reads it, instead of searching the characters every frame.

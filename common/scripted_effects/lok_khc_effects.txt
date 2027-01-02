@@ -59,7 +59,7 @@ lok_khc_notify = {
 	for_each_scope_loop = {
 		array = global.lok_khc_viewers
 		if = {
-			limit = { has_country_flag = lok_khc_panel_open lok_khc_is_eligible = yes }
+			limit = { has_country_flag = lok_khc_panel_open }
 			lok_khc_recount = yes
 		}
 	}
@@ -75,16 +75,14 @@ lok_khc_close_panel = {
 }
 
 lok_khc_open_panel = {
+	clr_country_flag = lok_olc_panel_open
+	lok_wonder_close_panel = yes
+	add_to_variable = { lok_olc_gui_dirty = 1 }
 	if = {
-		limit = { lok_khc_is_eligible = yes }
-		clr_country_flag = lok_olc_panel_open
-		add_to_variable = { lok_olc_gui_dirty = 1 }
-		if = {
-			limit = { NOT = { is_in_array = { array = global.lok_khc_viewers value = THIS } } }
-			add_to_array = { array = global.lok_khc_viewers value = THIS }
-		}
-		lok_khc_sync_roster = yes
-		lok_khc_recount = yes
-		set_country_flag = lok_khc_panel_open
+		limit = { NOT = { is_in_array = { array = global.lok_khc_viewers value = THIS } } }
+		add_to_array = { array = global.lok_khc_viewers value = THIS }
 	}
+	lok_khc_sync_roster = yes
+	lok_khc_recount = yes
+	set_country_flag = lok_khc_panel_open
 }

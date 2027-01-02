@@ -2,11 +2,44 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2027-01-02 - Wonders panel rework and province icons - Claude
+
+Panel back to 760 wide with new row texts, yellow steps and a new scroll set-up. Wonder 45, the Betharian Power Plant, is new in Ost-Meon and the university moved to Meon. All 24 Wonders have a landmark building without a map model, so their icon shows in the province view. New Purrlin Stock Exchange icon. The "invalid scope" lines of the contributor flags in error.log are fixed.
+Static checks only. Every control transfer now moves a Wonder's bonuses and shows a popup (lok_wonder_check_holder, with a weekly pass for what the on_action misses).
+Overlords now share their Wonders with their subjects (before: only the other way round).
+24 Herzlands decisions checked is_herzlands_warlord in allowed, which rejects its flag. It is in visible now, so noble house splinters get them too.
+Check in game after a restart (new building types and the sound need one): popups 17 and 18 when joining and leaving a faction, HAR and KAR get Bunville Palace from PLR, the Great Shipyards in Auralia (state 1408, province 4970), the mouse wheel over the list, the province icons of the 19 crossings (built ones at the start, others once opened), the sound of the start button, clicking a row's icon goes to its state, the three tooltips of a row, the order, a Wonder given away by peace deal and by focus, the icon in the province view of each Wonder, the level tooltip, Steelloft's icon after a move, error.log.
+
+## 2027-01-02 - All Wonders on levels - Claude
+
+23 Wonders and 19 crossings use the level panel. One table makes their data, spirits, names, icons and texts: agent_tools/wonder_data.py (--write). Notes: common/scripted_effects/lok_wonder_effects.md. The old wonder system stays in the files but only acts for the downed airships.
+New: effective level with its reasons, six filters, popups 13 and 14 when a Wonder is seized, map mode and state view with levels and crossings, all crossing decisions AI only. Focuses that doubled a Wonder give a level, the tripling one two.
+Static checks only. Check in game: capital bonus after moving the capital, seizure popups, custom costs (siegebreaker, frigate, destroyer) in production, a canal opened from the panel, Steelloft moving, map mode tooltip. validate_playtest_repairs.py (river pixel) failed before this too.
+
+## 2027-01-02 - Province borders smoothed - Claude
+
+About 13,100 provinces were reshaped to remove thin arms, needles, sharp corners and noodles (5,257 ugly before, 798 after, listed in agent_tools/output/fugly_provinces/fugly.csv). Tool and steps: agent_tools/province_relax/README.md. Country borders at game start are pixel-identical (the first version moved them and was replaced). State borders inside a country did move. Water, moons, space, dams and crossings are unchanged.
+42 provinces lost their strip of coast and 37 gained one, 50 rail lines got a detour, and building, port and unit positions moved with their province. province_adjacencies.csv and the flood water were rebuilt. Backup of the old files: agent_tools/output/fugly_provinces/backup_before_reshape (not in git).
+Because state borders moved, CKG_march_to_purrsia now lists state 536 and CKG_royal_logistics_clique no longer lists 535. Static checks only. validate_playtest_repairs.py (river pixel) failed before this too. Check in game: loading and error.log, port direction on the 37 new coasts (flag loses_sea in the list marks the lost ones), both dams and the flooded areas.
+
+## 2027-01-02 - Space Centers use oil and scale with shortages - Claude
+
+Centers use aluminium, oil and power. Output follows the average of the three "% met" values shown in the panel (lok_olc_met_*). Modifiers lok_olc_center_chromium* are now lok_olc_center_oil*. Static checks only. Check in game: the row "Drawing" in the panel fits, and oil used by centers lowers the fuel gain.
+
+## 2027-01-02 - Wonders prototype - Claude
+
+Roqualia has a Wonders panel (button above the High Command one): Lutecie Tower (level 3 of 5), Grand Canal (1 of 1) and the Solakean Strait Bridge to build (146,000 IC). Notes: common/scripted_effects/lok_wonder_effects.md, plan: plans/wonders.md.
+The tower left the old wonder arrays for hidden spirits and has a landmark building in province 8959. The bridge decision is AI only now. A guarantee is not enough to build from a shore, so Roqualia must first ally, puppet or conquer RSA, which holds both.
+The frames of the 1b and 2b window borders are even on all sides in every window that uses them (agent_tools/even_window_border.py).
+Times are in weeks, projects start and pause without losing progress, and finished levels show a corner popup (types 11 and 12).
+Puppets, the overlord and allies can contribute to each other's projects. Rows show the owner's flag and contributor flags with tooltips, and three filters (Subjects, Allies, Unbuilt). AI puppets help their overlord. Wonders of puppets and faction members give their bonus one level lower. Every country runs lok_wonder_refresh weekly in the existing block.
+Rows have three lines in named groups. Spirits and texts come from the same wonder_modifiers_values (agent_tools/wonder_ideas.py). The High Command button and panel show for every country.
+The user saw the first version in game: panel, flags and checkboxes work. The rest has static checks only. validate_playtest_repairs.py fails on a river pixel that is the same in HEAD. Check in game: the factory pool stays stable from week to week (else set civ_pool_add_back to 0), the new rows, flag tooltips, the numbers in the state view, selecting the tower province under fog, spirits after losing the tower, the finished bridge, scrolling with many rows.
+
 ## 2027-01-02 - Wonder landmark icon prototypes - Claude
 
 agent_tools/wonder_icons.py draws the 25 wonders in the base game's landmark style (agent_tools/output/wonder_icons/preview.png).
-crossing_icons.py does the same for the 19 bridges, tunnels and canals. Prototypes only: nothing is installed.
-Plan for a Monuments system that replaces wonders and the crossing decisions: plans/monuments.md, waiting for the user's answers.
+crossing_icons.py does the same for the 19 bridges, tunnels and canals. Only the three Wonders of the prototype are installed (wonder_assets.py).
 
 ## 2027-01-02 - Rail tree and models - Claude
 
@@ -16,7 +49,7 @@ Static checks only. Check in game: the tree, the project and its free first miss
 
 ## 2027-01-02 - Error log clean-up - Claude
 
-Designer pools no longer name the missing tier 4 planes and tier 3 and 4 scouts. The space equipment and space_center tokens are registered. lok_debug_corner_popups lost its is_debug allowed block (visible still has it). Bobert is created by WSF_install_zimmewrman again instead of recruited. The ten duplicate texts in text.log repeat base game keys. Static checks only. Check in game: error.log at startup and Bobert leading FKN in the civil war.
+Designer pools no longer name the missing tier 4 planes and tier 3 and 4 scouts. The space equipment and space_center tokens are registered. lok_debug_corner_popups lost its is_debug allowed block (visible still has it). (Superseded: Bobert is now recruited in FKN history.) Bobert was created by WSF_install_zimmewrman instead of recruited. The ten duplicate texts in text.log repeat base game keys. Static checks only. Check in game: error.log at startup and Bobert leading FKN in the civil war.
 
 ## 2027-01-02 - Claude: new models for the two giant dams
 

@@ -228,7 +228,7 @@ LEVEL = 'non_damaged_building_level@space_center'
 def industry(centers=2, resources=1000, stock=100000):
     """Country values for a space industry that lacks nothing unless told otherwise."""
     return {'states': [{LEVEL: Decimal(centers)}], BUS: Decimal(stock), MODULE: Decimal(stock),
-            **{'resource@' + r: Decimal(resources) for r in ['aluminium', 'chromium', 'energy']}}
+            **{'resource@' + r: Decimal(resources) for r in ['aluminium', 'oil', 'energy']}}
 
 
 def check_mechanics():
@@ -403,7 +403,7 @@ def check_solar_and_modifiers():
         assert vm.country['lok_ott_cost'] == cost, (count, modifier)
 
 
-RESOURCES = ['aluminium', 'chromium', 'energy']
+RESOURCES = ['aluminium', 'oil', 'energy']
 
 
 def launching(priorities=None, **values):
@@ -422,7 +422,7 @@ def check_centers():
     vm = launching(**industry(centers=2))
     assert vm.country['lok_olc_used'] == 100 and draw(vm) == [20, 20, 20]
     assert vm.country['lok_olc_limit'] == 1
-    assert vm.number('modifier@country_resource_cost_chromium') == 20
+    assert vm.number('modifier@country_resource_cost_oil') == 20
     # No program at work: nothing is used and the spirit is gone.
     vm = fresh(**industry(centers=2))
     vm.plan()
@@ -436,7 +436,7 @@ def check_centers():
     # No centers: no OLC, centers are the limit.
     vm = launching(**industry(centers=0))
     assert vm.country['lok_olc_theoretical'] == 0 and vm.country['lok_olc_limit'] == 1
-    # Reusable Rocketry halves aluminium and rare earths only; Atomic Rocketry and the Aurelian focus add output.
+    # Reusable Rocketry halves aluminium and oil only; Atomic Rocketry and the Aurelian focus add output.
     vm = fresh(**industry(centers=2))
     vm.country['projects'] |= {'sp:sp_lok_reusable_rocketry', 'sp:sp_lok_atomic_rocketry'}
     vm.country['flags'].add('lok_olc_aur_mil_bonus')
@@ -451,28 +451,39 @@ def check_centers():
     vm = launching(**industry(centers=2), **{'modifier@lok_olc_center_energy': 5, 'modifier@lok_olc_center_energy_factor': '-0.2',
                                              'modifier@lok_olc_center_aluminium': -50})
     assert draw(vm) == [0, 20, 24]
-    # Shortages: the scarcest resource decides; the limit names it.
+    # Shortages: the average share of the three resources scales the output; the lowest is the limit.
     for number, name in enumerate(RESOURCES, 2):
-        vm = launching(**dict(industry(centers=2), **{'resource@' + name: 5}))
-        assert vm.country['lok_olc_used'] == 25 and draw(vm) == [5, 5, 5] and vm.country['lok_olc_limit'] == number, name
-        # A week later the surplus is 0 because we use it: the output must not swing.
-        for week in range(1, 4):
-            for r in RESOURCES:
-                vm.country['resource@' + r] = (5 if r == name else 1000) - vm.country['lok_olc_draw_' + r]
-            vm.country['global.num_days'] = Decimal(7 * week)
+        for supply, used in [(0, 66.667), (-30, 66.667), (5, 75), (15, 91.667)]:
+            vm = launching(**dict(industry(centers=2), **{'resource@' + name: supply}))
+            held = max(supply, 0)
+            wanted = [held if r == name else 20 for r in RESOURCES]
+            right = lambda: abs(float(vm.country['lok_olc_used']) - used) < .1 and draw(vm) == wanted
+            assert right() and vm.country['lok_olc_limit'] == number, (name, supply, vm.country['lok_olc_used'], draw(vm))
+            assert abs(vm.country['lok_olc_met_' + name] - Decimal(held) / 20) < Decimal('.001')
+            # A week later the surplus is 0 because we use it: the output must not swing.
+            for week in range(1, 4):
+                for r in RESOURCES:
+                    vm.country['resource@' + r] = (supply if r == name else 1000) - vm.country['lok_olc_draw_' + r]
+                vm.country['global.num_days'] = Decimal(7 * week)
+                vm.plan()
+                assert right(), (week, name, supply)
+            # Pausing and resuming on one day must not lose OLC although the surplus is not updated yet.
+            for kind in KINDS:
+                vm.run('lok_olc_cancel_satellite_' + kind)
             vm.plan()
-            assert vm.country['lok_olc_used'] == 25, week
-        # Pausing and resuming on one day must not lose OLC although the surplus is not updated yet.
-        for kind in KINDS:
-            vm.run('lok_olc_cancel_satellite_' + kind)
-        vm.plan()
-        assert draw(vm) == [0, 0, 0]
-        for kind in KINDS:
-            vm.run('lok_olc_start_satellite_' + kind)
-        vm.plan()
-        assert vm.country['lok_olc_used'] == 25
-    vm = launching(**dict(industry(centers=2), **{'resource@energy': -30}))
-    assert vm.country['lok_olc_used'] == 0 and vm.country['lok_olc_limit'] == 4
+            assert draw(vm) == [0, 0, 0]
+            for kind in KINDS:
+                vm.run('lok_olc_start_satellite_' + kind)
+            vm.plan()
+            assert right()
+    # Only a lack of all three stops the centers. Two partial shortages add up.
+    vm = launching(**industry(centers=2, resources=0))
+    assert vm.country['lok_olc_used'] == 0 and draw(vm) == [0, 0, 0]
+    vm = launching(**dict(industry(centers=2), **{'resource@aluminium': 10, 'resource@oil': 5}))
+    assert abs(vm.country['lok_olc_used'] - Decimal('58.333')) < Decimal('.1') and draw(vm) == [10, 5, 20]
+    # A resource that is not used counts as met.
+    vm = launching(**dict(industry(centers=2, resources=0), **{'modifier@lok_olc_center_oil': -50}))
+    assert abs(vm.country['lok_olc_used'] - Decimal('33.333')) < Decimal('.1')
 
 
 def check_equipment():

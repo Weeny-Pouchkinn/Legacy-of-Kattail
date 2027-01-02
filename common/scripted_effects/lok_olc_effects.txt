@@ -15,15 +15,16 @@
 # Country variables
 #   settings  : lok_olc_w_<category> (0..10)
 #   centers   : lok_olc_centers (undamaged, controlled), lok_olc_center_<x>_total per center
-#               (x = output, aluminium, chromium, energy), lok_olc_center_full (all centers),
+#               (x = output, aluminium, oil, energy), lok_olc_center_full (all centers),
 #               lok_olc_center_available (after resource shortages)
-#   resources : lok_olc_offer_<r> (free for space, read once a day), lok_olc_draw_<r> (used now)
+#   resources : lok_olc_offer_<r> (free for space, read once a day), lok_olc_draw_<r> (used now),
+#               lok_olc_met_<r> (share of the full usage we can supply, 0..1)
 #   equipment : lok_olc_bus_reserve, lok_olc_module_reserve (part of a unit already taken from the
 #               stockpile), lok_olc_bus_rate, lok_olc_module_rate (used per week);
 #               flags lok_olc_short_buses, lok_olc_short_modules (the stock holds projects back)
 #   readouts  : lok_olc_theoretical, lok_olc_used, lok_olc_rate_<category>,
 #               lok_olc_colony_cost_normal/_adjacent, lok_olc_limit (what limits the programme:
-#               1 centers, 2 aluminium, 3 rare earths, 4 power, 5 buses, 6 modules, 7 projects)
+#               1 centers, 2 aluminium, 3 oil, 4 power, 5 buses, 6 modules, 7 projects)
 #   timing    : lok_olc_last_day (last update), lok_olc_week_day (last weekly update)
 #   satellites: lok_sat_level_<t>, lok_sat_progress_<t>, lok_sat_cost_<t>, lok_sat_rate_<t>,
 #               lok_sat_eta_<t>, lok_sat_frame_<t>; flag lok_sat_active_<t>;
@@ -50,8 +51,9 @@
 lok_olc_load_constants = {
 	set_temp_variable = { c_center_output = constant:lok_olc.center_output }
 	set_temp_variable = { c_center_aluminium = constant:lok_olc.center_aluminium }
-	set_temp_variable = { c_center_chromium = constant:lok_olc.center_chromium }
+	set_temp_variable = { c_center_oil = constant:lok_olc.center_oil }
 	set_temp_variable = { c_center_energy = constant:lok_olc.center_energy }
+	set_temp_variable = { c_center_resources = constant:lok_olc.center_resources }
 	set_temp_variable = { c_lost_race_refund = constant:lok_olc.lost_race_refund }
 	set_temp_variable = { c_days_per_week = constant:lok_olc.days_per_week }
 	set_temp_variable = { c_finish_window = constant:lok_olc.finish_window_days }
@@ -154,12 +156,12 @@ lok_olc_init_country = {
 lok_olc_refresh_bonuses = {
 	set_variable = { lok_olc_bonus_output = 0 }
 	set_variable = { lok_olc_bonus_aluminium = 0 }
-	set_variable = { lok_olc_bonus_chromium = 0 }
+	set_variable = { lok_olc_bonus_oil = 0 }
 	if = {
 		limit = { is_special_project_completed = sp:sp_lok_reusable_rocketry }
 		set_temp_variable = { t_bonus = constant:lok_olc.reusable_resource_factor }
 		add_to_variable = { lok_olc_bonus_aluminium = t_bonus }
-		add_to_variable = { lok_olc_bonus_chromium = t_bonus }
+		add_to_variable = { lok_olc_bonus_oil = t_bonus }
 	}
 	if = {
 		limit = { is_special_project_completed = sp:sp_lok_atomic_rocketry }
@@ -965,7 +967,8 @@ lok_olc_complete_upgrade = {
 
 # COUNTRY. Space Centers we control (undamaged levels), their output and resource usage per center,
 # and the OLC they can provide. Value per center = (base + flat modifier) * (1 + % modifier).
-# Output t_scarce: the resource that limits them (2 aluminium, 3 rare earths, 4 power, 0 none).
+# Shortages scale the output by the average share of the three resources we can supply.
+# Output t_scarce: the resource with the lowest share (2 aluminium, 3 oil, 4 power, 0 none).
 lok_olc_refresh_centers = {
 	set_temp_variable = { t_centers = 0 }
 	every_controlled_state = {
@@ -987,13 +990,13 @@ lok_olc_refresh_centers = {
 	clamp_temp_variable = { var = t_factor min = 0 }
 	multiply_variable = { lok_olc_center_aluminium_total = t_factor }
 	clamp_variable = { var = lok_olc_center_aluminium_total min = 0 }
-	set_variable = { lok_olc_center_chromium_total = c_center_chromium }
-	add_to_variable = { lok_olc_center_chromium_total = modifier@lok_olc_center_chromium }
-	set_temp_variable = { t_factor = modifier@lok_olc_center_chromium_factor }
+	set_variable = { lok_olc_center_oil_total = c_center_oil }
+	add_to_variable = { lok_olc_center_oil_total = modifier@lok_olc_center_oil }
+	set_temp_variable = { t_factor = modifier@lok_olc_center_oil_factor }
 	add_to_temp_variable = { t_factor = 1 }
 	clamp_temp_variable = { var = t_factor min = 0 }
-	multiply_variable = { lok_olc_center_chromium_total = t_factor }
-	clamp_variable = { var = lok_olc_center_chromium_total min = 0 }
+	multiply_variable = { lok_olc_center_oil_total = t_factor }
+	clamp_variable = { var = lok_olc_center_oil_total min = 0 }
 	set_variable = { lok_olc_center_energy_total = c_center_energy }
 	add_to_variable = { lok_olc_center_energy_total = modifier@lok_olc_center_energy }
 	set_temp_variable = { t_factor = modifier@lok_olc_center_energy_factor }
@@ -1015,52 +1018,61 @@ lok_olc_refresh_centers = {
 		set_variable = { lok_olc_offer_aluminium = resource@aluminium }
 		add_to_variable = { lok_olc_offer_aluminium = lok_olc_draw_aluminium }
 		clamp_variable = { var = lok_olc_offer_aluminium min = 0 }
-		set_variable = { lok_olc_offer_chromium = resource@chromium }
-		add_to_variable = { lok_olc_offer_chromium = lok_olc_draw_chromium }
-		clamp_variable = { var = lok_olc_offer_chromium min = 0 }
+		set_variable = { lok_olc_offer_oil = resource@oil }
+		add_to_variable = { lok_olc_offer_oil = lok_olc_draw_oil }
+		clamp_variable = { var = lok_olc_offer_oil min = 0 }
 		set_variable = { lok_olc_offer_energy = resource@energy }
 		add_to_variable = { lok_olc_offer_energy = lok_olc_draw_energy }
 		clamp_variable = { var = lok_olc_offer_energy min = 0 }
 	}
-	# The scarcest resource decides how much of the full output is possible.
-	set_temp_variable = { t_cover = 1 }
+	# Share of the full usage we can supply of each resource. Their average scales the output, so one
+	# missing resource never stops the centers alone.
 	set_temp_variable = { t_scarce = 0 }
+	set_temp_variable = { t_lowest = 1 }
+	set_temp_variable = { t_cover = 0 }
+	set_variable = { lok_olc_met_aluminium = 1 }
 	set_temp_variable = { t_need = lok_olc_center_aluminium_total }
 	multiply_temp_variable = { t_need = lok_olc_centers }
 	if = {
 		limit = { check_variable = { t_need > lok_olc_offer_aluminium } }
-		set_temp_variable = { t_part = lok_olc_offer_aluminium }
-		divide_temp_variable = { t_part = t_need }
-		if = {
-			limit = { check_variable = { t_part < t_cover } }
-			set_temp_variable = { t_cover = t_part }
-			set_temp_variable = { t_scarce = 2 }
-		}
+		set_variable = { lok_olc_met_aluminium = lok_olc_offer_aluminium }
+		divide_variable = { lok_olc_met_aluminium = t_need }
 	}
-	set_temp_variable = { t_need = lok_olc_center_chromium_total }
+	if = {
+		limit = { check_variable = { lok_olc_met_aluminium < t_lowest } }
+		set_temp_variable = { t_lowest = lok_olc_met_aluminium }
+		set_temp_variable = { t_scarce = 2 }
+	}
+	add_to_temp_variable = { t_cover = lok_olc_met_aluminium }
+	set_variable = { lok_olc_met_oil = 1 }
+	set_temp_variable = { t_need = lok_olc_center_oil_total }
 	multiply_temp_variable = { t_need = lok_olc_centers }
 	if = {
-		limit = { check_variable = { t_need > lok_olc_offer_chromium } }
-		set_temp_variable = { t_part = lok_olc_offer_chromium }
-		divide_temp_variable = { t_part = t_need }
-		if = {
-			limit = { check_variable = { t_part < t_cover } }
-			set_temp_variable = { t_cover = t_part }
-			set_temp_variable = { t_scarce = 3 }
-		}
+		limit = { check_variable = { t_need > lok_olc_offer_oil } }
+		set_variable = { lok_olc_met_oil = lok_olc_offer_oil }
+		divide_variable = { lok_olc_met_oil = t_need }
 	}
+	if = {
+		limit = { check_variable = { lok_olc_met_oil < t_lowest } }
+		set_temp_variable = { t_lowest = lok_olc_met_oil }
+		set_temp_variable = { t_scarce = 3 }
+	}
+	add_to_temp_variable = { t_cover = lok_olc_met_oil }
+	set_variable = { lok_olc_met_energy = 1 }
 	set_temp_variable = { t_need = lok_olc_center_energy_total }
 	multiply_temp_variable = { t_need = lok_olc_centers }
 	if = {
 		limit = { check_variable = { t_need > lok_olc_offer_energy } }
-		set_temp_variable = { t_part = lok_olc_offer_energy }
-		divide_temp_variable = { t_part = t_need }
-		if = {
-			limit = { check_variable = { t_part < t_cover } }
-			set_temp_variable = { t_cover = t_part }
-			set_temp_variable = { t_scarce = 4 }
-		}
+		set_variable = { lok_olc_met_energy = lok_olc_offer_energy }
+		divide_variable = { lok_olc_met_energy = t_need }
 	}
+	if = {
+		limit = { check_variable = { lok_olc_met_energy < t_lowest } }
+		set_temp_variable = { t_lowest = lok_olc_met_energy }
+		set_temp_variable = { t_scarce = 4 }
+	}
+	add_to_temp_variable = { t_cover = lok_olc_met_energy }
+	divide_temp_variable = { t_cover = c_center_resources }
 	set_variable = { lok_olc_center_full = lok_olc_centers }
 	multiply_variable = { lok_olc_center_full = lok_olc_center_output_total }
 	set_variable = { lok_olc_center_available = lok_olc_center_full }
@@ -1787,28 +1799,31 @@ lok_olc_plan = {
 		set_variable = { lok_ott_frame = t_frame }
 	}
 
-	# Resources used: full usage of our centers times the share of their full output in use (usage
-	# above the flat OLC), rounded up so OLC is never produced for free.
+	# Resources used: what we can supply of the full usage of our centers, times the share of the
+	# available output in use (usage above the flat OLC), rounded up so OLC is never free.
 	set_temp_variable = { t_ratio = 0 }
 	if = {
-		limit = { check_variable = { lok_olc_center_full > 0 } }
+		limit = { check_variable = { lok_olc_center_available > 0 } }
 		set_temp_variable = { t_ratio = lok_olc_used }
 		subtract_from_temp_variable = { t_ratio = lok_olc_flat_total }
-		divide_temp_variable = { t_ratio = lok_olc_center_full }
+		divide_temp_variable = { t_ratio = lok_olc_center_available }
 		clamp_temp_variable = { var = t_ratio min = 0 max = 1 }
 	}
 	set_variable = { lok_olc_draw_aluminium = lok_olc_center_aluminium_total }
 	multiply_variable = { lok_olc_draw_aluminium = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_aluminium = lok_olc_met_aluminium }
 	multiply_variable = { lok_olc_draw_aluminium = t_ratio }
 	add_to_variable = { lok_olc_draw_aluminium = 0.499 }
 	round_variable = lok_olc_draw_aluminium
-	set_variable = { lok_olc_draw_chromium = lok_olc_center_chromium_total }
-	multiply_variable = { lok_olc_draw_chromium = lok_olc_centers }
-	multiply_variable = { lok_olc_draw_chromium = t_ratio }
-	add_to_variable = { lok_olc_draw_chromium = 0.499 }
-	round_variable = lok_olc_draw_chromium
+	set_variable = { lok_olc_draw_oil = lok_olc_center_oil_total }
+	multiply_variable = { lok_olc_draw_oil = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_oil = lok_olc_met_oil }
+	multiply_variable = { lok_olc_draw_oil = t_ratio }
+	add_to_variable = { lok_olc_draw_oil = 0.499 }
+	round_variable = lok_olc_draw_oil
 	set_variable = { lok_olc_draw_energy = lok_olc_center_energy_total }
 	multiply_variable = { lok_olc_draw_energy = lok_olc_centers }
+	multiply_variable = { lok_olc_draw_energy = lok_olc_met_energy }
 	multiply_variable = { lok_olc_draw_energy = t_ratio }
 	add_to_variable = { lok_olc_draw_energy = 0.499 }
 	round_variable = lok_olc_draw_energy

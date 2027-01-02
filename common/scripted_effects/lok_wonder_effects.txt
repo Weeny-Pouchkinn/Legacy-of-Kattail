@@ -1,0 +1,1107 @@
+# Wonders, which include bridges and canals: they have levels, paid for in IC by a share of the civilian factories.
+# Overview: lok_wonder_effects.md. Tuning: common/script_constants/lok_wonder_constants.txt. Names, bonuses, start
+# levels and crossings: the table in agent_tools/wonder_data.py, which writes the lok_wonder_data files.
+# Scope COUNTRY unless a comment says STATE. All IC values are in thousands.
+
+# Any scope, once at game start, after the old setup in LOK_on_actions.txt. Registers every Wonder and gives the
+# holders their spirits. The old system (apply_wonder_effects) keeps only what is not registered: the downed airships.
+lok_wonder_setup = {
+	lok_wonder_place_all = yes
+	every_country = {
+		limit = { has_dynamic_modifier = { modifier = lok_wonder_modifier } }
+		apply_wonder_effects = yes
+	}
+	set_temp_variable = { t_quiet = 1 }
+	every_country = { lok_wonder_refresh = yes }
+	set_temp_variable = { t_quiet = 0 }
+	for_each_scope_loop = {
+		array = global.lok_wonder_states
+		clear_array = wonder_modifiers_values_real
+		lok_wonder_show_holder_values = yes
+	}
+}
+
+# STATE. Set lok_wonder (the id) and lok_wonder_level first.
+lok_wonder_register = {
+	CONTROLLER = {
+		PREV = { set_variable = { lok_wonder_last_controller = PREV } }
+	}
+	set_variable = { lok_wonder_max = constant:lok_wonder.max_level }
+	if = {
+		limit = { lok_wonder_is_crossing = yes }
+		set_variable = { lok_wonder_max = constant:lok_wonder.crossing_max_level }
+	}
+	else = {
+		add_to_array = { array = global.lok_wonder_spirit_states value = THIS }
+	}
+	if = {
+		limit = { check_variable = { lok_wonder_level > 0 } }
+		lok_wonder_place_landmark = yes
+	}
+	lok_wonder_load_data = yes
+	# Alphabetical, Wonders before bridges and canals (lok_wonder_order comes with the data). Writes the array again,
+	# because the docs allow only a fixed number as the index of add_to_array.
+	set_temp_variable = { t_order = lok_wonder_order }
+	set_temp_variable = { t_new_state = THIS }
+	set_temp_variable = { t_placed = 0 }
+	clear_temp_array = t_sorted
+	for_each_scope_loop = {
+		array = global.lok_wonder_states
+		if = {
+			limit = {
+				check_variable = { t_placed = 0 }
+				check_variable = { lok_wonder_order > t_order }
+			}
+			add_to_temp_array = { array = t_sorted value = t_new_state }
+			set_temp_variable = { t_placed = 1 }
+		}
+		add_to_temp_array = { array = t_sorted value = THIS }
+	}
+	if = {
+		limit = { check_variable = { t_placed = 0 } }
+		add_to_temp_array = { array = t_sorted value = t_new_state }
+	}
+	clear_array = global.lok_wonder_states
+	for_each_loop = {
+		array = t_sorted
+		value = t_sorted_state
+		add_to_array = { array = global.lok_wonder_states value = t_sorted_state }
+	}
+}
+
+# STATE. Call after changing lok_wonder_level outside a project: updates the spirits of everybody and the texts.
+lok_wonder_level_changed = {
+	set_temp_variable = { t_quiet = 1 }
+	every_country = { lok_wonder_refresh = yes }
+	set_temp_variable = { t_quiet = 0 }
+	lok_wonder_show_holder_values = yes
+}
+
+# STATE. For focuses and decisions. One level more, up to the highest, with a tooltip. Nothing for a ruin.
+lok_wonder_gain_level = {
+	if = {
+		limit = { check_variable = { lok_wonder_level > 0 } }
+		custom_effect_tooltip = lok_wonder_gain_level_tt
+		hidden_effect = {
+			set_temp_variable = { t_level_before = lok_wonder_level }
+			add_to_variable = { lok_wonder_level = 1 }
+			clamp_variable = { var = lok_wonder_level min = 0 max = lok_wonder_max }
+			if = {
+				limit = { check_variable = { lok_wonder_level > t_level_before } }
+				lok_wonder_level_changed = yes
+				lok_wonder_announce = yes
+			}
+		}
+	}
+}
+
+lok_wonder_gain_two_levels = {
+	if = {
+		limit = { check_variable = { lok_wonder_level > 0 } }
+		custom_effect_tooltip = lok_wonder_gain_two_levels_tt
+		hidden_effect = {
+			set_temp_variable = { t_level_before = lok_wonder_level }
+			add_to_variable = { lok_wonder_level = 2 }
+			clamp_variable = { var = lok_wonder_level min = 0 max = lok_wonder_max }
+			if = {
+				limit = { check_variable = { lok_wonder_level > t_level_before } }
+				lok_wonder_level_changed = yes
+				lok_wonder_announce = yes
+			}
+		}
+	}
+}
+
+# STATE. Level 0: the ruin stays and can be built again. remove_wonder calls it.
+lok_wonder_destroy = {
+	lok_wonder_end_project = yes
+	lok_wonder_clear_landmark = yes
+	set_variable = { lok_wonder_level = 0 }
+	set_variable = { lok_wonder_progress = 0 }
+	lok_wonder_level_changed = yes
+}
+
+# STATE. The Wonder is gone from this state for good, or moves (Steelloft).
+lok_wonder_remove = {
+	lok_wonder_destroy = yes
+	remove_from_array = { array = global.lok_wonder_states value = THIS }
+	remove_from_array = { array = global.lok_wonder_spirit_states value = THIS }
+	every_country = {
+		limit = { is_ai = no }
+		remove_from_array = { array = lok_wonder_list value = PREV }
+		add_to_variable = { lok_wonder_gui_dirty = 1 }
+	}
+	set_variable = { lok_wonder = 0 }
+}
+
+# Swaps the hidden spirits of this country. Wonders of its subjects (every autonomy type), overlord and faction members
+# also help it, one level lower than their holder. Does not use ROOT, so both sides of a control change can call it.
+# Players get a popup when a friend's Wonder starts to help them (17), or stops because the friendship ended (18).
+# Temp t_quiet = 1: no such popup. Temp t_holder_changed = 1: no popup 18, the holder lost the Wonder itself.
+lok_wonder_refresh = {
+	for_each_scope_loop = {
+		array = global.lok_wonder_spirit_states
+		set_temp_variable = { t_effective = 0 }
+		if = {
+			limit = { check_variable = { lok_wonder_level > 0 } }
+			lok_wonder_update_effective = yes
+			CONTROLLER = { set_temp_variable = { t_holder = THIS } }
+			if = {
+				limit = { is_controlled_by = PREV }
+				set_temp_variable = { t_effective = lok_wonder_effective }
+			}
+			else_if = {
+				limit = {
+					PREV = { lok_wonder_is_partner_of_holder = yes } # This country. PREV.PREV is not reliable here
+				}
+				set_temp_variable = { t_effective = lok_wonder_effective }
+				subtract_from_temp_variable = { t_effective = constant:lok_wonder.partner_penalty }
+				clamp_temp_variable = { var = t_effective min = 0 }
+			}
+		}
+		# lok_wonder_spirit_@COUNTRY is the level of the spirit that country has from this Wonder.
+		if = {
+			limit = { NOT = { check_variable = { lok_wonder_spirit_@PREV = t_effective } } }
+			set_temp_variable = { t_wonder = lok_wonder }
+			set_temp_variable = { t_old = lok_wonder_spirit_@PREV }
+			set_variable = { lok_wonder_spirit_@PREV = t_effective }
+			set_temp_variable = { t_told_state = THIS }
+			set_temp_variable = { t_told_level = lok_wonder_level }
+			set_temp_variable = { t_told_type = 0 }
+			if = {
+				limit = {
+					NOT = { check_variable = { t_quiet = 1 } }
+					check_variable = { lok_wonder_level > 0 }
+					NOT = { is_controlled_by = PREV }
+				}
+				if = {
+					limit = { check_variable = { t_old = 0 } }
+					set_temp_variable = { t_told_type = 17 }
+				}
+				else_if = {
+					limit = {
+						check_variable = { t_effective = 0 }
+						NOT = { check_variable = { t_holder_changed = 1 } }
+						check_variable = { lok_wonder_last_controller = t_holder }
+						PREV = { lok_wonder_is_partner_of_holder = no }
+					}
+					set_temp_variable = { t_told_type = 18 }
+				}
+			}
+			PREV = {
+				if = {
+					limit = {
+						is_ai = no
+						check_variable = { t_told_type > 0 }
+					}
+					set_temp_variable = { t_toast_type = t_told_type }
+					set_temp_variable = { t_toast_state = t_told_state }
+					set_temp_variable = { t_toast_value = t_told_level }
+					set_temp_variable = { t_toast_nation = t_holder }
+					lok_toast_push = yes
+				}
+				if = {
+					limit = { check_variable = { t_old > 0 } }
+					meta_effect = {
+						text = { remove_ideas = lok_wonder_[WONDER]_level_[LEVEL] }
+						WONDER = "[?t_wonder|0]"
+						LEVEL = "[?t_old|0]"
+					}
+				}
+				if = {
+					limit = { check_variable = { t_effective > 0 } }
+					meta_effect = {
+						text = { add_ideas = lok_wonder_[WONDER]_level_[LEVEL] }
+						WONDER = "[?t_wonder|0]"
+						LEVEL = "[?t_effective|0]"
+					}
+				}
+			}
+		}
+	}
+}
+
+# STATE. Level at which the Wonder works for the country that controls it: one higher in its capital, whoever owns the
+# state. Anywhere else one lower on a non-core and one lower if somebody else owns the state. The flags are for the texts.
+lok_wonder_update_effective = {
+	set_variable = { lok_wonder_effective = lok_wonder_level }
+	clr_state_flag = lok_wonder_in_capital
+	clr_state_flag = lok_wonder_on_noncore
+	clr_state_flag = lok_wonder_is_occupied
+	if = {
+		limit = {
+			lok_wonder_is_crossing = no
+			check_variable = { lok_wonder_level > 0 }
+		}
+		CONTROLLER = {
+			capital_scope = { set_temp_variable = { t_capital = THIS } }
+		}
+		if = {
+			limit = { check_variable = { t_capital = THIS } }
+			set_state_flag = lok_wonder_in_capital
+			add_to_variable = { lok_wonder_effective = constant:lok_wonder.capital_bonus }
+		}
+		else = {
+			if = {
+				limit = { NOT = { is_core_of = var:controller } }
+				set_state_flag = lok_wonder_on_noncore
+				subtract_from_variable = { lok_wonder_effective = constant:lok_wonder.noncore_penalty }
+			}
+			if = {
+				limit = { CONTROLLER = { NOT = { owns_state = PREV } } }
+				set_state_flag = lok_wonder_is_occupied
+				subtract_from_variable = { lok_wonder_effective = constant:lok_wonder.occupied_penalty }
+			}
+		}
+		clamp_variable = { var = lok_wonder_effective min = 0 }
+	}
+}
+
+# STATE. Input t_shown: the level to show. lok_wonder_now is the bonus at that level, in the order of lok_wonder_steps.
+# The spirits are the same steps times the level.
+lok_wonder_update_values = {
+	set_variable = { lok_wonder_shown = t_shown }
+	clear_array = lok_wonder_now
+	for_each_loop = {
+		array = lok_wonder_steps
+		value = t_step
+		set_temp_variable = { t_value = t_step }
+		multiply_temp_variable = { t_value = t_shown }
+		add_to_array = { array = lok_wonder_now value = t_value }
+	}
+}
+
+# STATE. Shows what the Wonder gives the country that holds it.
+lok_wonder_show_holder_values = {
+	lok_wonder_update_effective = yes
+	clr_state_flag = lok_wonder_from_subject
+	clr_state_flag = lok_wonder_from_ally
+	set_temp_variable = { t_shown = lok_wonder_effective }
+	lok_wonder_update_values = yes
+}
+
+# STATE, ROOT = this player. Shows what a partner's Wonder gives us, or else what it gives its holder.
+lok_wonder_show_our_values = {
+	lok_wonder_show_holder_values = yes
+	if = {
+		limit = {
+			lok_wonder_is_crossing = no
+			check_variable = { lok_wonder_level > 0 }
+			CONTROLLER = { lok_wonder_is_partner_of_root = yes }
+		}
+		if = {
+			limit = {
+				CONTROLLER = {
+					OR = {
+						is_subject_of = ROOT
+						ROOT = { is_subject_of = PREV }
+					}
+				}
+			}
+			set_state_flag = lok_wonder_from_subject
+		}
+		else = { set_state_flag = lok_wonder_from_ally }
+		set_temp_variable = { t_shown = lok_wonder_spirit_@ROOT }
+		lok_wonder_update_values = yes
+	}
+}
+
+# ROOT = this country. Weekly, when the panel opens and after every click in it.
+lok_wonder_tick = {
+	if = {
+		limit = { NOT = { has_country_flag = lok_wonder_initialized } }
+		set_country_flag = lok_wonder_initialized
+		set_variable = { lok_wonder_share = constant:lok_wonder.share_default }
+		set_variable = { lok_wonder_last_day = global.num_days }
+		set_variable = { lok_wonder_pool_day = -1 }
+		set_variable = { lok_wonder_civs_in_use = 0 }
+	}
+	lok_wonder_accrue = yes
+	lok_wonder_refresh = yes
+	if = {
+		limit = { is_ai = yes }
+		set_variable = { lok_wonder_share = constant:lok_wonder.ai_share }
+		lok_wonder_ai_support = yes
+	}
+	lok_wonder_plan = yes
+	if = {
+		limit = { is_ai = no }
+		lok_wonder_update_list = yes
+	}
+	set_variable = { lok_wonder_last_day = global.num_days }
+	add_to_variable = { lok_wonder_gui_dirty = 1 }
+}
+
+# ROOT = this country. Credits our part of each project for the days since the last update. Leaves the ones we
+# can no longer support. Only the owner finishes a level, so a contributor that pays the last IC wakes it up.
+lok_wonder_accrue = {
+	set_temp_variable = { t_days = global.num_days }
+	subtract_from_temp_variable = { t_days = lok_wonder_last_day }
+	clear_temp_array = t_finished
+	clear_temp_array = t_over
+	clear_temp_array = t_left_behind
+	for_each_scope_loop = {
+		array = lok_wonder_projects
+		if = {
+			limit = { lok_wonder_project_is_over = yes }
+			add_to_temp_array = { t_over = THIS }
+		}
+		else_if = {
+			limit = {
+				lok_wonder_is_project_owner = no
+				lok_wonder_owner_is_partner = no
+			}
+			add_to_temp_array = { t_left_behind = THIS }
+		}
+		else = {
+			set_temp_variable = { t_gain = lok_wonder_rate_@ROOT }
+			multiply_temp_variable = { t_gain = t_days }
+			divide_temp_variable = { t_gain = constant:lok_wonder.days_per_week }
+			add_to_variable = { lok_wonder_progress = t_gain }
+			if = {
+				limit = { check_variable = { var = lok_wonder_progress value = lok_wonder_cost compare = greater_than_or_equals } }
+				set_variable = { lok_wonder_progress = lok_wonder_cost }
+				if = {
+					limit = { lok_wonder_is_project_owner = yes }
+					add_to_temp_array = { t_finished = THIS }
+				}
+				else = {
+					var:lok_wonder_owner = { country_event = { id = lok_wonder.1 } }
+				}
+			}
+		}
+	}
+	for_each_scope_loop = {
+		array = t_over
+		lok_wonder_end_project = yes
+		ROOT = { remove_from_array = { array = lok_wonder_projects value = PREV } }
+	}
+	for_each_scope_loop = {
+		array = t_left_behind
+		lok_wonder_leave = yes
+	}
+	for_each_scope_loop = {
+		array = t_finished
+		lok_wonder_finish = yes
+	}
+}
+
+# STATE, ROOT = owner. Starts the next level or resumes a paused project. Progress from before stays.
+# The caller runs lok_wonder_tick afterwards.
+lok_wonder_start = {
+	if = {
+		limit = {
+			lok_wonder_is_project_owner = yes
+			has_state_flag = lok_wonder_paused
+		}
+		clr_state_flag = lok_wonder_paused
+	}
+	else_if = {
+		limit = { lok_wonder_can_start = yes }
+		lok_wonder_update_cost = yes
+		set_variable = { lok_wonder_owner = ROOT }
+		set_variable = { lok_wonder_rate_total = 0 }
+		lok_wonder_add_contributor = yes
+		lok_wonder_reserve_crossing = yes
+	}
+}
+
+# STATE, ROOT = a puppet, overlord or ally of the owner. Joins the running project.
+lok_wonder_join = {
+	if = {
+		limit = { lok_wonder_can_join = yes }
+		lok_wonder_add_contributor = yes
+	}
+}
+
+# STATE, ROOT = the new contributor.
+lok_wonder_add_contributor = {
+	set_variable = { lok_wonder_rate_@ROOT = 0 }
+	set_variable = { lok_wonder_civs_@ROOT = 0 }
+	set_variable = { lok_wonder_weight_@ROOT = constant:lok_wonder.weight_default }
+	add_to_array = { array = lok_wonder_contributors value = ROOT }
+	ROOT = { add_to_array = { array = lok_wonder_projects value = PREV } }
+}
+
+# STATE. The owner pauses its own part, draws no factories for it and the crossing stays reserved. Anybody
+# else leaves the project. What was paid stays. The caller runs lok_wonder_tick afterwards.
+lok_wonder_pause = {
+	if = {
+		limit = { lok_wonder_is_project_owner = yes }
+		set_state_flag = lok_wonder_paused
+	}
+	else = { lok_wonder_leave = yes }
+}
+
+# STATE, ROOT = a contributor that is not the owner.
+lok_wonder_leave = {
+	if = {
+		limit = { lok_wonder_is_our_project = yes }
+		subtract_from_variable = { lok_wonder_rate_total = lok_wonder_rate_@ROOT }
+		remove_from_array = { array = lok_wonder_contributors value = ROOT }
+		ROOT = { remove_from_array = { array = lok_wonder_projects value = PREV } }
+		clear_variable = lok_wonder_rate_@ROOT
+		clear_variable = lok_wonder_civs_@ROOT
+		clear_variable = lok_wonder_weight_@ROOT
+	}
+}
+
+# STATE. Ends the project for everybody. Does not use ROOT. The progress stays with the Wonder.
+lok_wonder_end_project = {
+	if = {
+		limit = { lok_wonder_has_project = yes }
+		lok_wonder_free_crossing = yes
+	}
+	for_each_scope_loop = {
+		array = lok_wonder_contributors
+		remove_from_array = { array = lok_wonder_projects value = PREV }
+		PREV = {
+			clear_variable = lok_wonder_rate_@PREV
+			clear_variable = lok_wonder_civs_@PREV
+			clear_variable = lok_wonder_weight_@PREV
+		}
+	}
+	clear_array = lok_wonder_contributors
+	clear_variable = lok_wonder_owner
+	set_variable = { lok_wonder_rate_total = 0 }
+	clr_state_flag = lok_wonder_paused
+	clr_state_flag = lok_wonder_blocked
+}
+
+# STATE, ROOT = owner.
+lok_wonder_finish = {
+	lok_wonder_end_project = yes
+	set_variable = { lok_wonder_progress = 0 }
+	if = {
+		limit = { lok_wonder_is_crossing = no }
+		add_to_variable = { lok_wonder_level = 1 }
+		if = { # A destroyed Wonder is back for the map mode and the scripts that ask for its old id
+			limit = { NOT = { check_variable = { wonder > 0 } } }
+			set_variable = { wonder = lok_wonder }
+		}
+		if = {
+			limit = { check_variable = { lok_wonder_level = 1 } }
+			lok_wonder_place_landmark = yes
+		}
+	}
+	else = {
+		set_variable = { lok_wonder_level = 1 }
+		lok_wonder_open_crossing = yes
+		lok_wonder_place_landmark = yes
+	}
+	lok_wonder_announce = yes
+	set_temp_variable = { t_quiet = 1 } # The popup above tells them
+	every_country = { # The others see the new level at once, not next week
+		limit = { lok_wonder_is_partner_of_root = yes }
+		lok_wonder_refresh = yes
+	}
+	set_temp_variable = { t_quiet = 0 }
+}
+
+# STATE. Corner popups for a new level: 11 for the holder, 12 for players among its puppets, overlord and allies. Call it
+# after every way to build or upgrade a Wonder or crossing. Twice for the same state in one effect chain shows it once.
+lok_wonder_announce = {
+	if = {
+		limit = { NOT = { check_variable = { t_announced = THIS } } }
+		set_temp_variable = { t_announced = THIS }
+		CONTROLLER = { set_temp_variable = { t_holder = THIS } }
+		set_temp_variable = { t_toast_state = THIS }
+		set_temp_variable = { t_toast_value = lok_wonder_level }
+		set_temp_variable = { t_toast_nation = t_holder }
+		set_temp_variable = { t_toast_type = 11 }
+		CONTROLLER = { lok_toast_push = yes }
+		set_temp_variable = { t_toast_type = 12 }
+		every_country = {
+			limit = {
+				is_ai = no
+				lok_wonder_is_partner_of_holder = yes
+			}
+			lok_toast_push = yes
+		}
+	}
+}
+
+# COUNTRY whose faction or overlord changed (lok_wonder_on_actions.txt). Players see it at once, the AI within a week.
+lok_wonder_relations_changed = {
+	lok_wonder_refresh = yes
+	every_country = {
+		limit = { is_ai = no }
+		lok_wonder_refresh = yes
+	}
+}
+
+# STATE. Does everything for a Wonder whose controller changed since the last call: war, peace deal, focus, decision,
+# event, civil war. Does not use ROOT or FROM. Level and paid IC stay with the Wonder, a running upgrade ends. Both
+# countries get a popup if they are players: types 13 and 14 in a war between them, 15 and 16 otherwise.
+# Called by on_state_control_changed, and weekly for what that misses (lok_wonder_check_holders).
+lok_wonder_check_holder = {
+	CONTROLLER = { set_temp_variable = { t_new_holder = THIS } }
+	if = {
+		limit = { NOT = { check_variable = { lok_wonder_last_controller = t_new_holder } } }
+		set_variable = { lok_wonder_old_controller = lok_wonder_last_controller }
+		set_variable = { lok_wonder_last_controller = t_new_holder }
+		if = {
+			limit = { lok_wonder_is_crossing = no }
+			lok_wonder_end_project = yes
+		}
+		lok_wonder_show_holder_values = yes
+		set_temp_variable = { t_holder_changed = 1 }
+		every_country = { # Everybody who had its bonus or gets it now, partners too
+			limit = {
+				OR = {
+					check_variable = { t_new_holder = THIS }
+					PREV = { check_variable = { lok_wonder_spirit_@PREV > 0 } }
+					var:t_new_holder = {
+						OR = {
+							is_subject_of = PREV
+							is_in_faction_with = PREV
+							PREV = { is_subject_of = PREV }
+						}
+					}
+				}
+			}
+			lok_wonder_refresh = yes
+		}
+		set_temp_variable = { t_holder_changed = 0 }
+		if = {
+			limit = { check_variable = { lok_wonder_level > 0 } }
+			set_temp_variable = { t_gained_type = 15 }
+			set_temp_variable = { t_lost_type = 16 }
+			if = {
+				limit = {
+					var:lok_wonder_old_controller = {
+						any_enemy_country = { check_variable = { t_new_holder = THIS } }
+					}
+				}
+				set_temp_variable = { t_gained_type = 13 }
+				set_temp_variable = { t_lost_type = 14 }
+			}
+			set_temp_variable = { t_toast_state = THIS }
+			set_temp_variable = { t_toast_value = lok_wonder_level }
+			set_temp_variable = { t_toast_type = t_gained_type }
+			set_temp_variable = { t_toast_nation = lok_wonder_old_controller }
+			var:lok_wonder_last_controller = { lok_toast_push = yes }
+			set_temp_variable = { t_toast_type = t_lost_type }
+			set_temp_variable = { t_toast_nation = lok_wonder_last_controller }
+			var:lok_wonder_old_controller = { lok_toast_push = yes }
+		}
+	}
+}
+
+# Any scope, from the weekly country block. Runs once a day at most, whoever calls it first.
+lok_wonder_check_holders = {
+	if = {
+		limit = { NOT = { check_variable = { global.lok_wonder_check_day = global.num_days } } }
+		set_variable = { global.lok_wonder_check_day = global.num_days }
+		for_each_scope_loop = {
+			array = global.lok_wonder_states
+			lok_wonder_check_holder = yes
+		}
+	}
+}
+
+# STATE. Cost of the next level, 0 at the highest level.
+lok_wonder_update_cost = {
+	set_variable = { lok_wonder_cost = 0 }
+	if = {
+		limit = { check_variable = { lok_wonder_level < lok_wonder_max } }
+		if = {
+			limit = { lok_wonder_is_crossing = yes }
+			set_variable = { lok_wonder_cost = lok_wonder_open_cost }
+		}
+		else_if = {
+			limit = { check_variable = { lok_wonder_level < 1 } }
+			set_variable = { lok_wonder_cost = constant:lok_wonder.cost_level_one }
+		}
+		else_if = {
+			limit = { check_variable = { lok_wonder_level < 2 } }
+			set_variable = { lok_wonder_cost = constant:lok_wonder.cost_level_two }
+		}
+		else_if = {
+			limit = { check_variable = { lok_wonder_level < 3 } }
+			set_variable = { lok_wonder_cost = constant:lok_wonder.cost_level_three }
+		}
+		else_if = {
+			limit = { check_variable = { lok_wonder_level < 4 } }
+			set_variable = { lok_wonder_cost = constant:lok_wonder.cost_level_four }
+		}
+		else = {
+			set_variable = { lok_wonder_cost = constant:lok_wonder.cost_level_five }
+		}
+	}
+	# Whole IC for the texts, and the level that the button builds.
+	set_variable = { lok_wonder_cost_ic = lok_wonder_cost }
+	multiply_variable = { lok_wonder_cost_ic = constant:lok_wonder.ic_per_thousand }
+	set_variable = { lok_wonder_next = lok_wonder_level }
+	add_to_variable = { lok_wonder_next = 1 }
+}
+
+# ROOT = this player. The rows of the panel, in the order of global.lok_wonder_states. lok_wonder_group is for the
+# filters and texts: 1 ours and everything we work on, 2 the overlord's, 3 puppets', 4 allies', 5 unbuilt and ours to
+# build, 6 unbuilt and out of reach, 7 foreign.
+lok_wonder_update_list = {
+	clear_array = lok_wonder_list
+	for_each_scope_loop = {
+		array = global.lok_wonder_states
+		lok_wonder_update_holder = yes
+		lok_wonder_show_our_values = yes
+		set_variable = { lok_wonder_group = 7 }
+		if = {
+			limit = {
+				OR = {
+					lok_wonder_is_our_project = yes
+					AND = {
+						is_controlled_by = ROOT
+						check_variable = { lok_wonder_level > 0 }
+					}
+				}
+			}
+			set_variable = { lok_wonder_group = 1 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { lok_wonder_level < 1 }
+				lok_wonder_owner_is_partner = no
+			}
+			set_variable = { lok_wonder_group = 6 }
+			if = {
+				limit = { lok_wonder_can_start = yes }
+				set_variable = { lok_wonder_group = 5 }
+			}
+		}
+		else_if = {
+			limit = { var:lok_wonder_holder = { ROOT = { is_subject_of = PREV } } }
+			set_variable = { lok_wonder_group = 2 }
+		}
+		else_if = {
+			limit = { var:lok_wonder_holder = { is_subject_of = ROOT } }
+			set_variable = { lok_wonder_group = 3 }
+		}
+		else_if = {
+			limit = { var:lok_wonder_holder = { is_in_faction_with = ROOT } }
+			set_variable = { lok_wonder_group = 4 }
+		}
+		if = {
+			limit = { lok_wonder_is_filtered_out = no }
+			ROOT = { add_to_array = { array = lok_wonder_list value = PREV } }
+			lok_wonder_update_row = yes
+		}
+	}
+	# Checkbox frames: 2 is ticked.
+	set_variable = { lok_wonder_box_owned = 2 }
+	set_variable = { lok_wonder_box_subjects = 2 }
+	set_variable = { lok_wonder_box_allies = 2 }
+	set_variable = { lok_wonder_box_unbuilt = 2 }
+	set_variable = { lok_wonder_box_unavailable = 1 }
+	set_variable = { lok_wonder_box_foreign = 1 }
+	set_variable = { lok_wonder_box_monuments = 2 }
+	set_variable = { lok_wonder_box_infrastructure = 2 }
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_owned }
+		set_variable = { lok_wonder_box_owned = 1 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_subjects }
+		set_variable = { lok_wonder_box_subjects = 1 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_allies }
+		set_variable = { lok_wonder_box_allies = 1 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_unbuilt }
+		set_variable = { lok_wonder_box_unbuilt = 1 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_show_unavailable }
+		set_variable = { lok_wonder_box_unavailable = 2 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_show_foreign }
+		set_variable = { lok_wonder_box_foreign = 2 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_monuments }
+		set_variable = { lok_wonder_box_monuments = 1 }
+	}
+	if = {
+		limit = { has_country_flag = lok_wonder_hide_infrastructure }
+		set_variable = { lok_wonder_box_infrastructure = 1 }
+	}
+}
+
+# STATE. The countries that the Wonder helps, its holder first, and what each is to the holder.
+lok_wonder_update_users = {
+	clear_array = lok_wonder_users
+	clear_array = lok_wonder_user_kinds
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					lok_wonder_is_crossing = yes
+					check_variable = { lok_wonder_level > 0 }
+				}
+				check_variable = { lok_wonder_effective > 0 }
+			}
+		}
+		add_to_array = { array = lok_wonder_users value = lok_wonder_holder }
+	}
+	if = {
+		limit = {
+			lok_wonder_is_crossing = no
+			check_variable = { lok_wonder_effective > 0 }
+		}
+		every_country = {
+			limit = {
+				PREV = {
+					check_variable = { lok_wonder_spirit_@PREV > 0 }
+					NOT = { check_variable = { lok_wonder_holder = PREV } }
+				}
+			}
+			PREV = { add_to_array = { array = lok_wonder_users value = PREV } }
+		}
+	}
+	for_each_loop = {
+		array = lok_wonder_users
+		value = t_who
+		lok_wonder_find_kind = yes
+		add_to_array = { array = lok_wonder_user_kinds value = t_kind }
+	}
+	set_variable = { lok_wonder_users_more = lok_wonder_users^num }
+	subtract_from_variable = { lok_wonder_users_more = constant:lok_wonder.benefit_flags }
+	set_variable = { lok_wonder_users_unnamed = lok_wonder_users^num }
+	subtract_from_variable = { lok_wonder_users_unnamed = constant:lok_wonder.benefit_names }
+}
+
+# STATE. Lists for lok_wonder_find_kind: the puppets and the overlord of the holder.
+lok_wonder_find_partners = {
+	clear_temp_array = t_puppets
+	set_temp_variable = { t_overlord = 0 }
+	var:lok_wonder_holder = {
+		every_subject_country = {
+			add_to_temp_array = { array = t_puppets value = THIS }
+		}
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = { set_temp_variable = { t_overlord = THIS } }
+		}
+	}
+}
+
+# STATE. Input t_who, output t_kind: what that country is to the holder. 0 the holder, 1 puppet, 2 overlord, 3 faction member.
+lok_wonder_find_kind = {
+	set_temp_variable = { t_kind = 3 }
+	if = {
+		limit = { check_variable = { t_who = lok_wonder_holder } }
+		set_temp_variable = { t_kind = 0 }
+	}
+	else_if = {
+		limit = { is_in_array = { array = t_puppets value = t_who } }
+		set_temp_variable = { t_kind = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { t_who = t_overlord } }
+		set_temp_variable = { t_kind = 2 }
+	}
+}
+
+# STATE. Whose flag the row shows: the owner of an unbuilt crossing's project, otherwise the controller.
+lok_wonder_update_holder = {
+	CONTROLLER = {
+		PREV = { set_variable = { lok_wonder_holder = PREV } }
+	}
+	if = {
+		limit = {
+			lok_wonder_is_crossing = yes
+			lok_wonder_has_project = yes
+		}
+		set_variable = { lok_wonder_holder = lok_wonder_owner }
+	}
+}
+
+# STATE. Display values of one row. The same for every player.
+lok_wonder_update_row = {
+	lok_wonder_update_cost = yes
+	lok_wonder_find_partners = yes
+	lok_wonder_update_users = yes
+
+	# Weeks left and the progress bar.
+	set_variable = { lok_wonder_eta = constant:lok_wonder.never }
+	if = {
+		limit = { check_variable = { lok_wonder_rate_total > 0 } }
+		set_variable = { lok_wonder_eta = lok_wonder_cost }
+		subtract_from_variable = { lok_wonder_eta = lok_wonder_progress }
+		divide_variable = { lok_wonder_eta = lok_wonder_rate_total }
+		clamp_variable = { var = lok_wonder_eta min = 0 }
+		add_to_variable = { lok_wonder_eta = 0.49 }
+		round_variable = lok_wonder_eta
+	}
+	set_variable = { lok_wonder_frame = 0 }
+	if = {
+		limit = { check_variable = { lok_wonder_cost > 0 } }
+		set_variable = { lok_wonder_frame = lok_wonder_progress }
+		divide_variable = { lok_wonder_frame = lok_wonder_cost }
+		clamp_variable = { var = lok_wonder_frame min = 0 max = 1 }
+		multiply_variable = { lok_wonder_frame = constant:lok_wonder.progress_frames }
+		round_variable = lok_wonder_frame
+	}
+	add_to_variable = { lok_wonder_frame = 1 }
+	set_variable = { lok_wonder_progress_ic = lok_wonder_progress }
+	multiply_variable = { lok_wonder_progress_ic = constant:lok_wonder.ic_per_thousand }
+
+	# Tooltip of the contributors, in the order of lok_wonder_contributors.
+	clear_array = lok_wonder_slot_ic
+	clear_array = lok_wonder_slot_civs
+	clear_array = lok_wonder_slot_share
+	clear_array = lok_wonder_slot_kinds
+	for_each_scope_loop = {
+		array = lok_wonder_contributors
+		set_temp_variable = { t_who = THIS }
+		PREV = {
+			set_temp_variable = { t_ic = lok_wonder_rate_@PREV }
+			set_temp_variable = { t_civs = lok_wonder_civs_@PREV }
+			set_temp_variable = { t_part = 0 }
+			if = {
+				limit = { check_variable = { lok_wonder_rate_total > 0 } }
+				set_temp_variable = { t_part = t_ic }
+				divide_temp_variable = { t_part = lok_wonder_rate_total }
+			}
+			multiply_temp_variable = { t_ic = constant:lok_wonder.ic_per_thousand }
+			add_to_array = { array = lok_wonder_slot_ic value = t_ic }
+			add_to_array = { array = lok_wonder_slot_civs value = t_civs }
+			add_to_array = { array = lok_wonder_slot_share value = t_part }
+			lok_wonder_find_kind = yes
+			add_to_array = { array = lok_wonder_slot_kinds value = t_kind }
+		}
+	}
+	set_variable = { lok_wonder_more = lok_wonder_contributors^num }
+	subtract_from_variable = { lok_wonder_more = constant:lok_wonder.contributor_flags }
+	set_variable = { lok_wonder_unnamed = lok_wonder_contributors^num }
+	subtract_from_variable = { lok_wonder_unnamed = constant:lok_wonder.contributor_names }
+}
+
+# ROOT = this AI country. A puppet at peace helps its overlord's projects with its factory share, and stops
+# in wartime. Other AI countries do not contribute.
+lok_wonder_ai_support = {
+	if = {
+		limit = {
+			is_subject = yes
+			has_war = no
+		}
+		OVERLORD = {
+			for_each_scope_loop = {
+				array = lok_wonder_projects
+				if = {
+					limit = { lok_wonder_is_led_by_overlord = yes }
+					lok_wonder_join = yes
+				}
+			}
+		}
+	}
+	else = {
+		clear_temp_array = t_leaving
+		for_each_scope_loop = {
+			array = lok_wonder_projects
+			if = {
+				limit = { lok_wonder_is_project_owner = no }
+				add_to_temp_array = { t_leaving = THIS }
+			}
+		}
+		for_each_scope_loop = {
+			array = t_leaving
+			lok_wonder_leave = yes
+		}
+	}
+}
+
+# ROOT = this country. Factory pool, output, the split by priority and the factories drawn.
+lok_wonder_plan = {
+	# The counter moves when our draw changes, but only on a later day: read it once a day.
+	if = {
+		limit = { check_variable = { lok_wonder_pool_day < global.num_days } }
+		set_variable = { lok_wonder_pool_day = global.num_days }
+		set_variable = { lok_wonder_pool = num_of_civilian_factories_available_for_projects }
+		set_temp_variable = { t_back = lok_wonder_civs_in_use }
+		multiply_temp_variable = { t_back = constant:lok_wonder.civ_pool_add_back }
+		add_to_variable = { lok_wonder_pool = t_back }
+		clamp_variable = { var = lok_wonder_pool min = 0 }
+	}
+	set_variable = { lok_wonder_assigned = lok_wonder_pool }
+	multiply_variable = { lok_wonder_assigned = lok_wonder_share }
+	divide_variable = { lok_wonder_assigned = constant:lok_wonder.share_max }
+	round_variable = lok_wonder_assigned
+
+	# Output a week if every assigned factory works.
+	set_variable = { lok_wonder_speed = modifier@production_speed_buildings_factor }
+	set_temp_variable = { t_factor = lok_wonder_speed }
+	add_to_temp_variable = { t_factor = 1 }
+	clamp_temp_variable = { var = t_factor min = 0 }
+	set_temp_variable = { t_total = lok_wonder_assigned }
+	multiply_temp_variable = { t_total = constant:lok_wonder.ic_per_civ_week }
+	multiply_temp_variable = { t_total = t_factor }
+
+	# What we can add to each project in a week. The owner takes what it needs, others fill the rest.
+	for_each_scope_loop = {
+		array = lok_wonder_projects
+		subtract_from_variable = { lok_wonder_rate_total = lok_wonder_rate_@ROOT }
+		clamp_variable = { var = lok_wonder_rate_total min = 0 }
+		set_variable = { lok_wonder_rate_@ROOT = 0 }
+		set_variable = { lok_wonder_demand = 0 }
+		if = { # Contributors stop with the owner when a crossing loses a shore
+			limit = { lok_wonder_is_project_owner = yes }
+			if = {
+				limit = { lok_wonder_can_work = yes }
+				clr_state_flag = lok_wonder_blocked
+			}
+			else = { set_state_flag = lok_wonder_blocked }
+		}
+		if = {
+			limit = {
+				NOT = { has_state_flag = lok_wonder_blocked }
+				NOT = {
+					AND = {
+						lok_wonder_is_project_owner = yes
+						has_state_flag = lok_wonder_paused
+					}
+				}
+			}
+			set_temp_variable = { t_min_weeks = constant:lok_wonder.min_weeks_upgrade }
+			if = {
+				limit = { lok_wonder_is_crossing = yes }
+				set_temp_variable = { t_min_weeks = lok_wonder_open_weeks }
+			}
+			set_variable = { lok_wonder_demand = lok_wonder_cost }
+			divide_variable = { lok_wonder_demand = t_min_weeks }
+			if = {
+				limit = { lok_wonder_is_project_owner = no }
+				subtract_from_variable = { lok_wonder_demand = lok_wonder_rate_total }
+			}
+			set_temp_variable = { t_missing = lok_wonder_cost }
+			subtract_from_temp_variable = { t_missing = lok_wonder_progress }
+			clamp_temp_variable = { var = t_missing min = 0 }
+			clamp_variable = { var = lok_wonder_demand min = 0 max = t_missing }
+		}
+	}
+
+	# Split the output by priority. What a project cannot use goes to the others in the next pass.
+	set_temp_variable = { t_left = t_total }
+	set_temp_variable = { t_passes = constant:lok_wonder.allocation_passes }
+	set_temp_variable = { t_stop_split = 0 }
+	for_loop_effect = {
+		start = 0
+		end = t_passes
+		value = t_pass
+		break = t_stop_split
+		set_temp_variable = { t_weight_sum = 0 }
+		for_each_scope_loop = {
+			array = lok_wonder_projects
+			if = {
+				limit = { check_variable = { lok_wonder_rate_@ROOT < lok_wonder_demand } }
+				add_to_temp_variable = { t_weight_sum = lok_wonder_weight_@ROOT }
+			}
+		}
+		if = {
+			limit = {
+				check_variable = { t_weight_sum > 0 }
+				check_variable = { t_left > 0 }
+			}
+			set_temp_variable = { t_offer = t_left }
+			for_each_scope_loop = {
+				array = lok_wonder_projects
+				if = {
+					limit = { check_variable = { lok_wonder_rate_@ROOT < lok_wonder_demand } }
+					set_temp_variable = { t_grant = t_offer }
+					multiply_temp_variable = { t_grant = lok_wonder_weight_@ROOT }
+					divide_temp_variable = { t_grant = t_weight_sum }
+					set_temp_variable = { t_room = lok_wonder_demand }
+					subtract_from_temp_variable = { t_room = lok_wonder_rate_@ROOT }
+					clamp_temp_variable = { var = t_grant min = 0 max = t_room }
+					add_to_variable = { lok_wonder_rate_@ROOT = t_grant }
+					subtract_from_temp_variable = { t_left = t_grant }
+				}
+			}
+		}
+		else = {
+			set_temp_variable = { t_stop_split = 1 }
+		}
+	}
+
+	# Factories needed for the output used, rounded up.
+	set_temp_variable = { t_used = t_total }
+	subtract_from_temp_variable = { t_used = t_left }
+	set_variable = { lok_wonder_civs_in_use = 0 }
+	if = {
+		limit = {
+			check_variable = { t_total > 0 }
+			check_variable = { t_used > 0 }
+		}
+		set_variable = { lok_wonder_civs_in_use = lok_wonder_assigned }
+		multiply_variable = { lok_wonder_civs_in_use = t_used }
+		divide_variable = { lok_wonder_civs_in_use = t_total }
+		add_to_variable = { lok_wonder_civs_in_use = 0.49 }
+		round_variable = lok_wonder_civs_in_use
+		clamp_variable = { var = lok_wonder_civs_in_use min = 1 max = lok_wonder_assigned }
+	}
+	set_variable = { lok_wonder_output = t_used }
+	multiply_variable = { lok_wonder_output = constant:lok_wonder.ic_per_thousand }
+	round_variable = lok_wonder_output
+
+	if = {
+		limit = { check_variable = { lok_wonder_civs_in_use > 0 } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = lok_wonder_construction } } }
+			add_dynamic_modifier = { modifier = lok_wonder_construction }
+		}
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = lok_wonder_construction } }
+		remove_dynamic_modifier = { modifier = lok_wonder_construction }
+	}
+	force_update_dynamic_modifier = yes
+
+	# Display values.
+	set_variable = { lok_wonder_share_frame = lok_wonder_share }
+	divide_variable = { lok_wonder_share_frame = constant:lok_wonder.share_max }
+	multiply_variable = { lok_wonder_share_frame = constant:lok_wonder.share_frames }
+	add_to_variable = { lok_wonder_share_frame = 1 }
+	round_variable = lok_wonder_share_frame
+	for_each_scope_loop = {
+		array = lok_wonder_projects
+		add_to_variable = { lok_wonder_rate_total = lok_wonder_rate_@ROOT }
+		set_variable = { lok_wonder_civs_@ROOT = 0 }
+		if = {
+			limit = { check_variable = { t_total > 0 } }
+			set_variable = { lok_wonder_civs_@ROOT = ROOT.lok_wonder_assigned }
+			multiply_variable = { lok_wonder_civs_@ROOT = lok_wonder_rate_@ROOT }
+			divide_variable = { lok_wonder_civs_@ROOT = t_total }
+		}
+	}
+}
+
+# Player interface. Opening this panel closes the space and High Command panels.
+lok_wonder_open_panel = {
+	clr_country_flag = lok_olc_panel_open
+	add_to_variable = { lok_olc_gui_dirty = 1 }
+	lok_khc_close_panel = yes
+	set_country_flag = lok_wonder_panel_open
+	lok_wonder_tick = yes
+}
+
+lok_wonder_close_panel = {
+	clr_country_flag = lok_wonder_panel_open
+	add_to_variable = { lok_wonder_gui_dirty = 1 }
+}
+
+# Input t_change: percentage points added to the factory share.
+lok_wonder_change_share = {
+	add_to_variable = { lok_wonder_share = t_change }
+	clamp_variable = { var = lok_wonder_share min = 0 max = constant:lok_wonder.share_max }
+	lok_wonder_tick = yes
+}
+
+# STATE, ROOT = contributor. Input t_change: added to the priority of this project.
+lok_wonder_change_weight = {
+	add_to_variable = { lok_wonder_weight_@ROOT = t_change }
+	clamp_variable = { var = lok_wonder_weight_@ROOT min = 0 max = constant:lok_wonder.weight_max }
+	ROOT = { lok_wonder_tick = yes }
+}

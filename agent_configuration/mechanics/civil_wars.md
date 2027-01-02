@@ -18,4 +18,4 @@ tree and specify the completed-focus source where needed. Run agent_tools/valida
 
 - [WSF_set_up_claimant](../../common/scripted_effects/WSF_effects.txt#L9)
 - [WSF_return_to_region](../../common/scripted_effects/WSF_effects.txt#L23)
-- [WSF_enter_war](../../common/scripted_effects/WSF_effects.txt#L52)
+- [WSF_enter_war](../../common/scripted_effects/WSF_effects.txt#L45)

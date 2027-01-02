@@ -41,6 +41,11 @@ needs a line in WATERS of the build script, a mesh and entity, and an effect lik
   LOK_spawn_great_lake_dam from the models of agent_tools/install_dams.py. Each has a visible trigger. In create_entity x and y
   shift the model from the middle of the province (east and north), z is the height, and rotation is in radians
   counterclockwise (base game ports confirm the direction for map/buildings.txt).
+- Model textures: fill unbaked and underground texels with the nearest good colour, apply ambient shadow in linear light, and
+  use a specular map whose blue (metal) is 0, or the model turns into a dark shape when zoomed out. Aim for the base game's
+  brightness (about 100 to 130 of 255). install_dams.py check tests this at every mipmap level, and that no port stands on the Great Lake dam.
+- The ports of 6499 and 7346 in map/buildings.txt and map/unitstacks.txt (types 19 and 20, ships) were moved off the Great Lake dam.
+  7346 only touches the sea under the dam, so its unused port stands by the river. Regenerating positions would put them back.
 - Mesh files hold (east, up, north), a left-handed space: write Blender's (x, y, z) as (x, z, y) and turn the triangles around.
 - Map models need a high cull_distance in the pdxmesh and a high min_zoom in
   create_entity to stay visible when zoomed out.

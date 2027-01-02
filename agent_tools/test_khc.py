@@ -139,6 +139,9 @@ class NativeSubset:
                 assert previous is not None
                 if not previous:
                     self.execute(items, scope, params)
+            elif key == 'lok_wonder_close_panel':  # Another panel, in lok_wonder_effects.txt
+                assert token == 'yes'
+                scope.flags.discard('lok_wonder_panel_open')
             elif key in self.effects:
                 assert items is None and token == 'yes', f'Engine rejects scripted-effect arguments: {key}'
                 self.run(key, scope, params)
@@ -310,6 +313,22 @@ class HighCommandTests(unittest.TestCase):
         self.assertNotIn('lok_olc_panel_open', aur.flags)
         game.run('lok_khc_close_panel', aur)
         self.assertEqual([], game.arrays['global.lok_khc_viewers'])
+
+    def test_every_country_can_open_the_panel(self):
+        game = self.new_game()
+        outsider = game.countries['ROQ'] = Scope('ROQ')
+        outsider.flags.update(('lok_wonder_panel_open', 'lok_olc_panel_open'))
+        self.assertFalse(game.condition(game.triggers['lok_khc_is_eligible'].children, outsider, {}))
+        game.run('lok_khc_open_panel', outsider)
+        self.assertEqual({'lok_khc_panel_open'}, outsider.flags)
+        self.assertEqual(len(self.members), outsider.variables['lok_khc_total'])
+        self.assertEqual(0, outsider.variables['lok_khc_here'])
+        game.characters['AUR_Pawtton'].flags.add('leader_is_dead')
+        game.run('lok_khc_notify', game.countries['AUR'])
+        self.assertEqual(len(self.members) - 1, outsider.variables['lok_khc_surviving'])
+        gui = (ROOT / 'common/scripted_guis/lok_khc_guis.txt').read_text()
+        self.assertNotIn('lok_khc_is_displayed', gui)
+        self.assertNotIn('lok_khc_is_eligible', gui)
 
     def test_eligibility_and_duplicate_subscriptions(self):
         game = self.new_game()

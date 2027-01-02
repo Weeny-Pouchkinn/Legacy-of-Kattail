@@ -75,7 +75,11 @@ For equipment gated by both research and a special project, check both completio
   startup log for dynamic token warnings. Apply modifiers before normalization
   and rounding. Use unrounded values for thresholds and rounded values for display.
 - Register every mod building, unit and equipment type that variables read by token in that file too
-  (2027-01-02 error.log). The allowed block of a decision rejects is_debug: put it in visible.
+  (2027-01-02 error.log). The allowed block of a decision rejects is_debug and has_country_flag, also inside a
+  scripted trigger such as is_herzlands_warlord: put them in visible.
+- error.log also collects live reloads while the game is open. After a reload, "Unexpected token" in common/ideas, a missing
+  new sound effect and "not a province building type" for a new building are not script errors: those databases only fill at
+  launch. Compare with the time of the launch and ask for a restart before changing working script.
   recruit_character logs an error outside history files: use create_country_leader.
 
 - For delayed diplomatic offers, recheck eligibility at delivery and acceptance. Gate irreversible transfers on confirmed success and clear pending flags on refusal or invalidation.
@@ -87,7 +91,7 @@ For equipment gated by both research and a special project, check both completio
   those values alone did not clear Species outlines when switching to Substates.
   An explicit alpha > 0 trigger also failed in that transition. Test switching
   between modes as well as opening each mode on its own.
-- create_dynamic_country gives the new country the cores of the tag it copies. Never remove them again: the real tag lost its cores too (user test). Use copy_tag = BPT, the blank template, then add cores, inherit_technology and the species idea (KKN_set_up_colony). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event (WSF_install_zimmewrman).
+- create_dynamic_country gives the new country the cores of the tag it copies. Never remove them again: the real tag lost its cores too (user test). Use copy_tag = BPT, the blank template, then add cores, inherit_technology and the species idea (KKN_set_up_colony). Characters its tag recruits in history are gone after the first such country, and recruit_character after game start does not work on it either (user test). Use create_country_leader in a later event, or better a real tag that recruits them in history (FKN).
 - Journal decisions stay visible before they can be taken. Put progress flags, dates and wars in available, with a custom_trigger_tooltip for each flag. Keep visible for the wrong ideology path, targets that are gone and finished steps.
 - When a script edits decision blocks, handle one-line visible = { ... } first. A lazy multi-line pattern runs past it and deletes the fields that follow. Compare the sub-blocks with git HEAD afterwards.
 - Before exempting a country through a shared trigger, check every caller. lok_waits_for_herzlands_content also switched off the generic wars, so adding CLE to it would have left CLE without targets. Split the trigger by meaning.

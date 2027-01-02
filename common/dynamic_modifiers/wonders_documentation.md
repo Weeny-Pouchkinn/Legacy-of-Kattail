@@ -1,5 +1,9 @@
+> Shelved since 2027-01-02, except for the downed airships. Wonders have levels now: see common/scripted_effects/lok_wonder_effects.md.
+
 # Wonders
 > ##### *Documentation Written and Maintained by DecentNameHere*
+
+> Wonders are getting levels. The Lutécie Tower already has them: see common/scripted_effects/lok_wonder_effects.md.
 
 ## Table of Contents
 * [Adding New Wonders](#guide-to-adding-new-wonders-)
@@ -264,10 +268,10 @@ And with that, its all done! your new modifier has been added
 |:---------:|------------------------------|:-----:|:-------------------------:|
 |     1     | Grand Katown Pyramid         |  509  |            KTW            |
 |     2     | Lionsburg Riesigerwerks      |  173  |            PRL            |
-|     3     | Great Shipyards of Auralia   |  116  |            AUR            |
+|     3     | Great Shipyards of Auralia   | 1408  |            AUR            |
 |     4     | Himezulte Megairbase         |  220  |            HIM            |
 |     5     | Purrlin Stock Exchange       |  192  |            PRL            |
-|     6     | Südkatzelandisch Universität |  595  |            MEO            |
+|     6     | Südkatzelandisch Universität |  593  |            MEO            |
 |     7     | Von Kattensbach Estates      |  13   |            SIL            |
 |     8     | Frankfurr Institute          | 1460  |            FRA            |
 |     9     | Tailsbaden Borehole          |  84   |            TAI            |

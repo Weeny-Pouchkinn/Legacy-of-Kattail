@@ -1,0 +1,202 @@
+# Wonders. Logic: common/scripted_effects/lok_wonder_effects.txt
+# In every trigger below ROOT is the country that builds or looks at the panel.
+
+# STATE with lok_wonder_group, ROOT = player: the checkboxes of the panel hide this row.
+lok_wonder_is_filtered_out = {
+	OR = {
+		AND = {
+			check_variable = { lok_wonder_group = 1 }
+			ROOT = { has_country_flag = lok_wonder_hide_owned }
+		}
+		AND = {
+			OR = {
+				check_variable = { lok_wonder_group = 2 }
+				check_variable = { lok_wonder_group = 3 }
+			}
+			ROOT = { has_country_flag = lok_wonder_hide_subjects }
+		}
+		AND = {
+			check_variable = { lok_wonder_group = 4 }
+			ROOT = { has_country_flag = lok_wonder_hide_allies }
+		}
+		AND = {
+			check_variable = { lok_wonder_group = 5 }
+			ROOT = { has_country_flag = lok_wonder_hide_unbuilt }
+		}
+		AND = {
+			check_variable = { lok_wonder_group = 6 }
+			ROOT = { NOT = { has_country_flag = lok_wonder_show_unavailable } }
+		}
+		AND = {
+			check_variable = { lok_wonder_group = 7 }
+			ROOT = { NOT = { has_country_flag = lok_wonder_show_foreign } }
+		}
+		AND = {
+			lok_wonder_is_crossing = no
+			ROOT = { has_country_flag = lok_wonder_hide_monuments }
+		}
+		AND = {
+			lok_wonder_is_crossing = yes
+			ROOT = { has_country_flag = lok_wonder_hide_infrastructure }
+		}
+	}
+}
+
+# STATE: a shore ROOT can build from. Held by ROOT, a subject or an ally. A guarantee is not enough.
+lok_wonder_shore_is_open = {
+	CONTROLLER = {
+		OR = {
+			tag = ROOT
+			is_subject_of = ROOT
+			is_in_faction_with = ROOT
+		}
+	}
+}
+
+# STATE: a bridge, tunnel or canal.
+lok_wonder_is_crossing = {
+	check_variable = { var = lok_wonder value = constant:lok_wonder.first_crossing compare = greater_than_or_equals }
+	check_variable = { var = lok_wonder value = constant:lok_wonder.last_crossing compare = less_than_or_equals }
+}
+
+# COUNTRY: a puppet, the overlord or a faction member of the country in the temp t_holder. Does not use ROOT.
+lok_wonder_is_partner_of_holder = {
+	NOT = { check_variable = { t_holder = THIS } }
+	var:t_holder = {
+		OR = {
+			is_subject_of = PREV
+			is_in_faction_with = PREV
+			PREV = { is_subject_of = PREV }
+		}
+	}
+}
+
+# COUNTRY: a puppet, the overlord or a faction member of ROOT.
+lok_wonder_is_partner_of_root = {
+	NOT = { tag = ROOT }
+	OR = {
+		is_subject_of = ROOT
+		ROOT = { is_subject_of = PREV }
+		is_in_faction_with = ROOT
+	}
+}
+
+# STATE: somebody is building or upgrading this Wonder, or has paused it.
+lok_wonder_has_project = {
+	check_variable = { lok_wonder_contributors^num > 0 }
+}
+
+# STATE: ROOT owns or supports the project here.
+lok_wonder_is_our_project = {
+	ROOT = { is_in_array = { array = lok_wonder_projects value = PREV } }
+}
+
+# STATE: ROOT started the project. Only the owner pauses the reservation and gets the finished level.
+lok_wonder_is_project_owner = {
+	lok_wonder_has_project = yes
+	var:lok_wonder_owner = { tag = ROOT }
+}
+
+# STATE: the owner of the project is a puppet, the overlord or a faction member of ROOT.
+lok_wonder_owner_is_partner = {
+	lok_wonder_has_project = yes
+	var:lok_wonder_owner = {
+		exists = yes
+		lok_wonder_is_partner_of_root = yes
+	}
+}
+
+# STATE, for AI puppets: the overlord of ROOT started the project.
+lok_wonder_is_led_by_overlord = {
+	lok_wonder_has_project = yes
+	var:lok_wonder_owner = { ROOT = { is_subject_of = PREV } }
+}
+
+# STATE: the project cannot go on for anybody: the owner is gone, lost the Wonder or the level is there.
+lok_wonder_project_is_over = {
+	OR = {
+		lok_wonder_has_project = no
+		check_variable = { var = lok_wonder_level value = lok_wonder_max compare = greater_than_or_equals }
+		var:lok_wonder_owner = { exists = no }
+		AND = {
+			lok_wonder_is_crossing = no
+			NOT = { var:lok_wonder_owner = { controls_state = PREV } }
+		}
+	}
+}
+
+# STATE: ROOT has paused its own project, or a crossing is being built by the AI decision or a stranger.
+lok_wonder_is_paused = {
+	lok_wonder_is_project_owner = yes
+	has_state_flag = lok_wonder_paused
+}
+
+lok_wonder_is_reserved = {
+	lok_wonder_is_our_project = no
+	OR = {
+		lok_wonder_has_project = yes
+		lok_wonder_crossing_is_taken = yes
+	}
+}
+
+# STATE: work can go on here. A Wonder must be ours, an unbuilt crossing needs its shores.
+lok_wonder_can_work = {
+	OR = {
+		AND = {
+			lok_wonder_is_crossing = no
+			is_controlled_by = ROOT
+		}
+		AND = {
+			lok_wonder_is_crossing = yes
+			check_variable = { lok_wonder_level < 1 }
+			lok_wonder_has_all_shores = yes
+		}
+	}
+}
+
+# STATE: the next level is ours to start, whether or not something is missing for it.
+lok_wonder_is_ours_to_start = {
+	check_variable = { lok_wonder_level < lok_wonder_max }
+	lok_wonder_has_project = no
+	OR = {
+		is_controlled_by = ROOT
+		AND = {
+			lok_wonder_is_crossing = yes
+			check_variable = { lok_wonder_level < 1 }
+		}
+	}
+}
+
+# STATE: ROOT can start the next level.
+lok_wonder_can_start = {
+	check_variable = { lok_wonder > 0 }
+	lok_wonder_is_ours_to_start = yes
+	lok_wonder_is_reserved = no
+	lok_wonder_can_work = yes
+}
+
+# STATE: ROOT can add its factories to somebody else's project.
+lok_wonder_can_join = {
+	lok_wonder_is_our_project = no
+	lok_wonder_owner_is_partner = yes
+}
+
+# STATE: unbuilt and nobody builds here, so the row lists the states it needs.
+lok_wonder_shows_needs = {
+	lok_wonder_has_project = no
+	check_variable = { lok_wonder_level < 1 }
+}
+
+# STATE: built, and ROOT can start the next level.
+lok_wonder_shows_upgrade = {
+	check_variable = { lok_wonder_level > 0 }
+	lok_wonder_can_start = yes
+}
+
+# STATE: the project is ours or a partner's, so the row shows its details.
+lok_wonder_shows_project = {
+	OR = {
+		lok_wonder_is_our_project = yes
+		lok_wonder_owner_is_partner = yes
+	}
+}

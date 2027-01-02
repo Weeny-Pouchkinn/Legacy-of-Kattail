@@ -1,0 +1,520 @@
+# Wonders panel. Logic: common/scripted_guis/lok_wonder_guis.txt, common/scripted_effects/lok_wonder_effects.txt
+guiTypes = {
+	# Screen-edge button, above the High Command one.
+	containerWindowType = {
+		name = "lok_wonder_toggle_window"
+		position = { x = -52 y = -430 }
+		size = { width = 50 height = 50 }
+		orientation = lower_right
+
+		buttonType = {
+			name = "lok_wonder_toggle_button"
+			position = { x = 2 y = 2 }
+			quadTextureSprite = "GFX_lok_wonder_btn_toggle"
+			clicksound = click_default
+			pdx_tooltip = "lok_wonder_toggle_button_tt"
+		}
+	}
+
+	containerWindowType = {
+		name = "lok_wonder_panel_window"
+		position = { x = -380 y = -380 }
+		size = { width = 752 height = 742 }
+		orientation = center
+		moveable = yes
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_2b_border"
+		}
+
+		containerWindowType = {
+			name = "lok_wonder_header_group"
+			position = { x = 0 y = 12 }
+			size = { width = 760 height = 50 }
+			clipping = no
+
+			instantTextBoxType = {
+				name = "lok_wonder_title"
+				position = { x = 80 y = 8 }
+				font = "hoi_36header"
+				text = "lok_wonder_title"
+				maxWidth = 600
+				maxHeight = 40
+				format = center
+			}
+			buttonType = {
+				name = "lok_wonder_close_button"
+				position = { x = 708 y = 8 }
+				quadTextureSprite = "GFX_lok_olc_btn_cancel"
+				shortcut = "ESCAPE"
+				clicksound = click_close
+			}
+		}
+
+		# Share of the civilian factories
+		containerWindowType = {
+			name = "lok_wonder_share_group"
+			position = { x = 28 y = 70 }
+			size = { width = 700 height = 28 }
+			clipping = no
+
+			instantTextBoxType = {
+				name = "lok_wonder_share_label"
+				position = { x = 0 y = 4 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_share_label"
+				maxWidth = 140
+				maxHeight = 20
+				format = left
+				pdx_tooltip = "lok_wonder_share_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_share_minus"
+				position = { x = 142 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_minus"
+				scale = 0.8
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_share_minus_tt"
+			}
+			iconType = {
+				name = "lok_wonder_share_bar"
+				position = { x = 176 y = 7 }
+				spriteType = "GFX_lok_wonder_share_bar"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "lok_wonder_share_plus"
+				position = { x = 344 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_plus"
+				scale = 0.8
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_share_plus_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_share_text"
+				position = { x = 382 y = 4 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_share_text"
+				maxWidth = 320
+				maxHeight = 20
+				format = left
+				pdx_tooltip = "lok_wonder_share_tt"
+			}
+		}
+
+		instantTextBoxType = {
+			name = "lok_wonder_output_text"
+			position = { x = 28 y = 103 }
+			font = "hoi_16mbs"
+			text = "lok_wonder_output_text"
+			maxWidth = 390
+			maxHeight = 20
+			format = left
+			pdx_tooltip = "lok_wonder_output_tt"
+		}
+
+		# Checkboxes: what it is, then whose it is
+		containerWindowType = {
+			name = "lok_wonder_filters_group"
+			position = { x = 28 y = 130 }
+			size = { width = 704 height = 22 }
+			clipping = no
+
+			buttonType = {
+				name = "lok_wonder_filter_monuments"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_monuments_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_monuments_label"
+				position = { x = 24 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_monuments_label"
+				maxWidth = 73
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_infrastructure"
+				position = { x = 104 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_infrastructure_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_infrastructure_label"
+				position = { x = 128 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_infrastructure_label"
+				maxWidth = 87
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_owned"
+				position = { x = 222 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_owned_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_owned_label"
+				position = { x = 246 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_owned_label"
+				maxWidth = 45
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_subjects"
+				position = { x = 298 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_subjects_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_subjects_label"
+				position = { x = 322 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_subjects_label"
+				maxWidth = 54
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_allies"
+				position = { x = 383 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_allies_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_allies_label"
+				position = { x = 407 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_allies_label"
+				maxWidth = 38
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_unbuilt"
+				position = { x = 452 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_unbuilt_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_unbuilt_label"
+				position = { x = 476 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_unbuilt_label"
+				maxWidth = 48
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_unavailable"
+				position = { x = 531 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_unavailable_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_unavailable_label"
+				position = { x = 555 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_unavailable_label"
+				maxWidth = 74
+				maxHeight = 20
+				format = left
+			}
+			buttonType = {
+				name = "lok_wonder_filter_foreign"
+				position = { x = 636 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_checkbox"
+				scale = 0.65
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_filter_foreign_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_filter_foreign_label"
+				position = { x = 660 y = 1 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_filter_foreign_label"
+				maxWidth = 48
+				maxHeight = 20
+				format = left
+			}
+		}
+
+		containerWindowType = {
+			name = "lok_wonder_viewport"
+			position = { x = 22 y = 158 }
+			size = { width = 716 height = 580 }
+			margin = { top = 0 bottom = 8 }
+			scroll_wheel_factor = 45
+			smooth_scrolling = yes
+			Orientation = UPPER_LEFT
+			verticalScrollbar = "right_vertical_slider"
+			# The background must catch the mouse (no alwaystransparent), or the wheel does not scroll the list.
+			background = {
+				name = "Background"
+				spriteType = "GFX_tiled_window_transparent"
+			}
+
+			gridBoxType = {
+				name = "lok_wonder_entries"
+				position = { x = 0 y = 0 }
+				size = { width = 100%% height = 100%% }
+				slotsize = { width = 692 height = 80 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+	}
+
+	# One row of three lines, 17 pixels each. Scope: the state of the Wonder, ROOT: the player.
+	containerWindowType = {
+		name = "lok_wonder_entry"
+		size = { width = 692 height = 80 }
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_1b_border"
+		}
+
+		# Icon, name with the controller's flag, whom it helps, level
+		containerWindowType = {
+			name = "lok_wonder_entry_info_group"
+			position = { x = 8 y = 7 }
+			size = { width = 264 height = 66 }
+
+			buttonType = {
+				name = "lok_wonder_entry_icon"
+				position = { x = 5 y = 16 }
+				quadTextureSprite = "GFX_lok_wonder_17"
+				scale = 0.8
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_icon_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_name"
+				position = { x = 45 y = 6 }
+				font = "hoi_18mbs"
+				text = "lok_wonder_entry_name"
+				maxWidth = 250
+				maxHeight = 24
+				format = left
+				pdx_tooltip = "lok_wonder_name_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_owner"
+				position = { x = 46 y = 24 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_owner"
+				maxWidth = 215
+				maxHeight = 20
+				format = left
+				pdx_tooltip = "lok_wonder_owner_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_level"
+				position = { x = 46 y = 40 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_level"
+				maxWidth = 215
+				maxHeight = 20
+				format = left
+				pdx_tooltip = "lok_wonder_level_tt"
+			}
+		}
+
+		instantTextBoxType = {
+			name = "lok_wonder_entry_effect"
+			position = { x = 255 y = 15 }
+			font = "hoi_16mbs"
+			text = "lok_wonder_entry_effect"
+			maxWidth = 250
+			maxHeight = 54
+			format = left
+			pdx_tooltip = "lok_wonder_effect_tt"
+		}
+
+		# Lines one and two: progress bar, paid and total cost, state of the work
+		containerWindowType = {
+			name = "lok_wonder_entry_project_group"
+			position = { x = 490 y = 13 }
+			size = { width = 200 height = 60 }
+
+			iconType = {
+				name = "lok_wonder_entry_bar"
+				position = { x = 0 y = 4 }
+				spriteType = "GFX_lok_olc_progress_bar"
+				scale = 0.95
+				alwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_progress"
+				position = { x = 0 y = 17 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_progress"
+				maxWidth = 172
+				maxHeight = 20
+				format = left
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_paused"
+				position = { x = 0 y = 17 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_paused"
+				maxWidth = 172
+				maxHeight = 20
+				format = left
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_idle"
+				position = { x = 0 y = 17 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_idle"
+				maxWidth = 172
+				maxHeight = 20
+				format = left
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_next"
+				position = { x = 0 y = 17 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_next"
+				maxWidth = 172
+				maxHeight = 20
+				format = left
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_blocked"
+				position = { x = 0 y = 0 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_blocked"
+				maxWidth = 188
+				maxHeight = 54
+				format = left
+			}
+		}
+
+		# Line three, left: who works on it
+		containerWindowType = {
+			name = "lok_wonder_entry_flags_group"
+			position = { x = 490 y = 47 }
+			size = { width = 160 height = 20 }
+
+			instantTextBoxType = {
+				name = "lok_wonder_entry_contributors"
+				position = { x = 0 y = 0 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_contributors"
+				maxWidth = 150
+				maxHeight = 20
+				format = left
+				pdx_tooltip = "lok_wonder_contributors_tt"
+			}
+		}
+
+		# Lines one and two, right: only one of these shows
+		containerWindowType = {
+			name = "lok_wonder_entry_buttons_group"
+			position = { x = 648 y = 12 }
+			size = { width = 33 height = 32 }
+
+			buttonType = {
+				name = "lok_wonder_entry_start"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_launch"
+				clicksound = lok_wonder_build_start
+				pdx_tooltip = "lok_wonder_start_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_entry_pause"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_btn_pause"
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_pause_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_entry_leave"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_wonder_btn_pause"
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_leave_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_entry_resume"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_launch"
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_resume_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_entry_join"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_launch"
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_join_tt"
+			}
+		}
+
+		# Line three, right: priority
+		containerWindowType = {
+			name = "lok_wonder_entry_weight_group"
+			position = { x = 624 y = 44 }
+			size = { width = 60 height = 26 }
+
+			buttonType = {
+				name = "lok_wonder_entry_weight_minus"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_minus"
+				scale = 0.7
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_weight_minus_tt"
+			}
+			instantTextBoxType = {
+				name = "lok_wonder_entry_weight"
+				position = { x = 10 y = 3 }
+				font = "hoi_16mbs"
+				text = "lok_wonder_entry_weight"
+				maxWidth = 36
+				maxHeight = 20
+				format = center
+				pdx_tooltip = "lok_wonder_weight_tt"
+			}
+			buttonType = {
+				name = "lok_wonder_entry_weight_plus"
+				position = { x = 35 y = 0 }
+				quadTextureSprite = "GFX_lok_olc_btn_plus"
+				scale = 0.7
+				clicksound = click_default
+				pdx_tooltip = "lok_wonder_weight_plus_tt"
+			}
+		}
+
+		instantTextBoxType = {
+			name = "lok_wonder_entry_join_label"
+			position = { x = 600 y = 47 }
+			font = "hoi_16mbs"
+			text = "lok_wonder_entry_join_label"
+			maxWidth = 80
+			maxHeight = 20
+			format = right
+		}
+	}
+}

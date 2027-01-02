@@ -255,6 +255,35 @@ def check_startup_scope(text: str) -> None:
             visit(child(startup.children, 'effect').children)
 
 
+def check_decision_allowed():
+    """The allowed block of a decision rejects has_country_flag, scripted triggers included (error.log 2027-01-02)."""
+    def body(text, start):
+        depth = 0
+        for i in range(text.index('{', start), len(text)):
+            depth += {'{': 1, '}': -1}.get(text[i], 0)
+            if not depth:
+                return text[start:i + 1]
+        return text[start:]
+
+    def clean(path):
+        return re.sub(r'#.*', '', read_text(path))
+    triggers = {}
+    for path in (ROOT / 'common/scripted_triggers').glob('*.txt'):
+        text = clean(path)
+        for m in re.finditer(r'(?m)^(\w+)\s*=\s*\{', text):
+            triggers[m[1]] = body(text, m.start())
+    flagged = {n for n, b in triggers.items() if 'has_country_flag' in b}
+    while more := {n for n, b in triggers.items() if n not in flagged and flagged & set(re.findall(r'\w+', b))}:
+        flagged |= more
+    bad = []
+    for path in (ROOT / 'common/decisions').glob('*.txt'):
+        text = clean(path)
+        for m in re.finditer(r'(?m)^\t\tallowed\s*=\s*\{', text):
+            if (flagged | {'has_country_flag'}) & set(re.findall(r'\w+', body(text, m.start()))):
+                bad.append(f"{path.name}:{text.count(chr(10), 0, m.start()) + 1}")
+    assert not bad, f'has_country_flag in allowed, move it to visible: {bad}'
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game', type=Path, help='Installed game root, for inherited GUI sprite checks')
@@ -265,6 +294,7 @@ def main() -> int:
         check_gui(args.game)
         count = check_localisation()
         check_fallbacks()
+        check_decision_allowed()
         world = World(ROOT)
         assert not world.warnings, world.warnings
         check_history(world, baseline)

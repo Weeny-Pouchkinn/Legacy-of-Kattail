@@ -59,4 +59,10 @@ of agent_tools/generate_credits.py. Preserve any manual page adjustments
 there before rebuilding. All Credits failed to scroll with one tall child
 window. Keep rows directly inside the scrolling frame and test the wheel
 and slider down to Contact in game.
+
+Scripted lists that scroll in other mods share one set-up: a container with verticalScrollbar, margin and
+a background (GFX_tiled_window_transparent), around a gridBoxType of 100%% width and height. Their rows do not
+set clipping = no. The slider works in the Wonders panel (user, in game). The background must not have
+alwaystransparent = yes: with it the slider worked but the mouse wheel did not, and 170 of 199 wheel lists in the base
+game have a background that catches the mouse. The wheel fix is not confirmed in game yet.
 - Starting food balance per country, species traits included: python agent_tools/food_audit.py [--all].

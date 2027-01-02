@@ -12,6 +12,9 @@ Differences from the plan below:
 - AI tier one keeps one factory on buses and one on modules (2 in total, not 1). With one factory
   shared, either satellites or colonies would never advance.
 - The satellite icon leaves out the dishes.
+- User change, 2027-01-02: centers use **oil instead of rare earths**, modifiers and Reusable Rocketry
+  included, because too much already used rare earths. A shortage scales the output by the **average**
+  share of the three resources, shown as "% met" in the panel, not by the scarcest one.
 - The map model is the Buran Energia launchpad, built by `agent_tools/build_space_center.py`.
 
 ## User's design

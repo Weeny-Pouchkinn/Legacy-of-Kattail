@@ -2941,7 +2941,10 @@ apply_wonder_effects = {
 	add_to_temp_variable = { lok_wonder_output_mult_temp = modifier@lok_wonder_output_mult }
 
 	every_controlled_state = {
-		limit = { check_variable = { wonder > 0 } }
+		limit = {
+			check_variable = { wonder > 0 }
+			NOT = { check_variable = { lok_wonder > 0 } } #Wonders use level spirits (lok_wonder_refresh)
+		}
 		controller = {
 			if = {
 				limit = { NOT = { has_dynamic_modifier = { modifier = lok_wonder_modifier } } }
@@ -3009,6 +3012,11 @@ remove_wonder = { #State scope, if you need to remove every wonder in a country 
 		clear_array = wonder_modifiers_values_real
 		#Removing Wonder Variable
 		set_variable = { wonder = 0 }
+		#Level system: back to level 0, the ruin can be rebuilt
+		if = {
+			limit = { check_variable = { lok_wonder > 0 } }
+			lok_wonder_destroy = yes
+		}
 		#Recalculating the Wonder Modifier for the controller
 		controller = { apply_wonder_effects = yes }
 	}
@@ -3203,6 +3211,7 @@ dismantle_katlantropa_dam = {
 		destroy_entity = 900002
 		LOK_spawn_lower_crabspian_sea = yes
 		1324 = {
+			lok_wonder_remove = yes #Flooded, so it cannot be rebuilt
 			remove_wonder = yes
 			flood_state_with_sea = yes
 			set_building_level = {

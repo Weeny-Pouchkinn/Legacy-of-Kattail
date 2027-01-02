@@ -76,7 +76,10 @@ political_actions = {
 
 			hidden_effect = {
 				event_target:steelloft_location = {
-					#Remove wonder from old state
+					#Remove wonder from old state, its level and paid IC move along
+					set_temp_variable = { t_moved_level = lok_wonder_level }
+					set_temp_variable = { t_moved_progress = lok_wonder_progress }
+					lok_wonder_remove = yes
 					remove_wonder = yes
 					#Remove 20VP from the Steelloft province in the old state
 					if = {
@@ -123,6 +126,11 @@ political_actions = {
 
 					#Setup wonder
 					set_variable = { wonder = 18 }
+					set_variable = { lok_wonder = 18 }
+					set_variable = { lok_wonder_level = t_moved_level }
+					set_variable = { lok_wonder_progress = t_moved_progress }
+					lok_wonder_register = yes
+					lok_wonder_level_changed = yes
 					setup_wonder_array = yes
 					set_variable = { wonder_modifiers_values^25 = 2 } #Offmap Civilian Factories
 					set_variable = { wonder_modifiers_values^32 = 2 } #Offmap Military Factories

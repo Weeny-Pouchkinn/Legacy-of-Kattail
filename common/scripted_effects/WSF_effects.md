@@ -21,13 +21,13 @@ A splinter event transfers the region, then runs the setup in the scope of the t
 
 Keep political and capital values literal. WSF_set_up_claimant flags the tag, copies the technology of WSF, adds cores on all WSF_starting_state states and loads the generic tree and faction rules. DHA, BLA and ORE receive WSF divisions instead of WSF_raise_katzen.
 
-WSF_return_to_region (scope: a beaten country from global.WSF_claimants, alive or dead) removes the civil war name, flag and status, retires Bobert, and removes every core outside original_cores_array. It runs from on_annex, on_peaceconference_ended and WSF_reunite. The winner stays in the array, so it also returns to its region if it is conquered later. WSF keeps its name and its starting cores. Example: `FROM = { WSF_return_to_region = yes }`, limited by WSF_has_civil_war_identity.
+WSF_return_to_region (scope: a beaten country from global.WSF_claimants, alive or dead) removes the civil war name, flag and status, and removes every core outside original_cores_array. It runs from on_annex, on_peaceconference_ended and WSF_reunite. The winner stays in the array, so it also returns to its region if it is conquered later. WSF keeps its name and its starting cores. Example: `FROM = { WSF_return_to_region = yes }`, limited by WSF_has_civil_war_identity.
 
 LOK_WSF.17 runs with the new country as ROOT one hour later. Katzen claimants load history/units/<TAG>_civil_war.txt using the shared Katzoshie Infantry template. WSF_enter_war pairs each newcomer with all earlier claimants after setup has flagged it. WSF_raise_guard creates eight infantry divisions for each peaceful secession in country scope.
 
 LOK_WSF.12 sets WSF_war_ready directly. The weekly country hook runs WSF_reunite on the sole independent, uncapitulated claimant controlling eligible starting territory. The tag selects the deployment and the victory announcement. It closes the check, absorbs remaining defeated opponents and its own claimant puppets, moves the capital to Crngrad and unlocks the decisions through WSF_reunified. The seven splinters use _UNITED cosmetic tags upon victory. The federal government retains its name. The global WSF_claimants array records all eight tags at entry.
 
-WSF_install_zimmewrman (scope: FKN, from LOK_WSF.17, no inputs) creates FKN_Zimmewrman as the conservative leader. Example: `WSF_install_zimmewrman = yes`. He is not in its history, so a released Belkansavet gets a generic leader.
+FKN_Zimmewrman (Bobert) is recruited in the history of FKN and leads its social conservatives from the start. No script adds or removes him.
 
 ## After the war
 

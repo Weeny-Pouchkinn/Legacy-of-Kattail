@@ -1,0 +1,828 @@
+# Wonders. Scope: the state that holds the Wonder. Names, icons and effects: lok_wonder_data_scripted_loc.txt.
+
+# Second line of a row: whom the Wonder helps, and its tooltip.
+defined_text = {
+	name = GetLokWonderOwnerLine
+	text = {
+		trigger = { check_variable = { lok_wonder_level < 1 } }
+		localization_key = lok_wonder_owner_unbuilt
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 0 } }
+		localization_key = lok_wonder_owner_benefits
+	}
+	text = {
+		localization_key = lok_wonder_owner_nobody
+	}
+}
+
+defined_text = {
+	name = GetLokWonderOwnerTip
+	text = {
+		trigger = { check_variable = { lok_wonder_level < 1 } }
+		localization_key = lok_wonder_status_none
+	}
+	text = {
+		localization_key = lok_wonder_owner_tip
+	}
+}
+
+defined_text = {
+	name = GetLokWonderShared
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 1 } }
+		localization_key = lok_wonder_owner_shared
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+# What a bridge, tunnel or canal does: only once it is built.
+defined_text = {
+	name = GetLokWonderWorks
+	text = {
+		trigger = { check_variable = { lok_wonder_level > 0 } }
+		localization_key = lok_wonder_works_yes
+	}
+	text = {
+		localization_key = lok_wonder_works_no
+	}
+}
+
+# Behind paid and total IC. Crossings cost six digits, so there is no room for the icon.
+defined_text = {
+	name = GetLokWonderUnit
+	text = {
+		trigger = { lok_wonder_is_crossing = yes }
+		localization_key = lok_wonder_status_none
+	}
+	text = {
+		localization_key = lok_wonder_unit
+	}
+}
+
+# After the level in the panel. A foreign Wonder does not show its effective level.
+defined_text = {
+	name = GetLokWonderStatus
+	text = {
+		trigger = { OR = { check_variable = { lok_wonder_level < 1 } check_variable = { lok_wonder_group = 7 } lok_wonder_is_crossing = yes } }
+		localization_key = lok_wonder_status_none
+	}
+	text = {
+		localization_key = lok_wonder_status_panel
+	}
+}
+
+# Under the level in the map mode and the state view.
+defined_text = {
+	name = GetLokWonderMapStatus
+	text = {
+		trigger = { check_variable = { lok_wonder_level < 1 } }
+		localization_key = lok_wonder_status_needs
+	}
+	text = {
+		trigger = { lok_wonder_is_crossing = yes }
+		localization_key = lok_wonder_status_none
+	}
+	text = {
+		localization_key = lok_wonder_status_effective
+	}
+}
+
+# Name in the map mode. The downed airships are not in the level system.
+defined_text = {
+	name = GetLokWonderMapName
+	text = {
+		trigger = { check_variable = { lok_wonder > 0 } }
+		localization_key = lok_wonder_map_name
+	}
+	text = {
+		localization_key = lok_wonder_map_name_old
+	}
+}
+
+defined_text = {
+	name = GetLokWonderMapText
+	text = {
+		trigger = { check_variable = { lok_wonder > 0 } }
+		localization_key = lok_wonder_map_text
+	}
+	text = {
+		localization_key = lok_wonder_map_text_old
+	}
+}
+
+# Why the effective level differs. The flags come from lok_wonder_update_effective and lok_wonder_show_our_values.
+defined_text = {
+	name = GetLokWonderCapital
+	text = {
+		trigger = { has_state_flag = lok_wonder_in_capital }
+		localization_key = lok_wonder_status_capital
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderNoncore
+	text = {
+		trigger = { has_state_flag = lok_wonder_on_noncore }
+		localization_key = lok_wonder_status_noncore
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderOccupied
+	text = {
+		trigger = { has_state_flag = lok_wonder_is_occupied }
+		localization_key = lok_wonder_status_occupied
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderShare
+	text = {
+		trigger = { has_state_flag = lok_wonder_from_subject }
+		localization_key = lok_wonder_status_subject
+	}
+	text = {
+		trigger = { has_state_flag = lok_wonder_from_ally }
+		localization_key = lok_wonder_status_ally
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+# Flags of lok_wonder_users, as many as there are.
+defined_text = {
+	name = GetLokWonderUsers
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 1 } }
+		localization_key = lok_wonder_users_1
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 2 } }
+		localization_key = lok_wonder_users_2
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 3 } }
+		localization_key = lok_wonder_users_3
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 4 } }
+		localization_key = lok_wonder_users_4
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 5 } }
+		localization_key = lok_wonder_users_5
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num = 6 } }
+		localization_key = lok_wonder_users_6
+	}
+	text = {
+		localization_key = lok_wonder_users_many
+	}
+}
+
+# Why a project cannot start, or what somebody else does here. ROOT: the player.
+defined_text = {
+	name = GetLokWonderBlocker
+	text = {
+		trigger = { check_variable = { lok_wonder_level > 0 } lok_wonder_has_project = yes }
+		localization_key = lok_wonder_blocked_foreign
+	}
+	text = {
+		trigger = { lok_wonder_is_reserved = yes }
+		localization_key = lok_wonder_blocked_reserved
+	}
+	text = {
+		localization_key = lok_wonder_blocked_states
+	}
+}
+
+# Contributors and the countries that share a Wonder: one text for each slot of the arrays. The game reads hidden elements
+# too, so an empty slot must not ask for a name.
+defined_text = {
+	name = GetLokWonderContributors
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num = 1 } }
+		localization_key = lok_wonder_contributors_1
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num = 2 } }
+		localization_key = lok_wonder_contributors_2
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num = 3 } }
+		localization_key = lok_wonder_contributors_3
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 3 } }
+		localization_key = lok_wonder_contributors_many
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip0
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 0 } }
+		localization_key = lok_wonder_contributor_tip_0
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind0
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 0 } check_variable = { lok_wonder_slot_kinds^0 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 0 } check_variable = { lok_wonder_slot_kinds^0 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 0 } check_variable = { lok_wonder_slot_kinds^0 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip1
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 1 } }
+		localization_key = lok_wonder_contributor_tip_1
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind1
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 1 } check_variable = { lok_wonder_slot_kinds^1 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 1 } check_variable = { lok_wonder_slot_kinds^1 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 1 } check_variable = { lok_wonder_slot_kinds^1 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip2
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 2 } }
+		localization_key = lok_wonder_contributor_tip_2
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind2
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 2 } check_variable = { lok_wonder_slot_kinds^2 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 2 } check_variable = { lok_wonder_slot_kinds^2 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 2 } check_variable = { lok_wonder_slot_kinds^2 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip3
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 3 } }
+		localization_key = lok_wonder_contributor_tip_3
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind3
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 3 } check_variable = { lok_wonder_slot_kinds^3 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 3 } check_variable = { lok_wonder_slot_kinds^3 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 3 } check_variable = { lok_wonder_slot_kinds^3 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip4
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 4 } }
+		localization_key = lok_wonder_contributor_tip_4
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind4
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 4 } check_variable = { lok_wonder_slot_kinds^4 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 4 } check_variable = { lok_wonder_slot_kinds^4 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 4 } check_variable = { lok_wonder_slot_kinds^4 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip5
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 5 } }
+		localization_key = lok_wonder_contributor_tip_5
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind5
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 5 } check_variable = { lok_wonder_slot_kinds^5 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 5 } check_variable = { lok_wonder_slot_kinds^5 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 5 } check_variable = { lok_wonder_slot_kinds^5 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip6
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 6 } }
+		localization_key = lok_wonder_contributor_tip_6
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind6
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 6 } check_variable = { lok_wonder_slot_kinds^6 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 6 } check_variable = { lok_wonder_slot_kinds^6 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 6 } check_variable = { lok_wonder_slot_kinds^6 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagTip7
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 7 } }
+		localization_key = lok_wonder_contributor_tip_7
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagKind7
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 7 } check_variable = { lok_wonder_slot_kinds^7 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 7 } check_variable = { lok_wonder_slot_kinds^7 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_contributors^num > 7 } check_variable = { lok_wonder_slot_kinds^7 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderFlagMore
+	text = {
+		trigger = { check_variable = { lok_wonder_unnamed > 0 } }
+		localization_key = lok_wonder_contributor_tip_more
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip1
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 1 } }
+		localization_key = lok_wonder_user_tip_1
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind1
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 1 } check_variable = { lok_wonder_user_kinds^1 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 1 } check_variable = { lok_wonder_user_kinds^1 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 1 } check_variable = { lok_wonder_user_kinds^1 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip2
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 2 } }
+		localization_key = lok_wonder_user_tip_2
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind2
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 2 } check_variable = { lok_wonder_user_kinds^2 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 2 } check_variable = { lok_wonder_user_kinds^2 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 2 } check_variable = { lok_wonder_user_kinds^2 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip3
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 3 } }
+		localization_key = lok_wonder_user_tip_3
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind3
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 3 } check_variable = { lok_wonder_user_kinds^3 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 3 } check_variable = { lok_wonder_user_kinds^3 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 3 } check_variable = { lok_wonder_user_kinds^3 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip4
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 4 } }
+		localization_key = lok_wonder_user_tip_4
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind4
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 4 } check_variable = { lok_wonder_user_kinds^4 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 4 } check_variable = { lok_wonder_user_kinds^4 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 4 } check_variable = { lok_wonder_user_kinds^4 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip5
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 5 } }
+		localization_key = lok_wonder_user_tip_5
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind5
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 5 } check_variable = { lok_wonder_user_kinds^5 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 5 } check_variable = { lok_wonder_user_kinds^5 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 5 } check_variable = { lok_wonder_user_kinds^5 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip6
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 6 } }
+		localization_key = lok_wonder_user_tip_6
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind6
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 6 } check_variable = { lok_wonder_user_kinds^6 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 6 } check_variable = { lok_wonder_user_kinds^6 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 6 } check_variable = { lok_wonder_user_kinds^6 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip7
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 7 } }
+		localization_key = lok_wonder_user_tip_7
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind7
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 7 } check_variable = { lok_wonder_user_kinds^7 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 7 } check_variable = { lok_wonder_user_kinds^7 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 7 } check_variable = { lok_wonder_user_kinds^7 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip8
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 8 } }
+		localization_key = lok_wonder_user_tip_8
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind8
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 8 } check_variable = { lok_wonder_user_kinds^8 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 8 } check_variable = { lok_wonder_user_kinds^8 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 8 } check_variable = { lok_wonder_user_kinds^8 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip9
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 9 } }
+		localization_key = lok_wonder_user_tip_9
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind9
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 9 } check_variable = { lok_wonder_user_kinds^9 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 9 } check_variable = { lok_wonder_user_kinds^9 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 9 } check_variable = { lok_wonder_user_kinds^9 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip10
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 10 } }
+		localization_key = lok_wonder_user_tip_10
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind10
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 10 } check_variable = { lok_wonder_user_kinds^10 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 10 } check_variable = { lok_wonder_user_kinds^10 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 10 } check_variable = { lok_wonder_user_kinds^10 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserTip11
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 11 } }
+		localization_key = lok_wonder_user_tip_11
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserKind11
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 11 } check_variable = { lok_wonder_user_kinds^11 = 1 } }
+		localization_key = lok_wonder_kind_puppet
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 11 } check_variable = { lok_wonder_user_kinds^11 = 2 } }
+		localization_key = lok_wonder_kind_overlord
+	}
+	text = {
+		trigger = { check_variable = { lok_wonder_users^num > 11 } check_variable = { lok_wonder_user_kinds^11 = 3 } }
+		localization_key = lok_wonder_kind_faction
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}
+
+defined_text = {
+	name = GetLokWonderUserMore
+	text = {
+		trigger = { check_variable = { lok_wonder_users_unnamed > 0 } }
+		localization_key = lok_wonder_user_tip_more
+	}
+	text = {
+		localization_key = lok_wonder_status_none
+	}
+}

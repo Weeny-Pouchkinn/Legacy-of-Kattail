@@ -6,11 +6,13 @@ then plans and applies. Check the phase before changing a computed value.
 
 OLC comes from Space Centers (building space_center, undamaged levels in controlled states), less
 what a resource shortage takes away, plus lok_olc_flat. Only OLC that projects use is produced, and
-it draws aluminium, rare earths (chromium) and power through lok_space_exploitation. Satellites
+it draws aluminium, oil and power through lok_space_exploitation. Satellites
 spend one Satellite Bus per OLC, colonies and upgrades one Habitat Module. Transport spends none.
 
 - lok_olc_limit says what holds the programme back (1 centers, 2-4 resources, 5 buses, 6 modules,
   7 projects). Look at it first, then at lok_olc_centers, the lok_olc_offer_* and the stocks.
+- lok_olc_met_<resource> is the share of the full usage we can supply (1 when nothing is used). The
+  average of the three scales the output, and each resource is drawn only as far as it is met.
 - Equipment is spent in accrue, in whole units. Fractions wait in lok_olc_bus_reserve and
   lok_olc_module_reserve. The plan only lowers demand to what the stock can supply until the next
   weekly update (lok_olc_week_day, set in LOK_on_actions.txt).

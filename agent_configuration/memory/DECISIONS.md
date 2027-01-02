@@ -1,5 +1,27 @@
 # Decisions
 
+## 2027-01-02 - Space Centers use oil, and shortages scale output - Claude
+
+User decision. Space Centers use aluminium, oil and power, not rare earths, because too much already uses those. A shortage never stops them alone: output is scaled by the average share of the three resources that is met.
+
+## 2027-01-02 - Betharian Power Plant, university moved to Meon - Claude
+
+User decisions. New Wonder 45 in Ost-Meon (state 595, province 15572), level 2, +50 energy and +5% factory output a level. A state holds one Wonder, so the Südkatzelandisch Universität moved to Meon (state 593, province 7459), MEO's capital. The Great Shipyards of Auralia moved from Mewzley (116) to Auralia (state 1408, province 4970). Ids 26 to 44 stay the crossings.
+
+## 2027-01-02 - Wonders panel texts and province icons - Claude
+
+User decisions. The panel is 760 wide. Rows are three lines: name with the controller's flag, "Benefactors: flags" or "Unbuilt", "Level X of Y (Effective: N)". Names, relations, level reasons and the step per level are in tooltips, as are the contributors. Each bonus takes one line with the game's own modifier name. Order: Wonders, then crossings, both alphabetical, whoever holds them. Checkboxes Monuments and Infrastructure. Hovering the name shows the description. Crossings have a province icon too, in the province that ships pass (fourth column of map/adjacencies.csv), while they are open. The start button plays the megastructure start sound of Stellaris (lok_wonder_build_start). Overlords share with every subject too, whatever its autonomy type, one level lower. Players get a popup when a friend's Wonder starts to help them or stops because the friendship ended, and when a friend builds or upgrades one in any way. Gaining or losing a Wonder works and shows a popup in every transfer, not only in war. Unbuilt rows list the required states on the right. Every Wonder shows its icon in the province view, none has a map model (only the two dams keep their own).
+
+## 2027-01-02 - All Wonders use levels - Claude
+
+User decisions. Every Wonder is on the level system with at most three bonuses. The old system is shelved, not deleted. Controlling without owning costs a level, a non-core another one, and the capital is always +1. A captured Wonder keeps its level. Riesigerwerks: siegebreaker cost -10% a level. Auralian shipyards: refit speed +5%, frigate and destroyer cost -5%. Südkatzelandisch Universität: computing research +5%, not all research. Filters: Owned, Subjects, Allies and Unbuilt are on by default, Unavailable and Foreign are off. Foreign rows show who benefits and that an upgrade runs, without numbers.
+
+## 2027-01-02 - Wonders get levels - Claude
+
+User decision. They are called Wonders, not Monuments, in text and code. Wonders, bridges and canals are paid for in IC by a share of the civilian factories. Wonders have five levels, one less on a non-core (down to 0) and one more in the capital. Bridges and canals have one level. Blimp carriers are not part of this. Puppets, overlord and faction members can contribute without a reward and cannot be refused. Wonders of puppets and faction members help us too, at the holder's effective level minus 1. Holding a shore needs us, a subject or an ally, a guarantee is not enough. Levels work through hidden spirits, not dynamic modifiers. Plan: plans/wonders.md.
+
+The High Command overview is open to every country (user decision). Its decision category still needs a member or a Herzlands nation.
+
 ## 2027-01-02 - Rail technologies follow the base game - Claude
 
 User decision. The tree is the base game's: Diesel Train (root), War Austerity Train, Armored Train and Railway Gun, with the base game's IDs. The steam, gas turbine, fuel cell, nuclear and coilgun tiers are gone. The base game's Super-Heavy Railway Gun project is the Rail Missile System and keeps its IDs. The railway gun is weak on purpose (attack 10).

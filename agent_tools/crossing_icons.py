@@ -205,7 +205,7 @@ def sheet(icons):
     cols, w, h, top = 4, 462, 196, 90
     im = Image.new("RGB", (cols * w + 20, top + math.ceil(len(icons) / cols) * h + 12), (30, 32, 34))
     d = ImageDraw.Draw(im)
-    d.text((20, 14), "Bridges, tunnels and canals as Monuments", font=title, fill=(240, 236, 228))
+    d.text((20, 14), "Bridges, tunnels and canals as Wonders", font=title, fill=(240, 236, 228))
     d.text((20, 50), "Each card: open, destroyed, not built yet, and the same at game size (32 px). The shores are the real states.", font=font, fill=(170, 170, 168))
     for k, (name, frames) in enumerate(icons.items()):
         x, y = 10 + k % cols * w, top + k // cols * h

@@ -51,7 +51,7 @@ Focus trees: `AUR_REGENCY_TREE`, 162 focuses. Coordinates are absolute (relative
 
 - `AUR_did_not_kill_roqualians`: 2 focuses, x -5..13; set in events/AUR_events.txt:844 (AUR_event.291); common/national_focus/AUR.txt:1891
 - `AUR_killed_roqualians`: 2 focuses, x -3..19; set in events/AUR_events.txt:612 (AUR_event.20); events/AUR_events.txt:836 (AUR_event.291); common/national_focus/AUR.txt:1897
-- `formed_css`: 1 focuses, x 18..18; set in events/LOK_journal_events.txt:924 (LOK_MEW.2); events/LOK_journal_events.txt:941 (LOK_MEW.2); common/decisions/lok_journal_entries.txt:860
+- `formed_css`: 1 focuses, x 18..18; set in events/LOK_journal_events.txt:929 (LOK_MEW.2); events/LOK_journal_events.txt:946 (LOK_MEW.2); common/decisions/lok_journal_entries.txt:860
 - `AUR_kpk_agreed_autohubs`: 1 focuses, x -2..-2; set in events/AUR_events.txt:1279 (AUR_event.51)
 
 ### Files

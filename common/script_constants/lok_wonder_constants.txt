@@ -1,0 +1,64 @@
+# Wonders tuning. Read in script with set_temp_variable = { name = constant:lok_wonder.key }.
+# Keys must not contain digits. Plan: agent_configuration/memory/plans/wonders.md
+# IC is stored in thousands everywhere, because script numbers stop at 2,147,483.
+lok_wonder = {
+	schema = {
+		any_key = yes
+		data = fixed_point
+	}
+
+	# Wonder ids: 1 to 25 are the ids in the variable wonder, 26 to 44 the bridges, tunnels and canals, 45 and up Wonders again.
+	first_crossing = 26
+	last_crossing = 44
+
+	# Levels. Start levels and bonuses are in agent_tools/wonder_data.py.
+	start_level = 3
+	max_level = 5
+	crossing_max_level = 1
+	capital_bonus = 1
+	noncore_penalty = 1
+	# For a state that we control but do not own.
+	occupied_penalty = 1
+	# Levels lost when a puppet's or ally's Wonder helps us.
+	partner_penalty = 1
+
+	# Costs in thousands of IC
+	cost_level_one = 10
+	cost_level_two = 10
+	cost_level_three = 18
+	cost_level_four = 32
+	cost_level_five = 52
+
+	# A project can use at most its cost divided by this many weeks.
+	min_weeks_upgrade = 26
+
+	# Factories. One civilian factory makes 28 IC a week (7 x BASE_FACTORY_SPEED), here in thousands.
+	ic_per_civ_week = 0.028
+	# 1 if the game takes the factories we draw out of the pool counter, 0 if it does not.
+	civ_pool_add_back = 1
+	share_default = 20
+	# Share an AI puppet gives to its overlord's projects.
+	ai_share = 10
+	share_step = 5
+	share_step_large = 25
+	share_max = 100
+
+	# Priorities
+	weight_default = 5
+	weight_max = 10
+	allocation_passes = 8
+
+	# Display. Frames of GFX_lok_wonder_share_bar and GFX_lok_olc_progress_bar, minus one.
+	share_frames = 20
+	progress_frames = 40
+	# Flags in a row of the panel, then +N, and names in their tooltips. lok_wonder_panel_scripted_loc.txt has one
+	# text for each, so change both.
+	benefit_flags = 6
+	benefit_names = 12
+	# Three contributors show three flags, more show two and +N.
+	contributor_flags = 2
+	contributor_names = 8
+	days_per_week = 7
+	ic_per_thousand = 1000
+	never = 999999
+}

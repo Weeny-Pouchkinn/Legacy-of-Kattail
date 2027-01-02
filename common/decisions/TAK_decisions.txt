@@ -759,6 +759,15 @@ TAK_painting_cat = {
 		remove_effect = {
 			FROM = {
 				custom_effect_tooltip = TAK_move_to_charles_proper_tt
+				if = { #Before the factories go
+					limit = {
+						OR = {
+							check_variable = { building_level@industrial_complex > 1 }
+							check_variable = { building_level@arms_factory > 1 }
+						}
+					}
+					349 = { lok_wonder_gain_level = yes }
+				}
 				add_extra_state_shared_building_slots = -2
 				add_compliance = -10
 				if = {

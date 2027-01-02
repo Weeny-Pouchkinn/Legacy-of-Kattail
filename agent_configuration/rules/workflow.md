@@ -63,6 +63,8 @@ Report exactly what ran. After moving tools, verify generated header paths with 
   compile, and the validators matching the changed files or country (map
   changes: `validate_map.py`). It prints only new problems; problems already in
   HEAD count as pre-existing. Then review `git diff --stat` for unrelated edits.
+- check.py does not run agent_tools/test_*.py. Run the one of every subsystem you touch, for example test_khc.py
+  after changing what lok_khc_effects.txt calls.
 - Validator failures are not compared with HEAD: map failures block unless
   proven pre-existing.
 - `loc_analyzer.py` rewrites the tracked `loc_analysis_results.txt`; restore it
@@ -98,3 +100,4 @@ Report exactly what ran. After moving tools, verify generated header paths with 
 
 End with: what changed, files, important IDs, validation actually run,
 uncertainties, and genuine follow-ups only.
+- The user edits .gui and .yml files by hand between turns. Before regenerating or rewriting one, compare its modification time with your last write, and if it is newer edit it in place and keep their positions and texts.

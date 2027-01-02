@@ -19,6 +19,6 @@ No local focus definitions found. Check explicit loads above.
 - Characters: `common/characters/MCF.txt`
 - Localisation: `localisation/english/countries/MCF_l_english.yml`
 - History: `history/countries/MCF - Cloudstriders.txt`
-- Event namespaces: `MCF_event` (2 events, MCF_events.txt)
+- Event namespaces: `MCF_event` (4 events, MCF_events.txt)
 
 <!-- GENERATED END -->

@@ -1,7 +1,9 @@
 # Corner popups that look like the vanilla lower-right notifications. See lok_toast_effects.md.
 # GUI: interface/LOK_ui_toasts.gui. One popup is one index across all lok_toast_* arrays.
 # Types: 1 spy, 2 GPS, 3 relay, 4 interceptor, 5 solar, 6 colony founded, 7 colony upgraded,
-# 8 troops arrived, 9 states cored, 10 nuclear strike report.
+# 8 troops arrived, 9 states cored, 10 nuclear strike report, 11 our Wonder finished, 12 a partner's,
+# 13 we seized a Wonder in a war, 14 we lost one in a war, 15 and 16 the same without a war,
+# 17 a friend's Wonder starts to help us, 18 it stops because the friendship ended.
 
 # Lifetime, the vanilla NGame.INFO_MESSAGE_TIMEOUT_DAYS = 3. Must stay under a week: weekly reports share
 # their work arrays. Only this file uses these.
@@ -12,7 +14,7 @@
 @TOAST_BAR_FRAMES = 36
 
 # COUNTRY. Shows a popup to a human player. Input temps: t_toast_type, and by type t_toast_value
-# (1-5, 7), t_toast_state (6-10), t_toast_nation (10) and the in and out lists (9, 10).
+# (1-5, 7, 11-18), t_toast_state (6-18), t_toast_nation (10-18) and the in and out lists (9, 10).
 lok_toast_push = {
 	if = {
 		limit = { is_ai = no }
@@ -21,11 +23,19 @@ lok_toast_push = {
 			set_temp_variable = { t_toast_state = 0 }
 		}
 		if = {
-			limit = { check_variable = { t_toast_type > 7 } }
+			limit = {
+				check_variable = { t_toast_type > 7 }
+				check_variable = { t_toast_type < 11 }
+			}
 			set_temp_variable = { t_toast_value = 0 }
 		}
 		if = {
-			limit = { check_variable = { t_toast_type < 9 } }
+			limit = {
+				OR = {
+					check_variable = { t_toast_type < 9 }
+					check_variable = { t_toast_type > 10 }
+				}
+			}
 			lok_toast_clear_lists = yes
 		}
 		if = {
@@ -368,6 +378,7 @@ lok_toast_open_row = {
 		if = {
 			limit = { NOT = { has_country_flag = lok_olc_panel_open } }
 			lok_khc_close_panel = yes
+			lok_wonder_close_panel = yes
 			set_country_flag = lok_olc_panel_open
 			lok_olc_tick = yes
 		}

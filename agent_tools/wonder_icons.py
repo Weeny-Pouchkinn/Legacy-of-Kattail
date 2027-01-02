@@ -100,12 +100,14 @@ def himezulte_airbase():
 
 
 def purrlin_exchange():
-    towers = arch(arch(Ink(), 5, 11, 3, 20), 21, 27, 3, 20)
-    arch(arch(towers, 7.3, 8.7, 5.5, 16, on=0), 23.3, 24.7, 5.5, 16, on=0)
-    hall = dome(Ink(), 17.5, 28, 12, 15)
-    hall.arc(17.5, 28, 7, 180, 360, w=.9, ry=14.6, on=0)
-    silo = arch(Ink(), 12, 17, 7, 24)
-    return [towers, hall, silo, dome(Ink(), 7, 28, 5.5, 7), dome(Ink(), 19, 28, 6, 7)]
+    """Columned trading hall in front of square office towers."""
+    towers = Ink().rect(4, 8, 10, 22).rect(11, 3, 17, 22).rect(19, 6, 27, 22)
+    for x, y0 in ((5.4, 10), (7.6, 10), (12.4, 5), (14.6, 5), (20.6, 8), (22.8, 8), (25, 8)):
+        towers.rect(x, y0, x + .9, 15, on=0)
+    hall = Ink().poly((16, 12), (30, 18), (2, 18)).rect(2, 18, 30, 19.6).rect(1, 26.4, 31, 28).rect(2.5, 25, 29.5, 26)
+    for x in (3.5, 8.1, 12.7, 17.3, 21.9, 26.5):
+        hall.rect(x, 20, x + 2.2, 25)
+    return [towers, hall]
 
 
 def sudkatzelandisch_university():
@@ -201,12 +203,18 @@ def gruyettburg_pharmaceutics():
 
 
 def unterflusionian_monument():
-    i = Ink().poly((15.2, 9), (16.8, 9), (18.3, 22), (13.7, 22)).line((9, 9.5), (12.5, 7.5), (16, 10), (19.5, 7.5), (23, 9.5), w=1)
-    i.line((11, 4.8), (16, 10), (21, 4.8), w=1)
-    for x, y, r in ((16, 5.2, 2.3), (11, 4.8, 1.9), (21, 4.8, 1.9), (8.6, 9.6, 1.7), (23.4, 9.6, 1.7)):
-        i.oval(x, y, r)
-    i.rect(11, 21.5, 21, 23.4).rect(8, 24.2, 24, 25.8).rect(5, 26.5, 27, 28)
-    return [i.rect(12, 23, 20, 24.5).rect(9, 25.5, 23, 27)]
+    """Statue: a katzen with one foot on a cowering humanoid plants a flag."""
+    flag = Ink().rect(19.6, 1, 20.9, 20).poly((20.9, 1.6), (24, 2.6), (27, 1.6), (30.5, 2.4), (30.5, 9), (27, 8.2), (24, 9.2), (20.9, 8.2))
+    katzen = Ink().oval(11.5, 7.6, 3.3, 2.9).poly((8.2, 6.8), (8.3, 2), (11, 5)).poly((14.8, 6.8), (14.7, 2), (12, 5))
+    katzen.poly((9, 10.6), (14, 10.6), (14.2, 18), (8.8, 18))
+    katzen.line((13, 11.8), (16.4, 13.4), (20.2, 11.4), w=1.9).line((10, 12), (15, 15.8), (20.2, 14.6), w=1.9)
+    katzen.line((10, 17), (9, 21.5), (9.2, 25.8), w=2.5).rect(8, 24.8, 11.4, 26).line((12.8, 17), (16.6, 17.8), (16.8, 20.2), w=2.4).rect(15.8, 19.2, 19, 20.4)
+    katzen.line((9.4, 17), (5.4, 18.4), (3.6, 15.6), (4.8, 12.6), w=1.5)
+    # On its knees and one elbow, head down, the other arm over it.
+    victim = Ink().line((16.4, 22.2), (23.4, 21.6), w=2.8).line((16.2, 22), (19.2, 25.2), w=2.2).rect(14, 24.9, 20, 26)
+    victim.line((23.2, 21.8), (23.4, 25.4), w=1.6).rect(22.6, 24.9, 25.4, 26).oval(27.6, 24, 1.9)
+    victim.line((23, 21), (26.4, 19.9), (30.2, 21), (30.6, 23), w=1.4)
+    return [flag, victim, katzen, Ink().rect(1.5, 26.7, 30.5, 28)]
 
 
 def charles():
@@ -340,12 +348,30 @@ def kattenburg():
     return [stern, bow, ground]
 
 
+def betharian_power_plant():
+    """After the Stellaris power plant: two pylons with an orb held by claws, and pods linked around the foot."""
+    def pylon(cx, top, r, w, bottom, rings):
+        orb = Ink().oval(cx, top + r, r)
+        mast = Ink().rect(cx - w / 2, top + 2 * r + .9, cx + w / 2, bottom)
+        for y in rings:
+            mast.rect(cx - w / 2 - 2, y, cx + w / 2 + 2, y + 1, on=0).rect(cx - w / 2 - 1.5, y + 1, cx + w / 2 + 1.5, y + 2)
+        for s in (-1, 1):
+            mast.line((cx + s * w * .4, top + 2 * r + 2.6), (cx + s * (r + 2.3), top + r * 1.25), (cx + s * (r + .7), top + r * .35), w=1.25)
+        return orb, mast
+    orb, mast = pylon(13, 1, 3, 4, 20, (11, 14, 17))
+    small, post = pylon(25, 9, 2, 2, 22, (17,))
+    foot = Ink().poly((9, 20), (17, 20), (20, 23), (20, 25), (6, 25), (6, 23)).rect(9, 22, 17, 23, on=0)
+    yard = Ink().rect(21, 22, 30, 25).rect(21, 19, 22, 22).rect(29, 19, 30, 22).rect(1, 27, 31, 28)
+    pods = [Ink().poly((x - 1.5, 24.4), (x + 1.5, 24.4), (x + 3, 27), (x - 3, 27)) for x in (4, 12, 20, 28)]
+    return [post, small, yard, mast, orb, foot, *pods]
+
+
 WONDERS = {1: katown_pyramid, 2: lionsburg_factory, 3: auralian_shipyards, 4: himezulte_airbase, 5: purrlin_exchange,
            6: sudkatzelandisch_university, 7: kattensbach_estates, 8: frankfurr_institute, 9: tailsbaden_borehole,
            10: stronien_hub, 11: punchiestadt_orchards, 12: kiffrance_plants, 13: gruyettburg_pharmaceutics,
            14: unterflusionian_monument, 15: charles, 16: rakvir_supercomputer, 17: lutecie_tower, 18: steelloft,
            19: katlantropa_dam, 20: great_lake_dam, 21: harelyne_spire, 22: bunville_palace, 23: missile_array,
-           24: blimp_carrier, 25: kattenburg}
+           24: blimp_carrier, 25: kattenburg, 45: betharian_power_plant}
 
 
 def flatten(inks, gap=.9):
@@ -428,7 +454,8 @@ def sheet(icons):
         x, y = 10 + k % cols * w, top + k // cols * h
         d.rounded_rectangle((x + 5, y + 5, x + w - 5, y + h - 5), 6, fill=(41, 43, 46))
         d.text((x + 16, y + 10), f"{n}. {name[n]}", font=font, fill=(236, 232, 224))
-        put(Image.open(old[n]).convert("RGBA"), x + 10, y + 62)
+        if n in old:
+            put(Image.open(old[n]).convert("RGBA"), x + 10, y + 62)
         put(icon.crop((0, 0, N, N)), x + 112, y + 40, 4)
         put(icon.crop((N, 0, 2 * N, N)), x + 236, y + 40, 4)
         put(icon.crop((0, 0, N, N)), x + 16, y + 142)

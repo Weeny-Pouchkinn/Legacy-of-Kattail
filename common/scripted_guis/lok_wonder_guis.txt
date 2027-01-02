@@ -1,0 +1,246 @@
+# Wonders panel. Layout: interface/LOK_ui_wonders.gui. Logic: common/scripted_effects/lok_wonder_effects.txt
+scripted_gui = {
+	lok_wonder_toggle = {
+		context_type = player_context
+		window_name = "lok_wonder_toggle_window"
+
+		ai_enabled = { always = no }
+
+		effects = {
+			lok_wonder_toggle_button_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_panel_open }
+					lok_wonder_close_panel = yes
+				}
+				else = { lok_wonder_open_panel = yes }
+			}
+		}
+	}
+
+	lok_wonder_panel = {
+		context_type = player_context
+		window_name = "lok_wonder_panel_window"
+		dirty = lok_wonder_gui_dirty
+
+		visible = { has_country_flag = lok_wonder_panel_open }
+
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			lok_wonder_entries = {
+				array = lok_wonder_list
+				change_scope = yes
+				entry_container = "lok_wonder_entry"
+			}
+		}
+
+		properties = {
+			lok_wonder_share_bar = { frame = lok_wonder_share_frame }
+			lok_wonder_filter_owned = { frame = lok_wonder_box_owned }
+			lok_wonder_filter_subjects = { frame = lok_wonder_box_subjects }
+			lok_wonder_filter_allies = { frame = lok_wonder_box_allies }
+			lok_wonder_filter_unbuilt = { frame = lok_wonder_box_unbuilt }
+			lok_wonder_filter_unavailable = { frame = lok_wonder_box_unavailable }
+			lok_wonder_filter_foreign = { frame = lok_wonder_box_foreign }
+			lok_wonder_filter_monuments = { frame = lok_wonder_box_monuments }
+			lok_wonder_filter_infrastructure = { frame = lok_wonder_box_infrastructure }
+			# Rows: the scope is the state, ROOT is the player.
+			lok_wonder_entry_icon = { image = "[THIS.GetLokWonderIcon]" }
+			lok_wonder_entry_bar = { frame = lok_wonder_frame }
+		}
+
+		effects = {
+			lok_wonder_close_button_click = {
+				lok_wonder_close_panel = yes
+			}
+			lok_wonder_share_minus_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.share_step }
+				multiply_temp_variable = { t_change = -1 }
+				lok_wonder_change_share = yes
+			}
+			lok_wonder_share_minus_shift_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.share_step_large }
+				multiply_temp_variable = { t_change = -1 }
+				lok_wonder_change_share = yes
+			}
+			lok_wonder_share_plus_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.share_step }
+				lok_wonder_change_share = yes
+			}
+			lok_wonder_share_plus_shift_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.share_step_large }
+				lok_wonder_change_share = yes
+			}
+			lok_wonder_entry_icon_click = { # Moves the camera to the state
+				ROOT = { goto_state = PREV }
+			}
+			lok_wonder_entry_start_click = {
+				lok_wonder_start = yes
+				ROOT = { lok_wonder_tick = yes }
+			}
+			lok_wonder_filter_monuments_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_monuments }
+					clr_country_flag = lok_wonder_hide_monuments
+				}
+				else = { set_country_flag = lok_wonder_hide_monuments }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_infrastructure_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_infrastructure }
+					clr_country_flag = lok_wonder_hide_infrastructure
+				}
+				else = { set_country_flag = lok_wonder_hide_infrastructure }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_owned_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_owned }
+					clr_country_flag = lok_wonder_hide_owned
+				}
+				else = { set_country_flag = lok_wonder_hide_owned }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_subjects_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_subjects }
+					clr_country_flag = lok_wonder_hide_subjects
+				}
+				else = { set_country_flag = lok_wonder_hide_subjects }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_allies_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_allies }
+					clr_country_flag = lok_wonder_hide_allies
+				}
+				else = { set_country_flag = lok_wonder_hide_allies }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_unbuilt_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_hide_unbuilt }
+					clr_country_flag = lok_wonder_hide_unbuilt
+				}
+				else = { set_country_flag = lok_wonder_hide_unbuilt }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_unavailable_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_show_unavailable }
+					clr_country_flag = lok_wonder_show_unavailable
+				}
+				else = { set_country_flag = lok_wonder_show_unavailable }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_filter_foreign_click = {
+				if = {
+					limit = { has_country_flag = lok_wonder_show_foreign }
+					clr_country_flag = lok_wonder_show_foreign
+				}
+				else = { set_country_flag = lok_wonder_show_foreign }
+				lok_wonder_tick = yes
+			}
+			lok_wonder_entry_join_click = {
+				lok_wonder_join = yes
+				ROOT = { lok_wonder_tick = yes }
+			}
+			lok_wonder_entry_leave_click = {
+				lok_wonder_leave = yes
+				ROOT = { lok_wonder_tick = yes }
+			}
+			lok_wonder_entry_resume_click = {
+				lok_wonder_start = yes
+				ROOT = { lok_wonder_tick = yes }
+			}
+			lok_wonder_entry_pause_click = {
+				lok_wonder_pause = yes
+				ROOT = { lok_wonder_tick = yes }
+			}
+			lok_wonder_entry_weight_minus_click = {
+				set_temp_variable = { t_change = -1 }
+				lok_wonder_change_weight = yes
+			}
+			lok_wonder_entry_weight_minus_shift_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.weight_max }
+				multiply_temp_variable = { t_change = -1 }
+				lok_wonder_change_weight = yes
+			}
+			lok_wonder_entry_weight_plus_click = {
+				set_temp_variable = { t_change = 1 }
+				lok_wonder_change_weight = yes
+			}
+			lok_wonder_entry_weight_plus_shift_click = {
+				set_temp_variable = { t_change = constant:lok_wonder.weight_max }
+				lok_wonder_change_weight = yes
+			}
+		}
+
+		triggers = {
+			lok_wonder_entry_start_visible = {
+				lok_wonder_can_start = yes
+			}
+			lok_wonder_entry_start_click_enabled = { lok_wonder_can_start = yes }
+			lok_wonder_entry_next_visible = {
+				lok_wonder_shows_upgrade = yes
+			}
+			lok_wonder_entry_blocked_visible = {
+				OR = {
+					lok_wonder_shows_needs = yes
+					AND = {
+						lok_wonder_has_project = yes
+						lok_wonder_shows_project = no
+					}
+				}
+			}
+			lok_wonder_entry_bar_visible = {
+				OR = {
+					lok_wonder_shows_project = yes
+					lok_wonder_shows_upgrade = yes
+				}
+			}
+			lok_wonder_entry_weight_visible = {
+				lok_wonder_is_our_project = yes
+			}
+			lok_wonder_entry_weight_minus_visible = {
+				lok_wonder_is_our_project = yes
+			}
+			lok_wonder_entry_weight_plus_visible = {
+				lok_wonder_is_our_project = yes
+			}
+			lok_wonder_entry_pause_visible = {
+				lok_wonder_is_project_owner = yes
+				lok_wonder_is_paused = no
+			}
+			lok_wonder_entry_resume_visible = {
+				lok_wonder_is_paused = yes
+			}
+			lok_wonder_entry_leave_visible = {
+				lok_wonder_is_our_project = yes
+				lok_wonder_is_project_owner = no
+			}
+			lok_wonder_entry_join_visible = {
+				lok_wonder_can_join = yes
+			}
+			lok_wonder_entry_join_label_visible = {
+				lok_wonder_can_join = yes
+			}
+			lok_wonder_entry_progress_visible = {
+				lok_wonder_shows_project = yes
+				check_variable = { lok_wonder_rate_total > 0 }
+			}
+			lok_wonder_entry_paused_visible = {
+				lok_wonder_shows_project = yes
+				NOT = { check_variable = { lok_wonder_rate_total > 0 } }
+				has_state_flag = lok_wonder_paused
+			}
+			lok_wonder_entry_idle_visible = {
+				lok_wonder_shows_project = yes
+				NOT = { check_variable = { lok_wonder_rate_total > 0 } }
+				NOT = { has_state_flag = lok_wonder_paused }
+			}
+			lok_wonder_entry_contributors_visible = { check_variable = { lok_wonder_contributors^num > 0 } }
+		}
+	}
+}

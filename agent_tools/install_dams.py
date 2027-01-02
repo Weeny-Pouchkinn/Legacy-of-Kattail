@@ -189,7 +189,7 @@ def weld(p, n, uv, *more):
         yield part, index.reshape(-1, 3)
 
 
-def mesh(shape, rows, tri, diffuse, ix, w):
+def mesh(shape, rows, tri, diffuse, specular, ix, w):
     node = Xml.SubElement(shape, "mesh")
     p, n, uv = rows[:, [0, 2, 1]], rows[:, [3, 5, 4]], rows[:, 6:8].copy()
     uv[:, 1] = 1 - uv[:, 1]
@@ -202,11 +202,31 @@ def mesh(shape, rows, tri, diffuse, ix, w):
     box = Xml.SubElement(node, "aabb")
     box.set("min", [float(v) for v in p.min(0)]), box.set("max", [float(v) for v in p.max(0)])
     m = Xml.SubElement(node, "material")
-    for key, value in (("shader", SHADER), ("diff", diffuse), ("n", "hangar_flight_normal.dds"), ("spec", "hangar_flight_specular.dds")):
+    for key, value in (("shader", SHADER), ("diff", diffuse), ("n", "hangar_flight_normal.dds"), ("spec", specular)):
         m.set(key, [value])
     skin = Xml.SubElement(node, "skin")
     skin.set("bones", [4 if (w[:, 1] > 0).any() else 1])
     skin.set("ix", [int(v) for v in ix.ravel()]), skin.set("w", [float(v) for v in w.ravel()])
+
+
+def fill(image, good):
+    from scipy.ndimage import distance_transform_edt
+    return image[tuple(distance_transform_edt(~good, return_distances=False, return_indices=True))]
+
+
+def brightness(file, p, uv, tri):
+    """Mean brightness of the faces above the ground at every mipmap level, out of 255."""
+    from PIL import Image
+    light = (np.array(Image.open(file).convert("RGB")) / 255) ** 2.2
+    corner, middle, out = p[tri], uv[tri].mean(1), []
+    area = np.linalg.norm(np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0]), axis=1) * (corner[..., 1].mean(1) > .1)
+    while True:
+        size = len(light)
+        x, y = (middle * size).astype(int).clip(0, size - 1).T
+        out.append(round(255 * np.average(light[y, x].mean(1), weights=area) ** (1 / 2.2)))
+        if size == 1:
+            return out
+        light = light.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3))
 
 
 def write(name):
@@ -216,7 +236,7 @@ def write(name):
     shape = Xml.SubElement(Xml.SubElement(root, "object"), f"lok_{name}_dam")
     for rows, tri in weld(s["p"], s["n"], s["uv"]):
         still = np.zeros((len(rows), 4))
-        mesh(shape, rows, tri, f"lok_{name}_dam_diffuse.dds", np.where([1, 0, 0, 0], 0, -1)[None].repeat(len(rows), 0), still + [1, 0, 0, 0])
+        mesh(shape, rows, tri, f"lok_{name}_dam_diffuse.dds", f"lok_{name}_dam_specular.dds", np.where([1, 0, 0, 0], 0, -1)[None].repeat(len(rows), 0), still + [1, 0, 0, 0])
     if len(s["flag_p"]):
         p, uv = s["flag_p"].copy(), s["flag_uv"]
         # Every flag starts at its pole. Its size is its length, and the wave in the prototype's shape gives the phase.
@@ -237,7 +257,7 @@ def write(name):
             reach, low = rows[:, 8], np.floor(rows[:, 9]).astype(int)
             part = rows[:, 9] - low
             ix = np.stack([low % BONES + 1, (low + 1) % BONES + 1, 0 * low, 0 * low - 1], 1)
-            mesh(shape, rows, tri, "lok_katzen_flag_diffuse.dds", ix, np.stack([reach * (1 - part), reach * part, 1 - reach, 0 * part], 1))
+            mesh(shape, rows, tri, "lok_katzen_flag_diffuse.dds", f"lok_{name}_dam_specular.dds", ix, np.stack([reach * (1 - part), reach * part, 1 - reach, 0 * part], 1))
         flat = [1., 0., 0., 0., 1., 0., 0., 0., 1., 0., 0., 0.]
         skeleton = Xml.SubElement(shape, "skeleton")
         for i in range(BONES + 1):
@@ -265,8 +285,12 @@ def write(name):
 
     from PIL import Image
     color, shade = (np.array(Image.open(EXPORT / f"{name}_{k}.png").convert("RGB")).astype(float) for k in ("DIFFUSE", "AO"))
-    Image.fromarray((color * (.35 + .65 * shade / 255)).clip(0, 255).astype(np.uint8)).save(EXPORT / f"lok_{name}_dam_diffuse.png")
-    textures = [f"lok_{name}_dam_diffuse"]
+    # Black means nothing was baked there, or a face under the ground. Small mipmaps would mix it into the walls, so the nearest good colour fills it.
+    color, shade = fill(color, color.sum(2) > 0), fill(shade, shade.sum(2) > 0)
+    light = (.35 + .65 * shade / 255) ** (1 / 2.2)  # The shadow dims light, and the texture stores it with a gamma of 2.2.
+    Image.fromarray((color * light).clip(0, 255).astype(np.uint8)).save(EXPORT / f"lok_{name}_dam_diffuse.png")
+    Image.new("RGBA", (16, 16), (0, 54, 0, 99)).save(EXPORT / f"lok_{name}_dam_specular.png")  # As on the base game dam. Blue is metal, which darkens the colour.
+    textures = [f"lok_{name}_dam_diffuse", f"lok_{name}_dam_specular"]
     if len(s["flag_p"]):
         Image.open(D.DATA / "katzen_flag.png").convert("RGB").resize((512, 256), Image.LANCZOS).save(EXPORT / "lok_katzen_flag_diffuse.png")
         textures.append("lok_katzen_flag_diffuse")
@@ -305,6 +329,10 @@ def read(name, folder, frame=0):
         for key in ("diff", "n", "spec"):
             texture = node.find("material").attrib[key][0]
             assert (folder / texture).exists() or (MODELS / texture).exists(), texture
+        if "_dam_" in file:
+            levels = brightness(folder / file, p, uv, tri)
+            print("DAM", name, "brightness from near to far", *levels)
+            assert min(levels) > 115, "the dam would look black from far away"
         out |= {f"p{k}": p, f"uv{k}": uv, f"tri{k}": tri, f"diff{k}": file}
         total += len(tri)
         print("DAM", name, "mesh", k, file, len(p), "vertices", len(tri), "triangles, winding", way[0])
@@ -320,6 +348,21 @@ def reference():
     return np.median(np.sign((face * n[tri[:, 0]]).sum(1)))
 
 
+def ports(out):
+    """No port or dockyard of map/buildings.txt may stand on the Great Lake dam. Half width, then length to the sea and to the land, as the game scales them."""
+    size = {"naval_base": (1.51, 3.14, 1.0), "naval_base_spawn": (1.89, 3.92, 1.26), "dockyard": (1.36, 2.51, .7), "coastal_bunker": (.6, .6, .6)}
+    (x0, z0), turn = D.SITES["great_lake"]["at"], np.radians(D.SITES["great_lake"]["turn"])
+    p = out["p0"][out["tri0"]].mean(1)
+    p = p[p[:, 1] > .05]
+    dam = np.stack([p[:, 0] * np.cos(turn) - p[:, 2] * np.sin(turn) + x0, p[:, 0] * np.sin(turn) + p[:, 2] * np.cos(turn) + z0], 1)
+    for line in (D.ROOT / "map/buildings.txt").read_text().splitlines():
+        f = line.split(";")
+        if f[1] in size and np.hypot(float(f[2]) - x0, float(f[4]) - z0) < 12:
+            (side, sea, land), a, d = size[f[1]], float(f[5]), dam - [float(f[2]), float(f[4])]
+            x, z = d[:, 0] * np.cos(a) + d[:, 1] * np.sin(a), d[:, 1] * np.cos(a) - d[:, 0] * np.sin(a)
+            assert not ((abs(x) < side) & (-sea < z) & (z < land)).any(), ("stands on the Great Lake dam", line)
+
+
 def blender(step, name):
     run = subprocess.run([D.BLENDER, "-b", "--python-exit-code", "1", "-P", __file__, "--", step, name], capture_output=True, text=True, errors="replace")
     if run.returncode:
@@ -332,7 +375,10 @@ def main():
     if "check" in sys.argv:
         print("DAM base game winding", reference())
         for name in names:
-            read(name, MODELS)
+            out = read(name, MODELS)
+            if name == "great_lake":
+                ports(out)
+                print("DAM great_lake ports and dockyards stand clear")
         return
     EXPORT.mkdir(parents=True, exist_ok=True)
     for name in names:
