@@ -239,12 +239,29 @@ def check_generated_equipment(world: World) -> tuple[int, int]:
     return counts['modern'], counts['basic']
 
 
+def check_startup_scope(text: str) -> None:
+    """on_startup itself has no scope, so the game skips a scripted effect called there outside a country or state."""
+    effects = {n.key for path in (ROOT/'common/scripted_effects').glob('*.txt') for n in parse(read_text(path)) if n.children is not None}
+    container = child(parse(text), 'on_actions')
+    flow = {'if', 'else_if', 'else', 'hidden_effect', 'while_loop_effect'}
+
+    def visit(nodes):
+        for node in nodes:
+            assert node.key not in effects, ('scripted effect without a scope in on_startup', node.key, 'line', text.count('\n', 0, node.start) + 1)
+            if node.children and node.key in flow:
+                visit(node.children)
+    for startup in container.children:
+        if startup.key == 'on_startup':
+            visit(child(startup.children, 'effect').children)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game', type=Path, help='Installed game root, for inherited GUI sprite checks')
     args = parser.parse_args()
     baseline = json.loads((ROOT/'agent_configuration/memory/error_log_audit_20261125/inventory.json').read_text(encoding='utf-8'))
     try:
+        check_startup_scope(read_text(ROOT/'common/on_actions/LOK_on_actions.txt'))
         check_gui(args.game)
         count = check_localisation()
         check_fallbacks()

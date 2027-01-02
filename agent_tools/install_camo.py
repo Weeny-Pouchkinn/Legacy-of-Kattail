@@ -378,13 +378,14 @@ def without_super_heavy(text):
     return text
 
 
-def step_aside(ours):
+def step_aside(ours, files="*.asset"):
     """Copy the game files that define the same entities as we do, with theirs renamed to vanilla_NAME.
 
     Two entities with one name are an error, and which one shows is not known. A mod file replaces the game's by name.
     """
+    ours = ours | names_in(L.generated("rail_camo.py", ".asset"))  # Its railway guns need the same.
     folders = [V.GAME / "gfx/entities", *V.GAME.glob("dlc/*/gfx/entities"), *V.GAME.glob("integrated_dlc/*/gfx/entities")]
-    for path in [p for folder in folders for p in sorted(folder.glob("*.asset"))]:
+    for path in [p for folder in folders for p in sorted(folder.glob(files))]:
         copy = ROOT / "gfx/entities" / path.name
         if copy.exists() and not copy.read_bytes().startswith(MARK.strip().encode()):
             continue  # Edited by hand.

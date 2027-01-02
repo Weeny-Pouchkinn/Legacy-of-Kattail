@@ -3060,6 +3060,38 @@ clear_character_status_flags = {
 	}
 }
 
+#Any scope, but not directly in on_startup, which has none. Models from agent_tools/install_dams.py. x and y shift the dam from the middle of the province, z is its height.
+LOK_spawn_katlantropa_dam = {
+	create_entity = {
+		entity = lok_katlantropa_dam_entity
+		id = 900002
+		province = 10165
+		x = 0.2
+		y = 0.5
+		z = 0
+		scale = 1
+		rotation = 0.607
+		min_zoom = 30000.0
+		visible = katlantropa_dam_model_visible
+	}
+}
+
+#The same scopes. The dam closes the gap at the north-west corner of the dry lake, next to province 7346.
+LOK_spawn_great_lake_dam = {
+	create_entity = {
+		entity = lok_great_lake_dam_entity
+		id = 900004
+		province = 7346
+		x = -13.76
+		y = 0.08
+		z = 0
+		scale = 1
+		rotation = 0.838
+		min_zoom = 30000.0
+		visible = great_lake_dam_model_visible
+	}
+}
+
 #Water surface over the flooded Lower Crabspian Sea. Its shader sets the exact place and height.
 LOK_spawn_lower_crabspian_sea = {
 	create_entity = {
@@ -3233,7 +3265,8 @@ dismantle_katlantropa_dam = {
 #Removes the Great Lake Dam and refills the lake.
 flood_great_lake = {
 	hidden_effect = {
-		set_global_flag = great_lake_dam_destroyed
+		set_global_flag = great_lake_dam_destroyed #Also hides the model, see great_lake_dam_model_visible
+		destroy_entity = 900004
 		1018 = {
 			if = {
 				limit = { check_variable = { building_level@dam > 0 } }

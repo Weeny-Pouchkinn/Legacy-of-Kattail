@@ -37,6 +37,11 @@ needs a line in WATERS of the build script, a mesh and entity, and an effect lik
 - No effect removes a railway. set_building_level rail_way 0 is used, untested in game.
 - The mesh's tangents hold its map position and the shader ignores the entity's own
   place, height and scale. Move it by rebuilding, not in create_entity.
+- The dams are entities 900002 (Katlantropa) and 900004 (Great Lake), made by LOK_spawn_katlantropa_dam and
+  LOK_spawn_great_lake_dam from the models of agent_tools/install_dams.py. Each has a visible trigger. In create_entity x and y
+  shift the model from the middle of the province (east and north), z is the height, and rotation is in radians
+  counterclockwise (base game ports confirm the direction for map/buildings.txt).
+- Mesh files hold (east, up, north), a left-handed space: write Blender's (x, y, z) as (x, z, y) and turn the triangles around.
 - Map models need a high cull_distance in the pdxmesh and a high min_zoom in
   create_entity to stay visible when zoomed out.
 - A map pixel in column c and row r is at x = c, z = 3071 - r.

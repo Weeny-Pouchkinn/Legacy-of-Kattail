@@ -22,7 +22,7 @@ import vehicle_camo as V
 OUTPUT = V.ROOT / "agent_tools/output/mio_icons"
 ICONS = V.GAME / "gfx/interface/military_industrial_organization/department_icons"
 PREFIX = "generic_mio_department_icon_"
-SIZE, SCALE = 48, 8
+SIZE, SCALE, TEXELS = 48, 8, 1024
 INK = (12, 14, 12)
 # Base game icons whose colours make the ramp of each group.
 SAMPLES = {"land": ("medium_tank", "heavy_tank", "light_tank", "mechanized", "artillery", "motorized"),
@@ -167,7 +167,7 @@ def model(name, group):
             tri = lifted(tri, a["ix"][:, 0][d["tri"]] == 1, (1.9, 4.6), 35)
     if name.startswith("ship_"):
         tri = tri * [1, TALL, 1]
-    return tri, uv, np.asarray(image.convert("L").resize((1024, 1024), Image.BOX)).astype(float)
+    return tri, uv, np.asarray(image.convert("L").resize((TEXELS, TEXELS), Image.BOX)).astype(float)
 
 
 def placed(tri, azimuth, elevation, roll=0., near=0.):
@@ -202,7 +202,7 @@ def layer(name, view, box, group):
     det = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]
     s, t = ((g[:, 0] * f[:, 1] - g[:, 1] * f[:, 0]) / det)[:, None], ((e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) / det)[:, None]
     a, b, c = np.moveaxis(uv[face[gy, gx]], 1, 0)
-    place = ((a + s * (b - a) + t * (c - a)) % 1 * 1024).astype(int).clip(0, 1023)
+    place = ((a + s * (b - a) + t * (c - a)) % 1 * len(texture)).astype(int).clip(0, len(texture) - 1)
     shade = texture[place[:, 1], place[:, 0]]
     tone[gy, gx] *= (shade / np.percentile(shade, 75)).clip(.25, 1.25) ** .8
     near = np.where(solid, depth, depth[solid].min())

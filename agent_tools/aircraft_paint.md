@@ -38,6 +38,7 @@ It only reads the installed models. Sheets go to agent_tools/output/aircraft_pai
 - `scripts` rewrites only text, `check` follows sprites to meshes, textures and icons. After a change to `NATIONS` in install_camo.py run `install_aircraft.py scripts` too.
 - The old meshes and textures (f16.mesh, f16_diffuse.dds and so on) are the painter's sources, in agent_tools/model_sources/modern. Keep them.
 - An equipment `sprite` is inherited by its later tiers. A tier 0 that flies another model needs its own `sprite`, and tier I needs the shared one again. Every tier and its equipment choices live in 01_lok_aircraft.txt. Tier zero uses the propeller planes in PROPELLER of install_aircraft.py, in every nation.
+- The designer pools of 01_lok_aircraft.txt may only name equipment that exists in common/units/equipment. Names that only supply an icon go in DESIGNER_ONLY.
 
 ## Fixed-wing palettes
 

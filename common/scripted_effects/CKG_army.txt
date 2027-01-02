@@ -366,8 +366,7 @@ CKG_army_open_order = {
 		set_temp_variable = { ckg_army_remainder = CKG_army_qty^3 }
 		modulo_temp_variable = { var = ckg_army_remainder value = 1 }
 		subtract_from_variable = { CKG_army_qty^3 = ckg_army_remainder }
-		if = { limit = { has_tech = railway_gun_3 } set_variable = { CKG_army_tier^3 = 3 } }
-		else_if = { limit = { has_tech = railway_gun_2 } set_variable = { CKG_army_tier^3 = 2 } }
+		if = { limit = { is_special_project_completed = sp:sp_land_super_heavy_railway_gun } set_variable = { CKG_army_tier^3 = 2 } }
 		else = { set_variable = { CKG_army_tier^3 = 1 } }
 		# Quantity: at
 		multiply_variable = { CKG_army_qty^4 = 20 }
@@ -720,8 +719,7 @@ CKG_army_offer_3 = {
 	}
 	else_if = {
 		limit = { check_variable = { CKG_army_doctrine = 3 } }
-		if = { limit = { check_variable = { CKG_army_tier^3 = 3 } } add_equipment_to_stockpile = { type = railway_gun_equipment_3 amount = var:CKG_army_qty^3 producer = TAI } }
-		else_if = { limit = { check_variable = { CKG_army_tier^3 = 2 } } add_equipment_to_stockpile = { type = railway_gun_equipment_2 amount = var:CKG_army_qty^3 producer = TAI } }
+		if = { limit = { check_variable = { CKG_army_tier^3 = 2 } } add_equipment_to_stockpile = { type = super_heavy_railway_gun_equipment_1 amount = var:CKG_army_qty^3 producer = TAI } }
 		else = { add_equipment_to_stockpile = { type = railway_gun_equipment_1 amount = var:CKG_army_qty^3 producer = TAI } }
 		if = {
 			limit = { check_variable = { CKG_army_uses^3 > 0 } }

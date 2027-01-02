@@ -62,6 +62,7 @@ LIST_ICON.update({f"transport_plane_equipment_{n}": ("c17", "light", None) for n
 LIST_ICON.update({f"{stem}_equipment_4": (plane, "light", 4) for stem, plane in (("fighter", "f16"), ("CAS", "a10"), ("nav_bomber", "viking"),
                   ("heavy_fighter", "mig31"), ("tac_bomber", "f111"), ("strat_bomber", "b1"))})
 LIST_ICON.update({f"scout_plane_equipment_{n}": ("f111", "light", n) for n in (3, 4)})
+DESIGNER_ONLY = {f"{stem}_equipment_4" for stem in ("fighter", "CAS", "nav_bomber", "heavy_fighter", "tac_bomber", "strat_bomber")} | {"scout_plane_equipment_3", "scout_plane_equipment_4"}
 LIST_ICON.update({f"{n}_1": ("zvezda", "nuclear", None) for n in ("lok_atomic_airframe", "lok_atomic_fighter")})
 # Airframe technologies show the airframe in the nation's paint.
 TECH_ICON = {f"lok_air_{size}{n}": (plane, "light", n) for size, plane in (("light", "f16"), ("medium", "f111"), ("heavy", "b1")) for n in (1, 2, 3, 4)}
@@ -154,14 +155,15 @@ def mesh_file(name, a, bones, locators, texture):
 
 
 def anim_file(fps, tracks, sizes={}):
-    """Tracks are bone, positions and turns. One row means the bone does not move. sizes gives a bone a fixed scale."""
+    """Tracks are bone, positions and turns. One row means the bone does not move. sizes gives a bone one scale, or one for each frame."""
     frames = max(len(t) for _, *pair in tracks for t in pair)
     out = b"@@b@" + prop("pdxasset", [1, 0], "i") + head(1, "info") + prop("fps", [fps]) + prop("sa", [frames], "i") + prop("j", [len(tracks)], "i")
-    moving = {"t": [], "q": []}
+    moving = {"t": [], "q": [], "s": []}
     for bone, t, q in tracks:
-        flags = ("t" if len(t) > 1 else "") + ("q" if len(q) > 1 else "")
-        out += head(2, bone) + prop("sa", [flags], "s") + prop("t", t[0]) + prop("q", q[0]) + prop("s", [float(sizes.get(bone, 1))])
-        for key, rows in (("t", t), ("q", q)):
+        size = np.atleast_1d(np.asarray(sizes.get(bone, 1), float))[:, None]
+        flags = "".join(key for key, rows in (("t", t), ("q", q), ("s", size)) if len(rows) > 1)
+        out += head(2, bone) + prop("sa", [flags], "s") + prop("t", t[0]) + prop("q", q[0]) + prop("s", size[0])
+        for key, rows in (("t", t), ("q", q), ("s", size)):
             if len(rows) > 1:
                 assert len(rows) == frames, bone
                 moving[key].append(rows)
@@ -323,7 +325,8 @@ def palette_icons():
 def aircraft_choices():
     # Fixed equipment, plus the corresponding tiered airframes and duplicated roles.
     for key in LIST_ICON:
-        yield key, key
+        if key not in DESIGNER_ONLY:  # The engine logs an error for a pool of equipment that does not exist.
+            yield key, key
     for frame, equipment in {
         "lok_atomic_airframe": "lok_atomic_airframe_1",
         "lok_atomic_fighter": "lok_atomic_fighter_1",

@@ -2,6 +2,37 @@
 
 Entries dated before 2026-12-01 are in CURRENT_STATUS_ARCHIVE.md (grep it by subsystem).
 
+## 2027-01-02 - Wonder landmark icon prototypes - Claude
+
+agent_tools/wonder_icons.py draws the 25 wonders in the base game's landmark style (agent_tools/output/wonder_icons/preview.png).
+crossing_icons.py does the same for the 19 bridges, tunnels and canals. Prototypes only: nothing is installed.
+Plan for a Monuments system that replaces wonders and the crossing decisions: plans/monuments.md, waiting for the user's answers.
+
+## 2027-01-02 - Rail tree and models - Claude
+
+The rail technologies are the base game's four again (DECISIONS.md), and sp_land_super_heavy_railway_gun gives the Rail Missile System. 142 countries lost the old wartime_train, since the root technology is now the diesel. The models are installed: build_rail_units.py builds them, rail_camo.py paints, rigs and installs them (`install`, again after editing NATIONS in install_camo.py). Diesel and electric trains have one civilian paint everywhere. The armored train with its gun wagon, railway gun and missile system follow the nation's vehicle camouflage, as entities, GFX_TAG_ sprites and blocks in gfx/train_gfx_database/generic.txt. FRA gets ours instead of the base game's French ones through copies of its railway gun entity files and NSB_generic.txt, and FRA_ icons. Installed files were rendered at map size beside the base game's wagons. The ChME3 is no longer on the map, but MIO and focus icons still draw from it. Six technology icons of the old tiers are unused (railway_gun_equipment_2 and _3, train_equipment_armored_2 and _3, train_equipment_wartime_2 and _3).
+
+Static checks only. Check in game: the tree, the project and its free first missile system, that trains appear at all (the first installation had none, its wagons were defined too late), wagon spacing, train direction, both firing clips, the missile's launch smoke and its burst in the air (size in z_lok_rail_missile.gfx). After the user's first look in game the launcher rises to 45 degrees only, and the missile bursts instead of snapping back.
+
+## 2027-01-02 - Error log clean-up - Claude
+
+Designer pools no longer name the missing tier 4 planes and tier 3 and 4 scouts. The space equipment and space_center tokens are registered. lok_debug_corner_popups lost its is_debug allowed block (visible still has it). Bobert is created by WSF_install_zimmewrman again instead of recruited. The ten duplicate texts in text.log repeat base game keys. Static checks only. Check in game: error.log at startup and Bobert leading FKN in the civil war.
+
+## 2027-01-02 - Claude: new models for the two giant dams
+
+Katlantropa (25 map pixels, 39 spillway gates, waving Katzen flags) and the Great Lake Dam have their own models at true map length:
+agent_tools/build_dams.py (shape) and install_dams.py (bake, export, check), entities in gfx/entities/lok_dams.*, notes in
+mechanics/flooded_sea.md. LOK_spawn_katlantropa_dam and LOK_spawn_great_lake_dam place them at startup, IDs 900002 and 900004.
+State 1018 lost its `dam = 1` building in commit ef46e0ef0, so the Great Lake had no model and no dam bonus. The bonus is still
+missing. If the building returns, its base game model will show beside the new one. Static checks only. Check in game: height and
+position of both, the flags, the small gates when zoomed out, and the debug decisions that remove and restore each dam.
+
+## 2027-01-02 - Claude: equipment pieces for focus icons
+
+agent_tools/focus_assets.py draws 50 vehicles from 8 sides in the style of the user's focus pieces. 1,200 pictures (256 px) are in the
+Painter's focus_icon_library folders equip_greyscale_*, equip_monochrome_* (green, red, blue) and equip_colored_* (default game colours).
+Folder names are the user's. 512 px originals and sheets are in agent_tools/output/focus_assets. Credits regenerated. Not committed.
+
 ## 2027-01-01 - MIO companies per country installed - Claude
 
 Every country (225 tags) now has four companies, one each for tanks, navy, air and materiel, instead of the six shared ones. The templates in 00_generic_organization.txt list their countries in allowed, and the names are TAG_<template> keys in global/LOK_mio_l_english.yml, written by mio_company_names.py --install (plans/mio-company-names.md). Nine unnamed infantry tank traits got names in lok_research. Static checks only. Check in game: the four companies and their names for one Katzen, one Roqualian and one English country, and KTN.

@@ -31,6 +31,7 @@ Looks in `PROPOSALS` are only painted when named, such as `paint render sheet --
 - Export does not register anything. install_camo.py installs and registers every approved look.
 - Use new file names when installing, because the current models are the source.
 - Patterns outside `FULL_SIZE` are saved at 1024 instead of 2048, a quarter of the file (user decision).
+- rail_camo.py adds the rail models to `VEHICLES` only while it runs, because install_camo.py installs everything listed there. Do the same for any other prototype. It has its own `install`, which reads NATIONS: run it too after editing that table.
 - Needs Blender 4.3 with io_pdx_mesh, ImageMagick and the game files (HOI4_ROOT, BLENDER). Run one copy at a time.
 - The cache in agent_tools/cache/vehicle_camo takes over 1 GB and can be deleted. prepare rebuilds it.
 

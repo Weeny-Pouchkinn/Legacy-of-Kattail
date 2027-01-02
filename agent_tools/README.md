@@ -16,7 +16,11 @@ have explicit exceptions. Promote reusable work before committing.
 - entity_snapshot.py: compares what every map entity shows before and after a change
 - presence_icons.py [--install]: state modifier icons of the Riesigerkatzenpanzer and blimp carrier, rendered from the installed models
 - building_icons.py {draw,install}: building icon strip in the base game's flat orange style, drawn from shapes, with a review sheet
+- wonder_icons.py: the 25 wonders as base game landmark icons (intact and ruined), drawn from shapes, with a preview sheet. Installs nothing
+- crossing_icons.py: bridges, tunnels and canals in the same style, from the real state shapes (open, destroyed, grey), with a preview sheet. Installs nothing
 - space_icons.py {look} [--install]: Satellite Bus and Habitat Module icons, rendered from models with Blender
+- build_dams.py [katlantropa|great_lake]: shapes of both giant dams, rendered on the real terrain beside the base game dam. Copy its terrain() and land() to judge any map model at true scale
+- install_dams.py [katlantropa|great_lake] [--keep] [--install], or check: bakes them into game models, with flags that wave. Copy it for static map models that need a baked texture or a looping bone animation
 - build_space_center.py [--install]: Space Center map model from the launchpad GLB, shaded per corner through a small color ramp. Copy this for other untextured building models
 - project_icons.py {pose,draw,install}: blueprint line icons of the special projects, drawn from models and own shapes (blueprint_lines.py)
 - module_icons.py [--install or --check]: tank designer component icons. --check finds icons of the wrong size, see file_layout.md
@@ -44,7 +48,10 @@ have explicit exceptions. Promote reusable work before committing.
 - ship_blueprints.py [NAME] [--install or --ruler]: the ship designer's pictures and windows, drawn from the mod's own ships
 - plane_icons.py [NAME] [--install]: icons of every air designer component and category
 - mio_company_names.py: proposes one MIO company per type per country, named after its best non-capital state; writes plans/mio-company-names.md, --install puts them in the templates and LOK_mio_l_english.yml
+- focus_assets.py [NAME ...]: 512 px transparent pictures of every vehicle, aircraft and ship from eight sides, in the style of the user's focus icon pieces (dark metal, soft black halo), in grey and in green, red or blue, or in their default game colours, also at piece size, with preview sheets (output/focus_assets). `--library` files them in the Painter's focus icon library
 - mio_icons.py [NAME ...] [--dry-run | --install]: equipment category and trait icons of the military industrial organizations, drawn from the cached unit models
 - tech_icons.py [NAME] [--install]: technology tree icons of the air, ship and tank component technologies, drawn from those components
 - air_ai_designs.py: writes the aircraft designs of the AI (common/ai_equipment/lok_planes.txt) from tables, within engine thrust and component limits. Run it after changing plane modules, airframes or air technologies
 - plane_blueprints.py [--install or --ruler]: the air designer's side profiles and windows, drawn from the mod's own aircraft
+- build_rail_units.py [NAME ...] [--paint]: models of the trains, armored train, railway gun and rail missile system with review sheets
+- rail_camo.py [STAGE ...] [--only NAME ...] [--schemes NAME ...]: the rail models in every vehicle camouflage (regular trains: civilian paint only), with bones, firing clips, technology, battalion and project icons. `install` puts them in the mod

@@ -1,5 +1,11 @@
 # Decisions
 
+## 2027-01-02 - Rail technologies follow the base game - Claude
+
+User decision. The tree is the base game's: Diesel Train (root), War Austerity Train, Armored Train and Railway Gun, with the base game's IDs. The steam, gas turbine, fuel cell, nuclear and coilgun tiers are gone. The base game's Super-Heavy Railway Gun project is the Rail Missile System and keeps its IDs. The railway gun is weak on purpose (attack 10).
+
+The two regular trains are civilian and keep their civilian paint in every nation, on the map and in icons. Only the armored train, railway gun and missile system wear the nation's vehicle camouflage.
+
 ## 2027-01-01 - Space Centers replace factory shares - Claude
 
 User decision, replacing the OLC factory sliders, draws and modifiers of 2026-11-28 and 2026-11-29. A Space Center costs 25,000, provides 50 OLC a week and uses 10 aluminium, 10 rare earths and 10 power at full output. Only used OLC is produced and paid for. Satellites spend one Satellite Bus per OLC, colonies and upgrades one Habitat Module, troop transport nothing. Reusable Rocketry halves aluminium and rare earth usage and adds no OLC. Every center value has a flat and a percentage modifier. Satellite types get no icons of their own. Numbers and reasons: plans/space-centers.md.

@@ -43,7 +43,7 @@
 For equipment gated by both research and a special project, check both completion orders and country history grants. Keep the unlock independent of optional template rewards. The fixed armor regression check in agent_tools/validate_fixed_armor.py covers this pattern and checks the corresponding technology sprites, equipment pools and national defaults.
 
 ## Scope, selection and persistent state
-- A bare on_startup effect has no scope. Enter a concrete state or country
+- A bare on_startup effect has no scope (validate_startup.py checks it). Enter a concrete state or country
   before calling a scripted effect. For a single global pass use one stable
   scope and explicit targets inside the effect, avoiding a call per state.
 
@@ -74,6 +74,9 @@ For equipment gated by both research and a special project, check both completio
   common/synchronized_dynamic_tokens/synchronized_dynamic_tokens.txt. Check the
   startup log for dynamic token warnings. Apply modifiers before normalization
   and rounding. Use unrounded values for thresholds and rounded values for display.
+- Register every mod building, unit and equipment type that variables read by token in that file too
+  (2027-01-02 error.log). The allowed block of a decision rejects is_debug: put it in visible.
+  recruit_character logs an error outside history files: use create_country_leader.
 
 - For delayed diplomatic offers, recheck eligibility at delivery and acceptance. Gate irreversible transfers on confirmed success and clear pending flags on refusal or invalidation.
 

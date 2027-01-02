@@ -27,7 +27,7 @@ LOK_WSF.17 runs with the new country as ROOT one hour later. Katzen claimants lo
 
 LOK_WSF.12 sets WSF_war_ready directly. The weekly country hook runs WSF_reunite on the sole independent, uncapitulated claimant controlling eligible starting territory. The tag selects the deployment and the victory announcement. It closes the check, absorbs remaining defeated opponents and its own claimant puppets, moves the capital to Crngrad and unlocks the decisions through WSF_reunified. The seven splinters use _UNITED cosmetic tags upon victory. The federal government retains its name. The global WSF_claimants array records all eight tags at entry.
 
-FKN recruits and promotes FKN_Zimmewrman in LOK_WSF.17. He is not in its history, so a released Belkansavet gets a generic leader.
+WSF_install_zimmewrman (scope: FKN, from LOK_WSF.17, no inputs) creates FKN_Zimmewrman as the conservative leader. Example: `WSF_install_zimmewrman = yes`. He is not in its history, so a released Belkansavet gets a generic leader.
 
 ## After the war
 

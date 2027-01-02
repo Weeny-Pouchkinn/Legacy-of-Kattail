@@ -37,6 +37,13 @@ WSF_return_to_region = {
 		}
 		retire_character = FKN_Zimmewrman
 	}
+	else_if = {
+		limit = {
+			tag = FKN
+			has_country_leader = { name = FKN_Zimmewrman ruling_only = yes }
+		}
+		retire_country_leader = yes
+	}
 	clear_temp_array = WSF_gained_cores
 	every_core_state = {
 		limit = { NOT = { is_in_array = { array = PREV.original_cores_array value = THIS } } }
@@ -45,6 +52,18 @@ WSF_return_to_region = {
 	for_each_scope_loop = {
 		array = WSF_gained_cores
 		remove_core_of = PREV
+	}
+}
+
+# Scope: FKN, once it has risen. The engine logs an error for recruit_character outside history files.
+WSF_install_zimmewrman = {
+	create_country_leader = {
+		name = FKN_Zimmewrman
+		desc = FKN_Zimmewrman_desc
+		picture = "GFX_portrait_FKN_Zimmeormann"
+		expire = "1965.1.1"
+		ideology = conservatism
+		traits = { }
 	}
 }
 

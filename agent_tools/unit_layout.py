@@ -28,11 +28,11 @@ UNIT = {
 # Soldier looks and their folder.
 SOLDIERS = {"katzen": "infantry_katzen", "katzen_grey": "infantry_katzen", "katzen_pickelhaube": "infantry_katzen", "loxian": "infantry_loxian",
             "sobaki": "infantry_sobaki", "roqualian": "infantry_roqualian", "solakean": "infantry_human", "generic": "infantry_human"}
-FOLDERS = """aerocar amphibious_mechanized anti_air armored_blimp_carrier armored_car armored_car_at artillery assault_mech atomic_mech atomic_spg atomic_tank
-atomic_thermobaric atomic_airframe attack_helicopter ballistic_submarine battlecarrier battleship carrier close_air_support destroyer em_howitzer em_spg exoskeleton fighter heavy_cruiser heavy_fighter
+FOLDERS = """aerocar amphibious_mechanized anti_air armored_blimp_carrier armored_car armored_car_at armored_train armored_train_wagon artillery assault_mech atomic_mech atomic_spg atomic_tank
+atomic_thermobaric atomic_airframe attack_helicopter ballistic_submarine battlecarrier battleship carrier close_air_support destroyer diesel_train electric_train em_howitzer em_spg exoskeleton fighter heavy_cruiser heavy_fighter
 heavy_amphibious heavy_mech heavy_spg heavy_tank heavy_thermobaric infantry_axolin infantry_human infantry_kapybara infantry_katzen infantry_kronk infantry_loutrien infantry_loxian infantry_macaquian infantry_mole infantry_nekeox infantry_platypus infantry_procione infantry_puffian infantry_roqualian infantry_sobaki infantry_solakatzen infantry_vasmar infantry_yinjite landcruiser light_cruiser light_mech
 interceptor medium_bomber light_amphibious light_spaa light_spg light_tank light_thermobaric mechanized medium_amphibious medium_spaa medium_spg medium_tank medium_thermobaric motorized naval_bomber paluush_firemaster paluush_spearman
-power_armor riesigerkatzenpanzer rocket_artillery strategic_bomber submarine super_heavy_battleship super_heavy_mech supercarrier tactical_bomber thundermaster train
+power_armor rail_missile railway_gun riesigerkatzenpanzer rocket_artillery strategic_bomber submarine super_heavy_battleship super_heavy_mech supercarrier tactical_bomber thundermaster train
 transport_helicopter transport_plane weapons""".split()
 SHARED = "shared_textures"  # The engine finds textures by file name, so one copy serves every folder.
 # Later file names are read later, and a clone must come after its source. Exoskeletons clone the infantry.
@@ -323,8 +323,22 @@ def redirect():
 
 # --- Check --------------------------------------------------------------------------------
 
+def trains():
+    """The game reads the train files from top to bottom, and logs an error for each tag that the mod lacks."""
+    tags = set(re.findall(r"(?m)^\s*([A-Z0-9]{3})\s*=", "\n".join(read(p) for p in (ROOT / "common/country_tags").glob("*.txt"))))
+    for file in sorted((ROOT / "gfx/train_gfx_database").glob("*.txt")):
+        wagons = set()
+        for number, line in enumerate(uncomment(read(file)).split("\n"), 1):
+            if match := re.match(r"\s*entity\s*=\s*(\w+)", line):
+                wagons.add(match[1])
+            elif (match := re.match(r"\s+(?:wagon_\w+\s*=\s*)?(\w+_entity)\s*$", line)) and match[1] not in wagons:
+                yield f"{file.name}:{number}: {match[1]} has no wagon_data above it"
+            elif (match := re.match(r"([A-Z0-9]{3})\s*=", line)) and match[1] not in tags:
+                yield f"{file.name}:{number}: no country {match[1]}"
+
+
 def check():
-    faults, textures = [], {}
+    faults, textures = list(trains()), {}
     game = {p.name.lower() for base in packs() for p in (base / "gfx/models").rglob("*.dds")}
     for file in (ROOT / "gfx/models").rglob("*.dds"):
         if file.name.lower() in textures:
